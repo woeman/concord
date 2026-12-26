@@ -60,9 +60,9 @@ export default {
     ['plunder', 'Hulagu Khan', 'Mongol prince who took the Assassins’ castles in 1256 and founded the Ilkhanate.'],
   ],
   treas: [
+    ['tax', 'Darius the Great', 'About 550–486 BC. Split his empire into tax districts and struck the gold daric.', 'Taxes and the daric', 'Darius', 0],
     ['smith', 'Adam Smith', '1723–1790. Scottish author of The Wealth of Nations (1776): the invisible hand.', 'The invisible hand', 'Smith', 1],
     ['keynes', 'John Maynard Keynes', '1883–1946. Wrote The General Theory (1936): spend your way out of a slump.', 'The General Theory', 'Keynes', 1],
-    ['tax', 'Darius the Great', 'About 550–486 BC. Split his empire into tax districts and struck the gold daric.', 'Taxes and the daric', 'Darius', 0],
     ['ricardo', 'David Ricardo', '1772–1823. London stockbroker who set out comparative advantage (1817).', 'Comparative advantage', 'Ricardo', 1],
     ['interest', 'Rashid al-Din', '1247–1318. Ilkhanid vizier who endowed a whole quarter of scholars and workshops in Tabriz.', 'The Rab’-e Rashidi endowment', 'Rashid al-Din', 0],
     ['malthus', 'Thomas Malthus', '1766–1834. Warned that population outruns food (1798).', 'Population trap', 'Malthus', 1],
