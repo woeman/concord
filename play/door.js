@@ -1,0 +1,55 @@
+// The door into a game: play/?game=vassalia&map=irq&s=<session>
+// The game's own page is fetched, a few of Concord's scripts are added at set places, the address is changed to the game's
+// real one (same site, so the browser allows it), and the page is written into this window. From then on it is the real game.
+(async () => {
+  const q = new URLSearchParams(location.search), here = new URL('../', location.href), root = new URL('../', here);
+  const game = q.get('game'), session = (q.get('s') || '').replace(/[^\w-]/g, ''), pass = new URLSearchParams();
+  const own = f => new URL(f, here).href;
+  // scripts Concord adds to a Vassalia map of its own, and where they go
+  const MAPS = { irn: 'iran', sau: 'saudi' };
+  const GAMES = {
+    vassalia: () => {
+      const map = q.get('map') || 'irq', dir = MAPS[map];
+      if (q.get('watch')) pass.set('watch', map);
+      else if (left(map)) resume = true;
+      else pass.set('easy', map);
+      return { url: 'Anatolia/index.html', show: 'Anatolia/', put: [
+        ...dir ? [['js/roster.js', [`maps/${dir}/map.js`]], ['js/easy-rules.js', [`maps/${dir}/look.js`]]] : [],
+        ['js/flourish.js', ['link/vassalia.js']],
+      ] };
+    },
+    agora: () => {
+      pass.set('mode', q.get('mode') || 'quick');
+      for (const k of ['seed', 'auto', 'tut']) if (q.get(k)) pass.set(k, q.get(k));
+      return { url: 'agora/bestiary/modes/agora.html', put: [], early: ['link/agora.js'] };
+    },
+    yew: () => {
+      for (const k of ['seed', 'watch', 'style', 'chapter']) if (q.get(k)) pass.set(k, q.get(k));
+      return { url: 'yew/play.html', hash: q.get('battle') || 'agincourt', put: [], early: ['link/yew.js'] };
+    },
+  };
+  // a Vassalia game this session left half way
+  function left(map) { try { const o = JSON.parse(localStorage.getItem(`concord.${session}.save.vassalia.easy.v1`)); return !!o?.concord && !o.over && o.map === map; } catch { return false; } }
+  let resume = false;
+  const say = t => { document.getElementById('note').textContent = t; };
+  if (!GAMES[game]) return say('There is no such game.');
+  const g = GAMES[game](), tag = f => `<script src="${own(f)}"><\/script>`;
+  let html;
+  try {
+    const r = await fetch(new URL(g.url, root)); if (!r.ok) throw Error(r.status);
+    html = await r.text();
+  } catch { return say('The game could not be reached. Check your connection and open this window again.'); }
+
+  // where each added script goes: straight after one of the game's own. If the game has moved it, say so and add nothing.
+  for (const [after, files] of g.put) {
+    const re = new RegExp(`<script[^>]*src="(?:\\./)?${after.replace(/[.]/g, '\\.')}(?:\\?[^"]*)?"[^>]*>\\s*</script>`), m = re.exec(html);
+    if (!m) return say('This game has changed since Concord was made, and the link no longer fits. The game itself still works on its own page.');
+    const at = m.index + m[0].length;
+    html = html.slice(0, at) + files.map(tag).join('') + html.slice(at);
+  }
+  const early = `<script>window.CONCORD=${JSON.stringify({ game, session, resume, base: here.href })};<\/script>` + ['link/early.js', 'link/bus.js', 'link/links.js', 'link/slip.js', ...g.early || []].map(tag).join('');
+  html = html.replace(/<head[^>]*>/i, m => m + early);
+
+  history.replaceState(null, '', new URL(g.show || g.url, root).pathname + (String(pass) && '?' + pass) + (g.hash ? '#' + g.hash : ''));
+  document.open(); document.write(html); document.close();
+})();

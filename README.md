@@ -18,7 +18,8 @@ Each folder has one owner, so that two people never edit the same file.
 
 | Folder | What it holds | Owner |
 |---|---|---|
-| `index.html`, `shell/` | Concord's own page, the layouts, the link | Link and shell |
+| `index.html`, `shell/` | Concord’s own page and the layouts | Link and shell |
+| `play/`, `link/` | The door into each game, and what crosses between them | Link and shell |
 | `lab/` | A bare page that shows the live events of each game | Link and shell |
 | `games/` | Patched copies of game files, only where a hook is needed | Link and shell |
 | `patches/` | The smallest change each real game would need | Link and shell |
