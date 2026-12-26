@@ -28,12 +28,13 @@ A fast session is the real games and the real links, with scripts choosing the m
 | What | Time | How it is known |
 |---|---|---|
 | Vassalia, Iraq, 7 rounds | 95 seconds | Measured with nobody at the controls |
-| Agora, The Sundering | about 9 rounds, over 2 minutes of fighting | 24 matches by Agora's own bots |
+| Agora, The Sundering | about 9 rounds, over 2 minutes of fighting | 24 matches by Agora's own simple bot, which nearly always loses |
+| The same match with its Saga rules | about 15 rounds, or 19 for a bot that usually wins, and 5 to 6 minutes of fighting | The same, and the design thread's own runs |
 | The other five Agora matches | 12 to 18 rounds, 3.5 to 6 minutes of fighting | The same, 20 or more matches each, without what a carried champion or a stage adds |
 | Yew, Ishtar Gate | about 4.5 minutes of battle at its usual speed | Measured, without the planning between waves |
 | A person's session | not known. The design aims for 45 minutes | Nobody has played one |
 
-One map for each match looks right: an Iraq game is 7 rounds and a Sundering match about 9. It needs a real person to confirm it.
+One map for each match looks right: an Iraq game is 7 rounds and a Sundering match runs from about 9 rounds to 19. It needs a real person to confirm it.
 
 ## What does not work, or has not been tried
 
