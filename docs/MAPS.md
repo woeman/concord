@@ -83,7 +83,7 @@ In all eight live maps `adj` matches the grid: two provinces are neighbours if a
 { id: 'irn0', name: 'Achaemenids', cap: 'Fars', col: '#d9a441', dk: '#5c3b0a', blurb: 'One true sentence.' }
 ```
 
-`cap` is the name of a province. Eight different capitals, and none of them a key province in the live maps' better balanced games. `col` is the house colour, `dk` a dark version for its banner. The eight colours must be easy to tell apart.
+`cap` is the name of a province. Eight different capitals, spread out: the game picks rivals that start far from each other. A key province may be a capital (Baghdad is), which gives that house a strong start. `col` is the house colour, `dk` a dark version for its banner. The eight colours must be easy to tell apart.
 
 ### Abilities
 
