@@ -1,0 +1,444 @@
+{
+ "note": "One entry for each Saga match. Matches 7 to 12 are proposals: Ethiopia is not a map yet, and the effects of questions 2 to 12 have not been built or tested. Map ids sau, irn and eth are guesses at names. Shown by the Under-Scribe, never by a real thinker.",
+ "matches": [
+  {
+   "n": 1,
+   "name": "The Sundering",
+   "place": "Ur, Dhi Qar",
+   "vassalia": {
+    "map": "irq",
+    "house": "Sumerians of Ur",
+    "capital": "Dhi Qar"
+   },
+   "idea": "What you take first shows what you thought mattered.",
+   "open": [
+    "The sea is at Ur again.",
+    "Upstairs they are arguing about land. Downstairs they are arguing about everything.",
+    "Twenty archers have arrived. They were following a bird."
+   ],
+   "question": {
+    "after": "The Saga's own question",
+    "text": "The water is at the door. What do you carry out first?",
+    "answers": [
+     {
+      "key": "grain",
+      "say": "The grain",
+      "then": "Each flood leaves you 2 more Food."
+     },
+     {
+      "key": "tablets",
+      "say": "The tablets",
+      "then": "Your advisers never lose their light."
+     },
+     {
+      "key": "people",
+      "say": "The people",
+      "then": "Each flood sends you 1 army."
+     }
+    ]
+   }
+  },
+  {
+   "n": 2,
+   "name": "The Drowned Shrine",
+   "place": "Birkleyn, Diyarbakır",
+   "vassalia": {
+    "map": "tur",
+    "house": "Artuqids",
+    "capital": "Diyarbakır"
+   },
+   "idea": "Ask for help and you owe somebody.",
+   "open": [
+    "Follow the flood up and it comes out of a cave.",
+    "Kings carved their names here, so the river would know who to thank.",
+    "It has started to answer."
+   ],
+   "question": {
+    "after": "After an old bargain with gods",
+    "text": "The river offers to stop. What will you owe it?",
+    "answers": [
+     {
+      "key": "harvest",
+      "say": "A harvest",
+      "then": "The next flood misses you. The one after takes double."
+     },
+     {
+      "key": "name",
+      "say": "My name on the wall",
+      "then": "Renown at the end counts 1 more, or 1 less if you lose here."
+     },
+     {
+      "key": "nothing",
+      "say": "Nothing. Let it come",
+      "then": "Every flood leaves you 1 more Food."
+     }
+    ]
+   }
+  },
+  {
+   "n": 3,
+   "name": "The Buried Treasury",
+   "place": "Hegra, north-west Arabia",
+   "vassalia": {
+    "map": "sau",
+    "house": "",
+    "capital": ""
+   },
+   "idea": "Does it matter who owns a thing that owns everyone?",
+   "open": [
+    "The tombs at Hegra carry a warning to thieves.",
+    "It is very well written.",
+    "Someone has read it and gone in anyway."
+   ],
+   "question": {
+    "after": "After Diogenes, who wanted nothing",
+    "text": "You may keep one thing from the tomb. Do you?",
+    "answers": [
+     {
+      "key": "take",
+      "say": "Take it",
+      "then": "An item part now. Your next caravan is robbed."
+     },
+     {
+      "key": "leave",
+      "say": "Leave it",
+      "then": "Your next caravan brings double."
+     },
+     {
+      "key": "read",
+      "say": "Read the warning again",
+      "then": "The advisers' lamp goes one step brighter."
+     }
+    ]
+   }
+  },
+  {
+   "n": 4,
+   "name": "The Sun Court",
+   "place": "Susa and Persepolis",
+   "vassalia": {
+    "map": "irn",
+    "house": "",
+    "capital": ""
+   },
+   "idea": "Is a law still a law if someone can carry it off?",
+   "open": [
+    "The law is carved in stone, so that nobody can change it.",
+    "Somebody has carried off the stone.",
+    "The court is sitting anyway."
+   ],
+   "question": {
+    "after": "After Hammurabi's laws and Al-Farabi's virtuous city",
+    "text": "The stone is gone. What is the law now?",
+    "answers": [
+     {
+      "key": "same",
+      "say": "What it always said",
+      "then": "No goods in the next turn. After that, nothing can dim the lamp."
+     },
+     {
+      "key": "vote",
+      "say": "Whatever we agree on",
+      "then": "Your scarcest good each turn, while you are not in the lead."
+     },
+     {
+      "key": "mine",
+      "say": "Whatever I can hold",
+      "then": "1 army in your capital. Rivals will attack you first."
+     }
+    ]
+   }
+  },
+  {
+   "n": 5,
+   "name": "The Ishtar Gate",
+   "place": "Babylon, Babil",
+   "vassalia": {
+    "map": "irq",
+    "house": "Babylonians",
+    "capital": "Babil"
+   },
+   "idea": "A wall is a promise to whoever is behind it.",
+   "open": [
+    "Lions first, then bulls, then dragons. All of it is blue.",
+    "The wall has a hole in it the shape of a gate.",
+    "The archers have been asked to stand in the hole."
+   ],
+   "question": {
+    "after": "After Al-Farabi",
+    "text": "The wall is not finished. Who do you let in before it shuts?",
+    "answers": [
+     {
+      "key": "all",
+      "say": "Everyone",
+      "then": "People keep arriving. Food runs short by 1 a turn."
+     },
+     {
+      "key": "useful",
+      "say": "Those who can build",
+      "then": "The gate rises faster. Nobody sings about it."
+     },
+     {
+      "key": "own",
+      "say": "Our own",
+      "then": "1 army now. The boats stop coming."
+     }
+    ]
+   }
+  },
+  {
+   "n": 6,
+   "name": "The Confluence",
+   "place": "Al-Qurnah, Basra",
+   "vassalia": {
+    "map": "irq",
+    "house": "whoever did better for you",
+    "capital": ""
+   },
+   "idea": "You are also the choices you did not make.",
+   "open": [
+    "Two rivers meet here and neither of them stops.",
+    "Across the water stands the one who made every choice you didn't.",
+    "They look well."
+   ],
+   "question": {
+    "after": "After Ibn Sina's floating man",
+    "text": "Take away your land, your army and your name. Is anything left that is still you?",
+    "answers": [
+     {
+      "key": "yes",
+      "say": "Yes. I am",
+      "then": "Whatever you lose sends an item part to the court."
+     },
+     {
+      "key": "no",
+      "say": "No. I am what I hold",
+      "then": "Each key province held at the end is worth 1 more point. Each one lost costs 1."
+     },
+     {
+      "key": "later",
+      "say": "Ask me when it's gone",
+      "then": "The lamp stays bright. The next word of victory brings nothing."
+     }
+    ]
+   }
+  },
+  {
+   "n": 7,
+   "name": "The Black Land",
+   "place": "Aswan and the Ethiopian highlands",
+   "vassalia": {
+    "map": "eth",
+    "house": "",
+    "capital": ""
+   },
+   "idea": "Who owns ground that moves?",
+   "open": [
+    "The flood left the best soil in the world.",
+    "It came from somewhere. They would like a word."
+   ],
+   "question": {
+    "after": "After Ibn Khaldun",
+    "text": "The river took their hill and gave you a field. Is it yours?",
+    "answers": [
+     {
+      "key": "mine",
+      "say": "I worked it",
+      "then": "1 more Food each harvest."
+     },
+     {
+      "key": "theirs",
+      "say": "Send some back",
+      "then": "Peace with one neighbour for two rounds."
+     },
+     {
+      "key": "river",
+      "say": "It is the river's",
+      "then": "The next flood brings double, to everyone."
+     }
+    ]
+   }
+  },
+  {
+   "n": 8,
+   "name": "The Salt Road",
+   "place": "Taghaza and the Afar lowlands",
+   "vassalia": {
+    "map": "eth",
+    "house": "",
+    "capital": ""
+   },
+   "idea": "A price can leave somebody out.",
+   "open": [
+    "Salt walks out of the desert on camels.",
+    "The people who cut it do not appear in the price."
+   ],
+   "question": {
+    "after": "After Adam Smith, who also wrote about sympathy",
+    "text": "The salt is cheap because the cutters are not free. Do you buy?",
+    "answers": [
+     {
+      "key": "buy",
+      "say": "Buy",
+      "then": "2 Gold now. The Under-Scribe writes it down."
+     },
+     {
+      "key": "pay",
+      "say": "Pay the cutters",
+      "then": "Costs 2 Gold. People join you."
+     },
+     {
+      "key": "walk",
+      "say": "Walk on",
+      "then": "No trade this turn. The lamp goes up a step."
+     }
+    ]
+   }
+  },
+  {
+   "n": 9,
+   "name": "The Last Pool",
+   "place": "Guelta d'Archei and the wells of Arabia",
+   "vassalia": {
+    "map": "sau",
+    "house": "",
+    "capital": ""
+   },
+   "idea": "Enough for everyone is not the same as shared.",
+   "open": [
+    "One pool. Red cliffs. Enough for everyone.",
+    "That has never helped."
+   ],
+   "question": {
+    "after": "After Hobbes",
+    "text": "There is enough water if nobody hurries. Who drinks first?",
+    "answers": [
+     {
+      "key": "me",
+      "say": "Me",
+      "then": "Your scarcest good now. Rivals attack you first."
+     },
+     {
+      "key": "weak",
+      "say": "The weakest",
+      "then": "Whoever is last gains a good each turn, you included."
+     },
+     {
+      "key": "lots",
+      "say": "Draw lots",
+      "then": "One house at random gains 3 goods."
+     }
+    ]
+   }
+  },
+  {
+   "n": 10,
+   "name": "The House of Stone",
+   "place": "Great Zimbabwe and China",
+   "vassalia": {
+    "map": "chn",
+    "house": "",
+    "capital": ""
+   },
+   "idea": "What a wall keeps in.",
+   "open": [
+    "Eleven metres of wall, and not a spoonful of mortar.",
+    "Inside, a broken cup from China."
+   ],
+   "question": {
+    "after": "After Laozi",
+    "text": "What is the useful part of a wall?",
+    "answers": [
+     {
+      "key": "stone",
+      "say": "The stone",
+      "then": "Your capital holds better."
+     },
+     {
+      "key": "gap",
+      "say": "The gap",
+      "then": "A caravan each turn."
+     },
+     {
+      "key": "inside",
+      "say": "The room inside",
+      "then": "The first thing you lose is given back."
+     }
+    ]
+   }
+  },
+  {
+   "n": 11,
+   "name": "The Sealed Door",
+   "place": "Thebes and Hattusa, Çorum",
+   "vassalia": {
+    "map": "tur",
+    "house": "Hittites",
+    "capital": "Çorum"
+   },
+   "idea": "A promise needs two copies.",
+   "open": [
+    "Two kings stopped a war and wrote it down twice.",
+    "One copy is on a wall in Thebes. The other was baked in clay in Çorum.",
+    "Keep yours somewhere dry."
+   ],
+   "question": {
+    "after": "After Confucius",
+    "text": "Your enemy has kept their word for a year. You see an opening. Do you?",
+    "answers": [
+     {
+      "key": "keep",
+      "say": "Keep mine",
+      "then": "No raids between you to the end."
+     },
+     {
+      "key": "break",
+      "say": "Take it",
+      "then": "One attack at good odds. Nobody trusts you after."
+     },
+     {
+      "key": "ask",
+      "say": "Ask them why",
+      "then": "The lamp shows you their next move."
+     }
+    ]
+   }
+  },
+  {
+   "n": 12,
+   "name": "The Horizon",
+   "place": "Giza",
+   "vassalia": {
+    "map": "best",
+    "house": "",
+    "capital": ""
+   },
+   "idea": "What walked beside you of its own accord.",
+   "open": [
+    "The Surveyor has drawn a line in the sand.",
+    "It is his best line. Push it."
+   ],
+   "question": {
+    "after": "After every question before this one",
+    "text": "You can go back to one place. Where?",
+    "answers": [
+     {
+      "key": "first",
+      "say": "Where it started",
+      "then": "Your first answer returns, twice as strong."
+     },
+     {
+      "key": "best",
+      "say": "Where I won",
+      "then": "1 more point of renown."
+     },
+     {
+      "key": "lost",
+      "say": "Where I lost",
+      "then": "What you left there is waiting."
+     }
+    ]
+   }
+  }
+ ]
+}

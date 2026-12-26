@@ -1,0 +1,55 @@
+# How the link works
+
+Written after running it, on 27 December 2026, against Vassalia `3f924cf`, Agora `5f04d49` and Yew `e8e0bb3` (branch `gh-pages`).
+
+All three games and Concord live on one web address, so the browser lets their pages share storage and talk to each other. Concord opens each game through a **door** (`play/`). The door fetches the game's own page, adds a few scripts to it, changes the address to the game's real one, and shows it. **No file of any game is changed or copied.** From then on it is the real game, with a small post office inside it.
+
+## The pieces
+
+| File | What it does |
+|---|---|
+| `play/door.js` | Opens a game. If a game has changed so the scripts no longer fit, it says so instead of half working |
+| `link/early.js` | Runs first. Sends the game's saves to Concord's own copy, lowers the sound when you look away, passes on Concord's keys |
+| `link/bus.js` | The post. Each game writes letters (`concord.<session>.ev.<game>`) and how it stands (`concord.<session>.st.<game>`) |
+| `link/links.js` | The table of links: what starts each one, what it gives, its limits. **Change sizes here** |
+| `link/asks.js` | The question for each place, and what each answer does |
+| `link/slip.js` | The strip of paper that says what has arrived |
+| `link/vassalia.js`, `agora.js`, `yew.js` | What each game tells the others, and how gifts land in it |
+| `lab/` | A bare page showing every letter as it is sent. It can send test ones |
+
+Letters wait. If a window is shut or asleep its post is there when it comes back, and each letter is read once.
+
+## What can be read and changed
+
+| | Read | Changed | How |
+|---|---|---|---|
+| **Vassalia** | Everything | Goods, armies, score, hints, who you play, floods | Its functions are ordinary page scripts, so a script added after them can wrap them by name |
+| **Agora** | The whole match | Gold, experience, health, items, creatures, free looks | The match lives inside a module. It is caught as it is made, by waiting for the first object given a property called `foes`. Undo is followed too |
+| **Yew** | The whole battle | Crowns, stakes, heart | Yew already hands it out as `window.Yew.b` |
+
+Gifts land at the start of your turn (Vassalia), before the shop is dealt (Agora), or between waves (Yew). Never in the middle of a move.
+
+## What would break it
+
+- **Vassalia** renames `newGame`, `beginTurn`, `doClaim`, `doAttack`, `doMarket`, `scoreOf`, `produce` or `finish`, or moves `js/flourish.js`.
+- **Agora** stops setting `foes` on a new match, or stops moving `round` on just before it deals the shop.
+- **Yew** stops setting `window.Yew.b`.
+
+`tests/link/sessions.mjs` and `tests/link/wall.mjs` play whole sessions and would show any of these. The small changes that would make each game safe to link are in `patches/`.
+
+## Saves
+
+- A linked game never touches the save of the same game played on its own page. It has its own copy under `concord.<session>.save.`
+- Vassalia is saved every turn and picks up where it was. **Agora and Yew do not save a match in play,** so closing one of those windows loses that match. The land, and everything already sent, is kept.
+- Agora's own record of matches won is written for real, so a win here counts there. Its locks run exactly as on its own page.
+
+## Browsers
+
+| | |
+|---|---|
+| Chrome | Works, tested in Chromium: side by side, one large, separate windows |
+| Safari | **Not tested.** There was no Safari here. Safari slows windows it thinks are hidden, so a covered game may lag |
+| Phone | The title page works at phone size, and games show one at a time. Tested only as a small window on a computer, not on a phone |
+| Two browsers, two profiles, or a private window beside a normal one | Cannot work. They do not share storage |
+
+A game reloaded with the browser's own button comes back **without** its link, because the address is the game's own. Concord's page notices and offers to bring it back.

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Concord lab</title>
+<style>
+body{font:15px/1.5 ui-monospace,Menlo,Consolas,monospace;margin:20px;background:#fff;color:#111;max-width:1100px}
+h1{font-size:18px}h2{font-size:15px;margin:26px 0 6px}table{border-collapse:collapse;width:100%}td{text-align:left;padding:3px 12px 3px 0;border-bottom:1px solid #ddd;vertical-align:top;overflow-wrap:anywhere}
+select,button{font:inherit;padding:5px 9px}
+</style></head><body>
+<h1>Concord lab</h1>
+<p>What the games in this browser are telling each other, as it happens. Open a session on <a href="../">Concord's page</a> in another window, then choose it here.</p>
+<p><select id="s" aria-label="Session"></select> <button id="send">Send a test letter</button> <select id="kind" aria-label="Letter"></select></p>
+<h2>How each game stands</h2><table id="st"></table>
+<h2>Letters, newest first</h2><table id="ev"></table>
+<script>
+const $ = i => document.getElementById(i), get = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
+const TEST = { 'agora won': { type: 'won' }, 'agora lost': { type: 'lost' }, 'agora tide 2': { type: 'tide', stage: 2 }, 'agora tide 3': { type: 'tide', stage: 3 }, 'agora fallen': { type: 'fallen', name: 'A rival' }, 'agora over': { type: 'over', place: 1, won: true }, 'vassalia settled': { type: 'settled', place: 'Maysan' }, 'vassalia stormed': { type: 'stormed', place: 'Basra' }, 'vassalia fell': { type: 'fell', place: 'Basra' }, 'vassalia key': { type: 'key', place: 'Baghdad' }, 'yew held': { type: 'held', wave: 1 } };
+$('kind').innerHTML = Object.keys(TEST).map(k => `<option>${k}</option>`).join('');
+function list() {
+  const now = $('s').value, all = Object.keys(localStorage).filter(k => /^concord\.[a-z0-9]+$/.test(k) && get(k)?.games).map(get).sort((a, b) => (b.made || 0) - (a.made || 0));
+  $('s').replaceChildren(...all.map(s => new Option(`${s.id} · ${s.games.join(' + ')}`, s.id))); if (!all.length) $('s').add(new Option('no sessions yet', '')); if (now) $('s').value = now;
+}
+const row = (t, ...cells) => { const tr = t.insertRow(); for (const c of cells) tr.insertCell().textContent = c; };
+function draw() {
+  const id = $('s').value, s = get('concord.' + id); $('st').replaceChildren(); $('ev').replaceChildren(); if (!s) return;
+  for (const g of s.games) row($('st'), g, JSON.stringify(get(`concord.${id}.st.${g}`)));
+  for (const { n, from, type, at, ...rest } of s.games.flatMap(g => get(`concord.${id}.ev.${g}`) || []).sort((a, b) => b.at - a.at).slice(0, 200)) row($('ev'), new Date(at).toLocaleTimeString('en-AU'), from, type, Object.keys(rest).length ? JSON.stringify(rest) : '');
+}
+const line = new BroadcastChannel('concord'); line.onmessage = draw; addEventListener('storage', () => { list(); draw(); }); $('s').onchange = draw;
+$('send').onclick = () => {
+  const id = $('s').value; if (!id) return; const from = $('kind').value.split(' ')[0], k = `concord.${id}.ev.${from}`, all = get(k) || [];
+  all.push({ n: (all.at(-1)?.n || 0) + 1, from, at: Date.now(), ...TEST[$('kind').value] }); localStorage.setItem(k, JSON.stringify(all)); line.postMessage({ s: id, from, what: 'letter' }); draw();
+};
+list(); draw();
+</script></body></html>

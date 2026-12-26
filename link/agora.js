@@ -1,0 +1,85 @@
+// Concord inside Agora. Runs before the game's own modules. The match lives inside a module, where no other script can reach
+// it, but the match object gets a property called `foes` the moment it is made, in the same step every time. A setter waiting
+// for that one property is handed the match, then takes itself away. No file of the game is changed.
+(() => {
+  const C = window.CONCORD; if (!C?.session) return;
+  let G = null, R = null, D = null, was = null;
+  const me = () => G.players[0], mark = () => (G.concord ||= { seen: {} });
+  const own = (o, k, v) => Object.defineProperty(o, k, { value: v, writable: true, enumerable: true, configurable: true });
+
+  function wait() {
+    Object.defineProperty(Object.prototype, 'foes', { configurable: true, enumerable: false, get() { return undefined; }, set(v) { own(this, 'foes', v); if (Array.isArray(this.players) && this.setup) take(this); } });
+  }
+  // Watch the two moments that matter: `round` moves on just before the shop is dealt, and `over` is set when it ends.
+  function take(g) {
+    G = g; was = null;
+    let round = g.round, over = g.over;
+    Object.defineProperty(g, 'round', { configurable: true, enumerable: true, get: () => round, set: v => { round = v; try { turned(); } catch (e) { console.error('Concord:', e); } } });
+    Object.defineProperty(g, 'over', { configurable: true, enumerable: true, get: () => over, set: v => { over = v; if (v) setTimeout(ended, 0); } });
+    if (!R) Promise.all(['js/agora/rules.js', '../js/data.js', '../js/items.js'].map(f => import(new URL(f, document.baseURI)))).then(([m, d, items]) => { D = d; PARTS = items.COMP_IDS; R = m; was ||= seen(); stand(); });
+    else { was = seen(); stand(); }
+  }
+  // Undo brings back an earlier copy of the match, made by JSON.parse. Follow it to the copy.
+  const parse = JSON.parse;
+  JSON.parse = function (...a) { const o = parse.apply(this, a); if (G && o?.game?.players && o.game.setup && o.cursor !== undefined) take(o.game); return o; };
+
+  const seen = () => ({ wins: me().pvpWins, hp: me().hp, out: G.players.filter(p => p.out).map(p => p.id), stage: stage(), hist: G.history?.length || 0 });
+  const stage = () => R ? R.stageOf(G) : G.stageSeen || 1;
+  const playing = () => G && !G.setup.lesson && !G.setup.trial;
+
+  function turned() {
+    if (!playing()) return;
+    news();
+    // letters land here: after the fight is settled, before the next shop is dealt
+    const p = me(), behind = p.hp <= G.startHp * .5;
+    const v = C.standing('vassalia'), said = C.letters('vassalia').findLast(e => e.type === 'answered') || {};
+    let looks = v?.crown && !v.over ? 1 : 0;
+    if (looks && !mark().crown) C.slip('The crown is yours', 'The market opens early', 'crown'); mark().crown = !!looks;
+    for (const x of C.post('agora', mark().seen, { behind, lead: me().hp - Math.max(0, ...G.players.slice(1).map(q => q.hp)) })) {
+      const g = x.give, got = [];
+      if (g.gold) { p.gold += g.gold; got.push(`${g.gold} gold`); }
+      if (g.xp) { grow(p, g.xp); got.push(`${g.xp} experience`); }
+      if (g.look) { looks += g.look; got.push('a free look at the shop'); }
+      if (g.heal) { const h = Math.min(g.heal, G.startHp - p.hp); if (h > 0) { p.hp += h; got.push(`${h} health`); } else { p.gold += 2; got.push('2 gold'); } }
+      if (g.friend) { const n = friend(p); if (n) got.push(n); else { p.gold++; got.push('1 gold'); } if (said.lost) g.part = (g.part || 0) + 1; }
+      if (g.part) { for (let n = 0; n < g.part; n++) p.tray.push(PARTS[Math.floor(G.R() * PARTS.length)]); got.push('an item part'); }
+      C.slip(x.say, got.join(', '), x.link.art);
+    }
+    if (said.part && !mark().gift) { mark().gift = 1; p.tray.push(PARTS[Math.floor(G.R() * PARTS.length)]); C.slip('What you kept from the tomb', 'an item part', 'bundle'); }
+    // dealing the round sets the free looks, a moment from now: add ours to whatever it sets
+    if (looks) { const base = p.freeRolls; Object.defineProperty(p, 'freeRolls', { configurable: true, enumerable: true, get: () => base + looks, set: v => own(p, 'freeRolls', v + looks) }); }
+    was = seen(); C.send('round', { label: R?.label(G), stage: stage() }); setTimeout(stand, 0);
+  }
+  // somebody arrives: a one-cost creature you have fewer than two of, so nothing has to be joined up outside the game's own rules
+  function friend(p) {
+    if (!R || R.seated(p) >= R.BENCH) return '';
+    const mine = [...p.board, ...p.bench], ones = R.shopList(G).filter(c => c.cost === 1 && G.pool[c.id] > 0 && mine.filter(u => u.cid === c.id).length < 2); if (!ones.length) return '';
+    const c = ones[Math.floor(G.R() * ones.length)]; G.pool[c.id]--; p.bench.push({ uid: G.uid++, cid: c.id, star: 1, items: [] }); return c.name;
+  }
+  let PARTS = [];
+  function grow(p, n) { p.xp += n; while (p.lvl < D.MAXLVL && p.xp >= D.XPNEED[p.lvl]) { p.xp -= D.XPNEED[p.lvl]; p.lvl++; } if (p.lvl >= D.MAXLVL) p.xp = 0; }
+
+  // What the last fight changed, told to the others.
+  function news() {
+    if (!was) return;
+    const now = seen(), last = G.history?.at(-1), fought = now.hist > was.hist && last;
+    if (fought) { const foe = last.opp != null ? G.players[last.opp]?.name : ''; if (last.won) C.send('won', { foe }); else if (last.lost) C.send('lost', { foe, dmg: last.dmg }); }
+    for (const id of now.out) if (id && !was.out.includes(id)) C.send('fallen', { name: G.players[id].short || G.players[id].name });
+    if (now.stage > was.stage) C.send('tide', { stage: now.stage });
+    was = now;
+  }
+  function ended() {
+    if (!playing() || mark().ended) return;
+    news(); mark().ended = true;
+    C.send('over', { won: !!G.over.won, place: G.over.place });
+    stand();
+  }
+  function stand() {
+    if (!playing()) return;
+    C.stand({ round: R ? R.label(G) : '', stage: stage(), hp: Math.max(0, me().hp), full: G.startHp, left: G.players.filter(p => p.hp > 0).length, counsel: me().counsel.slice(), over: G.over ? { won: !!G.over.won, place: G.over.place } : null });
+  }
+  wait();
+  C.match = () => G;
+  C.ready = true; C.ring('here');
+  setInterval(() => { if (G && !G.over) stand(); }, 4000);
+})();

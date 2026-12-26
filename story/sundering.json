@@ -1,0 +1,97 @@
+{
+ "title": "The Sundering",
+ "voice": "The Under-Scribe",
+ "open": [
+  "The sea is at Ur again.",
+  "Upstairs they are arguing about land. Downstairs they are arguing about everything.",
+  "Twenty archers have arrived. They were following a bird."
+ ],
+ "question": {
+  "after": "The Saga's own question",
+  "text": "The water is at the door. What do you carry out first?",
+  "answers": [
+   {
+    "key": "grain",
+    "say": "The grain",
+    "then": "Each flood leaves you 2 more Food."
+   },
+   {
+    "key": "tablets",
+    "say": "The tablets",
+    "then": "Your advisers never lose their light."
+   },
+   {
+    "key": "people",
+    "say": "The people",
+    "then": "Each flood sends you 1 army."
+   }
+  ]
+ },
+ "carried": {
+  "grain": "You carried the grain.",
+  "tablets": "You carried the tablets.",
+  "people": "You carried the people.",
+  "none": "You were never asked. The form has been noted."
+ },
+ "tide": {
+  "2": "The sea is at Basra.",
+  "3": "The sea is at Dhi Qar. Mind the stairs.",
+  "4": "The sea is at Wasit, and slowing down."
+ },
+ "lamp": {
+  "bright": "Good news from below. The lamp is bright.",
+  "steady": "The lamp is steady.",
+  "low": "Bad news from below. The lamp is low."
+ },
+ "wait": {
+  "vassalia": "Vassalia is waiting. It doesn't mind.",
+  "agora": "The court is waiting. It has started a discussion."
+ },
+ "closed": {
+  "vassalia": "The land is saved at your last turn. Open it again when you like.",
+  "agora": "That match is gone. Agora does not keep one half played. Your land is safe, and the court will sit again."
+ },
+ "endings": {
+  "both": {
+   "name": "Concord",
+   "say": [
+    "The water is gone and the land is still there.",
+    "Nobody down here can agree on why.",
+    "I have ruled a new column: Kept."
+   ]
+  },
+  "vassalia": {
+   "name": "The land held",
+   "say": [
+    "Dry ground, from the hills to the Gulf.",
+    "It is very quiet without the philosophers.",
+    "I found I had saved them a chair."
+   ]
+  },
+  "agora": {
+   "name": "The court held",
+   "say": [
+    "The land is under water. The argument is not.",
+    "You can build again from an argument.",
+    "It takes longer, and there are more meetings."
+   ]
+  },
+  "neither": {
+   "name": "The water",
+   "say": [
+    "Lost: one coast, one court.",
+    "Remaining: whatever that is in your hands.",
+    "Bring it. We go again at low tide."
+   ]
+  }
+ },
+ "falcon": "On the wall above the door, a white bird is drying her wings.",
+ "history": {
+  "title": "What is true here",
+  "text": [
+   "Ur is real. So is the water: the Gulf once reached much further inland.",
+   "England did send an envoy to Persia. He reached Tabriz in 1292.",
+   "The archers, their bird and the man writing this down are invented."
+  ]
+ }
+}
