@@ -221,27 +221,39 @@ export async function babylon({ scene, b, look, r, ground, fx, clock, noise, mak
   for (const [k, rt] of Object.entries(b.routes)) for (const e of [-1, 1]) { const p = rt.at(rt.total - 1.5), x = p.x + e * (rt.half + (k === 'centre' ? 3.4 : 1)), z = SLUICE.to + 2.5; mouths[k].push([x, z]); city.box(x, 0, z + .6, 2.4, 1.15, 1.6, pale); kit.box(x, .02, z - .22, 1.3, .8, .12, AT.plain, dark); }
 
   // ---- the kiln, and its bricks
-  const K = b.data.standard, prof = [[4.1, 0], [4.1, 1.5], [3.95, 2.5], [3.4, 3.6], [2.5, 4.5], [1.3, 5.15], [.95, 5.2], [.95, 5.9], [.7, 5.9], [.7, 5.2]].map(([a, h]) => new T.Vector2(a, h));
-  const dome = new T.LatheGeometry(prof, 28), du = dome.attributes.uv, dp = dome.attributes.position; for (let i = 0; i < du.count; i++) du.setXY(i, du.getX(i) * 8, dp.getY(i) / TILE);
+  const K = b.data.standard, prof = [[4.1, 0], [4.1, 1.3], ...Array.from({ length: 12 }, (_, i) => [.95 + 3.15 * cos((i + 1) / 12 * PI / 2) ** .92, 1.3 + 3.9 * sin((i + 1) / 12 * PI / 2)]), [.95, 5.9], [.7, 5.9], [.7, 5.2]].map(([a, h]) => new T.Vector2(a, h));
+  const dome = new T.LatheGeometry(prof, 48), du = dome.attributes.uv, dp = dome.attributes.position; for (let i = 0; i < du.count; i++) du.setXY(i, du.getX(i) * 8, dp.getY(i) / TILE);
   const kiln = new T.Mesh(dome, new T.MeshLambertMaterial({ color: 0xc09064, map: brick.map, side: T.DoubleSide })); kiln.position.set(K.x, 0, K.z + 1.2); kiln.userData.casts = true; kiln.name = 'The kiln'; scene.add(kiln);
-  const heat = new T.MeshBasicMaterial({ color: 0xff8a2c, fog: false }), hole = new T.Shape(); hole.moveTo(-.85, 0); hole.lineTo(-.85, 1); hole.absarc(0, 1, .85, PI, 0, true); hole.lineTo(.85, 0); hole.closePath();
-  for (let i = 0; i < 6; i++) { const a = i / 6 * 2 * PI, m = new T.Mesh(new T.ShapeGeometry(hole, 10), heat); m.position.set(K.x + sin(a) * 4.16, .12, K.z + 1.2 + cos(a) * 4.16); m.rotation.y = a; scene.add(m); const c = cos(a), s = sin(a); for (const e of [-1, 1]) city.box(K.x + s * 4.3 + c * e * 1.15, 0, K.z + 1.2 + c * 4.3 - s * e * 1.15, .55, 2.2, .9, tan, a); city.box(K.x + s * 4.3, 2.0, K.z + 1.2 + c * 4.3, 2.9, .45, .9, tan, a); }
+  const glare = picture(128, 192, x => { x.fillStyle = '#b8300a'; x.fillRect(0, 0, 128, 192); const g = x.createRadialGradient(64, 150, 6, 64, 128, 104); g.addColorStop(0, '#fff6c8'); g.addColorStop(.3, '#ffc04a'); g.addColorStop(.62, '#f06a16'); g.addColorStop(1, '#5c1204'); x.fillStyle = g; x.fillRect(0, 0, 128, 192); x.fillStyle = '#2a0c06'; for (let j = 0; j < 4; j++) for (let i = 0; i < 5; i++) { x.globalAlpha = .62 - j * .12; x.fillRect(8 + i * 24 + (j % 2) * 9, 168 - j * 21, 17, 13); } x.globalAlpha = 1; });      // bricks stacked in the fire
+  const heat = new T.MeshBasicMaterial({ map: glare, fog: false }), hole = new T.Shape(); hole.moveTo(-.85, 0); hole.lineTo(-.85, 1); hole.absarc(0, 1, .85, PI, 0, true); hole.lineTo(.85, 0); hole.closePath();
+  const mouth = new T.ShapeGeometry(hole, 14); { const u = mouth.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, u.getX(i) / 1.7 + .5, u.getY(i) / 1.85); }
+  for (let i = 0; i < 6; i++) { const a = i / 6 * 2 * PI, m = new T.Mesh(mouth, heat); m.position.set(K.x + sin(a) * 4.16, .12, K.z + 1.2 + cos(a) * 4.16); m.rotation.y = a; scene.add(m); const c = cos(a), s = sin(a); for (const e of [-1, 1]) city.box(K.x + s * 4.3 + c * e * 1.15, 0, K.z + 1.2 + c * 4.3 - s * e * 1.15, .55, 2.2, .9, tan, a); city.box(K.x + s * 4.3, 2.0, K.z + 1.2 + c * 4.3, 2.9, .45, .9, tan, a); }
   const throat = new T.Mesh(new T.CircleGeometry(.72, 16).rotateX(-PI / 2), heat); throat.position.set(K.x, 5.72, K.z + 1.2); scene.add(throat);
   const fire = new T.PointLight(0xff8a3a, 0, 34, 1.5); fire.position.set(K.x, 3.2, K.z - 4.5); scene.add(fire);
-  const blue = [C(.055, .14, .50), C(.075, .20, .62), C(.05, .11, .40)], burnt = [C(.46, .25, .13), C(.55, .32, .18), C(.38, .20, .10)], raw = [C(.47, .36, .24), C(.40, .30, .195)];
-  const stack = (x, z, w, h, d, tones, yaw = 0) => { const n = round(h / .24); for (let j = 0; j < n; j++) kit.box(x + r(-.03, .03), y(x, z) + j * .24, z + r(-.03, .03), w * (j === n - 1 ? r(.4, 1) : 1), .225, d, AT.plank, tones[floor(r(0, tones.length))].clone().multiplyScalar(r(.85, 1.15)), yaw); };
+  const blue = [C(.030, .070, .34), C(.040, .105, .44), C(.022, .050, .26), C(.045, .14, .42)], burnt = [C(.46, .25, .13), C(.55, .32, .18), C(.38, .20, .10)], raw = [C(.47, .36, .24), C(.40, .30, .195)];
+  // A stack is laid brick by brick, but only the bricks that can be seen.
+  const lay = [];       // [x, y, z, turn, wide, high, colour]
+  const stack = (x, z, w, h, d, tones, yaw = 0) => {
+    const nx = max(2, round(w / .44)), nz = max(2, round(d / .44)), n = max(2, round(h / .19)), g = y(x, z), c = cos(yaw), s = sin(yaw), gone = floor(r(1, nx));
+    for (let j = 0; j < n; j++) for (let i = 0; i < nx; i++) for (let k = 0; k < nz; k++) {
+      if (j < n - 2 && i && k && i < nx - 1 && k < nz - 1 || j === n - 1 && i >= gone || j === n - 2 && i > gone + 1 && r() < .5) continue;
+      const a = (i - (nx - 1) / 2 + (j % 2) * .22) * .445 + r(-.02, .02), e = (k - (nz - 1) / 2) * .445 + r(-.014, .014);
+      lay.push([x + a * c + e * s, g + j * .188, z - a * s + e * c, yaw + r(-.04, .04), 1, 1.38, tones[floor(r(0, tones.length))].clone().multiplyScalar(r(.8, 1.2))]);
+    }
+  };
   for (const [dx, dz, a] of [[-7.4, 2, .1], [7.4, 2, -.1], [-8, 5.6, 0], [8, 5.6, 0], [-5, 8, 1.5], [5, 8, 1.5]]) stack(K.x + dx, K.z + dz, 2.2, r(1, 1.8), 1.1, blue, a);
 
   // ---- the brickyards between the roads: bricks laid out to dry, stacks waiting, baskets of straw, a cart or two
-  const lay = [], yards = [];
+  const yards = [], dry = C(.56, .42, .275);
   for (let k = 0; k < 700 && yards.length < 30; k++) { const z = r(-140, -40), x = r(-1, 1) * (f.halfWidth(z) - 4), w = r(3, 5.4), d = r(3.4, 7), R = hypot(w, d) * .62; if (off(x, z) < R + .6 || yards.some(([a, c, e]) => hypot(a - x, c - z) < e + R + 1.6)) continue; yards.push([x, z, R]); const yaw = r(-.12, .12), tone = r(.72, 1.1), kind = r();
-    for (let i = -w / 2; i < w / 2; i += .56) for (let j = -d / 2; j < d / 2; j += .56) if (r() < .93) lay.push([x + i * cos(yaw) + j * sin(yaw), z - i * sin(yaw) + j * cos(yaw), yaw + r(-.05, .05), tone * r(.9, 1.1), kind < .25 && j < 0]);
+    for (let i = -w / 2; i < w / 2; i += .56) for (let j = -d / 2; j < d / 2; j += .56) if (r() < .93) { const up = kind < .25 && j < 0; lay.push([x + i * cos(yaw) + j * sin(yaw), 0, z - i * sin(yaw) + j * cos(yaw), yaw + r(-.05, .05), up ? .45 : 1, up ? 2.6 : 1, dry.clone().multiplyScalar(tone * r(.9, 1.1))]); };
     if (r() < .7) stack(x + w * .5 + .9, z + r(-1, 1), 1.0, r(.7, 1.7), 2.0, r() < .45 ? burnt : r() < .5 ? blue : raw, yaw); if (r() < .4) basket(kit, x - w / 2 - .8, 0, z + r(-2, 2), .8, r); }
-  const one = new T.InstancedMesh(new T.BoxGeometry(.40, .13, .40).translate(0, .065, 0), new T.MeshLambertMaterial({ color: 0xffffff }), lay.length), m4 = new T.Matrix4(), q4 = new T.Quaternion(), up = V(0, 1, 0), tint = new T.Color();
-  lay.forEach(([x, z, a, t, w], i) => { one.setMatrixAt(i, m4.compose(V(x, 0, z), q4.setFromAxisAngle(up, a), V(1, w ? 2.6 : 1, w ? .45 : 1))); one.setColorAt(i, tint.setRGB(.56 * t, .42 * t, .275 * t)); }); one.userData.casts = true; one.name = 'Bricks drying'; one.frustumCulled = false; scene.add(one);
   for (const [x, z, a, l] of [[-70, -30, 1.2, 'hay'], [71, -76, .4, 'cover'], [-66, -96, 2.4, 'hay'], [30, 27, 1.2, 'hay'], [-46, 28, .5, 'cover'], [14, 52, .2, 'hay'], [-15, 56, 2.9, 'cover']]) if (clear(x, z) > 3) cart(kit, r, x, y(x, z), z, a, l);
   for (let i = 0; i < 26; i++) { const s = i % 2 ? 1 : -1, z = -146 + i * 7, x = s * (f.halfWidth(z) + r(3, 8)); stack(x, z, r(1.4, 3), r(1, 2.4), 1.2, i % 5 ? burnt : raw, r(-.2, .2)); }
-  const sea = [];      // wrack the sea has already left inside the wall
+  const skin = picture(128, 128, x => { x.fillStyle = '#cfc8bd'; x.fillRect(0, 0, 128, 128); for (let i = 0; i < 900; i++) { x.fillStyle = r() < .55 ? `rgba(30,22,14,${r(.05, .22)})` : `rgba(255,250,238,${r(.05, .25)})`; x.fillRect(r(0, 128), r(0, 128), r(1, 12), r(1, 3)); } const e = x.createRadialGradient(64, 64, 56, 64, 64, 92); e.addColorStop(0, 'rgba(20,12,6,0)'); e.addColorStop(1, 'rgba(20,12,6,.4)'); x.fillStyle = e; x.fillRect(0, 0, 128, 128); x.strokeStyle = 'rgba(16,10,6,.7)'; x.lineWidth = 6; x.strokeRect(0, 0, 128, 128); });
+  const one = new T.InstancedMesh(new T.BoxGeometry(.425, .13, .425).translate(0, .065, 0), new T.MeshLambertMaterial({ map: skin }), lay.length), m4 = new T.Matrix4(), q4 = new T.Quaternion(), up = V(0, 1, 0);
+  lay.forEach(([x, h, z, a, wide, high, t], i) => { one.setMatrixAt(i, m4.compose(V(x, h, z), q4.setFromAxisAngle(up, a), V(1, high, wide))); one.setColorAt(i, t); }); one.userData.casts = true; one.name = 'Bricks'; one.frustumCulled = false; scene.add(one);
+  // Wrack the sea has already left inside the wall
   for (let i = 0; i < 18; i++) { const x = r(-16, 16), z = r(-157, -140); kit.rod(V(x, .03, z), V(x + r(-1.4, 1.4), .06, z + r(-.8, .8)), .06, .04, AT.bark, C(.10, .13, .09), 4); }
 
   // ---- lamps down the road and along the palace, each with a pool of light under it
@@ -253,7 +265,7 @@ export async function babylon({ scene, b, look, r, ground, fx, clock, noise, mak
   const spark = picture(64, 128, x => { const g = x.createRadialGradient(32, 88, 2, 32, 76, 46); g.addColorStop(0, 'rgba(255,246,205,1)'); g.addColorStop(.22, 'rgba(255,190,84,.95)'); g.addColorStop(.6, 'rgba(240,96,22,.35)'); g.addColorStop(1, 'rgba(200,40,0,0)'); x.fillStyle = g; x.beginPath(); x.moveTo(32, 2); x.bezierCurveTo(62, 60, 62, 120, 32, 124); x.bezierCurveTo(2, 120, 2, 60, 32, 2); x.fill(); });
   const pool = picture(128, 128, x => { const g = x.createRadialGradient(64, 64, 2, 64, 64, 63); g.addColorStop(0, 'rgba(255,170,80,.62)'); g.addColorStop(.35, 'rgba(255,130,50,.26)'); g.addColorStop(1, 'rgba(255,90,20,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); });
   const glowMat = o => new T.MeshBasicMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, fog: false, ...o });
-  const flame = new T.InstancedMesh(new T.PlaneGeometry(.62, 1.24).translate(0, .42, 0), glowMat({ map: spark, side: T.DoubleSide }), lamps.length), pools = new T.InstancedMesh(new T.PlaneGeometry(1, 1).rotateX(-PI / 2), glowMat({ map: pool }), lamps.length + 1);
+  const flame = new T.InstancedMesh(new T.PlaneGeometry(.62, 1.24).translate(0, .42, 0), glowMat({ map: spark, side: T.DoubleSide, blending: T.NormalBlending }), lamps.length), pools = new T.InstancedMesh(new T.PlaneGeometry(1, 1).rotateX(-PI / 2), glowMat({ map: pool }), lamps.length + 1);
   flame.frustumCulled = pools.frustumCulled = false; pools.renderOrder = 1; scene.add(flame, pools);
   lamps.forEach(([x, h, z, s], i) => pools.setMatrixAt(i, m4.compose(V(x, .09, z), q4.identity(), V(13 * s, 1, 13 * s)))); pools.setMatrixAt(lamps.length, m4.compose(V(K.x, .1, K.z + 1), q4.identity(), V(44, 1, 44)));
 
@@ -308,7 +320,7 @@ export async function babylon({ scene, b, look, r, ground, fx, clock, noise, mak
       const day = (live.key.x + live.key.y + live.key.z) / 3, night = sat((1.12 - day) / .42), flick = .86 + .14 * sin(t * 11) * sin(t * 7.3), out = b.standard.alive ? 1 : 0;
       flame.material.opacity = .45 + .55 * night; pools.material.opacity = (.10 + .75 * night) * flick;
       lamps.forEach(([x, h, z, s], i) => { const w = .8 + .2 * sin(t * 9 + i * 2.7) * sin(t * 5.1 + i); flame.setMatrixAt(i, m4.compose(V(x, h - .1, z), q4.identity(), V(s * (.9 + .1 * w), s * w, s))); }); flame.instanceMatrix.needsUpdate = true;
-      heat.color.setRGB(2.3 * flick * out + .03, .72 * flick * out + .02, .13 * out + .02); fire.intensity = (90 + 170 * night) * flick * out;
+      heat.color.setScalar(1.7 * flick * out + .03); fire.intensity = (90 + 170 * night) * flick * out;
       ash -= dt;
       if (ash <= 0) { ash = .34; fx.burst('smoke', K.x, 6.2, K.z + 1.2, 1, out ? 1.1 : 2); if (out && Math.random() < .7) fx.burst('ember', K.x, 6, K.z + 1.2, 1, .6); }
       // The water.

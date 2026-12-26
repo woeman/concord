@@ -35,7 +35,7 @@ export const SLUICE = { from: -116, to: -36, near: -124, close: -30, seconds: 14
 export const ISHTAR = {
   id: 'ishtar', name: 'The Ishtar Gate', title: 'The Hole in the Wall', date: 'Babylon, about 575 BC', place: 'inside the unfinished gate',
   blurb: 'The sea is coming back, and Babylon’s gate is not finished. Hold the road while the bricks go up.',
-  how: '<p>The sea is coming back. It has made men out of river clay and sent them through the unfinished gate.</p><p>They want the kiln behind you. Without it there are no blue bricks, and no gate.</p>',
+  how: '<p>The sea is coming back. It has made men out of river clay and sent them through the unfinished gate.</p><p>They want the kiln behind you. Twenty of you came here after a lost falcon. The brickmakers have picked up bows and stood next to you.</p>',
   goal: '<p>Hold five waves. After each one, look up.</p>',
   king: 'The Under-Scribe',
   start: 80, stakesPerMan: 0, shop: ['arrows', 'reinforce'],
