@@ -151,7 +151,7 @@ const arms = [
   [`STEEL = [.27, .29, .32]`, `STEEL = [.42, .25, .10]`], [`HIDE = [.12, .065, .035]`, `HIDE = [.12, .065, .035], JAR = [.34, .17, .085]`],
   // a short bronze spear, a socketed axe and a sickle sword; a sling, and a jar of sea water carried on the shoulder
   [`crossbow: s => s.slab(`, `crossbow: s => { for (const x of [-.012, .012]) s.bar(HEMP, [x, .02, 0], [x * 2.6, -.42, .02], .007); return s.slab(HIDE, .012, [-.05, -.42], [.05, -.42], [.035, -.52], [-.035, -.52]).rod(-.51, -.43, .034, .034, [.5, .42, .32], 6); },\n  crossbowOld: s => s.slab(`],
-  [`torch: s => s.rod(-.35, .5, .016, .02, OAK).rod(.42, .68, .034, .05, PITCH, 6),`, `torch: s => s.rod(.16, .30, .05, .15, JAR, 10).rod(.30, .46, .15, .165, JAR, 10).rod(.46, .60, .165, .075, JAR, 10).rod(.60, .66, .06, .085, JAR, 10).rod(.655, .66, .07, .01, [.05, .10, .12], 10).bar(JAR, [.07, .62, 0], [.17, .5, 0], .014).bar(JAR, [-.07, .62, 0], [-.17, .5, 0], .014),`],
+  [`torch: s => s.rod(-.35, .5, .016, .02, OAK).rod(.42, .68, .034, .05, PITCH, 6),`, `torch: s => [[.16, .045], [.20, .09], [.26, .128], [.33, .154], [.41, .165], [.48, .152], [.54, .122], [.585, .086], [.61, .064], [.64, .062], [.665, .086]].reduce(([y, r], [y2, r2]) => (s.rod(y, y2, r, r2, JAR, 20), [y2, r2])) && s.rod(.63, .631, .06, .001, [.05, .10, .12], 14).rod(.41, .43, .168, .168, HIDE, 20).bar(JAR, [.066, .63, 0], [.15, .5, 0], .014).bar(JAR, [-.066, .63, 0], [-.15, .5, 0], .014),`],
 ];
 const scenery = [
   [`import { makeFarLand, makeLand, makeWater } from './horizon.js';`, `import { makeFarLand, makeLand, makeWater } from './horizon.js';\nimport { babylon, LOOK } from '@/render/babylon.js';`],
