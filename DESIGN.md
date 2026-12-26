@@ -70,7 +70,7 @@ The two games fit together at about three Agora rounds to one Vassalia turn. Thi
 
 A quick game in Iraq is close, so small numbers matter. I tried 2 goods a turn first. It lifted a hint-following Babylonian from 49% wins to 74%, which let one window decide the other. One good a turn is the size that helps without deciding.
 
-Measured with 700 games a row, Sumerians of Ur, no head start. These include the lamps, a gift of 2 goods at round 3, the silt and the laurels. They leave out the flooding itself, the hints and the empty chair. "Laurels" here came from the share of Agora fights won.
+Measured with 700 games a row, Sumerians of Ur, no head start. These include the lamps, a gift of 2 goods at round 3, a lighter silt (1 Food in two provinces, three times) and the laurels. They leave out the flooding itself, the hints and the empty chair. "Laurels" here came from the share of Agora fights won.
 
 | How you do in Agora | Wins, following the Hint | Wins, settling and building only |
 |---|---|---|
@@ -85,7 +85,7 @@ Going the other way, 1 gold every third round and two item parts lifted a sensib
 
 **For the build:**
 - Start Ur with a **head start of 0**, not Iraq's usual 3. That 3 was tuned for the Babylonians; with it Ur wins 67% with no links at all.
-- Do not hand out free armies before round 5. In my runs one extra army in the capital on rounds 2, 4 and 6 dropped a builder's wins from 27% to 9%. I did not find out why.
+- Do not hand out free armies before round 5. In my runs one extra army in the capital on rounds 2, 4 and 6 dropped a Babylonian builder's wins from 27% to 9%. I did not find out why.
 - The quick game turns random events off, so its own Tigris flood never fires. Link 2 is the only flood, which is what we want.
 
 ---
@@ -95,7 +95,7 @@ Going the other way, 1 gold every third round and two item parts lifted a sensib
 1. **Help follows need.** Your lamp goes out while you lead Vassalia by 5 or more. Your rivals' lamp goes out while you trail by 5 or more.
 2. **Every link has a ceiling**, by turn and by session. A brilliant ten minutes cannot be banked.
 3. **Losing sends something too.** A province lost puts people in your court. Losing in one window is a reason to look at the other.
-4. **Laurels are small.** Three points is about one key province. In my runs the winner of a quick game was typically several points clear, so laurels settle close games and not lopsided ones.
+4. **Laurels can settle a close game, never a lopsided one.** Three points is one key province. Half of the quick games I ran in Iraq finished within 3 points, so this is the strongest link in the table. If it decides too many sessions in play, cut it to 2, 1 and none first.
 5. **Nothing compounds.** No link makes another link bigger.
 6. **Each game keeps its own ending.** Winning Agora never ends Vassalia, or the other way round.
 
