@@ -18,14 +18,18 @@ async function session(i) {
   await V.waitForFunction(() => typeof S !== 'undefined' && S?.easy && S.hi >= 0, null, { timeout: 60000 }); if (!alone) await A.waitForFunction(() => window.CONCORD?.match?.(), null, { timeout: 60000 });
   const agora = n => A.evaluate(async ([n, court]) => {
     const R = await import(new URL('js/agora/rules.js', document.baseURI)), G = CONCORD.match();
-    for (let k = 0; k < n && !G.over; k++) { if (court === 'good' || G.round < 3) R.autoTurn(G); while (G.pending.length) { const p = G.pending[0], o = p.options?.[0]; if (R.answer(G, o?.id ?? o?.cid ?? o ?? 0) === false || G.pending[0] === p) G.pending.shift(); } R.startFight(G); if (G.fight) R.finishFight(G); if (!G.over && R.you(G).hp <= 0) R.playOn(G); }
+    for (let k = 0; k < n && !G.over; k++) { if (court === 'good') { // buys what it already has, then its strongest realm, and fields its best team
+      const me = R.you(G); R.autoTurn(G); const own = c => [...me.board, ...me.bench].filter(u => u.cid === c).length;
+      for (let n = 0; n < 4 && me.gold >= 6; n++) { for (let i = 0; i < me.shop.length; i++) if (me.shop[i] && own(me.shop[i])) R.buy(G, i); if (me.gold < 14 || !R.roll(G)) break; }
+      R.field(G);
+    } else if (G.round < 9) R.autoTurn(G); while (G.pending.length) { const p = G.pending[0], o = p.options?.[0]; if (R.answer(G, o?.id ?? o?.cid ?? o ?? 0) === false || G.pending[0] === p) G.pending.shift(); } R.startFight(G); if (G.fight) R.finishFight(G); if (!G.over && R.you(G).hp <= 0) R.playOn(G); }
     await new Promise(r => setTimeout(r, 30)); return !!G.over;
   }, [n, court]);
-  const turn = () => V.evaluate(async land => {
+  const turn = () => V.evaluate(async ([land, said]) => {
     const wait = ms => new Promise(r => setTimeout(r, ms));
     for (let n = 0; n < 400 && !S.over && !myTurn(); n++) await wait(50);
     if (S.over) return true;
-    await wait(20); const me = S.hi, ask = document.querySelectorAll('#concordAsk button'); if (ask.length) ask[S.eid.charCodeAt(3) % 3].click();
+    await wait(20); const me = S.hi, ask = document.querySelectorAll('#concordAsk button'); if (ask.length) ask[said].click();
     for (let n = 0; n < 30; n++) {
       const h = HINT.pick(me); if (h.end || h.p < 0) break;
       const p = h.p, v = S.pv[p], kind = v.o === -1 ? 'claim' : v.o !== me ? 'attack' : /market/.test(h.t) ? 'market' : 'army'; if (land === 'builder' && kind === 'attack') break;
@@ -34,7 +38,7 @@ async function session(i) {
       if (S.over) return true;
     }
     renderAll(); EASY.save(); const r = S.round; endTurnNow(); for (let n = 0; n < 600 && !S.over && S.round === r; n++) await wait(50); return !!S.over;
-  }, land);
+  }, [land, i % 3]);
   let v = false, a = alone; const t = Date.now();
   while (!(v && a) && Date.now() - t < 150000) { if (!v) v = await turn(); if (!a) a = await agora(v ? 40 : 3); }
   await V.waitForTimeout(700);
