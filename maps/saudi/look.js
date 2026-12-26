@@ -109,9 +109,12 @@
     LBL.place = (proj, zf) => {
       place(proj, zf);
       const layer = document.getElementById('labels'); if (!layer) return; let els = [...layer.querySelectorAll('.sau-holy')];
-      if (!cam || MAPD.id !== ID || !V3.on) { els.forEach(e => e.remove()); return; }
+      if (MAPD.id !== ID || V3.on && !cam) { els.forEach(e => e.remove()); return; }
       if (!els.length) els = HOLY.map(h => { const e = document.createElement('div'); e.className = 'sau-holy'; e.textContent = h.n; e.title = 'Holy city, outside the game'; layer.appendChild(e); return e; });
-      HOLY.forEach((h, i) => { const v = new THREE.Vector3(h.x + 0.5, 1, h.y + 0.5).project(cam), x = (v.x + 1) / 2 * layer.clientWidth, y = (1 - v.y) / 2 * layer.clientHeight, on = v.z < 1 && x > 40 && x < layer.clientWidth - 40 && y > 70 && y < layer.clientHeight - 20; els[i].style.opacity = on ? 1 : 0; els[i].style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%)`; });
+      // on the living board through the camera; on the flat atlas by scale, measured between the two territories furthest apart
+      let at; if (V3.on) at = h => { const v = new THREE.Vector3(h.x + 0.5, 1, h.y + 0.5).project(cam); return v.z < 1 && [(v.x + 1) / 2 * layer.clientWidth, (1 - v.y) / 2 * layer.clientHeight]; };
+      else { const by = P.map((p, i) => i).sort((m, n) => P[m].lx + P[m].ly - P[n].lx - P[n].ly), m = by[0], n = by[by.length - 1], A = proj(m), B = proj(n), k = A && B && (B[0] - A[0]) / (P[n].lx - P[m].lx); at = h => k && [A[0] + (h.x - P[m].lx) * k, A[1] + (h.y - P[m].ly) * k + 14]; }
+      HOLY.forEach((h, i) => { const q = at(h), on = q && q[0] > 40 && q[0] < layer.clientWidth - 40 && q[1] > 60 && q[1] < layer.clientHeight - 20; els[i].style.opacity = on ? 1 : 0; if (q) els[i].style.transform = `translate(${q[0].toFixed(1)}px,${q[1].toFixed(1)}px) translate(-50%,-50%)`; });
     };
   }
 
