@@ -24,6 +24,22 @@
   };
   if (typeof PROD_FX !== 'undefined') PROD_FX.push(['flowers', /saffron/i], ['orchard', /barberr/i], ['fish', /trout/i], ['quarry', /alumini|bauxite|zinc/i]);
 
+  // ---------- the frames, tiles and buttons (ui/, made by build/ui.mjs) and the colours of the panels ----------
+  // Whole addresses, because this page's own address is the game's, not this folder's.
+  if (typeof document !== 'undefined' && document.currentScript && document.head) {
+    const at = new URL('ui/', document.currentScript.src).href, u = (k, f) => `--${k}:url("${at}${f}.webp")`, tag = document.createElement('style');
+    tag.textContent = `html[data-campaign=${ID}]{` + [
+      ...Object.entries({ 'u-frame': 'frame', 'u-panel': 'panel', 'u-band': 'band', 'u-bandv': 'bandv', 'u-rl': 'rule-l', 'u-rr': 'rule-r', 'u-medal': 'medal', 'u-ring': 'ring', 'u-cloth': 'cloth', 'u-canopy': 'canopy', 'u-crest': 'crest', 'u-apron': 'apron',
+        'u-pt': 'pillar-top', 'u-pm': 'pillar-mid', 'u-pf': 'pillar-foot', 'u-lamp': 'pendant', 'u-swag': 'swag', 'u-fringe': 'fringe', 'u-plaque': 'plaque', 'w-top': 'w-top', 'w-ledge': 'w-ledge', 'w-wall': 'w-wall', 'w-spl': 'w-spl', 'w-spr': 'w-spr',
+        'w-tab': 'w-tab', 'w-tabon': 'w-tab-on', 'w-end': 'w-end', 'w-tile': 'w-tile', 'w-statue': 'w-statue', 'u-gold': 'w-btn', 'u-rim': 'w-rim' }).map(e => u(...e)),
+      // midnight peacock, saffron gold, and an accent of turquoise glaze
+      '--en:#137f9a;--en2:#0a4459;--disp:"El Messiri","Cinzel","Times New Roman",serif;--ts:1',
+      '--c0:#03121a;--c1:#061f2a;--c2:#092b39;--c2b:#0b3444;--c3:#104457;--c4:#16576d;--c5:#22788f;--k0:3,18,26;--k1:7,33,44',
+      '--kg:220,174,88;--gold:#dcae58;--gold2:#f7dc9a;--gold-d:#96702f;--acc:#3cc6bf;--mut:#adbdc0',
+    ].join(';') + '}';
+    document.head.append(tag);
+  }
+
   // ---------- line ornaments: the lotus frieze of Persepolis, the boteh, and star-and-cross tiles ----------
   if (typeof MOTIFS !== 'undefined') {
     const P = motifPath, C = motifCircle, F = motifFill;
@@ -253,7 +269,7 @@
       o: [{ t: 'Send them all', d: 'The bazaar around the square fills with trade.', fx: { M: -2, mk: 1, G: 1 } }, { t: 'Open a school of tile work', d: 'Blue and gold, worked out with compass and rule.', fx: { G: -1, rp: 4 } }, { t: 'Sell him the tiles', d: 'Seven colours, at seven prices.', fx: { G: 2 } }] },
     { id: 'hormuz', n: 'The Island of Hormuz', y: '1622', art: 'ban', at: ['Hormozgan', 'Bushehr', 'Fars'], t: 'For a century a Portuguese fort has taxed every ship that enters the Gulf. English captains off {p} offer to help the shah take it back.',
       o: [{ t: 'Hire their ships', d: 'Persian soldiers, English guns.', fx: { G: -2, odds: [0.65, { G: 5, a: 1 }, { a: -1 }] }, ok: 'The fort falls, and a new port opens on the shore.', bad: 'The fort holds out another season.' }, { t: 'Build your own port', d: 'Let the trade come to the mainland.', fx: { M: -2, mk: 1 } }, { t: 'Keep paying', d: 'The merchants grumble.', fx: { G: -1, un: 1 } }] },
-    { id: 'silk', n: 'A Bad Year for Silkworms', y: '1667', art: 'har', at: ['Gilan', 'Mazandaran', 'Golestan'], t: 'A cold spring on the Caspian coast has killed the mulberry leaves, and the silkworms of {p} are starving. Buyers from Isfahan are waiting.',
+    { id: 'silk', n: 'A Bad Year for Silkworms', y: '1600s', art: 'har', at: ['Gilan', 'Mazandaran', 'Golestan'], t: 'A cold spring on the Caspian coast has killed the mulberry leaves, and the silkworms of {p} are starving. Buyers from Isfahan are waiting.',
       o: [{ t: 'Bring leaves from the hills', d: 'Carts day and night to save the crop.', fx: { F: -1, M: -1, G: 1 } }, { t: 'Plant rice instead', d: 'Less money, more dinner.', fx: { G: -2, F: 3 } }, { t: 'Let the buyers go', d: 'They may not come back.', fx: { un: 1, sp: 1 } }] },
     { id: 'delhi', n: 'Nader Shah Comes Home', y: '1739', good: 1, art: 'tra', at: ['Razavi Khorasan', 'Sistan and Baluchestan', 'Kerman'], t: 'Nader Shah returns from Delhi with so much treasure that he cancels taxes for three years. His column winds past {p} for days.',
       o: [{ t: 'Cheer the tax holiday', d: 'The whole country breathes out.', fx: { G: -1, calm: 1, F: 2 } }, { t: 'Sell supplies to the army', d: 'Soldiers with gold are poor bargainers.', fx: { F: -1, G: 4 } }, { t: 'Recruit his veterans', d: 'They have seen enough marching to know how.', fx: { G: -2, a: 2 } }] },

@@ -1,9 +1,9 @@
-// Is a map fair?   node tests/iran/balance.mjs [map file] [id] [games = 400]
+// Is a map fair?   node tests/iran/balance.mjs [map file] [id] [games = 4000]
 // 1. The normal game with every seat a rival of the same skill. Each house is played in turn against the rivals the game
 //    would pick for it, in a random order with random councils: how often does it win when it is in?
 // 2. The quick game with a player who follows the Hint button, from each of the eight houses.
 import { asked, maps, rivals, quick } from './game.mjs';
-const A = asked(), N = +process.argv[4] || 400, M = maps(A.map)[A.id], name = Object.fromEntries(M.houses.map(h => [h.id, h.name]));
+const A = asked(), N = +process.argv[4] || 4000, M = maps(A.map)[A.id], name = Object.fromEntries(M.houses.map(h => [h.id, h.name]));
 const pct = x => (100 * x).toFixed(0).padStart(3) + '%', mean = (a, f) => a.reduce((s, x) => s + f(x), 0) / a.length;
 const tally = rs => M.houses.map(h => { const on = rs.filter(r => r.houses.includes(h.id)); return [h.id, on.length, on.filter(r => r.win === h.id).length]; });
 

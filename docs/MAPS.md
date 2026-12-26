@@ -141,3 +141,18 @@ The 3D board also has small choices written into the code by map id, such as the
 7. A game opens in a browser with `?easy=<id>` and `?watch=<id>`, with no errors in the console.
 
 `node tests/iran/check.mjs` does 1 to 5 for any map file, and `node tests/iran/balance.mjs` does 6.
+
+## Frames, tiles and buttons
+
+Vassalia gives each country its own frames, wall tiles and panel colours in `css/`. A new map has none, and its panels turn see-through and hard to read, so it must bring its own:
+
+1. Copy `maps/iran/build/ui-design.mjs`, set the `id`, and redraw the tile, the outlines and the colours.
+2. Run `node maps/iran/build/ui.mjs <your design> <your folder>/ui`. It runs copies of Vassalia's own drawing tools and takes under a minute.
+3. Copy the "frames, tiles and buttons" block from `maps/iran/look.js`, which hands the pictures and colours to the page.
+
+Check it by opening a province panel and the House drawer: the board must not show through.
+
+## How many bot games
+
+Use 4,000 (`balance.mjs` does by default, in about a minute). At 400 a house can swing by ten points on luck alone.
+The quick game seats the first person listed for each office, so put someone who belongs to the country first.
