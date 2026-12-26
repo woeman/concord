@@ -174,7 +174,11 @@
   document.head.appendChild(Object.assign(document.createElement('style'), { textContent: `#concordSea{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:2}#concordSea svg{position:absolute;left:0;top:0;width:74px;animation:caSea 3.4s ease-in-out infinite alternate}@keyframes caSea{from{opacity:.72}to{opacity:1}}@media (prefers-reduced-motion:reduce){#concordSea svg{animation:none}}
   #hintBtn[data-lamp="2"]{box-shadow:0 0 0 1px #ffd98a,0 0 22px #ffb84a99}#hintBtn[data-lamp="0"]{filter:saturate(.35) brightness(.78)}
   /* in a window under 860 px the game means its turn buttons to sit at the top, but a later rule stretches them down the board */
-  @media (max-width:860px){html[data-campaign] .turnctl{bottom:auto}}` }));
+  @media (max-width:860px){html[data-campaign] .turnctl{bottom:auto}}
+  /* starting another game from here would leave the session, so Concord's own way back is the only one */
+  #over .btns{display:none!important}
+  /* half a laptop screen is too narrow for the map's name as well as the goods and the points */
+  @media (max-width:1000px){.topbar .brand>div{display:none}}` }));
 
   // ---------- the end ----------
   // If the court is still sitting when the last round is over, the score waits under a seal, because the court's points belong
@@ -191,9 +195,9 @@
       #concordSeal .in{width:min(88vw,460px);padding:24px 0}#concordSeal svg{width:92px;filter:drop-shadow(0 8px 14px #0009)}#concordSeal h2{font:400 clamp(32px,5vw,46px)/1.1 ConcordShow,Palatino,serif;margin:16px 0 12px;color:#fff3da}#concordSeal p{margin:0 0 10px;text-wrap:balance}
       #concordSeal button{all:unset;cursor:pointer;margin-top:14px;padding:12px 18px;min-height:20px;color:#7fd0e6;border-radius:4px}#concordSeal button:hover{text-decoration:underline}#concordSeal button:focus-visible{outline:3px solid #7fd0e6}</style>
       <div class="in"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 4c9 0 12 6 20 9s15 3 19 11 1 14 3 23 6 13 2 21-12 9-18 15-8 13-17 13-13-5-22-5-15 3-22-3-6-13-9-21-7-13-4-22 10-11 15-18S26 4 35 5s8-1 15-1z" fill="#9b2f1f"/><circle cx="50" cy="49" r="29" fill="none" stroke="#6d1c11" stroke-width="3"/><path d="M50 27l5 13 13-5-5 13 13 5-13 5 5 13-13-5-5 13-5-13-13 5 5-13-13-5 13-5-5-13 13 5z" fill="#c4523c" stroke="#6d1c11" stroke-width="1.5"/></svg>
-      <h2>The count is sealed</h2><p>${by ? `You are ${n(by)} ${i ? 'behind' : 'ahead'}.` : 'It is level.'} The court is still sitting, and it can add up to 3.</p><p>Finish in Agora and the seal opens.</p><button>Break it now</button></div>`;
+      <h2>The count is sealed</h2><p>${by ? `You are ${n(by)} ${i ? 'behind' : 'ahead'}.` : 'It is level.'} The court is still sitting, and it can add up to 2.</p><p>Finish in Agora and the seal opens.</p><button>Break it now</button></div>`;
     d.querySelector('button').onclick = () => {
-      const a = C.standing('agora') || {}, got = [0, 3, 2, 1][a.rank] || 0; mark().broke = 1; mark().court = a.rank || 0; mark().renown += got;
+      const a = C.standing('agora') || {}, got = [0, 2, 1, 1][a.rank] || 0; mark().broke = 1; mark().court = a.rank || 0; mark().renown += got;
       if (got) C.slip('The court as it stands', `${n(got)} at the end`, 'laurel'); finish();
     };
   }
@@ -205,8 +209,11 @@
     document.getElementById('concordSeal')?.remove();
     const r = end();
     if (live() && !mark().ended) { mark().ended = 1; const k = ranking(); C.send('over', { won: k[0].i === me() || S.over?.fi === me(), place: k.findIndex(x => x.i === me()) + 1, score: scoreOf(me()).total }); waves(); }
-    stand(); return r;
+    keep(); stand(); return r;
   };
+  // the game clears its save when it ends; while another game in the session is still going, the result is kept so that
+  // coming back finds it and not a new campaign
+  const keep = () => { if (live() && S.over && C.others().some(g => !C.standing(g)?.over)) EASY.save(); };
   const draw = renderAll;
   let told = 0; renderAll = () => { draw(); lamp(); clearTimeout(told); told = setTimeout(stand, 120); };
 
@@ -220,6 +227,12 @@
   });
 
   // pick up a game left half way (play/door.js has seen the save)
-  if (C.resume) setTimeout(() => { EASY.resume(); waves(); setTimeout(ask, 1500); }, 300);
+  if (C.resume) setTimeout(() => {
+    // the game will not open a match whose rounds are over, so that part is lifted out while it opens, then put back
+    const slot = 'vassalia.easy.v1', o = JSON.parse(localStorage.getItem(slot)), over = o.over;
+    if (over) { o.over = null; localStorage.setItem(slot, JSON.stringify(o)); }
+    EASY.resume(); waves(); if (!over) return void setTimeout(ask, 1500);
+    S.over = over; EASY.save(); finish(); keep();
+  }, 300);
   C.ready = true; C.ring('here');
 })();

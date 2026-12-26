@@ -15,11 +15,11 @@
     { id: 'boats', from: 'vassalia', on: 'fell', to: 'agora', cap: 1, all: 2, give: { friend: 1 }, art: 'boat', say: e => `Boats from ${e.place}. Make room` },
     { id: 'whole', from: 'vassalia', on: 'region', to: 'agora', cap: 1, all: 2, give: { heal: 4 }, low: { heal: 2 }, art: 'map', say: e => `${e.region} stands as one` },
     // the court helps the land
-    { id: 'lamp', from: 'agora', on: 'won', to: 'vassalia', cap: 1, if: x => x.won > x.lost && x.lead < 5, give: { goods: 1 }, art: 'lamp', say: () => 'A lamp is lit' },
+    { id: 'lamp', from: 'agora', on: 'won', to: 'vassalia', cap: 1, if: x => x.won > x.lost && x.lead < 3, give: { goods: 1 }, art: 'lamp', say: () => 'A lamp is lit' },
     { id: 'theirs', from: 'agora', on: 'lost', to: 'vassalia', cap: 1, if: x => !x.won && x.lost >= 2 && x.lead > -5, give: { theirs: 1 }, art: 'lamp', say: () => 'Your lamp is out. Theirs is lit' },
     { id: 'tide', from: 'agora', on: 'tide', to: 'vassalia', cap: 1, all: 3, give: { flood: e => e.stage }, art: 'wave', say: () => 'The river is rising' },
     { id: 'chair', from: 'agora', on: 'fallen', to: 'vassalia', cap: 1, all: 2, give: { chair: 1 }, art: 'chair', say: e => `${e.name} leaves the court` },
-    { id: 'laurels', from: 'agora', on: 'over', to: 'vassalia', all: 1, give: { renown: e => [3, 2, 1, 0][e.place - 1] || 0 }, art: 'laurel', say: e => e.place === 1 ? 'You are the last keeper standing' : 'The court has fallen silent' },
+    { id: 'laurels', from: 'agora', on: 'over', to: 'vassalia', all: 1, give: { renown: e => [2, 1, 1, 0][e.place - 1] || 0 }, art: 'laurel', say: e => e.place === 1 ? 'You are the last keeper standing' : 'The court has fallen silent' },
     // the wall and the court
     { id: 'pay', from: 'agora', on: 'won', to: 'yew', cap: 4, give: { crowns: 10 }, art: 'laurel', say: () => 'The court pays its archers' },
     { id: 'course', from: 'agora', on: 'course', to: 'yew', all: 3, give: { course: e => e.id }, art: 'bundle', say: e => `${e.name}, laid at court` },

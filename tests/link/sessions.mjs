@@ -7,7 +7,7 @@ const many = +process.argv[2] || 6, alone = process.argv[3] === 'unlinked', base
 const place = { id: '', n: +process.env.N || 1, games: ['vassalia', 'agora'], map: process.env.MAP || 'irq', house: process.env.HOUSE || 'Sumerians of Ur', head: 0, mode };
 const b = await chromium.launch({ args: ['--mute-audio'] }), sums = {};
 async function session(i) {
-  const land = i % 2 ? 'builder' : 'hint', court = i % 4 < 2 ? 'good' : 'poor', id = 'test' + i + Date.now().toString(36), errs = [];
+  const land = process.env.LAND || (i % 2 ? 'builder' : 'hint'), court = i % 4 < 2 ? 'good' : 'poor', id = 'test' + i + Date.now().toString(36), errs = [];
   const ctx = await b.newContext({ viewport: { width: 900, height: 700 }, storageState: process.env.CONCORD_STATE || undefined });
   await ctx.addInitScript(() => { try { localStorage.setItem('anatolia81.view', 'flat'); } catch { /* about:blank */ } });
   const V = await ctx.newPage(), A = await ctx.newPage();
@@ -30,7 +30,18 @@ async function session(i) {
     for (let n = 0; n < 400 && !S.over && !myTurn(); n++) await wait(50);
     if (S.over) return true;
     await wait(20); const me = S.hi, ask = document.querySelectorAll('#concordAsk button'); if (ask.length) ask[said].click();
-    for (let n = 0; n < 30; n++) {
+    // keen: storms whatever it has 60% odds of taking, dearest first, and arms the border that faces the best prize
+    const worth = q => (isKey(q) ? 10 : 0) + (S.crown?.p === q ? 8 : 0) + 3;
+    if (land === 'keen') for (let n = 0; n < 25 && !S.over; n++) {
+      const own = ownList(me), pairs = own.flatMap(p => P[p].adj.filter(q => S.pv[q].o !== me).map(q => [p, q])), free = pairs.filter(([, q]) => S.pv[q].o < 0).sort((a, b) => worth(b[1]) - worth(a[1]))[0];
+      const hit = pairs.filter(([p, q]) => S.pv[q].o >= 0 && ready(p) > 0).map(([p, q]) => [p, q, winProb(ready(p), S.pv[q].a, ...bonuses(me, q))]).filter(x => x[2] >= .6).sort((a, b) => worth(b[1]) * b[2] - worth(a[1]) * a[2])[0];
+      if (hit) { doAttack(me, hit[0], hit[1]); continue; }
+      if (free && has(me, claimCost(me))) { doClaim(me, free[1]); continue; }
+      const foe = pairs.filter(([, q]) => S.pv[q].o >= 0).sort((a, b) => worth(b[1]) - 2 * S.pv[b[1]].a - worth(a[1]) + 2 * S.pv[a[1]].a)[0];
+      if (S.round >= 4 && foe && has(me, recruitCost(me))) { const h = HINT.pick(me); doRecruit(me, /raise an army/.test(h.t) && h.p >= 0 ? h.p : foe[0]); continue; }
+      const m = own.find(p => !S.pv[p].mk && !S.pv[p].m); if (m !== undefined && has(me, marketCost(me)) && doMarket(me, m)) continue;
+      break;
+    } else for (let n = 0; n < 30; n++) {
       const h = HINT.pick(me); if (h.end || h.p < 0) break;
       const p = h.p, v = S.pv[p], kind = v.o === -1 ? 'claim' : v.o !== me ? 'attack' : /market/.test(h.t) ? 'market' : 'army'; if (land === 'builder' && kind === 'attack') break;
       const cost = { claim: claimCost(me), market: marketCost(me), army: recruitCost(me) }[kind]; if (cost && !has(me, cost) && !tryAfford(me, cost)) break;

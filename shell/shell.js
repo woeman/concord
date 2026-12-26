@@ -134,7 +134,7 @@ function heard(m) {
 function stands() {
   if (!S) return; const v = C.standing('vassalia'), a = C.standing('agora'), y = C.standing('yew'), out = [];
   if (v && S.games.includes('vassalia')) out.push(`Round <b>${v.round} of ${v.of}</b>`, `<b>${v.score}</b> points, ${['first', 'second', 'third', 'fourth'][v.place - 1] || 'last'}`);
-  if (a && S.games.includes('agora')) out.push(`Court <b>${a.hp}</b> health, <b>${a.left}</b> left`);
+  if (a && S.games.includes('agora')) out.push(a.over ? `Court <b>${['won', 'second', 'third'][a.over.place - 1] || 'lost'}</b>` : `Court <b>${a.hp}</b> health, <b>${a.left}</b> left`);
   if (y && S.games.includes('yew')) out.push(`Wave <b>${y.wave} of ${y.of}</b>`);
   $('stands').innerHTML = out.map(x => `<span>${x}</span>`).join('');
   if (!S.done && S.games.every(g => C.standing(g)?.over)) { S.done = true; put('concord.' + S.id, S); setTimeout(ending, 5200); }

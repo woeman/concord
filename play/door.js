@@ -32,12 +32,21 @@
     },
   };
   // a Vassalia game this session left half way
-  function left(map) { try { const o = JSON.parse(localStorage.getItem(`concord.${session}.save.vassalia.easy.v1`)); return !!o?.concord && !(o.over && o.concord.ended) && o.map === map; } catch { return false; } }
+  function left(map) { try { const o = JSON.parse(localStorage.getItem(`concord.${session}.save.vassalia.easy.v1`)); return !!o?.concord && o.map === map; } catch { return false; } }
   // an Agora match this session left half way: Agora picks it up itself
   function kept() { try { return Object.keys(localStorage).some(k => k.startsWith(`concord.${session}.save.agora-court`) && !JSON.parse(localStorage.getItem(k)).game.over); } catch { return false; } }
   let resume = false;
+  // A game this session has already finished is not started again: the window says how it went and waits for the others.
+  function rest() {
+    let o; try { o = JSON.parse(localStorage.getItem(`concord.${session}.st.${game}`))?.over; } catch { /* nothing kept */ } if (!o) return false;
+    const [h, t] = game === 'agora' ? ['The court has risen', ['You were the last keeper standing.', 'You finished second.', 'You finished third.'][o.place - 1] || 'You were the first to fall.']
+      : ['The field is quiet', o.won ? 'The line held.' : 'The line broke.'];
+    document.body.className = 'rest'; document.body.innerHTML = '<main><h1></h1><p></p><p>What happened here has already gone across.</p></main>';
+    document.querySelector('h1').textContent = h; document.querySelector('p').textContent = t; return true;
+  }
   const say = t => { document.getElementById('note').textContent = t; };
   if (!GAMES[game]) return say('There is no such game.');
+  if (game !== 'vassalia' && rest()) return; // Vassalia keeps its last page itself
   const g = GAMES[game](), tag = f => `<script src="${own(f)}"><\/script>`;
   let html;
   try {
