@@ -32,19 +32,29 @@
     news();
     // letters land here: after the fight is settled, before the next shop is dealt
     const p = me(), behind = p.hp <= G.startHp * .5;
-    let looks = 0;
-    for (const x of C.post('agora', mark().seen, behind)) {
+    const v = C.standing('vassalia'), said = C.letters('vassalia').findLast(e => e.type === 'answered') || {};
+    let looks = v?.crown && !v.over ? 1 : 0;
+    if (looks && !mark().crown) C.slip('The crown is yours', 'The market opens early', 'crown'); mark().crown = !!looks;
+    for (const x of C.post('agora', mark().seen, { behind, lead: me().hp - Math.max(0, ...G.players.slice(1).map(q => q.hp)) })) {
       const g = x.give, got = [];
       if (g.gold) { p.gold += g.gold; got.push(`${g.gold} gold`); }
       if (g.xp) { grow(p, g.xp); got.push(`${g.xp} experience`); }
       if (g.look) { looks += g.look; got.push('a free look at the shop'); }
       if (g.heal) { const h = Math.min(g.heal, G.startHp - p.hp); if (h > 0) { p.hp += h; got.push(`${h} health`); } else { p.gold += 2; got.push('2 gold'); } }
+      if (g.friend) { const n = friend(p); if (n) got.push(n); else { p.gold++; got.push('1 gold'); } if (said.lost) g.part = (g.part || 0) + 1; }
       if (g.part) { for (let n = 0; n < g.part; n++) p.tray.push(PARTS[Math.floor(G.R() * PARTS.length)]); got.push('an item part'); }
       C.slip(x.say, got.join(', '), x.link.art);
     }
+    if (said.part && !mark().gift) { mark().gift = 1; p.tray.push(PARTS[Math.floor(G.R() * PARTS.length)]); C.slip('What you kept from the tomb', 'an item part', 'bundle'); }
     // dealing the round sets the free looks, a moment from now: add ours to whatever it sets
     if (looks) { const base = p.freeRolls; Object.defineProperty(p, 'freeRolls', { configurable: true, enumerable: true, get: () => base + looks, set: v => own(p, 'freeRolls', v + looks) }); }
     was = seen(); C.send('round', { label: R?.label(G), stage: stage() }); setTimeout(stand, 0);
+  }
+  // somebody arrives: a one-cost creature you have fewer than two of, so nothing has to be joined up outside the game's own rules
+  function friend(p) {
+    if (!R || R.seated(p) >= R.BENCH) return '';
+    const mine = [...p.board, ...p.bench], ones = R.shopList(G).filter(c => c.cost === 1 && G.pool[c.id] > 0 && mine.filter(u => u.cid === c.id).length < 2); if (!ones.length) return '';
+    const c = ones[Math.floor(G.R() * ones.length)]; G.pool[c.id]--; p.bench.push({ uid: G.uid++, cid: c.id, star: 1, items: [] }); return c.name;
   }
   let PARTS = [];
   function grow(p, n) { p.xp += n; while (p.lvl < D.MAXLVL && p.xp >= D.XPNEED[p.lvl]) { p.xp -= D.XPNEED[p.lvl]; p.lvl++; } if (p.lvl >= D.MAXLVL) p.xp = 0; }

@@ -1,0 +1,164 @@
+// Concord's own page: the map where you choose, and the table where the games sit side by side.
+import { GAMES, PLACES, MADE } from './places.js';
+import { makeRelief } from './relief.js';
+
+const $ = id => document.getElementById(id), esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const get = (k, or = null) => { try { return JSON.parse(localStorage.getItem(k)) ?? or; } catch { return or; } }, put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* closed */ } };
+const ORDER = Object.keys(GAMES), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// ================================================================ the map
+const pick = get('concord.pick', { games: ['vassalia', 'agora'], n: 1 });
+const open = () => ['localStorage', 'sessionStorage'].some(s => { try { return window[s].getItem('agora-saga-open') === '1'; } catch { return false; } });
+const won = () => get('agora-saga', {})?.won || [];
+// What stops a place being played, in a few words, or '' if nothing does. Agora decides what is open there; this only asks.
+function shut(p) {
+  if (pick.games.includes('agora') && p.n > 1 && !open()) return 'This place opens from inside Agora.';
+  if (pick.games.includes('agora') && p.n > 1 && !won().includes(p.n - 1)) return 'Win the place before it first.';
+  if (pick.games.includes('vassalia') && !MADE.has(p.map)) return `The map of ${p.land} is still being drawn.`;
+  return '';
+}
+const relief = makeRelief($('relief'), { calm, lit: Object.fromEntries(ORDER.map(g => [g, pick.games.includes(g)])) });
+const STAR = '<svg viewBox="0 0 26 26" aria-hidden="true"><path d="M13 1l2.6 6.8L22 4.5l-3.3 6.3L25 13l-6.3 2.2L22 21.5l-6.4-3.3L13 25l-2.6-6.8L4 21.5l3.3-6.3L1 13l6.3-2.2L4 4.5l6.4 3.3z"/></svg>';
+$('rivers').innerHTML = ORDER.map(g => `<button data-g="${g}"><i></i><b>${GAMES[g].name}</b><span>${GAMES[g].does}</span></button>`).join('');
+$('marks').innerHTML = PLACES.map(p => `<button data-n="${p.n}" class="${{ 2: 'up', 4: 'side', 5: 'left', 6: 'side', 1: '', 3: '' }[p.n]}">${STAR}<span></span></button>`).join('');
+const namesOut = () => open() || !pick.games.includes('agora');
+function drawTitle() {
+  for (const b of $('rivers').children) b.setAttribute('aria-pressed', pick.games.includes(b.dataset.g));
+  relief.light(Object.fromEntries(ORDER.map(g => [g, pick.games.includes(g)])));
+  const p = PLACES[pick.n - 1], why = shut(p), few = pick.games.length < 2;
+  for (const b of $('marks').children) {
+    const q = PLACES[b.dataset.n - 1], no = shut(q); b.className = b.className.replace(/ ?(shut|far)/g, '') + (no ? ' shut' : '');
+    b.setAttribute('aria-pressed', q.n === pick.n); b.setAttribute('aria-label', `${q.place}, ${q.land}${no ? '. ' + no : ''}`); b.querySelector('span').textContent = q.place;
+  }
+  $('where').innerHTML = `<b>${esc(p.place)}, ${esc(p.land)}</b><span>${esc(p.line)}</span>`;
+  $('set').disabled = few || !!why; $('why').textContent = few ? 'Choose at least two.' : why;
+  const s = get('concord.last'), old = s && get('concord.' + s); $('back').hidden = !old || old.done; if (old) $('back').textContent = `Go back to ${PLACES[old.n - 1].place}`;
+  put('concord.pick', pick);
+}
+function place() {
+  const w = innerWidth, h = innerHeight, tall = w <= 760, left = tall ? 0 : Math.min(500, w * .37);
+  relief.fit(tall ? { x: 10, y: 6, w: w - 20, h: h * .52 } : { x: left, y: 12, w: w - left - 24, h: h - 24 }); relief.size();
+  for (const b of $('marks').children) { const [x, y] = relief.spot(PLACES[b.dataset.n - 1].at); b.style.left = x + 'px'; b.style.top = y + 'px'; }
+}
+$('rivers').onclick = e => { const g = e.target.closest('button')?.dataset.g; if (!g) return; pick.games = ORDER.filter(x => x === g ? !pick.games.includes(x) : pick.games.includes(x)); drawTitle(); };
+$('marks').onclick = e => { const n = +e.target.closest('button')?.dataset.n; if (n) { pick.n = n; drawTitle(); } };
+addEventListener('pointermove', e => { if (!$('title').hidden) relief.aim?.(e.clientX, e.clientY); }, { passive: true });
+addEventListener('resize', () => { if (!$('title').hidden) place(); else seat(); });
+$('set').onclick = () => {
+  const p = PLACES[pick.n - 1], id = Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+  put('concord.' + id, { id, n: p.n, games: pick.games, map: p.map, house: p.house, head: p.head, mode: p.n === 1 && !open() ? p.free : p.mode, made: Date.now() });
+  put('concord.last', id); tidy(id); sit(id);
+};
+$('back').onclick = () => sit(get('concord.last'));
+// Keep the last four sessions. Only keys that begin with this page's own word are ever removed.
+function tidy(keep) {
+  const all = Object.keys(localStorage).map(k => /^concord\.([a-z0-9]{9,})$/.exec(k)?.[1]).filter(Boolean).map(id => get('concord.' + id)).filter(s => s?.made).sort((a, b) => b.made - a.made);
+  for (const s of all.slice(4)) if (s.id !== keep) for (const k of Object.keys(localStorage)) if (k === 'concord.' + s.id || k.startsWith(`concord.${s.id}.`)) localStorage.removeItem(k);
+}
+
+// ================================================================ the table
+let S = null, view = get('concord.view', 'beside'), front = null, C = null, off = null, windows = {};
+const src = g => { const q = new URLSearchParams({ game: g, s: S.id }); if (g === 'vassalia') q.set('map', S.map); if (g === 'agora') q.set('mode', S.mode); if (g === 'yew') q.set('battle', S.battle || 'crecy'); return 'play/?' + q; };
+const load = f => new Promise((ok, no) => { const s = document.createElement('script'); s.src = f; s.onload = ok; s.onerror = no; document.head.append(s); });
+async function sit(id) {
+  S = get('concord.' + id); if (!S) return drawTitle();
+  window.CONCORD = C = { game: 'table', session: id };
+  await load('link/bus.js'); await load('link/links.js'); await load('link/slip.js');
+  relief.stop(); $('title').hidden = true; $('table').hidden = false; $('ending').hidden = true;
+  front = S.games.includes(front) ? front : S.games[0]; $('news').innerHTML = ''; $('views').innerHTML = VIEWS.map(([k, t, d]) => `<button data-v="${k}" title="${t}" aria-label="${t}"><svg viewBox="0 0 26 18" aria-hidden="true">${d}</svg></button>`).join('');
+  $('frames').innerHTML = S.games.map(g => `<div class="seat" data-g="${g}"><iframe title="${GAMES[g].name}" allow="autoplay; fullscreen; gamepad"></iframe></div>`).join('');
+  off = C.on(heard); history.replaceState(null, '', '#' + id); setView(view === 'apart' ? 'beside' : view); stands();
+}
+const VIEWS = [['beside', 'Side by side', '<path d="M1 1h24v16H1zM13 1v16"/>'], ['big', 'One large', '<path d="M1 1h24v16H1zM18 1v16"/>'], ['apart', 'Separate windows', '<path d="M1 3h11v13H1zM15 1h10v13H15z"/>']];
+function setView(v) {
+  const was = view; view = v; put('concord.view', v); for (const b of $('views').children) b.setAttribute('aria-pressed', b.dataset.v === v);
+  const seats = [...document.querySelectorAll('.seat')];
+  document.querySelector('.away')?.remove();
+  if (v === 'apart') {
+    for (const s of seats) { s.hidden = true; s.firstChild.removeAttribute('src'); s.firstChild.dataset.at = ''; }
+    $('frames').insertAdjacentHTML('beforeend', `<div class="away"><h2>Put them where you like</h2><p>Each game opens in a window of its own. Leave this page open behind them, or close it: the games stay joined.</p><div class="row">${S.games.map(g => `<button class="big" data-open="${g}">Open ${GAMES[g].name}</button>`).join('')}</div></div>`);
+    return;
+  }
+  if (was === 'apart') for (const w of Object.values(windows)) if (w && !w.closed) w.close();
+  windows = {};
+  for (const s of seats) { s.hidden = false; const f = s.firstChild; if (!f.dataset.at) { f.dataset.at = '1'; f.src = src(s.dataset.g); } }
+  seat();
+}
+// Where each game sits. A game that needs more room than its seat is drawn at the size it needs and shrunk to fit.
+function seat() {
+  if (!S || view === 'apart') return;
+  const w = $('frames').clientWidth, h = $('frames').clientHeight, n = S.games.length, gap = 3, tall = w < 700, box = {};
+  const rest = S.games.filter(g => g !== front);
+  if (tall) S.games.forEach(g => { box[g] = g === front ? [0, 0, w, h] : null; });
+  else if (view === 'big') { const side = Math.round(Math.max(300, w * .3)); box[front] = [0, 0, w - side - gap, h]; rest.forEach((g, i) => { const k = (h - gap * (rest.length - 1)) / rest.length; box[g] = [w - side, i * (k + gap), side, k]; }); }
+  else if (n === 3 && w < 1700) { const a = Math.round(w * .5); box[S.games[0]] = [0, 0, a - gap, h]; [S.games[1], S.games[2]].forEach((g, i) => { const k = (h - gap) / 2; box[g] = [a, i * (k + gap), w - a, k]; }); }
+  else S.games.forEach((g, i) => { const k = (w - gap * (n - 1)) / n; box[g] = [i * (k + gap), 0, k, h]; });
+  for (const s of document.querySelectorAll('.seat')) {
+    const b = box[s.dataset.g], f = s.firstChild; s.hidden = !b; s.classList.toggle('on', s.dataset.g === front && n > 1 && !tall); if (!b) continue;
+    Object.assign(s.style, { left: b[0] + 'px', top: b[1] + 'px', width: b[2] + 'px', height: b[3] + 'px' });
+    const k = tall ? 1 : Math.min(1, Math.max(b[2] / GAMES[s.dataset.g].least, .3), 1 / Math.max(1, 560 / b[3])); f.style.width = b[2] / k + 'px'; f.style.height = b[3] / k + 'px'; f.style.transform = `scale(${k})`;
+  }
+}
+function face(g) { if (!S?.games.includes(g)) return; front = g; if (view === 'apart') return windows[g]?.focus?.(); seat(); document.querySelector(`.seat[data-g="${g}"] iframe`)?.contentWindow?.focus(); }
+$('views').onclick = e => { const v = e.target.closest('button')?.dataset.v; if (v) setView(v); };
+$('frames').onclick = e => {
+  const o = e.target.closest('[data-open]')?.dataset.open, r = e.target.closest('[data-again]')?.dataset.again;
+  if (o) { const i = S.games.indexOf(o), n = S.games.length, w = Math.floor(screen.availWidth / n); windows[o] = window.open(src(o), 'concord-' + o, `popup,left=${(screen.availLeft || 0) + i * w},top=${screen.availTop || 0},width=${w},height=${screen.availHeight}`); if (!windows[o]) say('seal', 'Your browser held that window back. Allow pop-ups here, then try again.'); }
+  if (r) { const s = document.querySelector(`.seat[data-g="${r}"]`); s.querySelector('.gone').remove(); s.firstChild.src = src(r); }
+};
+$('home').onclick = () => {
+  off?.(); $('frames').innerHTML = ''; $('table').hidden = true; $('title').hidden = false; history.replaceState(null, '', location.pathname); S = null; place(); drawTitle(); relief.start?.();
+};
+// Alt and a number brings a game forward; ` moves to the next. The games pass these keys on (link/early.js).
+function key(code) { if (!S) return; if (code === 'Backquote') face(S.games[(S.games.indexOf(front) + 1) % S.games.length]); else { const g = S.games[+code.slice(5) - 1]; if (g) face(g); } }
+addEventListener('keydown', e => { if (S && (e.code === 'Backquote' || e.altKey && /^Digit[123]$/.test(e.code))) { e.preventDefault(); key(e.code); } });
+
+// ---------------------------------------------------------------- what is heard at the table
+function say(art, text, gain = '') {
+  const n = $('news'); n.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${C.ART[art] || C.ART.seal}</svg><span>${esc(text)}</span>${gain ? `<b>${esc(gain)}</b>` : ''}`; n.classList.remove('in'); void n.offsetWidth; n.classList.add('in');
+}
+function heard(m) {
+  if (m.what?.slip) say(m.what.art, m.what.say, m.what.gain);
+  if (m.what?.key) key(m.what.key);
+  if (m.what?.focus && S.games.includes(m.from) && front !== m.from) { front = m.from; if (view === 'beside') seat(); else for (const s of document.querySelectorAll('.seat')) s.classList.toggle('on', s.dataset.g === front); }
+  if (m.what === 'standing') stands();
+}
+function stands() {
+  if (!S) return; const v = C.standing('vassalia'), a = C.standing('agora'), y = C.standing('yew'), out = [];
+  if (v && S.games.includes('vassalia')) out.push(`Round <b>${v.round} of ${v.of}</b>`, `<b>${v.score}</b> points, ${['first', 'second', 'third', 'fourth'][v.place - 1] || 'last'}`);
+  if (a && S.games.includes('agora')) out.push(`Court <b>${a.hp}</b> health, <b>${a.left}</b> left`);
+  if (y && S.games.includes('yew')) out.push(`Wave <b>${y.wave} of ${y.of}</b>`);
+  $('stands').innerHTML = out.map(x => `<span>${x}</span>`).join('');
+  if (!S.done && S.games.every(g => C.standing(g)?.over)) { S.done = true; put('concord.' + S.id, S); setTimeout(ending, 5200); }
+}
+// A game's own menus can lead away from the match. The seat notices, and offers the way back.
+setInterval(() => {
+  if (!S || view === 'apart') return;
+  for (const s of document.querySelectorAll('.seat')) {
+    const f = s.firstChild; let here = true; try { const w = f.contentWindow; here = w.location.href === 'about:blank' || w.document.readyState !== 'complete' || !!w.CONCORD || /\/play\//.test(w.location.pathname); } catch { here = false; }
+    if (!here && !s.querySelector('.gone')) s.insertAdjacentHTML('beforeend', `<div class="gone"><span>${GAMES[s.dataset.g].name} has left the table.</span><button class="big" data-again="${s.dataset.g}">Bring it back</button></div>`);
+  }
+}, 1200);
+// The last page. The words are the story's (story/sundering.json).
+const END = {
+  both: ['Concord', 'The water is gone and the land is still there. Nobody down here can agree on why.'],
+  vassalia: ['The land held', 'Dry ground, from the hills to the Gulf. It is very quiet without the philosophers.'],
+  agora: ['The court held', 'The land is under water. The argument is not. You can build again from an argument.'],
+  yew: ['The wall held', 'Nobody got through. Nobody is quite sure what was behind it.'],
+  neither: ['The water', 'Remaining: whatever that is in your hands. Bring it. We go again at low tide.'],
+};
+const CARRIED = { grain: 'You carried the grain.', tablets: 'You carried the tablets.', people: 'You carried the people.' };
+function ending() {
+  if (!S) return; const st = Object.fromEntries(S.games.map(g => [g, C.standing(g)])), wins = S.games.filter(g => st[g]?.over?.won);
+  const [name, text] = END[wins.length === S.games.length ? 'both' : wins[0] || 'neither'], nth = n => ['first', 'second', 'third', 'fourth'][n - 1] || 'last', carried = CARRIED[st.vassalia?.said];
+  const row = { vassalia: v => `${v.over.won ? 'Won' : `Finished ${nth(v.place)}`} on ${v.score} points`, agora: a => a.over.won ? 'The last keeper standing' : `Out in ${nth(a.over.place)} place`, yew: y => y.over.won ? 'The line held' : 'The line broke' };
+  $('ending').innerHTML = `<h2 id="endH">${name}</h2><p>${text}${carried ? ' ' + carried : ''}</p>
+    <ul>${S.games.map(g => `<li><b>${GAMES[g].name}</b><span>${esc(row[g](st[g]))}</span></li>`).join('')}</ul>${S.n === 1 ? '<details><summary>What is true here</summary><p>Ur is real. So is the water: the Gulf once reached much further inland. The man writing this down is invented.</p></details>' : ''}
+    <div class="row"><button class="big" data-end="map">Back to the map</button><button class="quiet" data-end="look">Look at the table</button></div>`;
+  $('ending').hidden = false; $('ending').querySelector('button').focus();
+}
+$('ending').onclick = e => { const k = e.target.closest('button')?.dataset.end; if (!k) return; $('ending').hidden = true; if (k === 'map') $('home').click(); };
+
+place(); drawTitle(); relief.start?.();
+addEventListener('storage', e => { if (/^agora-saga/.test(e.key || '') && !$('title').hidden) drawTitle(); });
+const asked = location.hash.slice(1); if (/^[a-z0-9]{9,}$/.test(asked) && get('concord.' + asked)) sit(asked);

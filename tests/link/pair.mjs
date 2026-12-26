@@ -11,7 +11,7 @@ const ctx = await b.newContext({ viewport: { width: 700, height: 760 }, storageS
 const s = 'test' + Date.now().toString(36), errs = [];
 const watch = (p, n) => { p.on('pageerror', e => errs.push(n + ': ' + e.message)); p.on('console', m => { if (m.type() === 'error') errs.push(n + ' console: ' + m.text().slice(0, 200)); }); };
 const set = await ctx.newPage(); await set.goto(base + '/concord/README.md');
-await set.evaluate(([s, mode]) => localStorage.setItem('concord.' + s, JSON.stringify({ id: s, games: ['vassalia', 'agora'], map: 'irq', match: mode })), [s, mode]); await set.close();
+await set.evaluate(([s, mode]) => localStorage.setItem('concord.' + s, JSON.stringify({ id: s, games: ['vassalia', 'agora'], map: 'irq', mode, n: 1, house: 'Sumerians of Ur', head: 0 })), [s, mode]); await set.close();
 const V = await ctx.newPage(), A = await ctx.newPage(); watch(V, 'vassalia'); watch(A, 'agora');
 const t0 = Date.now();
 await Promise.all([V.goto(`${base}/concord/play/?game=vassalia&map=irq&s=${s}`), A.goto(`${base}/concord/play/?game=agora&mode=${mode}&s=${s}&seed=${seed}&tut=0`)]);

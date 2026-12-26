@@ -10,6 +10,10 @@
     laurel: '<path d="M12 20C5 18 4 11 6 5M12 20c7-2 8-9 6-15M6 9L3 8M6 13l-3 1M8 16l-3 2M18 9l3-1M18 13l3 1M16 16l3 2"/>',
     lamp: '<path d="M3 13c3 5 11 5 14 1l4-3c-2-1-4 0-5 1H3zM8 18v2h4v-2M19 9c-1-2 0-3 0-5 2 2 2 3 0 5"/>',
     wave: '<path d="M2 10c3-4 6-4 9 0s6 4 11 0M2 16c3-4 6-4 9 0s6 4 11 0"/>',
+    boat: '<path d="M3 15h18l-3 5H6zM12 15V3M12 4c5 2 7 5 7 9h-7M12 6c-4 2-6 4-6 7h6"/>',
+    chair: '<path d="M7 3v18M7 12h10v9M7 12V4l1-1h1v9"/>',
+    crown: '<path d="M4 18L3 7l5 4 4-7 4 7 5-4-1 11zM4 21h16"/>',
+    bow: '<path d="M6 3c8 2 12 8 13 15M6 3l13 15M3 20l11-11M3 20l4-1M3 20l1-4"/>',
     seal: '<circle cx="12" cy="12" r="8"/><path d="M12 7v10M7 12h10"/>',
   };
   const css = `#concordSlip{position:fixed;left:50%;top:max(12px,env(safe-area-inset-top));z-index:2147483000;transform:translate(-50%,-140%);pointer-events:none;display:flex;align-items:center;gap:12px;
@@ -29,6 +33,6 @@
     void el.offsetWidth; el.classList.add('in');
     setTimeout(() => { el.classList.remove('in'); setTimeout(next, 420); }, queue.length ? 1900 : 3300);
   };
-  window.CONCORD.slip = (say, gain = '', art = 'seal') => { queue.push({ say, gain, art }); if (queue.length > 4) queue.splice(0, queue.length - 4); if (!busy) next(); };
+  window.CONCORD.slip = (say, gain = '', art = 'seal') => { window.CONCORD.ring?.({ slip: 1, say, gain, art }); queue.push({ say, gain, art }); if (queue.length > 4) queue.splice(0, queue.length - 4); if (!busy) next(); };
   window.CONCORD.ART = ART;
 })();

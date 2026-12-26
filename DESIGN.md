@@ -237,7 +237,7 @@ One Vassalia map for each match in the Middle East. The reasons are in STORY.md.
 
 **Does one map to a match hold up?** It fits Iraq: 7 turns against about 19 rounds. Turkey's quick game is 10 rounds, so match 2 runs near an hour. Try it before cutting anything; if it drags, 8 rounds would be my first trim.
 
-**One Yew battle for each match, or one for the region?** The brief says one for the region. On the call Will wanted one for each. My pick is the brief: build the Ishtar Gate properly, then add single waves of about four minutes to the other five if it is loved.
+**One Yew battle for each match, or one for the region?** The brief says one for the region. The owner first wanted one for each. My pick is the brief: build the Ishtar Gate properly, then add single waves of about four minutes to the other five if it is loved.
 
 ---
 

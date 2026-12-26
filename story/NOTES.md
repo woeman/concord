@@ -24,5 +24,5 @@
 | `art/red-sea-boat.webp` | 2400 x 1350 | A small sailing boat with one lamp, at night, seen from a dark shore. No figures |
 | `art/red-sea-hall.webp` | 2400 x 1350 | A stone hall with an open door, morning light and an empty chair. No figures |
 
-## For Will to decide later
+## For the owner to decide later
 - One Yew battle for the region (the brief) or one for each match (the call). My pick is one full battle, then short waves if it is loved.
