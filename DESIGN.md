@@ -160,7 +160,7 @@ You will be fed, or know, or not be alone. At the end you are shown your answer 
 Every ending opens the next match in Concord if you won either game. Agora still opens its own Saga matches by its own rule, which is an Agora win, and its lock stays exactly as it is.
 
 - **If Vassalia finishes first,** its result waits under a seal until Agora ends. You can break the seal, and renown is then counted from your place in Agora at that moment.
-- **If Agora finishes first,** the renown is shown at once and wait for the last turn.
+- **If Agora finishes first,** the renown is shown at once and waits for the last turn.
 - **Saving.** Concord keeps its session under keys starting `concord`: the match, the links already paid, the lamp, your answer and any waiting notes. Vassalia's quick game is saved each turn, in Concord's own slot so it never replaces yours. Agora does not save a match in play (read), so Concord cannot either.
 - **If the Vassalia window closes,** reopen it and carry on from the last turn. Notes wait.
 - **If the Agora window closes,** that match is gone. Concord says so plainly, keeps your links and your land, and offers The Sundering again from the start. Links already paid are not paid twice.
