@@ -14,6 +14,7 @@
       if (g.crowns) { b.gold += g.crowns; got.push(`${g.crowns} crowns`); }
       if (g.stakes) { if (b.stakeTotal) { b.stakeTotal += g.stakes; got.push(`${g.stakes} stakes`); } else { b.gold += 5; got.push('5 crowns'); } }
       if (g.heart) { const c = b.companies.filter(c => c.men > 0).sort((p, q) => p.morale - q.morale)[0]; if (c) { c.morale = 1; c.stamina = Math.max(c.stamina, 100); } b.gold += 5; got.push('5 crowns'); }
+      if (g.course && !window.Yew.gate?.gift(g.course)) { b.gold += 10; got.push('10 crowns'); }
       C.slip(x.say, got.join(', '), x.link.art);
     }
   }

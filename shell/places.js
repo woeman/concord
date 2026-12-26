@@ -1,8 +1,8 @@
 // The rivers, the places along them, and what each game opens there. Longitudes and latitudes are the real ones.
 export const GAMES = {
-  vassalia: { name: 'Vassalia', river: 'Euphrates', does: 'Take the land', least: 900 },
-  agora: { name: 'Agora', river: 'Tigris', does: 'Hold the court', least: 700 },
-  yew: { name: 'Yew', river: 'Karun', does: 'Stand at the wall', least: 760 },
+  vassalia: { name: 'Vassalia', river: 'Euphrates', does: 'Take the land', least: 900, tall: 560 },
+  agora: { name: 'Agora', river: 'Tigris', does: 'Hold the court', least: 700, tall: 720 },
+  yew: { name: 'Yew', river: 'Karun', does: 'Stand at the wall', least: 760, tall: 520 },
 };
 // Rivers as courses of [longitude, latitude], source to sea. They meet at Qurna and Khorramshahr, and reach the Gulf as one.
 export const RIVERS = {
@@ -17,8 +17,8 @@ export const PLACES = [
   { n: 2, at: [41.41, 37.71], place: 'Hasankeyf', land: 'Turkey', map: 'tur', house: 'Artuqids', mode: 'saga2', name: 'The Drowned Shrine', line: 'The river has started to answer.' },
   { n: 3, at: [37.95, 26.8], place: 'Hegra', land: 'Saudi Arabia', map: 'sau', mode: 'saga3', name: 'The Buried Treasury', line: 'The tombs carry a warning to thieves. It is very well written.' },
   { n: 4, at: [48.26, 32.19], place: 'Susa', land: 'Iran', map: 'irn', mode: 'saga4', name: 'The Sun Court', line: 'Somebody has carried off the law.' },
-  { n: 5, at: [44.42, 32.54], place: 'Babylon', land: 'Iraq', map: 'irq', house: 'Babylonians', mode: 'saga5', name: 'The Ishtar Gate', line: 'The wall has a hole in it the shape of a gate.' },
+  { n: 5, at: [44.42, 32.54], place: 'Babylon', land: 'Iraq', map: 'irq', house: 'Babylonians', battle: 'ishtar', mode: 'saga5', name: 'The Ishtar Gate', line: 'The wall has a hole in it the shape of a gate.' },
   { n: 6, at: [47.43, 31.0], place: 'Qurna', land: 'Iraq', map: 'irq', house: 'Sumerians of Ur', head: 0, mode: 'saga6', name: 'The Confluence', line: 'Two rivers meet here and neither of them stops.' },
 ];
 // Maps that Concord adds are listed here once they are in the repo.
-export const MADE = new Set(['irq', 'tur']);
+export const MADE = new Set(['irq', 'tur', 'irn']);

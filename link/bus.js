@@ -26,6 +26,8 @@
     return letter;
   };
   C.stand = st => { put(`${base}.st.${C.game}`, { ...st, at: Date.now() }); ring('standing'); };
+  // Where every reader's mark would be if it had read everything so far: for a second game begun in the same window.
+  C.caughtUp = () => ({ got: Object.fromEntries(C.others().map(g => [g, C.letters(g).at(-1)?.n || 0])), all: {} });
   // A new match in the same session starts its post afresh; the readers' own marks are kept inside each game.
   C.others = () => (C.session_()?.games || []).filter(g => g !== C.game);
 })();

@@ -25,6 +25,8 @@
     },
     yew: () => {
       for (const k of ['seed', 'watch', 'style', 'chapter']) if (q.get(k)) pass.set(k, q.get(k));
+      // the Ishtar Gate is Concord's own battle, played with Yew's rules, and has a page of its own
+      if (q.get('battle') === 'ishtar') return { url: new URL('yew-mideast/index.html', here).href, put: [], early: ['link/yew.js'] };
       return { url: 'yew/play.html', hash: q.get('battle') || 'agincourt', put: [], early: ['link/yew.js'] };
     },
   };

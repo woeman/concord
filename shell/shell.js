@@ -35,18 +35,21 @@ function drawTitle() {
   const s = get('concord.last'), old = s && get('concord.' + s); $('back').hidden = !old || old.done; if (old) $('back').textContent = `Go back to ${PLACES[old.n - 1].place}`;
   put('concord.pick', pick);
 }
-function place() {
+function fit() {
   const w = innerWidth, h = innerHeight, tall = w <= 760, left = tall ? 0 : Math.min(500, w * .37);
   relief.fit(tall ? { x: 10, y: 6, w: w - 20, h: h * .52 } : { x: left, y: 12, w: w - left - 24, h: h - 24 }); relief.size();
+}
+function place() {
+  fit();
   for (const b of $('marks').children) { const [x, y] = relief.spot(PLACES[b.dataset.n - 1].at); b.style.left = x + 'px'; b.style.top = y + 'px'; }
 }
 $('rivers').onclick = e => { const g = e.target.closest('button')?.dataset.g; if (!g) return; pick.games = ORDER.filter(x => x === g ? !pick.games.includes(x) : pick.games.includes(x)); drawTitle(); };
 $('marks').onclick = e => { const n = +e.target.closest('button')?.dataset.n; if (n) { pick.n = n; drawTitle(); } };
 addEventListener('pointermove', e => { if (!$('title').hidden) relief.aim?.(e.clientX, e.clientY); }, { passive: true });
-addEventListener('resize', () => { if (!$('title').hidden) place(); else seat(); });
+addEventListener('resize', () => { if (!$('title').hidden) place(); else seat(); if (!$('ending').hidden) fit(); });
 $('set').onclick = () => {
   const p = PLACES[pick.n - 1], id = Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
-  put('concord.' + id, { id, n: p.n, games: pick.games, map: p.map, house: p.house, head: p.head, mode: p.n === 1 && !open() ? p.free : p.mode, made: Date.now() });
+  put('concord.' + id, { id, n: p.n, games: pick.games, map: p.map, house: p.house, head: p.head, battle: p.battle || 'ishtar', mode: p.n === 1 && !open() ? p.free : p.mode, made: Date.now() });
   put('concord.last', id); tidy(id); sit(id);
 };
 $('back').onclick = () => sit(get('concord.last'));
@@ -58,7 +61,7 @@ function tidy(keep) {
 
 // ================================================================ the table
 let S = null, view = get('concord.view', 'beside'), front = null, C = null, off = null, windows = {};
-const src = g => { const q = new URLSearchParams({ game: g, s: S.id }); if (g === 'vassalia') q.set('map', S.map); if (g === 'agora') q.set('mode', S.mode); if (g === 'yew') q.set('battle', S.battle || 'crecy'); return 'play/?' + q; };
+const src = g => { const q = new URLSearchParams({ game: g, s: S.id }); if (g === 'vassalia') q.set('map', S.map); if (g === 'agora') q.set('mode', S.mode); if (g === 'yew') q.set('battle', S.battle || 'ishtar'); return 'play/?' + q; };
 const load = f => new Promise((ok, no) => { const s = document.createElement('script'); s.src = f; s.onload = ok; s.onerror = no; document.head.append(s); });
 async function sit(id) {
   S = get('concord.' + id); if (!S) return drawTitle();
@@ -96,7 +99,7 @@ function seat() {
   for (const s of document.querySelectorAll('.seat')) {
     const b = box[s.dataset.g], f = s.firstChild; s.hidden = !b; s.classList.toggle('on', s.dataset.g === front && n > 1 && !tall); if (!b) continue;
     Object.assign(s.style, { left: b[0] + 'px', top: b[1] + 'px', width: b[2] + 'px', height: b[3] + 'px' });
-    const k = tall ? 1 : Math.min(1, Math.max(b[2] / GAMES[s.dataset.g].least, .3), 1 / Math.max(1, 560 / b[3])); f.style.width = b[2] / k + 'px'; f.style.height = b[3] / k + 'px'; f.style.transform = `scale(${k})`;
+    const need = GAMES[s.dataset.g], k = tall ? 1 : Math.max(.3, Math.min(1, b[2] / need.least, b[3] / need.tall)); f.style.width = b[2] / k + 'px'; f.style.height = b[3] / k + 'px'; f.style.transform = `scale(${k})`;
   }
 }
 function face(g) { if (!S?.games.includes(g)) return; front = g; if (view === 'apart') return windows[g]?.focus?.(); seat(); document.querySelector(`.seat[data-g="${g}"] iframe`)?.contentWindow?.focus(); }
@@ -152,12 +155,13 @@ function ending() {
   if (!S) return; const st = Object.fromEntries(S.games.map(g => [g, C.standing(g)])), wins = S.games.filter(g => st[g]?.over?.won);
   const [name, text] = END[wins.length === S.games.length ? 'both' : wins[0] || 'neither'], nth = n => ['first', 'second', 'third', 'fourth'][n - 1] || 'last', carried = CARRIED[st.vassalia?.said];
   const row = { vassalia: v => `${v.over.won ? 'Won' : `Finished ${nth(v.place)}`} on ${v.score} points`, agora: a => a.over.won ? 'The last keeper standing' : `Out in ${nth(a.over.place)} place`, yew: y => y.over.won ? 'The line held' : 'The line broke' };
-  $('ending').innerHTML = `<h2 id="endH">${name}</h2><p>${text}${carried ? ' ' + carried : ''}</p>
+  // the title's rivers again, with only the ones you won still lit
+  $('ending').innerHTML = `<div class="plate"><h2 id="endH">${name}</h2><p>${text}${carried ? ' ' + carried : ''}</p>
     <ul>${S.games.map(g => `<li><b>${GAMES[g].name}</b><span>${esc(row[g](st[g]))}</span></li>`).join('')}</ul>${S.n === 1 ? '<details><summary>What is true here</summary><p>Ur is real. So is the water: the Gulf once reached much further inland. The man writing this down is invented.</p></details>' : ''}
-    <div class="row"><button class="big" data-end="map">Back to the map</button><button class="quiet" data-end="look">Look at the table</button></div>`;
-  $('ending').hidden = false; $('ending').querySelector('button').focus();
+    <div class="row"><button class="big" data-end="map">Back to the map</button><button class="quiet" data-end="look">Look at the table</button></div></div>`;
+  $('ending').prepend($('relief')); $('ending').hidden = false; relief.light(Object.fromEntries(ORDER.map(g => [g, wins.includes(g)]))); fit(); relief.aim?.(...relief.spot([47.4, 31])); relief.start?.(); $('ending').querySelector('button').focus();
 }
-$('ending').onclick = e => { const k = e.target.closest('button')?.dataset.end; if (!k) return; $('ending').hidden = true; if (k === 'map') $('home').click(); };
+$('ending').onclick = e => { const k = e.target.closest('button')?.dataset.end; if (!k) return; $('ending').hidden = true; relief.stop(); $('title').prepend($('relief')); if (k === 'map') $('home').click(); };
 
 place(); drawTitle(); relief.start?.();
 addEventListener('storage', e => { if (/^agora-saga/.test(e.key || '') && !$('title').hidden) drawTitle(); });

@@ -22,6 +22,7 @@
     { id: 'laurels', from: 'agora', on: 'over', to: 'vassalia', all: 1, give: { renown: e => [3, 2, 1, 0][e.place - 1] || 0 }, art: 'laurel', say: e => e.place === 1 ? 'You are the last keeper standing' : 'The court has fallen silent' },
     // the wall and the court
     { id: 'pay', from: 'agora', on: 'won', to: 'yew', cap: 4, give: { crowns: 10 }, art: 'laurel', say: () => 'The court pays its archers' },
+    { id: 'course', from: 'agora', on: 'course', to: 'yew', all: 3, give: { course: e => e.id }, art: 'bundle', say: e => `${e.name}, laid at court` },
     { id: 'heart', from: 'agora', on: 'fallen', to: 'yew', cap: 1, give: { heart: 1 }, art: 'chair', say: e => `${e.name} leaves the court. The line takes heart` },
     { id: 'held', from: 'yew', on: 'held', to: 'agora', cap: 1, give: { gold: 2 }, art: 'bow', say: e => `Wave ${e.wave} is beaten` },
     { id: 'whole-line', from: 'yew', on: 'whole', to: 'agora', cap: 1, all: 2, give: { part: 1 }, art: 'bundle', say: () => 'The line never broke' },

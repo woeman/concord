@@ -16,12 +16,13 @@
     bow: '<path d="M6 3c8 2 12 8 13 15M6 3l13 15M3 20l11-11M3 20l4-1M3 20l1-4"/>',
     seal: '<circle cx="12" cy="12" r="8"/><path d="M12 7v10M7 12h10"/>',
   };
-  const css = `#concordSlip{position:fixed;left:50%;top:max(12px,env(safe-area-inset-top));z-index:2147483000;transform:translate(-50%,-140%);pointer-events:none;display:flex;align-items:center;gap:12px;
+  const css = `@font-face{font-family:ConcordText;src:url(${window.CONCORD.base || ''}shell/fonts/alegreya-sans-latin-500-normal.woff2) format("woff2")}
+  #concordSlip{position:fixed;left:50%;top:max(12px,env(safe-area-inset-top));z-index:2147483000;transform:translate(-50%,-140%);pointer-events:none;display:flex;align-items:center;gap:12px;
     max-width:min(92vw,460px);padding:9px 20px 10px 14px;color:#2b2015;background:linear-gradient(180deg,#eadcb8,#d9c596);border:1px solid #8a6d3a;border-radius:2px;
-    box-shadow:0 1px 0 #fff6 inset,0 14px 34px #000a;font:500 16px/1.25 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;opacity:0;transition:transform .55s cubic-bezier(.2,.8,.2,1),opacity .35s}
+    box-shadow:0 1px 0 #fff6 inset,0 14px 34px #000a;font:500 18px/1.25 ConcordText,"Gill Sans",sans-serif;opacity:0;transition:transform .55s cubic-bezier(.2,.8,.2,1),opacity .35s}
   #concordSlip.in{transform:translate(-50%,0);opacity:1}
   #concordSlip svg{flex:none;width:28px;height:28px;fill:none;stroke:#6d3a22;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
-  #concordSlip b{display:block;font-weight:600;color:#6d2f1b;font-size:14px;letter-spacing:.01em}
+  #concordSlip b{display:block;font-weight:500;color:#7a3218;font-size:16px}
   @media (prefers-reduced-motion:reduce){#concordSlip{transition:opacity .2s;transform:translate(-50%,0)}}`;
   let el, busy = false; const queue = [];
   const next = () => {

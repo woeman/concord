@@ -11,7 +11,12 @@
   // Each place in Concord has its own house (shell/places.js). A quick game always starts as the map's first house, with a head
   // start tuned for it, so both are set as the game is made.
   const set = C.session_() || {}, make = newGame, headStart = EASY_RULES.headStart;
-  newGame = o => { const h = MAPS[o.map]?.houses.find(x => x.name === set.house); return make(h && o.map === set.map ? { ...o, fid: h.id } : o); };
+  let games = 0;
+  newGame = o => {
+    const h = MAPS[o.map]?.houses.find(x => x.name === set.house), r = make(h && o.map === set.map ? { ...o, fid: h.id } : o);
+    if (games++) { S.concord = null; mark().seen = C.caughtUp(); } // played again: the last game's post is not for this one
+    return r;
+  };
   if (set.head !== undefined) EASY_RULES.headStart = () => headStart(set.head);
 
   // ---------- the score: renown won in the other games counts at the end ----------
@@ -125,14 +130,19 @@
     if (modalOpen()) return void setTimeout(ask, 1500);
     const d = document.body.appendChild(Object.assign(document.createElement('div'), { id: 'concordAsk' }));
     d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', ASK.q);
-    d.innerHTML = `<style>#concordAsk{position:fixed;inset:0;z-index:2147482000;display:grid;place-items:center;background:radial-gradient(#0a1014aa,#05080bf2);font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif}
-      #concordAsk .in{width:min(92vw,560px);padding:30px 30px 26px;text-align:center;color:#ecdfc0;animation:caIn .7s both}
-      #concordAsk small{letter-spacing:.04em;color:#c9a65b;font-size:15px}#concordAsk h2{font:500 clamp(23px,4.4vw,31px)/1.25 inherit;font-family:inherit;margin:8px 0 24px;color:#f4e9cd;text-wrap:balance}
-      #concordAsk .as{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}#concordAsk button{all:unset;box-sizing:border-box;cursor:pointer;padding:16px 12px;border:1px solid #c9a65b66;background:#141c22e6;color:#ecdfc0;transition:background .2s,border-color .2s}
-      #concordAsk button:hover,#concordAsk button:focus-visible{background:#24333c;border-color:#e6c983}#concordAsk button:focus-visible{outline:2px solid #e6c983;outline-offset:3px}
-      #concordAsk button b{display:block;font-size:19px;font-weight:600;margin-bottom:6px;color:#f4e9cd}#concordAsk button span{font-size:14.5px;line-height:1.35;color:#cbbd9b}
-      @keyframes caIn{from{opacity:0;transform:translateY(14px)}}@media (max-width:480px){#concordAsk .as{grid-template-columns:1fr}}@media (prefers-reduced-motion:reduce){#concordAsk .in{animation:none}}</style>
-      <div class="in"><small>${ASK.who}</small><h2>${ASK.q}</h2><div class="as">${ASK.a.map(([k, t, w]) => `<button data-k="${k}"><b>${t}</b><span>${w}</span></button>`).join('')}</div></div>`;
+    d.innerHTML = `<style>
+      @font-face{font-family:ConcordShow;src:url(${C.base}shell/fonts/forum-latin-400-normal.woff2) format("woff2")}@font-face{font-family:ConcordText;src:url(${C.base}shell/fonts/alegreya-sans-latin-400-normal.woff2) format("woff2")}
+      #concordAsk{position:fixed;inset:0;z-index:2147482000;display:grid;place-items:center;overflow:auto;background:linear-gradient(#05080be0,#071c2aed 60%,#0b4a68f2);font:19px/1.35 ConcordText,"Gill Sans",sans-serif}
+      #concordAsk::before{content:"";position:absolute;inset:auto 0 0;height:34%;background:repeating-radial-gradient(120% 60px at 50% 0,#7fd0e62e 0 2px,#0000 3px 26px);animation:caRise 9s ease-in-out infinite alternate;pointer-events:none}
+      #concordAsk .in{position:relative;width:min(92vw,820px);padding:24px 0;text-align:center;color:#f6e6c8;animation:caIn .9s cubic-bezier(.2,.8,.2,1) both}
+      #concordAsk small{color:#e6b566;font-size:20px}#concordAsk h2{font:400 clamp(32px,5.4vw,52px)/1.1 ConcordShow,Palatino,serif;margin:10px 0 34px;color:#fff3da;text-wrap:balance}
+      #concordAsk .as{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+      #concordAsk button{all:unset;box-sizing:border-box;cursor:pointer;padding:24px 18px 26px;border-radius:5px;color:#3a2416;background:linear-gradient(160deg,#d8b288,#b58a60);box-shadow:inset 0 2px 1px #ffe9c8aa,inset 0 -3px 5px #5a37207a,0 12px 28px #0009;transition:transform .2s,filter .2s}
+      #concordAsk button:hover,#concordAsk button:focus-visible{transform:translateY(-4px);filter:brightness(1.12)}#concordAsk button:focus-visible{outline:3px solid #7fd0e6;outline-offset:4px}
+      #concordAsk button b{display:block;font:400 28px/1.05 ConcordShow,Palatino,serif;margin-bottom:10px;color:#24140b;text-shadow:0 1px 0 #ffe9c880}
+      @keyframes caIn{from{opacity:0;transform:translateY(20px)}}@keyframes caRise{from{transform:translateY(34%)}}
+      @media (max-width:560px){#concordAsk .as{grid-template-columns:1fr;gap:10px}#concordAsk button{padding:14px}#concordAsk h2{margin-bottom:20px}}@media (prefers-reduced-motion:reduce){#concordAsk *,#concordAsk::before{animation:none!important;transition:none!important}}</style>
+      <div class="in"><small>${ASK.who}</small><h2>${ASK.q}</h2><div class="as">${ASK.a.map(([k, t, w]) => `<button data-k="${k}"><b>${t}</b>${w}</button>`).join('')}</div></div>`;
     d.addEventListener('keydown', e => { e.stopPropagation(); const i = '123'.indexOf(e.key); if (e.key && i >= 0) d.querySelectorAll('button')[i]?.click(); });
     d.addEventListener('click', e => {
       const b = e.target.closest('button'); if (!b) return;

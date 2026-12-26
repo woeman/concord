@@ -3,7 +3,7 @@
 // for that one property is handed the match, then takes itself away. No file of the game is changed.
 (() => {
   const C = window.CONCORD; if (!C?.session) return;
-  let G = null, R = null, D = null, was = null;
+  let G = null, R = null, D = null, L = null, was = null;
   const me = () => G.players[0], mark = () => (G.concord ||= { seen: {} });
   const own = (o, k, v) => Object.defineProperty(o, k, { value: v, writable: true, enumerable: true, configurable: true });
 
@@ -12,18 +12,19 @@
   }
   // Watch the two moments that matter: `round` moves on just before the shop is dealt, and `over` is set when it ends.
   function take(g) {
+    if (G && G !== g && mark().ended && !g.concord) g.concord = { seen: C.caughtUp() };
     G = g; was = null;
     let round = g.round, over = g.over;
     Object.defineProperty(g, 'round', { configurable: true, enumerable: true, get: () => round, set: v => { round = v; try { turned(); } catch (e) { console.error('Concord:', e); } } });
     Object.defineProperty(g, 'over', { configurable: true, enumerable: true, get: () => over, set: v => { over = v; if (v) setTimeout(ended, 0); } });
-    if (!R) Promise.all(['js/agora/rules.js', '../js/data.js', '../js/items.js'].map(f => import(new URL(f, document.baseURI)))).then(([m, d, items]) => { D = d; PARTS = items.COMP_IDS; R = m; was ||= seen(); stand(); });
+    if (!R) Promise.all(['js/agora/rules.js', '../js/data.js', '../js/items.js', 'js/agora/layers.js'].map(f => import(new URL(f, document.baseURI)))).then(([m, d, items, layers]) => { L = layers; D = d; PARTS = items.COMP_IDS; R = m; was ||= seen(); stand(); });
     else { was = seen(); stand(); }
   }
   // Undo brings back an earlier copy of the match, made by JSON.parse. Follow it to the copy.
   const parse = JSON.parse;
   JSON.parse = function (...a) { const o = parse.apply(this, a); if (G && o?.game?.players && o.game.setup && o.cursor !== undefined) take(o.game); return o; };
 
-  const seen = () => ({ wins: me().pvpWins, hp: me().hp, out: G.players.filter(p => p.out).map(p => p.id), stage: stage(), hist: G.history?.length || 0 });
+  const seen = () => ({ wins: me().pvpWins, hp: me().hp, built: R && G.wonders ? R.wondersOf(G, me()) : [], out: G.players.filter(p => p.out).map(p => p.id), stage: stage(), hist: G.history?.length || 0 });
   const stage = () => R ? R.stageOf(G) : G.stageSeen || 1;
   const playing = () => G && !G.setup.lesson && !G.setup.trial;
 
@@ -65,6 +66,7 @@
     const now = seen(), last = G.history?.at(-1), fought = now.hist > was.hist && last;
     if (fought) { const foe = last.opp != null ? G.players[last.opp]?.name : ''; if (last.won) C.send('won', { foe }); else if (last.lost) C.send('lost', { foe, dmg: last.dmg }); }
     for (const id of now.out) if (id && !was.out.includes(id)) C.send('fallen', { name: G.players[id].short || G.players[id].name });
+    for (const id of now.built) if (!was.built.includes(id)) { const w = L?.GATE?.find(w => w.id === id); if (w) C.send('course', { id: ['lions', 'bulls', 'dragons'][L.GATE.indexOf(w)] || id, name: w.name }); }
     if (now.stage > was.stage) C.send('tide', { stage: now.stage });
     was = now;
   }
