@@ -13,7 +13,7 @@ On a computer with Node: put `woeman/Anatolia`, `woeman/agora` and `woeman/yew` 
 | 1. The link | Done. 20 links in both directions | Run in Chromium against copies of the games built with their own site builders. Those pages match the live sites byte for byte |
 | 2. Design and story | Written: DESIGN.md, STORY.md, `story/` | Numbers from 600 to 700 bot games a row |
 | 3. The shell | Title, three layouts, question, seal, ending, leaving and coming back | Looked at 1440 x 900 and 1280 x 800. Title also at 390 x 844 and 2560 x 1300 |
-| 4. Vassalia (Iraq) with Agora (The Sundering) | Playable from start to ending | Five whole games clicked through the real screens: won both, won only the land twice, won only the court, lost both. More than 300 fast sessions since. No page errors |
+| 4. Vassalia (Iraq) with Agora (The Sundering) | Playable from start to ending | Six whole games clicked through the real screens, the last in 3D: won both, won only the land twice, won only the court, lost both twice. More than 300 fast sessions since. No page errors |
 | 5. Iran | Playable, and linked | 4,000 bot games: houses win 20 to 29 percent, where 25 is even. 4 fast linked sessions |
 | 6. Yew | A first Ishtar Gate battle of five waves, linked. Agincourt links as well | Whole battles to a defeat and to a victory, no page errors |
 | 7. All three games | Works | Played through once, fast |
