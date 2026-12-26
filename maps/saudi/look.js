@@ -84,7 +84,8 @@
     document.head.append(Object.assign(document.createElement('style'), { textContent: `html[data-campaign=${ID}] { --en: #a8522a; --en2: #5a2812; --disp: "El Messiri", "Cinzel", "Times New Roman", serif; --ts: 1;
       --c0: #110905; --c1: #1c100a; --c2: #291810; --c2b: #331e14; --c3: #44291b; --c4: #5c3824; --c5: #7d4e33; --k0: 17, 9, 5; --k1: 30, 17, 11;
       --kg: 221, 180, 108; --gold: #ddb46c; --gold2: #f6dba0; --gold-d: #96713a; --acc: #58c4b6; --mut: #c9b49c;
-      ${Object.entries(V).map(([f, v]) => `--${v}: ${u(f)}`).join('; ')} }` }));
+      ${Object.entries(V).map(([f, v]) => `--${v}: ${u(f)}`).join('; ')} }
+    .sau-holy { position: absolute; left: 0; top: 0; pointer-events: none; font: 600 12px/1 "El Messiri", "Cinzel", serif; letter-spacing: .04em; color: #4a2c18; text-shadow: 0 0 3px #fff6e2, 0 0 3px #fff6e2, 0 0 6px #fff6e2; white-space: nowrap; }` }));
   }
 
   // ---------- the models on the board: Iraq's towns, farms, mines and forts, without its domed shrine and spiral minaret ----------
@@ -92,6 +93,26 @@
     const v = MODELS3D.versions, need = MODELS3D.need;
     MODELS3D.versions = (id, piece) => id === ID ? (piece === 'shrine' || piece === 'sign' ? [] : v('irq', piece)) : v(id, piece);
     MODELS3D.need = id => id !== ID ? need(id) : Promise.resolve(need('irq')).then(() => { if (MODELS3D.onReady) MODELS3D.onReady(ID); });
+  }
+
+  // ---------- the mountains: dry brown rock, never snow ----------
+  if (typeof LOOK3D !== 'undefined' && LOOK3D && LOOK3D.get) {
+    const get = LOOK3D.get;
+    LOOK3D.get = key => get(typeof MAPD !== 'undefined' && MAPD.id === ID ? key.replace(/^mt-(alp|rock)-/, 'mt-dry-') : key);
+  }
+
+  // ---------- Makkah and Madinah: outside the game, so nobody can hold or attack them. Pale paving and a quiet name, no more ----------
+  const HOLY = (typeof MAPS !== 'undefined' && MAPS[ID] && MAPS[ID].sanctuaries) || [];
+  if (typeof THREE !== 'undefined' && THREE.OrbitControls && typeof LBL !== 'undefined' && HOLY.length) {
+    const place = LBL.place, C = THREE.OrbitControls.prototype, send = C.dispatchEvent; let cam = null; // the board's camera, met when its controls say it moved
+    C.dispatchEvent = function (e) { if (this.object && this.object.isCamera) cam = this.object; return send.call(this, e); };
+    LBL.place = (proj, zf) => {
+      place(proj, zf);
+      const layer = document.getElementById('labels'); if (!layer) return; let els = [...layer.querySelectorAll('.sau-holy')];
+      if (!cam || MAPD.id !== ID || !V3.on) { els.forEach(e => e.remove()); return; }
+      if (!els.length) els = HOLY.map(h => { const e = document.createElement('div'); e.className = 'sau-holy'; e.textContent = h.n; e.title = 'Holy city, outside the game'; layer.appendChild(e); return e; });
+      HOLY.forEach((h, i) => { const v = new THREE.Vector3(h.x + 0.5, 1, h.y + 0.5).project(cam), x = (v.x + 1) / 2 * layer.clientWidth, y = (1 - v.y) / 2 * layer.clientHeight, on = v.z < 1 && x > 40 && x < layer.clientWidth - 40 && y > 70 && y < layer.clientHeight - 20; els[i].style.opacity = on ? 1 : 0; els[i].style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%)`; });
+    };
   }
 
   // ---------- the sights ----------
@@ -109,7 +130,11 @@
     const at = SIGHTS.at, meta = SIGHTS.meta, build = SIGHTS.build;
     SIGHTS.at = (map, name, biome) => map === ID ? AT[name] || null : at(map, name, biome);
     SIGHTS.meta = k => META[k] || meta(k);
+    const BESIDE = { Yanbu: 'Madinah', Jeddah: 'Makkah' }; // the neighbour whose scenery carries the paving
     SIGHTS.build = (kind, api, x, y, z, s, ry, R, seed) => {
+      const h = api.map === ID && AT[api.name] && kind === AT[api.name][0] && HOLY.find(q => q.n === BESIDE[api.name]);
+      if (h) { const { gb, geo } = api; [[3.75, 0.02, '#a08a68'], [3.0, 0.05, '#7d6a4e'], [2.8, 0.06, '#b5a27f']].forEach(([r, up, col]) => { for (const q of [0, Math.PI / 8]) gb.add(geo.cyl, h.x + 0.5, 0.1, h.y + 0.5, r, y - 0.1 + up, r, col, q, 0, 0, 0, 0.02, seed); });
+        for (let k = 0; k < 18; k++) { const a = k / 18 * Math.PI * 2; api.tree('palm', h.x + 0.5 + Math.cos(a) * 3.35, y, h.y + 0.5 + Math.sin(a) * 3.35, 1.5, seed + k); } }
       if (!META[kind]) return build(kind, api, x, y, z, s, ry, R, seed);
       const { gb, geo } = api, c = Math.cos(ry), sn = Math.sin(ry), T = Math.PI * 2;
       const W = (a, b) => [x + (a * c + b * sn) * s, z + (-a * sn + b * c) * s];
