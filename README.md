@@ -1,6 +1,6 @@
 # Concord
 
-One story, played across three games side by side: [Vassalia](https://woeman.github.io/Anatolia/), [Agora](https://woeman.github.io/agora/) and [Yew](https://woeman.github.io/yew/). What happens in one changes the others. Each game still works on its own.
+One story, played across three games side by side: [Vassalia](https://woeman.github.io/Anatolia/), [Agora](https://woeman.github.io/Agora/) and [Yew](https://woeman.github.io/yew/). What happens in one changes the others. Each game still works on its own.
 
 Work in progress. [STATUS.md](STATUS.md) says what works today and what does not.
 

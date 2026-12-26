@@ -15,8 +15,8 @@
 //   index.html?menu         the game's own menu, with Iran among the maps
 (async () => {
   const here = new URL('./', location.href), say = document.getElementById('say');
-  // on the web the games are folders side by side; the local server uses the same layout
-  const game = new URL('../../../Anatolia/', here);
+  // on the web Vassalia's game is in the play folder of its site; the local server uses the same layout
+  const game = new URL('../../../Anatolia/play/', here);
   let page;
   try { const r = await fetch(new URL('index.html', game)); if (!r.ok) throw new Error(r.status); page = await r.text(); }
   catch (e) { say.innerHTML = 'This map needs Vassalia beside it, and it could not be found. <a href="' + game.href + '">Try Vassalia itself</a>.'; return; }

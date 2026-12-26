@@ -1,6 +1,7 @@
 // One local server for Concord and the three games, at the same paths they have on GitHub Pages.
 // Clone the games beside this repo, then: node tools/serve.mjs [port]
-// Folders can be set with ANATOLIA, AGORA and YEW. Yew must be a checkout of its gh-pages branch.
+// Folders can be set with ANATOLIA, AGORA and YEW, for instance to the output of each game's own site builder.
+// Yew must be a checkout of its gh-pages branch.
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -11,7 +12,7 @@ const beside = (...names) => names.map(n => path.resolve(HERE, '..', n)).find(d 
 const ROOTS = {
   concord: HERE,
   Anatolia: process.env.ANATOLIA || beside('Anatolia', 'anatolia'),
-  agora: process.env.AGORA || beside('agora', 'Agora'),
+  Agora: process.env.AGORA || beside('agora', 'Agora'),
   yew: process.env.YEW || beside('yew-live', 'yew'),
 };
 const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', mjs: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8', json: 'application/json', webmanifest: 'application/manifest+json', svg: 'image/svg+xml', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', gif: 'image/gif', ico: 'image/x-icon', mp3: 'audio/mpeg', ogg: 'audio/ogg', m4a: 'audio/mp4', wav: 'audio/wav', mp4: 'video/mp4', webm: 'video/webm', woff: 'font/woff', woff2: 'font/woff2', ttf: 'font/ttf', wasm: 'application/wasm', glb: 'model/gltf-binary', md: 'text/plain; charset=utf-8', txt: 'text/plain; charset=utf-8' };
@@ -25,6 +26,11 @@ http.createServer((req, res) => {
   const [, site, ...rest] = url.split('/'), root = ROOTS[site];
   if (!root) return end(404, 'Not found');
   if (!rest.length) { res.writeHead(302, { location: `/${site}/` }); return res.end(); }
+  // Vassalia's site puts the game itself under play/; its repo keeps the game at the top
+  if (site === 'Anatolia' && rest[0] === 'play' && !fs.existsSync(path.join(root, 'play'))) {
+    if (rest.length < 2) { res.writeHead(302, { location: '/Anatolia/play/' }); return res.end(); }
+    rest.shift();
+  }
   let file = path.join(root, ...rest);
   if (file !== root && !file.startsWith(root + path.sep) || rest.some(p => p === '.git')) return end(403, 'No');
   let st = fs.statSync(file, { throwIfNoEntry: false });

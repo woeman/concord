@@ -13,7 +13,7 @@
       if (q.get('watch')) pass.set('watch', map);
       else if (left(map)) resume = true;
       else pass.set('easy', map);
-      return { url: 'Anatolia/index.html', show: 'Anatolia/', put: [
+      return { url: 'Anatolia/play/index.html', show: 'Anatolia/play/', put: [
         ...dir ? [['js/roster.js', [`maps/${dir}/map.js`]], ['js/easy-rules.js', [`maps/${dir}/look.js`]]] : [],
         ['js/flourish.js', ['link/asks.js', 'link/vassalia.js', 'link/watch.js']],
       ] };
@@ -21,7 +21,7 @@
     agora: () => {
       pass.set('mode', q.get('mode') || 'quick');
       for (const k of ['seed', 'auto', 'tut', 'flat', 'story']) if (q.get(k)) pass.set(k, q.get(k));
-      return { url: 'agora/bestiary/modes/agora.html', put: [], early: ['link/agora.js', 'link/watch.js'] };
+      return { url: 'Agora/bestiary/modes/agora.html', put: [], early: ['link/agora.js', 'link/watch.js'] };
     },
     yew: () => {
       for (const k of ['seed', 'watch', 'style', 'chapter']) if (q.get(k)) pass.set(k, q.get(k));

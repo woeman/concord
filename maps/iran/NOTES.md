@@ -4,7 +4,7 @@
 
 ## Open it
 - `maps/iran/index.html` goes straight into a quick game of Iran. Add `?watch=irn` to see it play itself, or `?menu` for the full menu with Iran among the maps.
-- It reads the game from `../../../Anatolia/`, so it needs Vassalia's folder beside `concord` (as on GitHub Pages, or with `node tools/serve.mjs`). If the folder is missing it says so in plain words.
+- It reads the game from `../../../Anatolia/play/`, so it needs Vassalia's folder beside `concord` (as on GitHub Pages, or with `node tools/serve.mjs`). If the folder is missing it says so in plain words.
 - Saves are kept under `concord.iran.` plus the game's own key. The real game's saves are never read or written.
 - To read the live match from another page on the same site: `win.eval('S')`. `S.over` is set when it ends, and `S.map` is `irn`.
 - To add Iran some other way: load `map.js` after `js/roster.js`, and `look.js` after `js/easy-rules.js` and before `js/easy.js`. `look.js` finds its own `ui/` folder.

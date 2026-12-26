@@ -14,5 +14,5 @@ const now = JSON.parse(await snap()), changed = was.filter(([k, v]) => now.find(
 console.log('strip:', await p.locator('#stands').innerText()); console.log('changed:', JSON.stringify(changed), 'new, not Concord\'s:', added);
 await p.evaluate(() => { for (const k of ['vassalia.easy.v1', 'anatolia81.v1', 'agora-court', 'agora-saga', 'yew-campaign', 'yew-honours']) localStorage.removeItem(k); });
 for (const w of Object.values(win)) await w.close();
-for (const u of ['/Anatolia/', '/agora/', '/yew/play.html']) { const r = await p.goto(B + u); await p.waitForTimeout(1500); console.log('opens on its own:', u, r.status(), await p.title(), 'linked:', await p.evaluate(() => !!window.CONCORD)); }
+for (const u of ['/Anatolia/play/', '/Agora/', '/yew/play.html']) { const r = await p.goto(B + u); await p.waitForTimeout(1500); console.log('opens on its own:', u, r.status(), await p.title(), 'linked:', await p.evaluate(() => !!window.CONCORD)); }
 console.log('errors', bad); await b.close();
