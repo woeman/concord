@@ -2,7 +2,7 @@
 
 One story, played across three games side by side: [Vassalia](https://woeman.github.io/Anatolia/), [Agora](https://woeman.github.io/agora/) and [Yew](https://woeman.github.io/yew/). What happens in one changes the others. Each game still works on its own.
 
-Work in progress. See [STATUS.md](STATUS.md) for what works today.
+Work in progress. [STATUS.md](STATUS.md) says what works today and what does not.
 
 ## Running it
 
@@ -11,6 +11,8 @@ Clone the three games beside this folder (Vassalia is `woeman/Anatolia`; Yew mus
     node tools/serve.mjs
 
 Open http://127.0.0.1:8100/concord/. Everything comes from one address, as it does on the live site, because that is what lets the games hear each other. There is no build step.
+
+Add `?watch=1` to see two of the games play themselves. The bare [lab](lab/) page shows every message that passes between them.
 
 ## Folders
 
@@ -21,7 +23,6 @@ Each folder has one owner, so that two people never edit the same file.
 | `index.html`, `shell/` | Concord’s own page and the layouts | Link and shell |
 | `play/`, `link/` | The door into each game, and what crosses between them | Link and shell |
 | `lab/` | A bare page that shows the live events of each game | Link and shell |
-| `games/` | Patched copies of game files, only where a hook is needed | Link and shell |
 | `patches/` | The smallest change each real game would need | Link and shell |
 | `tools/`, `tests/link/` | The local server and the link's tests | Link and shell |
 | `DESIGN.md`, `STORY.md`, `story/` | The design and the story | Design and story |
@@ -31,3 +32,9 @@ Each folder has one owner, so that two people never edit the same file.
 | `STATUS.md`, `DECISIONS.md`, `README.md`, `ART-WANTED.md`, `docs/LINK.md`, `docs/OFFLINE.md` | Shared pages | Link and shell only |
 
 Work on a branch and leave notes for the shared pages in a `NOTES.md` inside your own folder. The lead checks each branch in a browser and brings it into `main`.
+
+## Credits
+
+- Iran: province borders © OpenStreetMap contributors, by way of [geoBoundaries](https://www.geoboundaries.org/), under the Open Database License 1.0. The grid in `maps/iran/map.js` is offered under the same licence. Coasts and neighbours: Natural Earth, public domain.
+- Lettering: Forum and Alegreya Sans, SIL Open Font License (`shell/fonts/`).
+- The river map on the title page is drawn by hand from the courses of the real rivers, and is simplified.

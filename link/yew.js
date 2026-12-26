@@ -7,14 +7,15 @@
   const mark = () => (b.concord ||= { seen: {} });
   function stand() { C.stand({ name: b.data.name, wave: Math.max(1, Math.min(b.wave + 1, b.data.waves.length)), of: b.data.waves.length, phase: b.phase, over: b.phase === 'over' ? { won: b.result === 'victory' } : null }); }
 
+  const coin = n => `${n} ${b.data.id === 'ishtar' ? 'bricks' : 'crowns'}`;
   function land() {
     if (!['deploy', 'between'].includes(b.phase)) return;
     for (const x of C.post('yew', mark().seen)) {
       const g = x.give, got = [];
-      if (g.crowns) { b.gold += g.crowns; got.push(`${g.crowns} crowns`); }
-      if (g.stakes) { if (b.stakeTotal) { b.stakeTotal += g.stakes; got.push(`${g.stakes} stakes`); } else { b.gold += 5; got.push('5 crowns'); } }
-      if (g.heart) { const c = b.companies.filter(c => c.men > 0).sort((p, q) => p.morale - q.morale)[0]; if (c) { c.morale = 1; c.stamina = Math.max(c.stamina, 100); } b.gold += 5; got.push('5 crowns'); }
-      if (g.course && !window.Yew.gate?.gift(g.course)) { b.gold += 10; got.push('10 crowns'); }
+      if (g.crowns) { b.gold += g.crowns; got.push(coin(g.crowns)); }
+      if (g.stakes) { if (b.stakeTotal) { b.stakeTotal += g.stakes; got.push(`${g.stakes} stakes`); } else { b.gold += 5; got.push(coin(5)); } }
+      if (g.heart) { const c = b.companies.filter(c => c.men > 0).sort((p, q) => p.morale - q.morale)[0]; if (c) { c.morale = 1; c.stamina = Math.max(c.stamina, 100); } b.gold += 5; got.push(coin(5)); }
+      if (g.course && !window.Yew.gate?.gift(g.course)) { b.gold += 10; got.push(coin(10)); }
       C.slip(x.say, got.join(', '), x.link.art);
     }
   }

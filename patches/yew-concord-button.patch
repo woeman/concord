@@ -1,0 +1,10 @@
+--- a/play.html
++++ b/play.html
+@@ -125,6 +125,7 @@
+         <button id="honours-btn" class="plain">Honours</button><button id="level-btn" class="plain"></button>
+         <button id="watch-btn" class="plain">Watch a battle</button>
+         <button id="how-btn" class="plain">How to play</button>
++        <a class="plain" href="../concord/">Play with Agora or Vassalia</a>
+         <button id="again" class="plain" hidden>New campaign</button>
+         <button id="install-btn" class="plain" hidden>Install on this phone</button>
+       </div>

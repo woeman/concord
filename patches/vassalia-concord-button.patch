@@ -1,0 +1,11 @@
+--- a/js/ui.js
++++ b/js/ui.js
+@@ -724,7 +724,7 @@
+     <div class="tbtns">
+       ${inGame ? `<button data-act="tclose">Return to the campaign</button>` : sv ? `<button data-act="resume">Continue: ${esc(MAPS[sv.map].name)}, round ${sv.round}</button>` : ''}
+       <button class="${inGame || sv ? 'ghost' : ''}" data-act="newgame">New campaign</button>
+-      <span class="teasy"><button class="ghost" data-act="easy">Easy game</button><button class="ghost" data-act="watch">${uic('eye', 16)} Watch a game</button></span>
++      <span class="teasy"><button class="ghost" data-act="easy">Easy game</button><a class="btn ghost" href="../concord/">Play with Agora or Yew</a><button class="ghost" data-act="watch">${uic('eye', 16)} Watch a game</button></span>
+       <button class="ghost" data-fr="open">${uic('online', 18)} Play with friends</button>
+       <button class="ghost" data-act="settings">Settings</button>
+       <button class="ghost" data-act="tutor">${tutSeen() ? 'Replay the tutorial' : 'Play the tutorial'}</button>

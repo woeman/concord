@@ -1,0 +1,10 @@
+--- a/index.html
++++ b/index.html
+@@ -102,6 +102,7 @@
+       </svg>
+       <span>The Shallows</span><small>Quick play, your way</small>
+     </a>
++    <a class="tablet" id="concord" href="../concord/"><span>Concord</span><small>Play beside Vassalia or Yew</small></a>
+     <a class="tablet" id="beasts" href="bestiary/gallery.html">
+       <svg class="die" viewBox="0 0 72 72" aria-hidden="true" focusable="false">
+         <use href="#bezel" x="36" y="36"/>

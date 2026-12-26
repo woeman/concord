@@ -1,0 +1,8 @@
+--- a/css/worlds.css
++++ b/css/worlds.css
+@@ -59,3 +59,5 @@
+ /* ---------- dialogs: the same building seen from inside. The lintel's cornice runs over the pillars in place of the swags ---------- */
+ html[data-campaign] .modal:not(.handover)::after { left: 0; right: 0; background: var(--w-top) center -57px / 160px 110px repeat-x, var(--u-lamp) 110px 14px / 76px 210px no-repeat, var(--u-lamp) right 110px top 14px / 76px 210px no-repeat; clip-path: inset(0 0 -20px 0) }
+ html[data-campaign] .modal:not(.handover)::before { background-position: 14px 12px, right 14px top 12px, left 14px bottom 0, right 14px bottom 0, 14px 12px, right 14px top 12px, 0 0 }
++/* in a narrow window the turn buttons sit at the top (css/theme.css); the parapet rule above must not stretch them down the board */
++@media (max-width: 860px) { html[data-campaign] .turnctl { bottom: auto } }

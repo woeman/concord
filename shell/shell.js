@@ -53,6 +53,9 @@ $('set').onclick = () => {
   put('concord.last', id); tidy(id); sit(id);
 };
 $('back').onclick = () => sit(get('concord.last'));
+if (new URLSearchParams(location.search).get('watch')) { // the table plays itself
+  const id = 'watch' + Date.now().toString(36), p = PLACES[0]; put('concord.' + id, { id, n: 1, watch: true, games: ['vassalia', 'agora'], map: p.map, house: p.house, head: p.head, mode: p.free, made: Date.now() }); addEventListener('load', () => setTimeout(() => sit(id), 2600));
+}
 // Keep the last four sessions. Only keys that begin with this page's own word are ever removed.
 function tidy(keep) {
   const all = Object.keys(localStorage).map(k => /^concord\.([a-z0-9]{9,})$/.exec(k)?.[1]).filter(Boolean).map(id => get('concord.' + id)).filter(s => s?.made).sort((a, b) => b.made - a.made);
@@ -61,7 +64,7 @@ function tidy(keep) {
 
 // ================================================================ the table
 let S = null, view = get('concord.view', 'beside'), front = null, C = null, off = null, windows = {};
-const src = g => { const q = new URLSearchParams({ game: g, s: S.id }); if (g === 'vassalia') q.set('map', S.map); if (g === 'agora') q.set('mode', S.mode); if (g === 'yew') q.set('battle', S.battle || 'ishtar'); return 'play/?' + q; };
+const src = g => { const q = new URLSearchParams({ game: g, s: S.id }); if (g === 'vassalia') q.set('map', S.map); if (g === 'agora') { q.set('mode', S.mode); if (S.watch) q.set('tut', '0'); } if (g === 'yew') q.set('battle', S.battle || 'ishtar'); return 'play/?' + q; };
 const load = f => new Promise((ok, no) => { const s = document.createElement('script'); s.src = f; s.onload = ok; s.onerror = no; document.head.append(s); });
 async function sit(id) {
   S = get('concord.' + id); if (!S) return drawTitle();

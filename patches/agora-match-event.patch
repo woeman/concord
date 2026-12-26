@@ -1,0 +1,10 @@
+--- a/bestiary/modes/js/agora/rules.js
++++ b/bestiary/modes/js/agora/rules.js
+@@ -120,6 +120,7 @@
+   }
+   if (carried?.now) enter(G, you(G)); // a trial starts with its champion already inside
+   startRound(G);
++  globalThis.dispatchEvent?.(new CustomEvent('agora:match', { detail: G })); // for a page that plays beside this one (woeman/concord)
+   return G;
+ }
+ // The Endless Descent (descent.js): no rivals, no gold. One creature and one item part to start with, and your first picks.
