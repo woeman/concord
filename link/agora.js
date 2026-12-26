@@ -20,9 +20,9 @@
     if (!R) Promise.all(['js/agora/rules.js', '../js/data.js', '../js/items.js', 'js/agora/layers.js'].map(f => import(new URL(f, document.baseURI)))).then(([m, d, items, layers]) => { L = layers; D = d; PARTS = items.COMP_IDS; R = m; was ||= seen(); stand(); });
     else { was = seen(); stand(); }
   }
-  // Undo brings back an earlier copy of the match, made by JSON.parse. Follow it to the copy.
+  // Undo, and a match left half way, bring back a saved copy made by JSON.parse. Follow it to the copy.
   const parse = JSON.parse;
-  JSON.parse = function (...a) { const o = parse.apply(this, a); if (G && o?.game?.players && o.game.setup && o.cursor !== undefined) take(o.game); return o; };
+  JSON.parse = function (...a) { const o = parse.apply(this, a); if (o?.game?.players && o.game.setup && o.cursor !== undefined) take(o.game); return o; };
 
   const seen = () => ({ wins: me().pvpWins, hp: me().hp, built: R && G.wonders ? R.wondersOf(G, me()) : [], out: G.players.filter(p => p.out).map(p => p.id), stage: stage(), hist: G.history?.length || 0 });
   const stage = () => R ? R.stageOf(G) : G.stageSeen || 1;

@@ -18,3 +18,7 @@ Choices made without asking, newest last. Any of them can be changed.
 14. **Yew waits if you look away in the middle of a wave.** The other two wait for you anyway.
 15. **For a MacBook Air my pick is side by side.** Both games stay readable at 1280 by 800. One large is better for three games. Separate windows are best on a big monitor.
 16. **A phone shows one game at a time.** It is not a good way to play yet.
+17. **A linked session can be left and picked up later, in both games.** Agora's match saving was switched off on 18 December. Concord asks for it (`saves=1`) in linked windows only, and keeps the match in Concord's own place. Agora on its own page is as it was. To undo it, take out one line in `play/door.js`.
+18. **Makkah and Madinah are on the Arabia map but outside the game.** Nobody can hold, attack or cross them, and they earn nothing. They show as their names on pale ground, with no pieces and no building.
+19. **Saudi Arabia is the second new map,** after Iran. Yemen and Ethiopia are not started. The Red Sea crossing is written in STORY.md but not built.
+20. **Concord uses the games' live addresses:** `/Anatolia/play/`, `/Agora/` and `/yew/`. The local server uses the same ones.

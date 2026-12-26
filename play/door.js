@@ -19,7 +19,8 @@
       ] };
     },
     agora: () => {
-      pass.set('mode', q.get('mode') || 'quick');
+      pass.set('mode', kept() ? 'resume' : q.get('mode') || 'quick');
+      pass.set('saves', '1'); // Agora keeps a match only when asked; early.js gives it Concord's own place to keep it
       for (const k of ['seed', 'auto', 'tut', 'flat', 'story']) if (q.get(k)) pass.set(k, q.get(k));
       return { url: 'Agora/bestiary/modes/agora.html', put: [], early: ['link/agora.js', 'link/watch.js'] };
     },
@@ -32,6 +33,8 @@
   };
   // a Vassalia game this session left half way
   function left(map) { try { const o = JSON.parse(localStorage.getItem(`concord.${session}.save.vassalia.easy.v1`)); return !!o?.concord && !o.over && o.map === map; } catch { return false; } }
+  // an Agora match this session left half way: Agora picks it up itself
+  function kept() { try { return Object.keys(localStorage).some(k => k.startsWith(`concord.${session}.save.agora-court`) && !JSON.parse(localStorage.getItem(k)).game.over); } catch { return false; } }
   let resume = false;
   const say = t => { document.getElementById('note').textContent = t; };
   if (!GAMES[game]) return say('There is no such game.');

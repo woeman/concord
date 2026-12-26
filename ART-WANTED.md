@@ -12,6 +12,23 @@ Everything below has a stand-in now, so nothing looks broken without it. No paid
 | `irn0-crest.webp` to `irn7-crest.webp` | 512 × 512, clear background | The eight crests |
 | Portraits | 512 × 512 | Cyrus, Darius, Khosrow I, Kaveh, Shah Abbas I, Surena, Nader Shah, Ariobarzanes, Rashid al-Din, Amir Kabir, Al-Karaji, Nizam al-Mulk, Ferdowsi, Saadi. Not Zoroaster: keep the flame |
 
+## Saudi Arabia, in `maps/saudi/`
+
+The code-drawn pictures are good enough to ship. Painted ones would match Vassalia's other countries better. Keep the names and they drop in.
+
+| File in `maps/saudi/art/` | Size | Picture |
+|---|---|---|
+| `title.webp` | 1920×1080 | Laden caravan passing a lone rock tomb at Hegra, low gold sun. Left third calm |
+| `victory.webp` | 1920×1080 | The same place at a full well, camels drinking, dates ripe |
+| `defeat.webp` | 1920×1080 | One camel and its driver in a sandstorm, the tomb fading |
+| `cover.webp` | 1200×675 | As the title, closer |
+| `well`, `caravan`, `raiders`, `flood`, `dates`, `stars`, `harbour`, `pearls`, `lava` (`.webp`) | 1200×675 | Tayma's great well; dune caravan; riders at dusk; flash flood in a gorge; date harvest; night camp by a pool; old Jeddah harbour; pearling boats; the fire of 1256. The card shows the middle, taller than wide |
+
+Not drawn yet; an emblem stands in, and each needs a line in `look.js`:
+- House scenes, 1920×1080: Nabataeans, Kinda, Gerrhaeans, Al Rashid, Qedar, Najranites, Taymanites, Emirs of Asir.
+- Portraits, 512×512 with the face centred: Nabonidus, Ghaliyya al-Baqmiyya, Samsi, Imru' al-Qays ibn Amr, Mavia, Antarah ibn Shaddad, Hujr Akil al-Murar, Aelius Gallus, Al-Muqaddasi, Zubaydah, Al-Hamdani, Hatim al-Tai, Zuhayr ibn Abi Sulma, Al-Asma'i. Never the Prophet or his companions.
+- Models for the board: a black goat-hair tent, a rock tomb, an Asir tower house, a well with camel-drawn wheels.
+
 ## The Ishtar Gate
 
 | File | Size | What |
