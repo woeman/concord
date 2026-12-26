@@ -53,11 +53,11 @@ These are the links the build uses, by the names in `link/links.js`. Five go eac
 
 | Link | Event | Effect in the other game | Size | Limit |
 |---|---|---|---|---|
-| **Word of a victory** (`spoils`) | *Agora:* a fight against a rival is won | Your scarcest good in Vassalia | 1 good a turn, 2 if you are behind and won twice (was 1 a win, 2 when behind) | Once a turn. Stops while you lead by 5 or more |
+| **Word of a victory** (`spoils`) | *Agora:* a fight against a rival is won | Your scarcest good in Vassalia | 1 good a turn, 2 if you are behind and won twice (was 1 a win, 2 when behind) | Once a turn. Stops while you lead by 3 or more |
 | **The advisers' lamp** (`sight`, `dimmed`) | *Agora:* a rival fight won or lost | Hints get clearer or vaguer. Section 4 | One step | Three levels |
 | **Their guard joins you** (`volunteers`) | *Agora:* a keeper is knocked out | An army in your capital | 1 army | Once a turn. Held until round 5, when raids begin |
 | **The tide** (`tide`) | *Agora:* a new stage begins | Low land floods for whoever holds it. The silt feeds them, and the water takes a little from the stores | Up to 2 Food in, 1 good out | Once a stage |
-| **Renown** (`renown`) | *Agora:* the match ends | Points in Vassalia's final score | 1st 3, 2nd 2, 3rd 1 (was 4, 2, 1) | Once |
+| **Renown** (`renown`) | *Agora:* the match ends | Points in Vassalia's final score | 1st 2, 2nd 1, 3rd 1 (was 3, 2, 1) | Once |
 | **A caravan** (`caravan`) | *Vassalia:* you settle a province | Gold | 1, or 2 when behind | 2 a round |
 | **Traders** (`market`) | *Vassalia:* you build a market | A free look at Agora's shop | 1 | Once a round |
 | **Veterans** (`veterans`) | *Vassalia:* you take a province by force | Experience | 2, or 4 when behind | Once a round |
@@ -87,6 +87,16 @@ Measured with 700 games a row: Sumerians of Ur, head start 0, two Agora rival fi
 A strong Agora match should be worth 10 to 15 wins in 100. You feel it, and the land still decides.
 
 Going the other way, 1 gold every third round and two item parts lifted a sensible bot in The Sundering from 76% wins to 83% (180 matches each). The five links above give more than that when you are losing, so watch them in play.
+
+**In the real games.** The table above comes from a model. These are whole sessions of the two real games, joined by the finished link, with scripts choosing the moves:
+
+| How you play Vassalia | Without the link | With it | Sessions |
+|---|---|---|---|
+| Settle and build only | 35% | 42% | 60 and 48 |
+| Follow the Hint | 55% | 65% | 60 and 48 |
+| Attack at good odds, aim for the key lands | 54% | 62% | 67 and 48 |
+
+That is 7 to 10 wins in 100, a little under what was wanted. With this many sessions each number could be out by about 14 either way, so treat them as a guide. About half of them ended within 3 points, and the court's last points changed the winner in 11 of 144.
 
 **For the build:**
 - Start Ur with a **head start of 0**, not Iraq's usual 3. That 3 was tuned for the Babylonians; with it Ur wins 67% with no links at all.
