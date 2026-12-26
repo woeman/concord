@@ -1,0 +1,10 @@
+/* What this battle changes in Yew's painted interface. Loaded after all of Yew's own. */
+.gate [data-act=guns]:before,.gate #sluice:before{content:'';background:none;border-radius:50%;filter:drop-shadow(0 2px 2px #0009);
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none' stroke-linecap='round' stroke-width='4.4'%3E%3Cpath stroke='%23f6e3b8' d='M9 7v14M39 7v14M7 9h34'/%3E%3Cpath stroke='%23c98f3a' d='M16 12v7M24 12v7M32 12v7'/%3E%3Cpath stroke='%238fd3ea' d='M5 30q6-6 12 0t13 0 13 0'/%3E%3Cpath stroke='%234f9fd0' d='M5 40q6-6 12 0t13 0 13 0'/%3E%3C/svg%3E") 50%/92% no-repeat}
+.gate #sluice:before{display:block;width:var(--s,34px);height:var(--s,34px);margin:0 auto}
+.gate #sluice:disabled{opacity:.45}
+.gate #menu{display:none}
+.gate #card[data-end=victory] .panel:before{background-image:url(art/victory.webp);background-position:50% 40%}
+.gate #card[data-end=defeat] .panel:before{background-image:url(art/defeat.webp);background-position:50% 55%}
+.gate #load{background:#0b1230}
+.gate .keys{font-size:.94em}
