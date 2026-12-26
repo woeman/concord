@@ -32,7 +32,7 @@
     },
   };
   // a Vassalia game this session left half way
-  function left(map) { try { const o = JSON.parse(localStorage.getItem(`concord.${session}.save.vassalia.easy.v1`)); return !!o?.concord && !o.over && o.map === map; } catch { return false; } }
+  function left(map) { try { const o = JSON.parse(localStorage.getItem(`concord.${session}.save.vassalia.easy.v1`)); return !!o?.concord && !(o.over && o.concord.ended) && o.map === map; } catch { return false; } }
   // an Agora match this session left half way: Agora picks it up itself
   function kept() { try { return Object.keys(localStorage).some(k => k.startsWith(`concord.${session}.save.agora-court`) && !JSON.parse(localStorage.getItem(k)).game.over); } catch { return false; } }
   let resume = false;

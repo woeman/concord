@@ -22,3 +22,4 @@ Choices made without asking, newest last. Any of them can be changed.
 18. **Makkah and Madinah are on the Arabia map but outside the game.** Nobody can hold, attack or cross them, and they earn nothing. They show as their names on pale ground, with no pieces and no building.
 19. **Saudi Arabia is the second new map,** after Iran. Yemen and Ethiopia are not started. The Red Sea crossing is written in STORY.md but not built.
 20. **Concord uses the games' live addresses:** `/Anatolia/play/`, `/Agora/` and `/yew/`. The local server uses the same ones.
+21. **Vassalia's score waits under a seal if Agora is still going.** Before this, Vassalia named a winner and the court's points could change it afterwards. The seal opens when Agora ends. You can break it early, and the court then counts as it stands.

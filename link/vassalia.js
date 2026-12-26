@@ -177,11 +177,32 @@
   @media (max-width:860px){html[data-campaign] .turnctl{bottom:auto}}` }));
 
   // ---------- the end ----------
+  // If the court is still sitting when the last round is over, the score waits under a seal, because the court's points belong
+  // in it. It opens by itself when Agora ends. It can be broken early: the court then counts as it stands at that moment.
   const end = finish;
+  const sealed = () => { const a = C.standing('agora'); return live() && S.over?.type === 'rounds' && C.others().includes('agora') && !mark().ended && !mark().broke && !!a && !a.over; };
+  function seal() {
+    busy = false; EASY.save(); renderAll(); stand();
+    if (document.getElementById('concordSeal')) return;
+    const rk = ranking(), i = rk.findIndex(x => x.i === me()), mine = rk[i].s.total, top = rk[0].s.total, by = i ? top - mine : mine - (rk[1]?.s.total || 0), n = k => `${k} point${k === 1 ? '' : 's'}`;
+    const d = document.body.appendChild(Object.assign(document.createElement('div'), { id: 'concordSeal' })); d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'The count is sealed');
+    d.innerHTML = `<style>#concordSeal{position:fixed;inset:0;z-index:2147481000;display:grid;place-items:center;overflow:auto;background:radial-gradient(#1c120cd9,#0a0705f2);font:19px/1.4 ConcordText,"Gill Sans",sans-serif;color:#f6e6c8;text-align:center}
+      @font-face{font-family:ConcordShow;src:url(${C.base}shell/fonts/forum-latin-400-normal.woff2) format("woff2")}@font-face{font-family:ConcordText;src:url(${C.base}shell/fonts/alegreya-sans-latin-400-normal.woff2) format("woff2")}
+      #concordSeal .in{width:min(88vw,460px);padding:24px 0}#concordSeal svg{width:92px;filter:drop-shadow(0 8px 14px #0009)}#concordSeal h2{font:400 clamp(32px,5vw,46px)/1.1 ConcordShow,Palatino,serif;margin:16px 0 12px;color:#fff3da}#concordSeal p{margin:0 0 10px;text-wrap:balance}
+      #concordSeal button{all:unset;cursor:pointer;margin-top:14px;padding:12px 18px;min-height:20px;color:#7fd0e6;border-radius:4px}#concordSeal button:hover{text-decoration:underline}#concordSeal button:focus-visible{outline:3px solid #7fd0e6}</style>
+      <div class="in"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 4c9 0 12 6 20 9s15 3 19 11 1 14 3 23 6 13 2 21-12 9-18 15-8 13-17 13-13-5-22-5-15 3-22-3-6-13-9-21-7-13-4-22 10-11 15-18S26 4 35 5s8-1 15-1z" fill="#9b2f1f"/><circle cx="50" cy="49" r="29" fill="none" stroke="#6d1c11" stroke-width="3"/><path d="M50 27l5 13 13-5-5 13 13 5-13 5 5 13-13-5-5 13-5-13-13 5 5-13-13-5 13-5-5-13 13 5z" fill="#c4523c" stroke="#6d1c11" stroke-width="1.5"/></svg>
+      <h2>The count is sealed</h2><p>${by ? `You are ${n(by)} ${i ? 'behind' : 'ahead'}.` : 'It is level.'} The court is still sitting, and it can add up to 3.</p><p>Finish in Agora and the seal opens.</p><button>Break it now</button></div>`;
+    d.querySelector('button').onclick = () => {
+      const a = C.standing('agora') || {}, got = [0, 3, 2, 1][a.rank] || 0; mark().broke = 1; mark().court = a.rank || 0; mark().renown += got;
+      if (got) C.slip('The court as it stands', `${n(got)} at the end`, 'laurel'); finish();
+    };
+  }
   finish = () => {
     if (live()) { // anything still in the post counts before the scores are read
       for (const x of C.post('vassalia', mark().seen)) if (x.give.renown) land(x);
     }
+    if (sealed()) return seal();
+    document.getElementById('concordSeal')?.remove();
     const r = end();
     if (live() && !mark().ended) { mark().ended = 1; const k = ranking(); C.send('over', { won: k[0].i === me() || S.over?.fi === me(), place: k.findIndex(x => x.i === me()) + 1, score: scoreOf(me()).total }); waves(); }
     stand(); return r;
@@ -193,9 +214,9 @@
   C.on(() => {
     if (!live() || !S.over) return;
     const rows = C.post('vassalia', mark().seen).filter(x => x.give.renown);
-    if (!rows.length) return;
+    if (mark().broke) return; // the seal was broken: the court has been counted
     for (const x of rows) land(x);
-    end(); stand();
+    if (rows.length || document.getElementById('concordSeal') && !sealed()) { if (mark().ended) { end(); stand(); } else finish(); }
   });
 
   // pick up a game left half way (play/door.js has seen the save)

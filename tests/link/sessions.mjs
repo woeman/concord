@@ -43,8 +43,8 @@ async function session(i) {
   while (!(v && a) && Date.now() - t < 150000) { if (!v) v = await turn(); if (!a) a = await agora(v ? 40 : 3); }
   await V.waitForTimeout(700);
   const r = await V.evaluate(() => ({ st: CONCORD.standing('vassalia'), m: S.concord })), g = alone ? null : await A.evaluate(() => ({ st: CONCORD.standing('agora'), m: CONCORD.match().concord }));
-  console.log(`${String(i).padStart(3)} ${land}/${court}`.padEnd(18), v && a ? '' : 'STUCK', `land ${r.st?.over?.won ? 'WON ' : 'lost'} ${r.st?.score} (${r.st?.renown} from court)`, g ? `court ${g.st?.over?.won ? 'WON ' : 'place ' + g.st?.over?.place}` : '', 'said', r.m?.said, 'to land', JSON.stringify(r.m?.seen?.all), 'to court', JSON.stringify(g?.m?.seen?.all), errs.length ? 'ERRORS ' + [...new Set(errs)].slice(0, 3).join(' | ') : '');
-  const s = sums[land + '/' + court] ||= { n: 0, land: 0, court: 0, errs: 0 }; s.n++; s.land += !!r.st?.over?.won; s.court += !!g?.st?.over?.won; s.errs += errs.length;
+  console.log(`${String(i).padStart(3)} ${land}/${court}`.padEnd(18), v && a ? '' : 'STUCK', `land ${r.st?.over?.won ? 'WON ' : 'lost'} ${r.st?.score} by ${r.st?.lead} (${r.st?.renown} from court)`, g ? `court ${g.st?.over?.won ? 'WON ' : 'place ' + g.st?.over?.place}` : '', 'said', r.m?.said, 'to land', JSON.stringify(r.m?.seen?.all), 'to court', JSON.stringify(g?.m?.seen?.all), errs.length ? 'ERRORS ' + [...new Set(errs)].slice(0, 3).join(' | ') : '');
+  const s = sums[land + '/' + court] ||= { n: 0, land: 0, court: 0, errs: 0, close: 0, lead: 0 }; s.n++; s.close += Math.abs(r.st?.lead ?? 99) <= 3; s.lead += r.st?.lead || 0; s.land += !!r.st?.over?.won; s.court += !!g?.st?.over?.won; s.errs += errs.length;
   if (process.env.SHOT) await V.screenshot({ path: process.env.SHOT }); await ctx.close();
 }
 let next = 0; await Promise.all(Array.from({ length: +process.env.AT || 3 }, async () => { while (next < many) { const i = next++; await session(i).catch(e => console.log(i, 'FAILED', e.message.slice(0, 300))); } }));
