@@ -8,3 +8,6 @@
 .gate #card[data-end=defeat] .panel:before{background-image:url(art/defeat.webp);background-position:50% 55%}
 .gate #load{background:#0b1230}
 .gate .keys{font-size:.94em}
+/* The gate's own flower in place of Yew's holly, and nothing over the picture when it is time to look up. */
+.gate #banner:after{height:56px;width:56px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-50 -50 100 100'%3E%3Ccircle r='48' fill='%231c3f9c' stroke='%23d9a137' stroke-width='4'/%3E%3Cg fill='%23f5ecd4'%3E%3Cg id='a'%3E%3Cellipse id='p' cx='28' rx='15' ry='5.4'/%3E%3Cuse href='%23p' transform='rotate(24)'/%3E%3Cuse href='%23p' transform='rotate(48)'/%3E%3Cuse href='%23p' transform='rotate(72)'/%3E%3Cuse href='%23p' transform='rotate(96)'/%3E%3C/g%3E%3Cuse href='%23a' transform='rotate(120)'/%3E%3Cuse href='%23a' transform='rotate(240)'/%3E%3C/g%3E%3Ccircle r='11' fill='%23e0a63a'/%3E%3C/svg%3E") 50%/contain no-repeat}
+.gate.cine #top{opacity:0;transition:opacity .4s}

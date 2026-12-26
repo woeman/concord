@@ -1,5 +1,5 @@
 // COPY, made by yew-mideast/tools/copies.mjs. Do not edit it: change tools/changes.mjs and run that again.
-// From woeman/yew, branch gh-pages, commit e8e0bb3, file play.js, with 61 changes for the Ishtar Gate.
+// From woeman/yew, branch gh-pages, commit e8e0bb3, file play.js, with 64 changes for the Ishtar Gate.
 // Yew • Agincourt, the tower defence build. Wires the simulation, the 3D field and the HUD.
 // Screens: title menu → place the army → council before each wave → battle → victory or defeat.
 import { ARCHERY, ENGLISH, ECONOMY, RANKS, SEASONS } from '../../../yew/data/agincourt.js';
@@ -357,7 +357,7 @@ function walkFrame(dt) {
 }
 // After each wave the camera goes to the gate, to see how far the bricks have got. At the end the doors are shut.
 let rise = null, newCourse = null;
-const VIEWS = { rise: [[16, 2.2, -108], [11, 3.4, -116]], shut: [[-3, 2.0, -104], [0, 4.4, -122]] };
+const VIEWS = { rise: [[8.4, 2.1, -108], [5.2, 3.2, -115]], shut: [[-3, 2.0, -104], [0, 4.4, -122]] };
 function lookUp(kind, then) {
   leaveBow(); field.overlay.zones = field.overlay.routes = false; $('cmd').hidden = $('tray').hidden = true; select(null);
   document.body.classList.add('cine'); field.fly(1.5); $('toast').hidden = true;
@@ -508,7 +508,7 @@ function soundHorn() {
   field.overlay.zones = false; field.overlay.routes = false; field.overlay.ghost = field.overlay.line = null;
   tool = null; screen = 'battle'; document.body.dataset.screen = 'battle'; select(null);
   S.startWave(b); setWaveTitle(); openWave();
-  Object.assign(field.view, { x: 0, z: -40, dist: 110, pitch: .8, yaw: 0 });
+  Object.assign(field.view, { x: 0, z: -56, dist: 150, pitch: .5, yaw: 0 });
 }
 function callEarly() {
   if (!S.canCallEarly(b)) return;
@@ -1279,12 +1279,13 @@ function follow(dt, act) {
   if (hot) {
     const q = Math.min(1, dt * 1.6);
     v.x += (Math.max(-50, Math.min(50, hot.x)) - v.x) * q; v.z += (Math.max(-20, Math.min(34, hot.z + (tall ? 5 : 0))) - v.z) * q;
-    v.dist += ((tall ? 78 : 85) - v.dist) * q;
+    v.dist += ((tall ? 78 : 85) - v.dist) * q; v.pitch += (.66 - v.pitch) * q;
     return;
   }
   v.z += (Math.max(-80, Math.min(tall ? -14 : -22, near.z * (tall ? .42 : .5) + (tall ? 8 : 0))) - v.z) * k;
   v.dist += (Math.max(tall ? 70 : 85, Math.min(tall ? 160 : 185, -near.z * (tall ? .8 : .95) + (tall ? 54 : 45))) - v.dist) * k;
   v.x += (Math.max(-45, Math.min(45, near.x * (tall ? .62 : .75))) - v.x) * k;
+  v.pitch += (Math.max(.47, Math.min(.72, .84 + near.z * .0026)) - v.pitch) * k;
 }
 // ---------------------------------------------------------------- loop
 let keysTick = () => {}, pace = 1;

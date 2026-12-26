@@ -4,7 +4,7 @@ import * as T from '../../../yew/three.module.min.js';
 
 const { sin, cos, max, min, floor, PI, random } = Math;
 const LOOK = {      // colour of the clay in linear light, darker clay in the folds, how rough, how cracked, how sooty
-  raw:   { body: [.205, .150, .100], deep: [.060, .044, .030], rough: .46, crack: 0, soot: 0 },
+  raw:   { body: [.330, .190, .098], deep: [.095, .054, .030], rough: .46, crack: 0, soot: 0 },
   fired: { body: [.480, .178, .078], deep: [.120, .040, .022], rough: .82, crack: 1, soot: .9 },
   spent: { body: [.250, .160, .098], deep: [.080, .050, .032], rough: .9, crack: .8, soot: .25 },
   horse: { body: [.330, .165, .085], deep: [.085, .042, .026], rough: .74, crack: .7, soot: .5 },

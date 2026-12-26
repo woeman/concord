@@ -73,7 +73,7 @@ class Bricks {
 
 // Blue glaze up to the height the masons have reached; bare burnt brick above. rise is that height in metres.
 function glazed(map, rise, bare) {
-  const m = new T.MeshPhongMaterial({ map, shininess: 58, specular: 0x8fa6cc });
+  const m = new T.MeshPhongMaterial({ map, shininess: 90, specular: 0x33415c });
   m.customProgramCacheKey = () => 'gate-glaze';
   m.onBeforeCompile = s => {
     s.uniforms.rise = rise; s.uniforms.bare = { value: bare };
@@ -99,7 +99,7 @@ function makeGate(scene, r, brick, tan) {
   const front = [false, true].map(t => glazed(texture(face(8.8, HIGH, px, { turned: t, each: 2 }), false), rise, bare)), side = [false, true].map(t => glazed(texture(face(13.8, HIGH, 40, { turned: t, each: 3 }), false), rise, bare));
   const core = new Bricks();
   for (const s of [-1, 1]) {
-    core.box(s * 9, 0, (FACE + BACK) / 2, 8.7, HIGH, FACE - BACK - .1, tan);
+    core.box(s * 9, 0, (FACE + BACK) / 2, 8.2, HIGH, FACE - BACK - .7, tan);
     plane(front[s < 0 ? 0 : 1], 8.8, HIGH, s * 9, 0, FACE, 0);
     plane(side[s < 0 ? 1 : 0], 13.8, HIGH, s * 13.4, 0, (FACE + BACK) / 2, s * PI / 2); plane(side[s < 0 ? 0 : 1], 13.8, HIGH, s * 4.6, 0, (FACE + BACK) / 2, -s * PI / 2);
     for (const [a, b, c, d] of [[s * 4.8, FACE + .15, s * 13.2, FACE + .15], [s * 4.8, BACK - .1, s * 13.2, BACK - .1], [s * 13.3, FACE, s * 13.3, BACK], [s * 4.7, FACE, s * 4.7, BACK]]) core.crown(min(a, c), b, max(a, c), d, HIGH, tan, 2.1);
@@ -110,7 +110,7 @@ function makeGate(scene, r, brick, tan) {
   const map = texture(face(9.2, MID, px, { each: 2, skip: (x, y) => y < 10.4 }), false), ag = new T.ShapeGeometry(arch, 20), uv = ag.attributes.uv, at = ag.attributes.position;
   for (let i = 0; i < uv.count; i++) uv.setXY(i, (at.getX(i) + 4.6) / 9.2, at.getY(i) / MID);
   const am = new T.Mesh(ag, glazed(map, rise, bare)); am.position.z = -161; g.add(am);
-  const solid = new T.Mesh(new T.ExtrudeGeometry(arch, { depth: 10, bevelEnabled: false, curveSegments: 20 }), new T.MeshLambertMaterial({ color: 0x8a6c4c, map: bare, side: T.DoubleSide })); const su = solid.geometry.attributes.uv; for (let i = 0; i < su.count; i++) su.setXY(i, su.getX(i) / TILE, su.getY(i) / TILE); solid.position.z = -171.05; g.add(solid);
+  const solid = new T.Mesh(new T.ExtrudeGeometry(arch, { depth: 9.4, bevelEnabled: false, curveSegments: 20 }), new T.MeshLambertMaterial({ color: 0x8a6c4c, map: bare, side: T.DoubleSide })); const su = solid.geometry.attributes.uv; for (let i = 0; i < su.count; i++) su.setXY(i, su.getX(i) / TILE, su.getY(i) / TILE); solid.position.z = -171.05; g.add(solid);
   // A ring of gold and white bricks round the arch, which rises with the rest.
   const ring = new T.Shape(); ring.absarc(0, 6.6, 3.95, PI, 0, true); ring.absarc(0, 6.6, 3.42, 0, PI, false); ring.closePath();
   const gold = new T.Mesh(new T.ShapeGeometry(ring, 24), new T.MeshPhongMaterial({ color: 0xd59c34, shininess: 60 })); gold.position.z = -160.94; gold.visible = false; g.add(gold);
@@ -130,7 +130,7 @@ function makeGate(scene, r, brick, tan) {
   const doors = [-1, 1].map(s => { const h = new T.Group(); h.position.set(s * 3.42, 0, -163.2); const leaf = new T.Mesh(new T.BoxGeometry(3.42, 10.2, .34).translate(-s * 1.71, 5.1, 0), leafMat); h.add(leaf); h.rotation.y = s * 1.5; g.add(h); return { h, s }; });
 
   // Scaffolding of poplar poles lashed up the front, with a working floor that goes up as the glaze does.
-  const poles = new Kit(), wood = [C(.34, .25, .16), C(.52, .40, .26)];
+  const poles = new Kit(), wood = [C(.62, .48, .32), C(.86, .69, .47)];
   for (const s of [-1, 1]) {
     for (let i = 0; i < 4; i++) for (const z of [FACE + .7, FACE + 2.3]) { const x = s * (5 + i * 2.7) + r(-.1, .1); poles.rod(V(x, -.3, z + r(-.1, .1)), V(x + r(-.2, .2), HIGH + r(.4, 2.2), z), .10, .06, AT.bark, wood, 5); }
     for (let y = 2.4; y < HIGH; y += 2.6) for (const z of [FACE + .7, FACE + 2.3]) poles.rod(V(s * 4.6, y + r(-.1, .1), z + .12), V(s * 13.6, y + r(-.1, .1), z + .12), .065, .06, AT.bark, wood[1], 4);
@@ -169,7 +169,7 @@ export async function babylon({ scene, b, look, r, ground, fx, clock, noise, mak
   const land = makeLand(b, look, ground.bank, noise), sheet = plantSheet(r), mat = kitMaterial(sheet, clock, ground.air.uniforms), kit = new Kit(), live = look.live, y = land.at, f = b.field;
   makeFarLand(scene, land, { ...look, ground: { ...look.ground, ...FAR } }, ground);
   const routes = Object.values(b.routes), clear = (x, z) => routes.reduce((m, rt) => min(m, rt.project(x, z).d - rt.half), 99), off = (x, z) => min(clear(x, z), abs(x) - 10);
-  const brick = new T.MeshLambertMaterial({ map: mudBrick(r), vertexColors: true }), tan = C(.98, .86, .70), pale = C(1.12, 1.02, .86), dust = C(.88, .75, .60), city = new Bricks();
+  const brick = new T.MeshLambertMaterial({ map: mudBrick(r), vertexColors: true }), tan = C(.90, .87, .78), pale = C(1.04, 1.01, .92), city = new Bricks();
   const gate = makeGate(scene, r, brick, tan);
 
   // ---- the city wall, running from the gate to both sides
@@ -276,7 +276,7 @@ export async function babylon({ scene, b, look, r, ground, fx, clock, noise, mak
 
   // ---- the masons, up on the working floor. They do not come down.
   const N = 10, men = await loadCrowd('Billman', false, N, { palette: true, normal: true, bare: true, folk: folk(), kit: (await loadHeads())('Billman') }), crew = [];
-  const linen = [C(1.5, 1.4, 1.2), C(1.3, 1.1, .85), C(1.1, .75, .55)];
+  const linen = [C(3.2, 2.8, 2.2), C(2.8, 2.1, 1.4), C(2.6, 1.3, .8)];
   for (let i = 0; i < N; i++) { men.is(i, 7000 + i); men.cap(i, i % 3 ? 'coif' : 'cap'); men.colour(i, linen[i % 3]); men.walk(i, crew[i] = makeMan(7000 + i)); crew[i].slope = 0; }
   men.mesh.name = 'The masons'; scene.add(men.mesh);
   const doing = { run: 0, flee: false, fight: 0, tired: .2, mud: 0, duck: 0, ready: 0 };

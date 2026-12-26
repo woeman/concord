@@ -40,7 +40,7 @@ function autoVolley(want) {`],
   // ---- looking up at the gate
   [`function refreshCouncil() {`, `// After each wave the camera goes to the gate, to see how far the bricks have got. At the end the doors are shut.
 let rise = null, newCourse = null;
-const VIEWS = { rise: [[16, 2.2, -108], [11, 3.4, -116]], shut: [[-3, 2.0, -104], [0, 4.4, -122]] };
+const VIEWS = { rise: [[8.4, 2.1, -108], [5.2, 3.2, -115]], shut: [[-3, 2.0, -104], [0, 4.4, -122]] };
 function lookUp(kind, then) {
   leaveBow(); field.overlay.zones = field.overlay.routes = false; $('cmd').hidden = $('tray').hidden = true; select(null);
   document.body.classList.add('cine'); field.fly(1.5); $('toast').hidden = true;
@@ -79,6 +79,10 @@ function refreshCouncil() {`],
     if (['KeyI', 'KeyJ', 'KeyK', 'KeyL', 'KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'KeyQ', 'KeyE'].some(c => keys.has(c))) camTouched = tick;`],
   [`keys.has('KeyW') ||`, `keys.has('KeyI') || keys.has('KeyW') ||`], [`keys.has('KeyS') ||`, `keys.has('KeyK') || keys.has('KeyS') ||`],
   [`keys.has('KeyA') ||`, `keys.has('KeyJ') || keys.has('KeyA') ||`], [`keys.has('KeyD') ||`, `keys.has('KeyL') || keys.has('KeyD') ||`],
+  // The gate stays in the picture until they are close.
+  [`{ x: 0, z: -40, dist: 110, pitch: .8, yaw: 0 }`, `{ x: 0, z: -56, dist: 150, pitch: .5, yaw: 0 }`],
+  [`    v.dist += ((tall ? 78 : 85) - v.dist) * q;`, `    v.dist += ((tall ? 78 : 85) - v.dist) * q; v.pitch += (.66 - v.pitch) * q;`],
+  [`  v.x += (Math.max(-45, Math.min(45, near.x * (tall ? .62 : .75))) - v.x) * k;`, `  v.x += (Math.max(-45, Math.min(45, near.x * (tall ? .62 : .75))) - v.x) * k;\n  v.pitch += (Math.max(.47, Math.min(.72, .84 + near.z * .0026)) - v.pitch) * k;`],
   // No campaign menu on this page.
   [`  $('play').onclick = () => goTo('road');
   $('again').onclick = () => card('A new campaign', 'Start again at Harfleur?', '<p>The army you have now will be forgotten.</p>', ['Start again', () => { C.forget(); goTo('road'); }], ['Keep my army', () => {}]);
