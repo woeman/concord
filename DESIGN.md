@@ -16,12 +16,14 @@ You are the **Sumerians of Ur**, capital Dhi Qar, in the marsh country at the he
 
 | | Vassalia, quick game | Agora, The Sundering |
 |---|---|---|
-| Length | 7 rounds (read) | About 19 rounds, ending near 4-2 (measured, 180 bot matches) |
+| Length | 7 rounds (read) | About 19 rounds, ending near 4-2 (measured, 180 matches by a bot that plays sensibly and wins about 3 in 4). A weak player is knocked out sooner |
 | Turning points | Rivals raid and a crown rises from round 5 (read) | The tide rises at 2-1, 3-1 and 4-1; a philosopher is offered at 2-1, 3-2 and 4-2 (read) |
-| Time per beat | 2½ minutes a turn (target) | 22 seconds a fight at normal speed (measured, weak player), plus about 45 seconds in the shop (target) |
+| Time per beat | 2½ minutes a turn (target) | 22 seconds a fight at normal speed (measured), so about 6 minutes of fighting in a full match, plus about 45 seconds in the shop (target) |
 | Will it wait for you? | Yes, on your turn | Yes, between fights. I found no planning clock in the code |
 
 ### The 45 minutes
+
+**This is a target. No person has played it.** What has been measured: the seven Vassalia rounds take 95 seconds with nobody at the controls, and a linked session playing itself runs from title to ending in 6 minutes (the lead thread's runs, in STATUS.md). The rest of the 45 minutes is your thinking time. A weak match can end in a dozen rounds or fewer, so nothing important should wait for stage 4.
 
 The two games fit together at about three Agora rounds to one Vassalia turn. This is a rhythm, not a lock: either game can run ahead, and the links wait for it.
 
