@@ -1,0 +1,242 @@
+# Concord: the design
+
+Concord plays three games side by side as one session. **Vassalia** is the land: you expand and attack. **Agora** is the argument: you attack and defend, and its Saga is the spine of the story. **Yew** is the line: you hold. The story is in [STORY.md](STORY.md).
+
+One rule sits above the others. **A link may hand you something, or make a choice more interesting. It may never play a move for you, take a move away, or lie to you.**
+
+Three kinds of number appear below. *Measured* means I ran bot games through the games' own rules on 27 December. *Read* means I took it from the code. *Target* means nobody has timed it yet, and play should correct it.
+
+---
+
+## 1. First session: Vassalia (Iraq) with The Sundering
+
+You are the **Sumerians of Ur**, capital Dhi Qar, in the marsh country at the head of the Gulf. In Agora you stand in a court with water at your ankles. It is the same water.
+
+### What each game brings
+
+| | Vassalia, quick game | Agora, The Sundering |
+|---|---|---|
+| Length | 7 rounds (read) | About 19 rounds, ending near 4-2 (measured, 180 bot matches) |
+| Turning points | Rivals raid and a crown rises from round 5 (read) | The tide rises at 2-1, 3-1 and 4-1; a philosopher is offered at 2-1, 3-2 and 4-2 (read) |
+| Time per beat | 2½ minutes a turn (target) | 22 seconds a fight at normal speed (measured, weak player), plus about 45 seconds in the shop (target) |
+| Will it wait for you? | Yes, on your turn | Yes, between fights. I found no planning clock in the code |
+
+### The 45 minutes
+
+The two games fit together at about three Agora rounds to one Vassalia turn. This is a rhythm, not a lock: either game can run ahead, and the links wait for it.
+
+| Clock | Vassalia | Agora | What you feel |
+|---|---|---|---|
+| 0:00 | | | The title goes under water. The Under-Scribe says three sentences. |
+| 0:01 | **Turn 1.** Settle beside Dhi Qar | | The board is quiet. No links yet. |
+| 0:04 | | 1-1 to 1-3, wild fights | Pick a team while the marsh waits. |
+| 0:07 | **Turn 2.** First market | | The falcon makes its first flight: a caravan pays a coin into Agora. |
+| 0:10 | | 2-1 to 2-3. Tide: knee-deep. First philosopher | **Basra goes under.** The one you invite also acts in Iraq. |
+| 0:14 | **Turn 3** | | The first lamp pays. Basra comes back up with silt on it. |
+| 0:17 | | 2-4 to 2-7 | Rival fights begin to count, both ways. |
+| 0:21 | **Turn 4** | | **The question.** Both games wait while you answer. |
+| 0:24 | | 3-1 to 3-3. Tide: waist-deep. Second philosopher | **Dhi Qar and Maysan go under.** Your own capital is wet. |
+| 0:28 | **Turn 5.** The crown rises. Raids begin | | A province lost here sends people to your court. |
+| 0:31 | | 3-4 to 3-7 | Keepers start to fall. Each one takes the nerve out of a rival house. |
+| 0:35 | **Turn 6** | | Hold the crown, or go and get it. |
+| 0:38 | | 4-1 and on, to the end | The last fight. Three laurels are riding on it. |
+| 0:42 | **Turn 7.** The water goes down | | Every flooded province pays its silt. |
+| 0:44 | Final score, with laurels | | One ending of four, and what you carried. |
+
+---
+
+## 2. What crosses between the games
+
+**Build order: 1, 2, 3, 4, 5, 6, 7, then the rest.** The first seven make a full session. Links 5, 6, 8 and 9 go from Vassalia back to Agora.
+
+| # | Event | Effect in the other game | Size | Limit | On the strip |
+|---|---|---|---|---|---|
+| **1. The lamps** | *Agora:* fights against rivals since your last Vassalia turn | Won more than you lost: you get your scarcest good. Lost every one (two or more): your closest rival house gets its scarcest good | 1 good | Once a turn. Yours stops while you lead by 5 or more; theirs stops while you trail by 5 or more | *A lamp is lit. +1 Food.* |
+| **2. The tide** | *Agora:* stage 2 or 3 begins | Named provinces go under and pay nothing for one round, whoever holds them. Then the silt pays | Stage 2: Basra. Stage 3: Dhi Qar and Maysan. Silt: 2 Food for each province, to whoever holds it | Twice a session. At stage 4 nothing new floods | *Basra is under water.* / *Silt at Basra. +2 Food.* |
+| **3. The guest** | *Agora:* the first philosopher you invite | They act in Iraq too. **Al-Farabi** takes his seat on your council: markets pay 1 more. **Al-Ghazali** sends 2 of your scarcest good, cause unknown. **Ibn Sina** keeps your hints clear to the end | One guest | Only the first of the three invitations | *Al-Farabi joins your council.* |
+| **4. The lamp you read by** | *Agora:* your recent rival fights | Hints get vaguer or clearer. Section 4 | One step | Never vague for more than two turns running | *The lamp gutters.* |
+| **5. The caravan** | *Vassalia:* you end a turn holding 2 or more markets | Gold in Agora | 1 gold | Once a turn, 6 a session | *A caravan reaches the court. +1 gold.* |
+| **6. The spoils** | *Vassalia:* you first take Baghdad, Basra or Nineveh, the three key provinces | An item part in your Agora tray | 1 part | 2 a session. Not for one you began with | *From Basra: a Warding Cloak.* |
+| **7. The laurels** | *Agora:* the match ends | Points in Vassalia's final score | 1st 3, 2nd 2, 3rd 1, 4th none | Once | *Three laurels for the land.* |
+| **8. The boats** | *Vassalia:* a rival takes a province from you | People arrive: a one-cost creature on your Agora bench | 1 creature | Once a turn, 2 a session. If the bench is full, 1 gold instead | *Boats from Maysan. Make room.* |
+| **9. The crown** | *Vassalia:* you hold the crown when your turn ends | One free shop roll in each Agora planning round until your next turn | 1 roll a round | Only while you hold it | *The crown is yours. The market opens early.* |
+| **10. The empty chair** | *Agora:* a keeper is knocked out | The rival house nearest you does not attack on its next turn | 1 house, 1 turn | 2 a session. Before round 5 it is saved until raids begin | *A keeper falls. The Assyrians hold back.* |
+
+**What to see and hear.** A gyrfalcon carries every link. It leaves the window that caused the event, crosses the gap, and lands on the thing that changed: Basra, the gold, the tray. One wingbeat out, one bell on landing, under a second. The words on the strip fade after six seconds and stay in a list you can open. With reduced motion there is only the words and the bell.
+
+**When a link lands.** Never in the middle of a move. Vassalia takes its links at the start of your turn, Agora at the start of planning. Anything that arrives early waits on the strip as a small folded note.
+
+### How big, and why
+
+A quick game in Iraq is close, so small numbers matter. I tried 2 goods a turn first. It lifted a hint-following Babylonian from 49% wins to 74%, which let one window decide the other. One good a turn is the size that helps without deciding.
+
+Measured with 700 games a row, Sumerians of Ur, no head start. These include the lamps, a gift of 2 goods at round 3, the silt and the laurels. They leave out the flooding itself, the hints and the empty chair. "Laurels" here came from the share of Agora fights won.
+
+| How you do in Agora | Wins, following the Hint | Wins, settling and building only |
+|---|---|---|
+| No links | 59% | 38% |
+| Weak: 4 fights in 10 | 63% | 42% |
+| Even: 5 or 6 in 10 | 67% | 47% |
+| Strong: 3 in 4 | 77% | 52% |
+
+So the difference between a poor and a strong Agora match is about 10 to 14 wins in 100. You feel it, and the land still decides.
+
+Going the other way, 1 gold every third round and two item parts lifted a sensible bot in The Sundering from 76% wins to 83% (180 matches each).
+
+**For the build:**
+- Start Ur with a **head start of 0**, not Iraq's usual 3. That 3 was tuned for the Babylonians; with it Ur wins 67% with no links at all.
+- Do not hand out free armies before round 5. In my runs one extra army in the capital on rounds 2, 4 and 6 dropped a builder's wins from 27% to 9%. I did not find out why.
+- The quick game turns random events off, so its own Tigris flood never fires. Link 2 is the only flood, which is what we want.
+
+---
+
+## 3. Stopping a runaway
+
+1. **Help follows need.** Your lamp goes out while you lead Vassalia by 5 or more. Your rivals' lamp goes out while you trail by 5 or more.
+2. **Every link has a ceiling**, by turn and by session. A brilliant ten minutes cannot be banked.
+3. **Losing sends something too.** A province lost puts people in your court. Losing in one window is a reason to look at the other.
+4. **Laurels are small.** Three points is about one key province. In my runs the winner of a quick game was typically several points clear, so laurels settle close games and not lopsided ones.
+5. **Nothing compounds.** No link makes another link bigger.
+6. **Each game keeps its own ending.** Winning Agora never ends Vassalia, or the other way round.
+
+---
+
+## 4. Hints
+
+The hint is always worked out by Vassalia's own Hint button. Concord only decides how much of it you read.
+
+| Lamp | You read | Example |
+|---|---|---|
+| **Clear** | The whole hint, as now | *Trade 3 Gold for 1 Food at the bank, then settle Maysan* |
+| **Low** | The move and the place, without the trade or the odds | *Settle Maysan* |
+| **Guttering** | The kind of move and the region | *Settle. Look to Southern Iraq* |
+
+- You start Clear, and turns 1 and 2 are always Clear.
+- Two rival fights lost in a row in Agora: one step down. One won: one step up.
+- After two turns below Clear it returns to Clear by itself.
+- If your capital or the crown is in danger, the hint is always Clear.
+- **It never lies.** All three lines come from the same answer. If the true hint is "end your turn", every level says so.
+- Inviting Ibn Sina keeps it Clear all session. He asked what is left when everything else is taken away, so he is the one who keeps the light on.
+
+**My view on hints in Agora: leave them out for now.** Agora already has Socrates as a coach, and a second voice would crowd a small screen.
+
+---
+
+## 5. The question
+
+Once a session, at Vassalia turn 4, both games wait and the Under-Scribe reads a question. It is after a real thinker, never in their voice, because Agora's Saga keeps the rule that no real thinker, ruler or god speaks. You are never told that an answer was right.
+
+**The Sundering, after Ibn Sina's floating man:**
+
+> *Take away your land, your army and your name. Is anything left that is still you?*
+
+| You say | From now on |
+|---|---|
+| **Yes. I am.** | You can afford to lose things. Each boat (link 8) also brings an item part. |
+| **No. I am what I hold.** | Hold on. Each key province you hold at the end is worth 1 more point. Each one you lose after this costs you 1. |
+| **Ask me when it's gone.** | You would rather see clearly. Hints stay Clear, and your next lamp pays nothing. |
+
+Each answer asks for a different next twenty minutes. At the end the Under-Scribe reads your answer back beside what you did, and leaves it there. Questions for the other matches are in [story/matches.json](story/matches.json).
+
+---
+
+## 6. Winning, losing, saving
+
+**Vassalia is won** on its own score plus laurels. **Agora is won** by its own rules. Together they give one of four endings:
+
+| | Agora won | Agora lost |
+|---|---|---|
+| **Vassalia won** | **Concord.** The water leaves and the land is still there | **The land held.** Dry ground, and nobody left to argue with |
+| **Vassalia lost** | **The court held.** You kept the argument and lost the ground | **The water.** What you carried is still in your hands |
+
+Every ending opens the next match in Concord if you won either game. Agora still opens its own Saga matches by its own rule, which is an Agora win, and its lock stays exactly as it is.
+
+- **If Vassalia finishes first,** its result waits under a seal until Agora ends. You can break the seal, and laurels are then counted from your place in Agora at that moment.
+- **If Agora finishes first,** the laurels are shown at once and wait for the last turn.
+- **Saving.** Concord keeps its session under keys starting `concord`: the match, the links already paid, the lamp, your answer and any waiting notes. Vassalia's quick game is saved each turn, in Concord's own slot so it never replaces yours. Agora does not save a match in play (read), so Concord cannot either.
+- **If the Vassalia window closes,** reopen it and carry on from the last turn. Notes wait.
+- **If the Agora window closes,** that match is gone. Concord says so plainly, keeps your links and your land, and offers The Sundering again from the start. Links already paid are not paid twice.
+- **If Concord's own window closes,** both games play on as ordinary games. Reopening it picks up the thread.
+
+**A victory of ideas, for the full game.** In a 20 round Vassalia campaign, Agora wins could be a real way to win, like Civilization's cultural victory: light six lamps, one for each match of a region, across a longer campaign. In a 7 round game it would end things before the land mattered, so there it stays as laurels.
+
+---
+
+## 7. Attention
+
+This makes or breaks the mode.
+
+1. **One game asks at a time.** If both are waiting, nothing blinks. A thin gold line under one window says which would like you next.
+2. **Vassalia waits on your turn, always.** It also holds its rivals while an Agora fight is on, so you never miss a raid. It has a pause for this in Watch mode (read); the link needs to reach the same thing in normal play.
+3. **Agora waits in planning, always.** A fight is about 22 seconds and asks nothing of you, which is a good time to look at the map.
+4. **While a Yew wave is running, nobody else may ask for anything.** Vassalia holds, Agora holds in planning, notes stay folded, no falcon, no bell.
+5. **Every link can be ignored.** None needs an answer or runs out. Leave the strip alone for ten minutes and you have two good games.
+6. **Sound follows your eyes.** The game you are in is at full volume, the others are low.
+
+---
+
+## 8. The other three pairings
+
+### Yew + Agora
+Your archers hold the ground outside the court. Agora waits in planning while a wave runs, and Yew waits between waves (read: the next wave starts when you call it).
+
+| Event | Effect | Size and limit |
+|---|---|---|
+| Agora: a rival fight won | Crowns for Yew's council | 10 each, 40 between waves: one load of arrows |
+| Agora: a keeper knocked out | One company comes to the next wave fully rested in heart | 1 a wave |
+| Agora: the tide rises | The field is wetter, which slows armour and horses | One step a stage |
+| Yew: a wave beaten | Gold in Agora | 2 gold a wave |
+| Yew: a wave beaten with no part of the line broken | An item part | 1 a wave, 2 a battle |
+| Yew: a leader shot down | One free shop roll | 2 a wave |
+
+About five Agora rounds to a wave. The battle ends at Agora's stage 4. For the Middle East the battle is the Ishtar Gate, with bricks laid in Agora showing on the wall.
+
+### Vassalia + Yew
+You choose where to grow, and pay for it on the wall. One wave after every second Vassalia turn.
+
+| Event | Effect | Size and limit |
+|---|---|---|
+| Vassalia: Materials income | Stakes | 10 for each 3 Materials provinces, 30 a wave |
+| Vassalia: markets | Crowns | 5 a market, 40 a wave |
+| Vassalia: a crown or capital held | A leader arrives late | 1 a wave |
+| Yew: a wave beaten | No raids on you next round | 1 round |
+| Yew: a wave beaten with the line whole | An army in your capital, from round 5 | 1 a wave |
+| Yew: the battle lost | The house nearest you gets 3 goods. Your capital is safe | Once |
+
+### All three
+Two decisions, then one storm. A cycle is **one Vassalia turn, three Agora rounds, and then, every second cycle, one Yew wave** with the other two held. That is seven turns, about nineteen rounds and three waves, for a target of 60 to 65 minutes.
+
+- Only Agora and Vassalia keep the links above. Yew adds two: a wave beaten pays 1 lamp, and arrows come from markets. More than that is noise.
+- You can skip any wave. A skipped wave counts as held with losses: no reward, no penalty.
+- On a laptop, one game is large and two are small. A small window shows only its state. When a wave begins, Yew takes the large place by itself, and gives it back afterwards.
+
+---
+
+## 9. Matches and maps
+
+One Vassalia map for each match in the Middle East. The reasons are in STORY.md.
+
+| Match | Vassalia | You are | Yew |
+|---|---|---|---|
+| 1 The Sundering | Iraq | Sumerians of Ur, Dhi Qar | none tonight |
+| 2 The Drowned Shrine | Turkey, 10 rounds | Artuqids, Diyarbakır | none tonight |
+| 3 The Buried Treasury | Saudi Arabia (new) | a caravan house of the north-west | none tonight |
+| 4 The Sun Court | Iran (new) | a house of Fars or Khuzestan | none tonight |
+| 5 The Ishtar Gate | Iraq | Babylonians, Babil | **the full battle** |
+| 6 The Confluence | Iraq | see below | none tonight |
+
+**Iraq three times is a strength if the third game remembers the first.** In match 6 the last rival, the Other You, starts holding the provinces you did not hold at the end of match 1. If you have no record of match 1, it holds Basra and Maysan. You play whichever of Ur or Babylon did better for you.
+
+**Does one map to a match hold up?** It fits Iraq: 7 turns against about 19 rounds. Turkey's quick game is 10 rounds, so match 2 runs near an hour. Try it before cutting anything; if it drags, 8 rounds would be my first trim.
+
+**One Yew battle for each match, or one for the region?** The brief says one for the region. On the call Will wanted one for each. My pick is the brief: build the Ishtar Gate properly, then add single waves of about four minutes to the other five if it is loved.
+
+---
+
+## 10. What to watch in play
+
+1. Do you ever look for the strip and not find what changed? Then the falcon is landing in the wrong place.
+2. Is any link never noticed? Cut it.
+3. Does the question feel like a quiz? Then the answers are too tidy.
+4. After a loss in Agora, do you want to go to Vassalia? That is the whole idea.
+5. Does the tide make you say a province's name out loud? Good.
