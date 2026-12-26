@@ -35,13 +35,15 @@ function drawTitle() {
   const s = get('concord.last'), old = s && get('concord.' + s); $('back').hidden = !old || old.done; if (old) $('back').textContent = `Go back to ${PLACES[old.n - 1].place}`;
   put('concord.pick', pick);
 }
-function fit() {
+const tallPage = () => innerWidth <= 760;
+function fit() { // a place too far south for the picture sits on its lower edge
+
   const w = innerWidth, h = innerHeight, tall = w <= 760, left = tall ? 0 : Math.min(500, w * .37);
   relief.fit(tall ? { x: 10, y: 6, w: w - 20, h: h * .52 } : { x: left, y: 12, w: w - left - 24, h: h - 24 }); relief.size();
 }
 function place() {
   fit();
-  for (const b of $('marks').children) { const [x, y] = relief.spot(PLACES[b.dataset.n - 1].at); b.style.left = x + 'px'; b.style.top = y + 'px'; }
+  for (const b of $('marks').children) { let [x, y] = relief.spot(PLACES[b.dataset.n - 1].at); if (!tallPage()) { x = Math.max(x, Math.min(500, innerWidth * .37) + 60); y = Math.min(y, innerHeight - 62); } b.style.left = x + 'px'; b.style.top = y + 'px'; }
 }
 $('rivers').onclick = e => { const g = e.target.closest('button')?.dataset.g; if (!g) return; pick.games = ORDER.filter(x => x === g ? !pick.games.includes(x) : pick.games.includes(x)); drawTitle(); };
 $('marks').onclick = e => { const n = +e.target.closest('button')?.dataset.n; if (n) { pick.n = n; drawTitle(); } };
@@ -54,7 +56,7 @@ $('set').onclick = () => {
 };
 $('back').onclick = () => sit(get('concord.last'));
 if (new URLSearchParams(location.search).get('watch')) { // the table plays itself
-  const id = 'watch' + Date.now().toString(36), p = PLACES[0]; put('concord.' + id, { id, n: 1, watch: true, games: ['vassalia', 'agora'], map: p.map, house: p.house, head: p.head, mode: p.free, made: Date.now() }); addEventListener('load', () => setTimeout(() => sit(id), 2600));
+  const id = 'watch' + Date.now().toString(36), p = PLACES[0]; put('concord.' + id, { id, n: 1, watch: true, flat: new URLSearchParams(location.search).has('flat'), games: ['vassalia', 'agora'], map: p.map, house: p.house, head: p.head, mode: p.free, made: Date.now() }); addEventListener('load', () => setTimeout(() => sit(id), 2600));
 }
 // Keep the last four sessions. Only keys that begin with this page's own word are ever removed.
 function tidy(keep) {
@@ -64,7 +66,7 @@ function tidy(keep) {
 
 // ================================================================ the table
 let S = null, view = get('concord.view', 'beside'), front = null, C = null, off = null, windows = {};
-const src = g => { const q = new URLSearchParams({ game: g, s: S.id }); if (g === 'vassalia') q.set('map', S.map); if (g === 'agora') { q.set('mode', S.mode); if (S.watch) q.set('tut', '0'); } if (g === 'yew') q.set('battle', S.battle || 'ishtar'); return 'play/?' + q; };
+const src = g => { const q = new URLSearchParams({ game: g, s: S.id }); if (g === 'vassalia') q.set('map', S.map); if (g === 'agora') { q.set('mode', S.mode); if (S.watch) q.set('tut', '0'); if (S.flat) q.set('flat', '1'); } if (g === 'yew') q.set('battle', S.battle || 'ishtar'); return 'play/?' + q; };
 const load = f => new Promise((ok, no) => { const s = document.createElement('script'); s.src = f; s.onload = ok; s.onerror = no; document.head.append(s); });
 async function sit(id) {
   S = get('concord.' + id); if (!S) return drawTitle();

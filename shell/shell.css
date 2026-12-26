@@ -35,6 +35,9 @@ h1{font:400 clamp(58px,8.4vw,118px)/.9 var(--show);margin:0 0 14px -.04em;color:
 #marks button:hover svg{transform:scale(1.25)}#marks [aria-pressed=true]:hover svg{transform:scale(1.5)}
 #marks span{position:absolute;left:50%;top:36px;transform:translateX(-50%);white-space:nowrap;font:400 17px/1 var(--show);color:#fff3da;text-shadow:0 1px 3px #000,0 0 12px #000c}
 #marks .up span{top:auto;bottom:36px}#marks .side span{left:38px;top:14px;transform:none}#marks .left span{left:auto;right:38px;top:14px;transform:none}
+#credits{position:absolute;right:16px;bottom:6px;max-width:300px;font-size:15px;color:#f0dcb8;text-align:right}#credits summary{cursor:pointer;list-style:none;min-height:44px;line-height:44px;text-shadow:0 1px 4px #000}#credits summary::-webkit-details-marker{display:none}
+#credits[open]{background:#1c120cee;border-radius:4px;padding:12px 16px 0;text-align:left}#credits p{margin:0}#credits a{color:#7fd0e6}#credits[open] summary{text-align:right}
+@media (max-width:760px){#credits{position:relative;right:auto;margin:0 20px 10px;text-align:left}}
 
 /* ---- the table ---- */
 #table{position:fixed;inset:0;display:grid;grid-template-rows:46px 1fr;background:#17100c}
