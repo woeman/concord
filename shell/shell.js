@@ -1,6 +1,7 @@
 // Concord's own page: the map where you choose, and the table where the games sit side by side.
 import { GAMES, PLACES, MADE } from './places.js';
 import { makeRelief } from './relief.js';
+import { ENDINGS } from './endings.js';
 
 const $ = id => document.getElementById(id), esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const get = (k, or = null) => { try { return JSON.parse(localStorage.getItem(k)) ?? or; } catch { return or; } }, put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* closed */ } };
@@ -147,22 +148,14 @@ setInterval(() => {
     if (!here && !s.querySelector('.gone')) s.insertAdjacentHTML('beforeend', `<div class="gone"><span>${GAMES[s.dataset.g].name} has left the table.</span><button class="big" data-again="${s.dataset.g}">Bring it back</button></div>`);
   }
 }, 1200);
-// The last page. The words are the story's (story/sundering.json).
-const END = {
-  both: ['Concord', 'The water is gone and the land is still there. Nobody down here can agree on why.'],
-  vassalia: ['The land held', 'Dry ground, from the hills to the Gulf. It is very quiet without the philosophers.'],
-  agora: ['The court held', 'The land is under water. The argument is not. You can build again from an argument.'],
-  yew: ['The wall held', 'Nobody got through. Nobody is quite sure what was behind it.'],
-  neither: ['The water', 'Remaining: whatever that is in your hands. Bring it. We go again at low tide.'],
-};
-const CARRIED = { grain: 'You carried the grain.', tablets: 'You carried the tablets.', people: 'You carried the people.' };
+// The last page. The words are in shell/endings.js, one set for each place.
 function ending() {
   if (!S) return; const st = Object.fromEntries(S.games.map(g => [g, C.standing(g)])), wins = S.games.filter(g => st[g]?.over?.won);
-  const [name, text] = END[wins.length === S.games.length ? 'both' : wins[0] || 'neither'], nth = n => ['first', 'second', 'third', 'fourth'][n - 1] || 'last', carried = CARRIED[st.vassalia?.said];
+  const words = ENDINGS[S.n] || ENDINGS[1], [name, text] = words[wins.length === S.games.length ? 'both' : wins[0] || 'neither'], nth = n => ['first', 'second', 'third', 'fourth'][n - 1] || 'last', carried = words.said[st.vassalia?.said];
   const row = { vassalia: v => `${v.over.won ? 'Won' : `Finished ${nth(v.place)}`} on ${v.score} points`, agora: a => a.over.won ? 'The last keeper standing' : `Out in ${nth(a.over.place)} place`, yew: y => y.over.won ? 'The line held' : 'The line broke' };
   // the title's rivers again, with only the ones you won still lit
   $('ending').innerHTML = `<div class="plate"><h2 id="endH">${name}</h2><p>${text}${carried ? ' ' + carried : ''}</p>
-    <ul>${S.games.map(g => `<li><b>${GAMES[g].name}</b><span>${esc(row[g](st[g]))}</span></li>`).join('')}</ul>${S.n === 1 ? '<details><summary>What is true here</summary><p>Ur is real. So is the water: the Gulf once reached much further inland. The man writing this down is invented.</p></details>' : ''}
+    <ul>${S.games.map(g => `<li><b>${GAMES[g].name}</b><span>${esc(row[g](st[g]))}</span></li>`).join('')}</ul><details><summary>What is true here</summary><p>${words.truth}</p></details>
     <div class="row"><button class="big" data-end="map">Back to the map</button><button class="quiet" data-end="look">Look at the table</button></div></div>`;
   $('ending').prepend($('relief')); $('ending').hidden = false; relief.light(Object.fromEntries(ORDER.map(g => [g, wins.includes(g)]))); fit(); relief.aim?.(...relief.spot([47.4, 31])); relief.start?.(); $('ending').querySelector('button').focus();
 }
