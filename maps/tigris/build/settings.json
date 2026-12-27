@@ -1,0 +1,38 @@
+{
+  "provinces": "east.geojson",
+  "name": "name",
+  "countries": "ne_10m_admin_0_countries.geojson",
+  "lakes": [
+    "ne_10m_lakes.geojson",
+    "Lake Van",
+    "Keban Baraji",
+    "Ataturk Barajt"
+  ],
+  "size": 190,
+  "margin": 5,
+  "smallest": 7,
+  "cities": {
+    "Diyarbakır": [40.23, 37.91],
+    "Batman": [41.13, 37.89],
+    "Mardin": [40.74, 37.31],
+    "Siirt": [41.94, 37.93],
+    "Şırnak": [42.46, 37.52],
+    "Şanlıurfa": [38.79, 37.16],
+    "Gaziantep": [37.38, 37.07],
+    "Adıyaman": [38.28, 37.76],
+    "Malatya": [38.32, 38.35],
+    "Elazığ": [39.22, 38.67],
+    "Tunceli": [39.55, 39.11],
+    "Erzincan": [39.49, 39.75],
+    "Bingöl": [40.5, 38.88],
+    "Muş": [41.49, 38.73],
+    "Bitlis": [42.11, 38.4],
+    "Van": [43.38, 38.49],
+    "Hakkari": [43.74, 37.57],
+    "Ağrı": [43.05, 39.72],
+    "Iğdır": [44.05, 39.92],
+    "Kars": [43.1, 40.6],
+    "Ardahan": [42.7, 41.11],
+    "Erzurum": [41.27, 39.9]
+  }
+}
