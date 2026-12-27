@@ -12,6 +12,7 @@
 // Opens Vassalia with the marshes of southern Iraq added. The game itself is read from its own site and is never changed.
 //   index.html              straight into a quick game of the marshes (or the one you left)
 //   index.html?watch=ahw    watch one play itself
+//   index.html?easy=ahw&other   the same, with the Other You as it comes in the linked game
 //   index.html?menu         the game's own menu, with the marshes among the maps
 (async () => {
   const here = new URL('./', location.href), say = document.getElementById('say');
@@ -35,7 +36,7 @@
     if (!tag.test(page)) throw new Error('Vassalia has changed: js/' + after + '.js is not where it was');
     page = page.replace(tag, t => t + '\n<script src="' + new URL(file, here).href + '"><\/script>');
   };
-  try { put('roster', 'map.js'); put('easy-rules', 'look.js'); put('flourish', '../../link/tiles.js'); }
+  try { put('roster', 'map.js'); put('easy-rules', 'look.js'); if (/[?&]other\b/.test(location.search)) put('easy-rules', 'other-you.js'); put('flourish', '../../link/tiles.js'); }
   catch (e) { say.textContent = e.message; return; }
   page = page.replace(/<head[^>]*>/i, h => h + '\n<base href="' + game.href + '">').replace(/<title>[^<]*<\/title>/i, '<title>The Marshes · Vassalia</title>');
   document.open(); document.write(page); document.close();

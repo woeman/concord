@@ -6,7 +6,7 @@
   const art = n => `${HERE}art/${n}.webp`;
 
   // ---------- the quick game: rounds, and the player's head start (tests/iran/balance.mjs) ----------
-  if (typeof EASY_RULES !== 'undefined') { EASY_RULES.ROUNDS[ID] = 10; EASY_RULES.HEAD[ID] = 0; }
+  if (typeof EASY_RULES !== 'undefined') { EASY_RULES.ROUNDS[ID] = 10; EASY_RULES.HEAD[ID] = 2; }
 
   // ---------- the land: reed green, silver water, pale salt by the Gulf (board.js draws these grounds) ----------
   if (typeof THEMES !== 'undefined') THEMES[ID] = { biome: { GHA: 'ahw-field', EUP: 'ahw-bank', TIG: 'ahw-field', HOR: 'ahw-reed', QUR: 'ahw-grove', GUL: 'ahw-salt' }, build: 'mud', landmark: 'ziggurat', accent: '#4f7a4a', accent2: '#c9c79b', sea: ['#4f716c', '#6d918b', '#8fb3ac'] };
@@ -91,6 +91,7 @@
     const was = renderCard;
     renderCard = function () { const r = was.apply(this, arguments); if (MAPD.id === ID) document.querySelectorAll('#card .tags span').forEach(e => { if (/^Mountains:/.test(e.textContent)) e.textContent = 'Marsh: +1 defence'; }); return r; };
   }
+  if (typeof finish === 'function') { const was = finish; finish = function () { const r = was.apply(this, arguments); if (S && S.map === ID) document.querySelectorAll('#over h1, #over h2').forEach(e => { e.textContent = e.textContent.replace('The Marshes is yours', 'The marshes are yours').replace('rule The Marshes', 'rule the marshes'); }); return r; }; }
   if (typeof document !== 'undefined' && typeof MutationObserver !== 'undefined' && document.documentElement) new MutationObserver(l => { if (typeof MAPD === 'undefined' || MAPD.id !== ID) return;
     for (const m of l) for (const e of m.addedNodes) if (e.nodeType === 1) for (const li of e.matches('li') ? [e] : e.querySelectorAll('li')) for (const t of li.childNodes) if (t.nodeType === 3 && t.data.includes('Dotted lines across the sea')) t.data = t.data.replace('Dotted lines across the sea count as borders', 'Bridges of boats count as borders'); }).observe(document.documentElement, { childList: true, subtree: true });
 

@@ -146,6 +146,11 @@
       }` }));
     m.frustumCulled = false; m.renderOrder = 3; m.raycast = () => {}; m.userData.p = -1; return m;
   }
+  function sweeps(tiles, lists, ends) { // a few water sweeps along the farmed rivers, bucket out over the stream
+    const R = rnd(313), at = [], spots = []; for (let y = 2; y < H - 2; y++) for (let x = 2; x < W - 2; x++) { const g = landAt(x, y); if (g < 1 || !/GHA|TIG|EUP/.test(P[g - 1].r)) continue; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (wet(x + a, y + b) && wet(x + 2 * a, y + 2 * b) && [-1, 1].every(s => landAt(x + b * s, y + a * s) === g && wet(x + a + b * s, y + b + a * s)) && landAt(x - a, y - b) === g) spots.push([x + 0.5, y + 0.5, a, b, g - 1]); }
+    for (let n = 0; n < 900 && at.length < 9 && spots.length; n++) { const [x, y, a, b, i] = spots[R() * spots.length | 0]; if (at.some(q => Math.hypot(q[0] - x, q[1] - y) < 13) || ends.some(q => Math.hypot(q[0] - x, q[1] - y) < 4) || laid.some(o => o.i === i && Math.hypot(o.x - x, o.z - y) < 3.4) || Math.hypot(P[i].lx - x, P[i].ly - y) < 3.5) continue;
+      at.push([x, y]); lists.push({ i, m: 'shaduf', x: x + a * 0.02, y: tiles[i].top - 0.01, z: y + b * 0.02, k: 1.7, ry: Math.atan2(-b, a) }); }
+  }
   const isHut = k => /-(house|village)(~|$)/.test(k);
   const MUD = /^irq-(house|village|farm|town)(~|$)/, BIG = /village|farm|town/;
   function reeds(tiles, lists) { // and so do the farms and hamlets that stand about the countryside
@@ -166,6 +171,7 @@
       const D = depth(), solid = new T.Group(); root.add(solid); if (FAR) solid.add(beyond()); const ends = bridges(solid, v.tiles);
       scenery = new T.Group(); root.add(scenery); group(afloat(D, q, ends), scenery);
       const [g, d] = shores(D, q); if (g.length) scenery.add(many('', g, tinted('bank'), plantMat())); if (d.length) scenery.add(many('', d, tinted('bankdry'), plantMat())); scenery.add(mist(D));
+      sweeps(v.tiles, laid, ends);
       reeds(v.tiles, laid); const by = {}; for (const o of laid) (by[o.i] || (by[o.i] = [])).push(o); for (const i in by) { const t = new T.Group(); group(by[i], t); v.tiles[i].mesh.add(t); tileBits.push(t); } laid = [];
       root.traverse(o => { if (o.userData.p === undefined) o.userData.p = -1; });
     }
