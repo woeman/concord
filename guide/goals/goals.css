@@ -23,4 +23,4 @@
 #goals.still,#goals.still *{transition:none}
 @media (prefers-reduced-motion:reduce){#goals,#goals *{transition:none!important;animation:none!important}}
 /* a low, wide window: Yew's line stands on the left, so its words go to the right */
-@container (aspect-ratio>1.25){#goals [data-g=yew] .told{left:42%;background:radial-gradient(closest-side,#07090cd0,transparent);padding-inline:8px}}
+@container (aspect-ratio>1.25){#goals [data-g=yew] .told{left:42%;background:radial-gradient(closest-side,#07090cd0,transparent);padding-inline:8px}#goals [data-g=yew] p.live{max-width:12.5em}}
