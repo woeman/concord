@@ -36,6 +36,12 @@ Letters wait. If a window is shut or asleep its post is there when it comes back
 
 Gifts land at the start of your turn (Vassalia), before the shop is dealt (Agora), or between waves (Yew). Never in the middle of a move.
 
+## The shared flood
+
+`link/flood.js` draws one wave across every window when the tide lands. Vassalia starts it when its land goes under. If Vassalia is not playing, or has finished, Agora starts it. Each window works out where it stands on the whole screen, so the wave runs on from one to the next, in windows of their own too. It is a picture only: it takes no clicks, changes nothing, and does not start in a window where a Yew wave is being fought. With reduced motion set, it fades in and out instead.
+
+`shell/tideline.js` is the thin river at the foot of the strip. `shell/telling.js` writes the last page's account from the letters. When the court ends while the land is waiting, the land's turn waits for you too, for at most 25 seconds.
+
 ## Where notices may stand
 
 Every notice in the three games, and Concord's own, follows one rule in `link/clear.js`: it may only stand on open ground. Just before a notice is painted, the panels, buttons, cards and numbers on screen are measured, the empty space between them is worked out, and the notice goes to the free spot nearest to where the game wanted it. It is measured again whenever the screen changes, so new frames or a new window size need no change here. If nothing fits, the notice is made smaller, and then waits. A few that must be seen at once (the tide, a hint you asked for, a Yew lesson) may stand on an open panel instead, but not on the buttons outside it.

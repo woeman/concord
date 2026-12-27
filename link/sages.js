@@ -38,6 +38,7 @@
     const s = SAGES[box.dataset.counsel || box.querySelector('[data-preview][aria-pressed=true]')?.dataset.preview], t = box.querySelector('.teaching'), p = t?.querySelector(':scope>p'), more = t?.querySelector('details'); if (!s || !p || !more || t.dataset.plain) return;
     t.dataset.plain = ''; more.querySelector('summary').textContent = 'In full'; more.querySelector('summary').after(p);
     const q = document.createElement('p'); q.className = 'sage-short'; q.innerHTML = '<strong></strong> <span></span>'; q.firstChild.textContent = s.word + '.'; q.lastChild.textContent = s.line; more.before(q);
+    const does = !box.dataset.counsel && land(box.querySelector('[data-preview][aria-pressed=true]')?.dataset.preview); if (does) { const l = document.createElement('p'); l.className = 'sage-land'; l.innerHTML = '<span><b>In Vassalia:</b> <span></span></span>'; l.querySelector('span span').textContent = does; more.before(l); }
   }
   addEventListener('DOMContentLoaded', () => {
     document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: new URL('link/sages.css', C.base).href }));

@@ -71,7 +71,7 @@
     for (const id of now.built) if (!was.built.includes(id)) { const w = L?.GATE?.find(w => w.id === id); if (w) C.send('course', { id: ['lions', 'bulls', 'dragons'][L.GATE.indexOf(w)] || id, name: w.name }); }
     // whoever you invited first sits at your council in Vassalia too. Told once the round is over, so undo cannot send two.
     const guest = me().counsel[0]; if (C.GUESTS[guest] && !mark().guest) { mark().guest = guest; C.send('guest', { id: guest, name: C.GUESTS[guest].name }); }
-    if (now.stage > was.stage) C.send('tide', { stage: now.stage });
+    if (now.stage > was.stage) { C.send('tide', { stage: now.stage }); const v = C.standing('vassalia'); if (!C.others().includes('vassalia') || !v || v.over) C.flood?.(now.stage); } // with the land at the table the water comes in when it lands there
     was = now;
   }
   function ended() {
@@ -102,6 +102,12 @@
   C.held = held;
 
   C.kinds = k => L && playing() ? L.kindCount(me().board, k) : 0; // how many of a kind stand on your board, for the philosophers' cards (link/sages.js)
+
+  // On the board, the small panel's Invite looks for the nearest thing marked data-look to tell it from Full picture, and the
+  // shared look marks the whole page with that word: the button only opened the cards again. The mark is lifted for that one click.
+  const page = document.documentElement; let lifted = null; const back = () => { if (lifted !== null) { page.dataset.look = lifted; lifted = null; } };
+  addEventListener('click', e => { if (page.dataset.look && e.target.closest?.('#council [data-invite], #council [data-preview]')) { lifted = page.dataset.look; delete page.dataset.look; setTimeout(back, 0); } }, true);
+  addEventListener('click', back);
 
   wait();
   // starting another match from the last page would leave the session: Concord's own way back is the only one
