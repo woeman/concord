@@ -15,7 +15,7 @@ await set.evaluate(([s, mode]) => localStorage.setItem('concord.' + s, JSON.stri
 const V = await ctx.newPage(), A = await ctx.newPage(); watch(V, 'vassalia'); watch(A, 'agora');
 const t0 = Date.now();
 await Promise.all([V.goto(`${base}/concord/play/?game=vassalia&map=irq&s=${s}`), A.goto(`${base}/concord/play/?game=agora&mode=${mode}&s=${s}&seed=${seed}&tut=0`)]);
-await V.waitForFunction(() => typeof S !== 'undefined' && S?.easy, null, { timeout: 60000 });
+await V.waitForFunction(() => typeof S !== 'undefined' && S?.easy, null, { timeout: 60000 }); await A.waitForFunction(() => window.CONCORD?.match?.(), null, { timeout: 60000 }); // games open one after another
 const log = (...a) => console.log(((Date.now() - t0) / 1000).toFixed(0).padStart(4) + 's', ...a);
 const read = p => p.evaluate(s => ({ v: JSON.parse(localStorage.getItem(`concord.${s}.st.vassalia`)), a: JSON.parse(localStorage.getItem(`concord.${s}.st.agora`)) }), s);
 
