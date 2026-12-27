@@ -2,8 +2,21 @@
 html[data-day] body.court:has(#arena3d.planning) #game button:not([data-a=fight]):not(.card):not(.offer-info):not(#_),html[data-day] body.court:has(#arena3d.planning) #game button:not([data-a=fight]):not(.card):not(.offer-info):not(#_) :is(b,span,small,i,strong,em),html[data-day] body.court:has(#arena3d.planning) #game .card .nm:not(#_),html[data-day] body.court:has(#arena3d.planning) .top *:not(#_),html[data-day] body.court:has(#arena3d.planning) #game :is(#tray,.logbox,#floor .cap,#gold,.gold):not(#_),html[data-day] body.court:has(#arena3d.planning) #game :is(.logbox,#floor .cap) *{color:var(--l-letter)!important;text-shadow:0 1px 0 #fff5!important}
 html[data-day] body.court:has(#arena3d.planning) #game #shopbar .btn:not([data-a=fight]):not(#_){filter:none!important}
 html[data-day] body.court .intaglio svg{color:var(--l-letter)!important;stroke:var(--l-letter)!important;filter:drop-shadow(0 1px 0 #fff8)!important}
+@media not ((orientation:landscape) or (aspect-ratio:1/1)){
 html[data-day] body.court:has(#arena3d.planning) .top{background:var(--l-slab) 0 0/300px!important}
 html[data-day] body.court:has(#arena3d.planning) .top::before{background:none!important}
+}
 html[data-day] .at-tip .at-ic{background:var(--l-letter);color:#fff}
 html[data-day] body.court:has(#arena3d.planning) #game #tray small{color:#f6ecd6!important;text-shadow:0 1px 3px #000!important}
 html[data-day] body.court:has(#arena3d.planning) #game .gold i{filter:brightness(.55)}
+/* What Agora asks you to read (menus, the armoury, a champion, the philosophers) has pale letters in many colours, so it stays on
+   dark stone inside the light frame. */
+html[data-day] :is(#modal,#readout,.deed,#toast,.at-tip,#banner,#counsel3,#concordMeet,#concordSlip),html[data-day] body #game :is(#sel.compact-selection,#council){--l-slab:var(--l-night);--l-shade:14,11,9;--l-letter:#eee2ca;--l-shine:#ecd6a8;--l-metal:#b5925a;--l-muted:#b8aa92;--l-gold:181,146,90;--ivory:#eee2ca;--l-ink:#fbeccb}
+html[data-day] .at-tip .at-ic{background:#0008;color:#eee2ca}
+html[data-day] #modal .btn:not(.pri):not([class*=primary]):not(:disabled){color:#2a2017!important;text-shadow:0 1px 0 #fff6!important}
+/* the traits you hold and the standings, in a wide window: lists in many colours, so dark stone too */
+@media (orientation:landscape),(aspect-ratio:1/1){
+  html[data-day] body.court:has(#arena3d.planning) #game :is(#traits,#lobby):not(#_){--l-slab:var(--l-night);--l-shade:14,11,9;--ivory:#eee2ca}
+  html[data-day] body.court:has(#arena3d.planning) #game :is(#traits,#lobby) button:not([data-a=fight]):not(.card):not(.offer-info):not(#_):not(#_),html[data-day] body.court:has(#arena3d.planning) #game :is(#traits,#lobby) button:not([data-a=fight]):not(.card):not(.offer-info):not(#_):not(#_) :is(b,span,small,i,strong,em){color:#eee2ca!important;text-shadow:0 1px 2px #000!important}
+}
+html[data-day] body.court:has(#arena3d.planning) .top .chipx.round:not(#_){background:none!important}

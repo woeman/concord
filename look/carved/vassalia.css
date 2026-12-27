@@ -63,3 +63,4 @@ html[data-look][data-campaign] .mapctl select{background:rgba(var(--k0),.85);col
 html[data-look][data-campaign] body.drawer-open .turnctl{background:linear-gradient(#0000,#0005),var(--u-cloth) 0 0/300px}
 html[data-look][data-campaign] .box::before{inset:-10px;border-image:var(--u-panel) 84/36px stretch;filter:drop-shadow(0 14px 18px #000a)}
 html[data-look][data-campaign] canvas:not(.minimap canvas){filter:var(--l-land)}
+html[data-look][data-campaign] svg.crest{filter:saturate(.36) contrast(1.04) brightness(.86)}

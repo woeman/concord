@@ -86,11 +86,11 @@ class Place:
         s.name, s.theme = name, theme; p = PLACES[name]; s.c = dict(p); out = pathlib.Path(os.environ.get('OUT', LOOK))
         if theme:
             s.c = {**THEMES[theme], 'sign': p['sign'], 'beasts': p['beasts'], 'stand': p.get('stand', p['beasts'][0][0])}
-            if name != 'ur': s.c['glaze'] = s.level(p['glaze'], 70 if s.c.get('pale') else 52); s.c['gem'] = s.level(p['gem'], 70) # the place's own colours, as deep as the theme has them
+            if name != 'ur': s.c['glaze'] = s.level(p['glaze'], 60 if s.c.get('pale') else 48); s.c['gem'] = s.level(p['gem'], 70) # the place's own colours, as deep as the theme has them
         s.shared = theme is None or name == 'ur'; s.out = out / 'themes' / theme if theme else out / name; (s.out / name if theme else s.out).mkdir(exist_ok=True, parents=True); s.pale = s.c.get('pale', False)
         t = np.asarray(Image.open(AGORA / 'stone-stone.webp').convert('RGB'), float); s.t = (t @ [.3, .59, .11]); s.t /= s.t.mean()
     @staticmethod
-    def level(c, to): c = np.asarray(c, float); return tuple(c * to / (c @ [.3, .59, .11]))
+    def level(c, to): c = np.asarray(c, float); return tuple(c * to / (c @ [.3, .59, .11]) * .68 + to * .32) # as light as asked, and duller
     def sign(s, d, x, y, r, **k): sign(s.c['sign'], d, x, y, r, **k)
     def slate(s, h, w, k=1.0, seed=0):
         t = np.roll(s.t, seed * 97, 1); t = np.tile(t, (h // 512 + 1, w // 512 + 1))[:h, :w][..., None]
@@ -292,7 +292,7 @@ class Place:
             main = np.zeros(L.shape, bool)
             if part == 'primary': main[:] = True
             if part == 'frames': main[890:1160, 1515:2060] = True                                                           # the button that starts the fight
-            rgb = s.dye(c * np.asarray(s.c['stone'])); mean = L[core].mean() if core.any() else 50; grain = np.clip(1 + (L / mean - 1) * s.c.get('vein', 1) * .8, .3, 2.4)[..., None]
+            rgb = s.dye(c * np.asarray(s.c['stone'])); rgb = rgb * .35 + c * .65 if part == 'primary' and 'ramp' in s.c else rgb; mean = L[core].mean() if core.any() else 50; grain = np.clip(1 + (L / mean - 1) * s.c.get('vein', 1) * .8, .3, 2.4)[..., None]
             field = np.asarray(s.c['slate'], float) * grain; press = np.asarray(s.c.get('press', s.c['slate']), float) * grain; v = over(rgb, np.where(main[..., None], press, field), f)
             if sheet == 'stone':
                 warm = np.clip((sat - 34) / 14, 0, 1) * np.clip((190 - L) / 40, 0, 1); gem = np.where(main & (f < .5) & (part == 'primary'), 0, warm)
