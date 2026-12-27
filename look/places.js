@@ -11,12 +11,13 @@
 //   drop                                 how far down Agora's title plaque a high-sitting face needs to go
 //   face, size                           the lettering of large titles, and how much to scale it so the faces look equal
 //   ui                                   where the frames are: 'irq' is Vassalia's own set, a path is one of Concord's
+//   carved                               the newer, graver look (look/carved/, look/build/regalia.py). The other places still wear the first one
 //   own                                  frames this place has in look/<name>/ instead: true for all of them, or a list
 //   agora                                for Agora's painter: [hue, how much colour] of its panels, glow and trim
 (root => {
   root.CONCORD_PLACES = [null,
-    { n: 1, name: 'ur', ui: 'irq', own: [], face: 'Caesar Dressing', size: .96, // glazed lapis and gold, as Iraq has always been in Vassalia
-      dark: '#030918', deep: '#071128', mid: '#0b1a3c', soft: '#132a5e', pale: '#1a3878', light: '#2a4f9a', metal: '#deb45c', shine: '#f5d991', worn: '#9a7634', accent: '#46c2c0', glaze: '#1c55bd', glaze2: '#0c2b6e', press: '#c97a14', ink: '#fff6e2', stone: '#c9a873', water: '#1f6f8f', muted: '#a9b3c8', agora: { panel: [262, 1.1], glow: [205, .8], trim: [82, 1.15] } },
+    { n: 1, name: 'ur', ui: 'irq', own: true, carved: true, face: 'Cinzel', size: .92, // weathered limestone and slate, old bronze, a little worn lapis
+      dark: '#090b10', deep: '#10131a', mid: '#181c26', soft: '#272d3b', pale: '#39425a', light: '#54607c', metal: '#b39a6b', shine: '#eadfc4', worn: '#6d5c3f', accent: '#6d8fb8', glaze: '#33507d', glaze2: '#1b2b47', press: '#a8793a', ink: '#f6eddb', stone: '#c9a873', water: '#1f6f8f', muted: '#b0b1ae', agora: { panel: [262, .22], glow: [75, .55], trim: [85, .5] } },
     { n: 2, name: 'hasankeyf', ui: 'tur', own: true, face: 'Cinzel', size: .94, // cold highland: wet grey stone, pewter and snowmelt
       dark: '#080b0f', deep: '#11161c', mid: '#1a2129', soft: '#29333e', pale: '#384653', light: '#52646f', metal: '#b9b7ae', shine: '#eceae1', worn: '#75746e', accent: '#58b9cf', glaze: '#2c7f96', glaze2: '#15424f', press: '#14789a', ink: '#f4fbff', stone: '#8d949a', water: '#4fa9c4', muted: '#a9b3ba', agora: { panel: [238, .28], glow: [215, .75], trim: [90, .22] } },
     { n: 3, name: 'hegra', ui: 'maps/saudi/ui', own: [], face: 'El Messiri', size: 1, drop: '13%', // red sandstone and desert gold
@@ -28,6 +29,8 @@
     { n: 6, name: 'qurna', ui: 'irq', own: true, face: 'El Messiri', size: 1, drop: '13%', // the marshes: reed green, silver, still water and mist
       dark: '#070d08', deep: '#0e180f', mid: '#162417', soft: '#243a26', pale: '#324f34', light: '#4d724d', metal: '#c4c5b2', shine: '#f0f1e2', worn: '#7e8070', accent: '#8fc3cb', glaze: '#3f7a48', glaze2: '#1f4226', press: '#3d8a92', ink: '#f6fffb', stone: '#8f9a63', water: '#9fc0c2', muted: '#b0bba9', agora: { panel: [140, .5], glow: [205, .6], trim: [105, .32] } },
   ];
+  // carved places have fewer pieces: what the first look calls by one name may be another here, or nothing at all
+  root.CONCORD_CARVED = { frame: 'panel', 'w-btn': 'w-rim', 'w-top': 'slab', 'w-wall': 'slab', 'w-ledge': 'w-parapet', pendant: 'w-stele', 'w-spl': 'swag', 'w-spr': 'swag', 'w-statue': 'swag', 'pillar-top': 'swag', 'pillar-mid': 'swag', 'pillar-foot': 'swag' };
   // where a frame is, from Concord's own address
-  root.CONCORD_FRAME = (p, piece, base) => new URL(p.own === true || p.own.includes(piece) ? `look/${p.name}/${piece}.webp` : p.ui.includes('/') ? `${p.ui}/${piece}.webp` : `../Anatolia/play/assets/ui/${p.ui}/${piece}.webp`, base).href;
+  root.CONCORD_FRAME = (p, piece, base) => (piece = p.carved && root.CONCORD_CARVED[piece] || piece, new URL(p.own === true || p.own.includes(piece) ? `look/${p.name}/${piece}.webp` : p.ui.includes('/') ? `${p.ui}/${piece}.webp` : `../Anatolia/play/assets/ui/${p.ui}/${piece}.webp`, base).href);
 })(globalThis);

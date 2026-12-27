@@ -80,7 +80,7 @@ def susa(name, im):
     return turn(im, (*RED, 62, .95, 1.12)) if name == 'w-end' else None
 
 PLACES = { # where Vassalia's pieces are, and what this place does to them
-    'ur': (VASSALIA / 'irq', None), 'hasankeyf': (VASSALIA / 'tur', hasankeyf), 'hegra': (ROOT / 'maps/saudi/ui', None),
+    'hasankeyf': (VASSALIA / 'tur', hasankeyf), 'hegra': (ROOT / 'maps/saudi/ui', None),
     'susa': (ROOT / 'maps/iran/ui', susa), 'babylon': (VASSALIA / 'irq', babylon), 'qurna': (VASSALIA / 'irq', qurna),
 }
 

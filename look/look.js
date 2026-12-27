@@ -8,12 +8,12 @@
   const on = () => { try { return localStorage.getItem('concord.look') !== 'off'; } catch { return true; } };
 
   // ---------- the names every stylesheet here uses, and Vassalia's own names for the same things ----------
-  const FRAMES = { top: 'w-top', ledge: 'w-ledge', wall: 'w-wall', tile: 'w-tile', end: 'w-end', rim: 'w-rim', metal: 'w-btn', panel: 'panel', frame: 'frame', cloth: 'cloth', band: 'band', plaque: 'plaque', medal: 'medal', ring: 'ring', crest: 'crest', 'rule-l': 'rule-l', 'rule-r': 'rule-r' };
+  const FRAMES = { top: 'w-top', ledge: 'w-ledge', wall: 'w-wall', tile: 'w-tile', end: 'w-end', rim: 'w-rim', metal: 'w-btn', panel: 'panel', frame: 'frame', cloth: 'cloth', band: 'band', plaque: 'plaque', medal: 'medal', ring: 'ring', crest: 'crest', ...(P.carved && { slab: 'slab', frieze: 'w-frieze', parapet: 'w-parapet', edge: 'w-edge', stele: 'w-stele', plain: 'w-plain', 'tile-on': 'w-tile-on', tablet: 'tablet', die: 'die' }), 'rule-l': 'rule-l', 'rule-r': 'rule-r' };
   const VASSALIA = { 'u-frame': 'frame', 'u-panel': 'panel', 'u-band': 'band', 'u-bandv': 'bandv', 'u-rl': 'rule-l', 'u-rr': 'rule-r', 'u-medal': 'medal', 'u-ring': 'ring', 'u-cloth': 'cloth', 'u-canopy': 'canopy', 'u-crest': 'crest', 'u-apron': 'apron', 'u-pt': 'pillar-top', 'u-pm': 'pillar-mid', 'u-pf': 'pillar-foot', 'u-lamp': 'pendant', 'u-swag': 'swag', 'u-fringe': 'fringe', 'u-plaque': 'plaque',
-    'w-top': 'w-top', 'w-ledge': 'w-ledge', 'w-wall': 'w-wall', 'w-spl': 'w-spl', 'w-spr': 'w-spr', 'w-tab': 'w-tab', 'w-tabon': 'w-tab-on', 'w-end': 'w-end', 'w-tile': 'w-tile', 'w-statue': 'w-statue', 'u-gold': 'w-btn', 'u-rim': 'w-rim' };
+    'w-top': 'w-top', 'w-ledge': 'w-ledge', 'w-wall': 'w-wall', 'w-spl': 'w-spl', 'w-spr': 'w-spr', 'w-tab': 'w-tab', 'w-tabon': 'w-tab-on', 'w-end': 'w-end', 'w-tile': 'w-tile', 'w-statue': 'w-statue', 'u-gold': 'w-btn', 'u-rim': 'w-rim', ...(P.carved && { 'u-parch': 'tablet', 'l-frieze': 'w-frieze', 'l-parapet': 'w-parapet', 'l-edge': 'w-edge', 'l-stele': 'w-stele', 'l-plain': 'w-plain', 'l-tile-on': 'w-tile-on', 'l-die': 'die', 'l-tile': 'w-tile' }) };
   const own = f => P.own === true || P.own.includes(f), colours = ['dark', 'deep', 'mid', 'soft', 'pale', 'light', 'metal', 'shine', 'worn', 'accent', 'glaze', 'glaze2', 'press', 'ink', 'muted'];
   const names = C.game === 'vassalia'
-    ? `html[data-look][data-campaign]{${Object.entries(VASSALIA).filter(([, f]) => own(f)).map(([k, f]) => `--${k}:${at(f)}`).join(';')}${P.own === true ? `;--c0:${P.dark};--c1:${P.deep};--c2:${P.mid};--c2b:${P.mid};--c3:${P.soft};--c4:${P.pale};--c5:${P.light};--k0:${rgb(P.dark)};--k1:${rgb(P.deep)};--kg:${rgb(P.metal)};--gold:${P.metal};--gold2:${P.shine};--gold-d:${P.worn};--acc:${P.accent};--mut:${P.muted};--en:${P.glaze};--en2:${P.glaze2}` : ''}}`
+    ? `html[data-look][data-campaign]{${Object.entries(VASSALIA).filter(([, f]) => own(f)).map(([k, f]) => `--${k}:${at(f)}`).join(';')}${P.own === true ? `;--c0:${P.dark};--c1:${P.deep};--c2:${P.mid};--c2b:${P.mid};--c3:${P.soft};--c4:${P.pale};--c5:${P.light};--k0:${rgb(P.dark)};--k1:${rgb(P.deep)};--kg:${rgb(P.metal)};--gold:${P.metal};--gold2:${P.shine};--gold-d:${P.worn};--acc:${P.accent};--mut:${P.muted};--en:${P.glaze};--en2:${P.glaze2}${P.carved ? `;--disp:Cinzel,"Times New Roman",serif;--ts:${P.size}` : ''}` : ''}}`
     : `html[data-look]{${Object.entries(FRAMES).map(([k, f]) => `--l-${k}:${at(f)}`).join(';')};--l-parchment:url("${vass}assets/ui/common/parchment.webp");${colours.map(k => `--l-${k}:${P[k]}`).join(';')};--l-shade:${rgb(P.dark)};--l-gold:${rgb(P.metal)};--l-title:"${P.face}",Cinzel,Georgia,serif;--l-size:${P.size};${P.drop ? `--l-drop:${P.drop};` : ''}--l-cap:Cinzel,Georgia,serif;--l-text:"Alegreya Sans","Gill Sans",sans-serif}`;
 
   // ---------- lettering ----------
@@ -31,7 +31,7 @@
 
   // ---------- on and off ----------
   const style = t => Object.assign(document.createElement('style'), { textContent: t }), sheets = [style(names), style(letters)];
-  for (const f of C.game === 'vassalia' ? [] : [C.game]) sheets.push(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: new URL(`look/${f}.css`, base).href }));
+  for (const f of P.carved ? ['carved/' + C.game] : C.game === 'vassalia' ? [] : [C.game]) sheets.push(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: new URL(`look/${f}.css`, base).href }));
   for (const s of sheets) { s.dataset.uiStyle = ''; document.head.append(s); } // the mark keeps Agora's own painter from repainting them
   let ui = null, was = null;
   // Agora already knows how to wear a style. This one is added to its list while the look is on, and never saved as the player's choice.
