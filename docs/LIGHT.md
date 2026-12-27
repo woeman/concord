@@ -7,6 +7,11 @@ Each map has its own colours, in one entry of `LOOKS` at the top of the file, li
 | Map | Idea |
 | --- | --- |
 | Babylon (`bab`) | Late sun on a clay tablet. Lapis water, silt banks, date palms, fields along every canal, lamps in the towns. The night sky the Babylonians charted lies all round the tablet |
+| The marshes (`ahw`) | Just after dawn. Sun low behind the reeds, silver water, mist in the channels |
+| Turkey's headwaters (`tig`) | A clear cold morning. Slate, snow with blue shadows, meltwater |
+| Iran (`irn`) | Sundown. Saffron land, violet haze, turquoise shallows |
+| Saudi Arabia (`sau`) | The last hot light. Red sandstone, gold sand, a clear green sea |
+| Iraq (`irq`) | Mid-morning. Wheat, date green, plain and warm |
 
 ## How it is loaded
 

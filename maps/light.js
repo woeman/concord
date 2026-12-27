@@ -39,16 +39,16 @@ const MAPLIGHT = window.THREE && typeof LOOK3D !== 'undefined' && typeof BOARDFX
       land: [[0.74, 0.82, 0.82], [1.00, 1.05, 1.00], 0.62, 0.65], sat: 1.0, bank: ['#a07048', '#38202a'], leaf: '#e0b860', wind: ['#f2d9a0', '#e8a96a', '#d9768a'], trees: ['palm', 'broad', 'oak', 'olive', 'poplar', 'cypress', 'scrub'],
     },
     sau: { // Arabia in the last hot light: red sandstone, gold sand, shadows the colour of wine, a clear green sea
-      sun: [0.76, 0.50, 0.22], sunCol: '#ffdcb0', sunK: 3.0, sky: ['#4a78b8', '#e0c4a4', '#7a4634'], skyK: 0.85,
-      haze: ['#c79c88', '#f7cf94', 0.30], mist: ['#f0d0a8', 0.05], shade: [1.02, 0.90, 1.08], glow: [1.03, 1.0, 0.93],
+      sun: [0.76, 0.50, 0.22], sunCol: '#ffe8cc', sunK: 2.75, sky: ['#4a78b8', '#e0c4a4', '#6a4a40'], skyK: 0.90,
+      haze: ['#b9a3a6', '#f0d3a6', 0.30], mist: ['#f0d0a8', 0.05], shade: [0.92, 0.93, 1.16], glow: [1.02, 1.0, 0.95],
       water: ['#033540', '#0a7a80', '#74d6c0'], foam: 0.45, shine: ['#1f7f94', '#e2c79c', 0.30],
-      land: [[0.86, 0.66, 0.58], [1.06, 1.02, 0.86], 0.65, 0.80], sat: 1.05, bank: ['#a4512f', '#3a1712'], leaf: '#d8c05a', wind: ['#f0d29a', '#e0a868', '#c98452'], trees: ['palm', 'broad', 'oak', 'olive', 'scrub'],
+      land: [[0.80, 0.70, 0.68], [1.00, 1.04, 0.98], 0.70, 0.80], sat: 0.84, bank: ['#8c5238', '#351a16'], leaf: '#d8c05a', wind: ['#f0d29a', '#e0a868', '#c98452'], trees: ['palm', 'broad', 'oak', 'olive', 'scrub'],
     },
     irq: { // Iraq in the middle of the morning: wheat, date green and brown river water, plain and warm
-      sun: [-0.56, 0.62, 0.30], sunCol: '#fff0d2', sunK: 2.8, sky: ['#4f8cc8', '#dcd9c4', '#6a5a3e'], skyK: 0.85,
-      haze: ['#b4bdba', '#efdcb0', 0.30], mist: ['#ebe4d0', 0.08], shade: [0.88, 0.97, 1.12], glow: [1.03, 1.0, 0.94],
+      sun: [-0.76, 0.50, 0.24], sunCol: '#ffe9c4', sunK: 3.1, sky: ['#4f8cc8', '#dcd9c4', '#6a5a3e'], skyK: 0.72,
+      haze: ['#a9b6be', '#efdcb0', 0.26], mist: ['#ebe4d0', 0.08], shade: [0.88, 0.95, 1.16], glow: [1.03, 1.0, 0.93],
       water: ['#0a3440', '#256a70', '#a5b890'], foam: 0.45, shine: ['#4f8fae', '#dcdcc0', 0.32],
-      land: [[0.62, 0.76, 0.56], [1.08, 1.02, 0.84], 0.65, 0.65], sat: 1.0, bank: ['#94744a', '#33241a'], leaf: '#d6cc6c', wind: ['#e8cf9a', '#d9b77a', '#f1dfb8'], trees: ['palm', 'broad', 'oak', 'poplar', 'scrub'],
+      land: [[0.74, 0.70, 0.52], [1.02, 0.94, 0.78], 0.80, 0.75], sat: 1.12, bank: ['#94744a', '#33241a'], leaf: '#d6cc6c', wind: ['#e8cf9a', '#d9b77a', '#f1dfb8'], trees: ['palm', 'broad', 'oak', 'poplar', 'scrub'],
     },
   };
   const now = () => typeof MAPD !== 'undefined' ? LOOKS[MAPD.id] : null;
