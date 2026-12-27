@@ -10,7 +10,7 @@ import stage_cams, importlib.util
 CAMERA = {'hegra': 'buried-treasury', 'birkleyn': 'drowned-shrine'}      # each court is seen through the camera Agora already has for that match
 GRADE = {
     'hegra': {'exposure': .98, 'warm': [1.02, 1, .96], 'sat': 1.06, 'contrast': 1.10, 'start': 26, 'density': .010, 'haze': [.66, .66, .67], 'melt': True, 'sky': {'zenith': [.07, .22, .58], 'clouds': .25}},
-    'birkleyn': {},
+    'birkleyn': {'exposure': 1.12, 'warm': [1.01, 1, 1.0], 'sat': 1.06, 'contrast': 1.05, 'start': 34, 'density': .010, 'haze': [.74, .82, .92]},
 }
 for court, camera in CAMERA.items(): stage_cams.CAMERAS[court] = stage_cams.CAMERAS[camera]
 
