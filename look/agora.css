@@ -1,0 +1,54 @@
+/* Agora in the shared look. Its own painter (js/ui-style.js) has already changed the colours and the painted sheets;
+   this is what the two games lay out differently. The names --l-... are set by look.js for the place. */
+#concordWall{display:none}
+html[data-look] #concordWall{display:block;position:fixed;inset:0;z-index:0;pointer-events:none}
+#concordWall i{position:absolute;left:0;right:0}
+/* one light for all three: the same shadow at the edges as Vassalia's board, and a lamp above */
+#concordWall .light{inset:0;background:radial-gradient(90% 46% at 50% 0,rgba(var(--l-gold),.13),transparent),radial-gradient(130% 100% at 50% 50%,transparent 62%,rgba(var(--l-shade),.55))}
+#concordWall .head,#concordWall .foot{display:none}
+html[data-look] body{--ui:"Look Text","Gill Sans",sans-serif}
+html[data-look] body.court:has(#arena3d.planning){--ivory:#f8ecd2;--letter:0 1px 2px #000,0 0 6px rgba(var(--l-shade),1)}
+html[data-look] body.court:has(#arena3d.planning) #concordWall i{display:block}
+html[data-look] body.court:has(#arena3d.on) #concordWall{display:none}
+/* the lintel: battlements hang below the bar, as they do in Vassalia */
+html[data-look] body.court:has(#arena3d.planning) #concordWall .head{top:0;height:calc(var(--lintel) + 44px);background:var(--l-top) 50% calc(var(--lintel) - 66px)/160px 110px repeat-x,var(--l-top) 50% calc(var(--lintel) - 120px)/160px 110px repeat-x;clip-path:none;filter:drop-shadow(0 6px 8px #0008)}
+html[data-look] body.court:has(#arena3d.planning) #concordWall .foot{bottom:0;height:var(--parapet);background:var(--l-ledge) 50% 0/160px 132px repeat-x,var(--l-ledge) 50% 60px/160px 132px repeat-x,var(--l-ledge) 50% 120px/160px 132px repeat-x,var(--l-ledge) 50% 180px/160px 132px repeat-x;filter:drop-shadow(0 -3px 6px #0007)}
+html[data-look] body.court:has(#arena3d.planning) #concordWall .foot::before{content:"";position:absolute;inset:48px 0 0;background:linear-gradient(rgba(var(--l-shade),.1),rgba(var(--l-shade),.72))}
+
+/* buttons: the main one is the place's own, the same as End turn */
+html[data-look] body.court:has(#arena3d.planning) #game #shopbar button.btn[data-a=fight]{background:var(--l-end) 50%/100% 100% no-repeat!important;font-family:var(--l-title)!important;color:var(--l-ink);letter-spacing:.04em!important;text-shadow:0 2px 3px #0009;padding:0 0 2px!important;overflow:visible}
+html[data-look] body .btn::after{display:none!important}
+html[data-look] body .btn{letter-spacing:.02em}
+html[data-look] body .btn.pri{color:var(--l-ink)!important}
+
+/* titles in the place's lettering */
+html[data-look] #box :is(h1,h2):not(.champion-identity h2),html[data-look] #banT{font-family:var(--l-title)!important;letter-spacing:.015em}
+html[data-look] body.court .top .brand b{font-family:var(--l-title)!important}
+
+/* panels: brocade in a jewelled frame */
+html[data-look] #modal .box:not(:has(.sages)){border:9px solid transparent;border-image:var(--l-panel) 84/38px round;border-radius:0;box-shadow:0 26px 60px -18px #000;background:linear-gradient(rgba(var(--l-shade),.5),rgba(var(--l-shade),.82)) padding-box,var(--l-cloth) 0 0/130px auto padding-box,var(--l-dark) padding-box}
+html[data-look] #modal:has(.sages){background:linear-gradient(rgba(var(--l-shade),.45),rgba(var(--l-shade),.86)),var(--l-cloth) 50% 0/170px auto}
+html[data-look] .sage{border:9px solid transparent;border-image:var(--l-panel) 84/38px round;border-radius:0;overflow:visible;background:linear-gradient(rgba(var(--l-shade),.6),rgba(var(--l-shade),.85)) padding-box,var(--l-cloth) 0 0/130px auto padding-box,var(--l-dark) padding-box}
+html[data-look] .sage-art{background:none}
+html[data-look] .sage.fits{box-shadow:0 0 34px -2px rgba(var(--l-gold),.7)}
+html[data-look] #box .sage h3{font-family:var(--l-title);font-size:29px;color:var(--l-shine)}
+html[data-look] .sage-gift strong{color:var(--l-shine)}
+html[data-look] #readout:not([hidden]),html[data-look] body #game #sel.compact-selection:not([hidden]),html[data-look] body #game #council:not([hidden]){border:7px solid transparent;border-image:var(--l-panel) 84/29px round;border-radius:0;box-shadow:0 14px 30px -10px #000;background:linear-gradient(rgba(var(--l-shade),.35),rgba(var(--l-shade),.8)) padding-box,var(--l-cloth) 0 0/100px auto padding-box,var(--l-dark) padding-box}
+html[data-look] #toast{border:5px solid transparent;border-image:var(--l-panel) 84/21px round;border-radius:0;background:var(--l-cloth) 0 0/100px auto padding-box,var(--l-dark) padding-box}
+
+/* the plain boxes among the tools become plates like the rest */
+html[data-look] body.court:has(#arena3d.planning) #game :is(#tray,.logbox:not([open]),#floor .cap):not(#_){background:var(--l-tile) 50%/100% 100% no-repeat;border:0}
+html[data-look] body.court:has(#arena3d.planning) #game #tray:not(:has(small:only-child)){padding:4px 8px}
+html[data-look] body.court:has(#arena3d.planning) #game #tray>*:not(#_):not(.it){background:none;border:0;box-shadow:none}
+
+@media (aspect-ratio<1){
+  html[data-look] body.court:has(#arena3d.planning){--lintel:calc(var(--nav) + var(--row) + 4px);--parapet:calc(var(--dock) - var(--reserve)*.55 + 44px)}
+  html[data-look] body.court:has(#arena3d.planning) .top{background:none}
+  /* what hung under the bar steps down past the battlements */
+  html[data-look] body.court:has(#arena3d.planning) #game :is(#tools,#inspect,#tray,.logbox,#floor .cap,#sky,#sel,#council){margin-top:34px!important}
+}
+@media (orientation:landscape),(aspect-ratio:1/1){
+  html[data-look] body.court:has(#arena3d.planning){--lintel:max(48px,calc(var(--u)*76));--parapet:0px}
+  html[data-look] body.court:has(#arena3d.planning) #concordWall .foot{display:none}
+  html[data-look] body.court:has(#arena3d.planning) #game :is(#traits,#lobby){border:5px solid transparent;border-image:var(--l-panel) 84/22px round;box-shadow:0 8px 20px -6px #000;background:linear-gradient(rgba(var(--l-shade),.4),rgba(var(--l-shade),.75)) padding-box,var(--l-cloth) 0 0/90px auto padding-box,var(--l-dark) padding-box}
+}
