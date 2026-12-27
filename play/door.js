@@ -15,7 +15,7 @@
       else pass.set('easy', map);
       return { url: 'Anatolia/play/index.html', show: 'Anatolia/play/', put: [
         ...dir ? [['js/roster.js', [`maps/${dir}/map.js`]], ['js/easy-rules.js', [`maps/${dir}/look.js`]]] : [],
-        ['js/flourish.js', ['link/asks.js', 'link/vassalia.js', 'link/watch.js']],
+        ['js/flourish.js', ['link/tiles.js', 'link/asks.js', 'link/vassalia.js', 'link/watch.js']],
       ] };
     },
     agora: () => {
