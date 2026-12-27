@@ -40,6 +40,8 @@ export async function start() {
   for (const n of names) { $('now').textContent = `${n}, ${names.indexOf(n) + 1} of ${names.length}`; try { const rows = await run(n, RUNS[n]); all.rows.push(...rows); for (const r of rows) $('t').insertAdjacentHTML('beforeend', `<tr><td>${r.name}</td>${COLS.map(c => `<td>${r[c]}</td>`).join('')}</tr>`); } catch (e) { all.rows.push({ name: n, error: String(e) }); } }
   $('box').hidden = true; $('now').textContent = ''; clean(); all.done = true; $('copy').hidden = false;
 }
-$('go').onclick = start; $('copy').onclick = () => navigator.clipboard.writeText(JSON.stringify(all)).then(() => { $('copy').textContent = 'Copied'; });
+// Some windows, the Claude app's among them, don't let a page write to the clipboard the new way. The old way works there; failing both, the numbers are laid out to copy by hand.
+const old = t => { const e = document.createElement('textarea'); e.value = t; document.querySelector('textarea')?.remove(); document.body.append(e); e.select(); const ok = document.execCommand('copy'); if (ok) e.remove(); else { e.rows = 8; e.style.width = '100%'; } return ok; };
+$('go').onclick = start; $('copy').onclick = async () => { const t = JSON.stringify(all); let ok = true; try { await navigator.clipboard.writeText(t); } catch { ok = old(t); } $('copy').textContent = ok ? 'Copied' : 'Copy the box below'; };
 if (q.has('go')) start();
 </script></body></html>
