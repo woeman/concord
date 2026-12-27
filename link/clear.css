@@ -17,15 +17,16 @@
 
 /* Vassalia in a window of its own on half a laptop screen (860 px or less). The game means the province card to be a sheet at the
    bottom, the turn buttons to sit at the top and the four doors to lie in a row. Its later stylesheets, written for wide
-   windows, undo all three, and the card then covers End turn. patches/vassalia-notices.patch is the same fix for the game. */
+   windows, undo all three, and the card then covers End turn. patches/vassalia-notices.patch is the same fix for the game.
+   Places are final here (!important): a look may paint these, and must not move them back. */
 @media (max-width:860px){
-  html[data-campaign] .turnctl{bottom:auto}
+  html[data-campaign] .turnctl{bottom:auto!important}
   html[data-campaign] .inspector,html[data-campaign] body.dock-lift .inspector{top:auto!important;bottom:62px;max-height:min(46vh,calc(100vh - var(--top) - 160px))}
   html[data-campaign] .rail{padding:4px;overflow:visible;background:var(--w-wall) 0 0/64px 128px repeat}
   html[data-campaign] .rail::after,html[data-campaign] .turnctl::after{display:none}
   html[data-campaign] #stabs{flex-direction:row;justify-content:center;gap:14px;padding:0}
   html[data-campaign] #stabs button,html[data-campaign] #stabs button:hover,html[data-campaign] #stabs button[aria-selected=true]{flex:none;width:54px;min-height:52px;padding:6px 0 2px;background-size:54px 52px}
-  html[data-campaign] .mapctl{bottom:74px}
+  html[data-campaign] .mapctl{bottom:74px!important}
   body.inspecting .mapctl,body.drawer-open .mapctl{display:none}
   html[data-campaign] .drawer{top:calc(var(--top) + 84px);bottom:62px}
 }

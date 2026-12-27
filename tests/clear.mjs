@@ -39,10 +39,11 @@ const covered = need => {
 const NOTES = '#concordSlip.in,#concordMeet,#race:not([hidden]),.hd:not(.out),#toast,.at-tip,.deed,#banner #banT';
 const hidden = q => {
   const paints = s => (/rgba?\(([^)]+)/.exec(s.backgroundColor)?.[1].split(/[ ,/]+/)[3] ?? 1) > .3 || s.backgroundImage !== 'none' || s.borderImageSource !== 'none';
+  const seen = e => { let o = 1; for (let x = e; x; x = x.parentElement) o *= +getComputedStyle(x).opacity; return o > .3; }; // one that has faded away hides nothing
   const solid = e => e.matches('img,svg,canvas') || paints(getComputedStyle(e)) || ['::before', '::after'].some(k => { const s = getComputedStyle(e, k); return s.content !== 'none' && paints(s); }) || [...e.childNodes].some(n => n.nodeType === 3 && n.nodeValue.trim());
   const st = document.head.appendChild(Object.assign(document.createElement('style'), { textContent: '*,*::before,*::after{pointer-events:auto!important}' })), out = [];
   for (const e of document.querySelectorAll(q)) { let o = 1; for (let x = e; x; x = x.parentElement) o *= +getComputedStyle(x).opacity; const r = e.getBoundingClientRect(); if (o < .6 || r.width < 8 || !e.checkVisibility({ visibilityProperty: true })) continue;
-    for (const [fx, fy] of [[.5, .5], [.08, .12], [.92, .12], [.08, .88], [.92, .88], [.5, .1]]) { const x = r.left + r.width * fx, y = r.top + r.height * fy, h = document.elementsFromPoint(x, y).find(h => h === e || e.contains(h) || h.contains(e) || solid(h)); if (h && (h === e || e.contains(h) || h.contains(e) || h.matches('#flourish,.glint'))) continue; out.push(`${e.id ? '#' + e.id : '.' + e.className} is behind ${h ? h.id || h.className : 'the edge of the window'}`); break; } }
+    for (const [fx, fy] of [[.5, .5], [.08, .12], [.92, .12], [.08, .88], [.92, .88], [.5, .1]]) { const x = r.left + r.width * fx, y = r.top + r.height * fy, h = document.elementsFromPoint(x, y).find(h => h === e || e.contains(h) || h.contains(e) || solid(h) && seen(h)); if (h && (h === e || e.contains(h) || h.contains(e) || h.matches('#flourish,.glint'))) continue; out.push(`${e.id ? '#' + e.id : '.' + e.className} is behind ${h ? h.id || h.className : 'the edge of the window'}`); break; } }
   st.remove(); return [...new Set(out)]; };
 
 // ---------------------------------------------------------------- every notice, in every state
