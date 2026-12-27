@@ -8,7 +8,7 @@ export const wait = ms => new Promise(r => setTimeout(r, ms));
 const mid = a => a.length ? [...a].sort((x, y) => x - y)[a.length >> 1] : 0, high = a => a.length ? [...a].sort((x, y) => x - y)[Math.min(a.length - 1, Math.floor(a.length * .95))] : 0, r1 = v => Math.round(v * 10) / 10;
 
 // Put the counters into a window. It must happen before the game makes its canvas.
-export function tap(w, dpr) {
+export function tap(w, { dpr = 0, pump = false } = {}) {
   if (w.SPEED) return w.SPEED;
   if (dpr) Object.defineProperty(w, 'devicePixelRatio', { value: dpr, configurable: true });
   const M = w.SPEED = { gls: new Set(), draws: 0, tris: 0, tex: 0, sync: false, frames: [], last: 0 }, bytes = new WeakMap();
@@ -26,7 +26,10 @@ export function tap(w, dpr) {
     on('renderbufferStorageMultisample', function (a) { hold(this, this.getParameter(this.RENDERBUFFER_BINDING), a[1] * a[3] * a[4] * px(this, a[2])); });
     for (const f of ['deleteTexture', 'deleteRenderbuffer']) on(f, a => { if (a[0]) { M.tex -= bytes.get(a[0]) || 0; bytes.delete(a[0]); } });
   }
-  const raf = w.requestAnimationFrame.bind(w), one = new Uint8Array(4), after = new w.MessageChannel(); let stamp = -1, cur = null;
+  // pump: keep time with the page's own timers, for a page that is out of sight, where the browser all but stops its frames
+  let due = 0, line = []; const own = f => { if (!line.length) { const now = w.performance.now(); due = Math.max(now, due + 1000 / 60); w.setTimeout(() => { const l = line, t = w.performance.now(); line = []; for (const g of l) try { g.f(t); } catch (e) { w.console.error(e); } }, due - now); } line.push({ f, id: ++M.id }); return M.id; };
+  if (pump) { M.id = 0; const cut = w.cancelAnimationFrame.bind(w); w.cancelAnimationFrame = id => { line = line.filter(g => g.id !== id); cut(id); }; }
+  const raf = pump ? own : w.requestAnimationFrame.bind(w), one = new Uint8Array(4), after = new w.MessageChannel(); let stamp = -1, cur = null;
   // The card works behind the script's back. Asking for one pixel makes the script wait until it is done.
   const finish = () => { for (const gl of M.gls) if (!gl.isContextLost()) { const f = gl.getParameter(gl.FRAMEBUFFER_BINDING); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, one); gl.bindFramebuffer(gl.FRAMEBUFFER, f); } };
   after.port1.onmessage = () => { // everything the window drew for one picture is one frame
@@ -42,10 +45,10 @@ export function tap(w, dpr) {
 }
 
 // Open an address in a frame of a given size, with the counters in from the start.
-export async function seat(box, src, { w, h, x = 0, y = 0, k = 1, dpr = 0 }) {
+export async function seat(box, src, { w, h, x = 0, y = 0, k = 1, ...how }) {
   const f = document.createElement('iframe'); f.allow = 'autoplay'; Object.assign(f.style, { position: 'absolute', border: 0, left: x + 'px', top: y + 'px', width: w / k + 'px', height: h / k + 'px', transform: `scale(${k})`, transformOrigin: '0 0' });
   const t0 = performance.now(); box.append(f); f.src = src;
-  let M = null; while (!M) { await wait(0); const c = f.contentWindow; try { if (c && c.location.href !== 'about:blank' && c.document && c.document.readyState) M = tap(c, dpr); } catch { /* not yet */ } if (performance.now() - t0 > 30000) throw Error('did not open'); }
+  let M = null; while (!M) { await wait(0); const c = f.contentWindow; try { if (c && c.location.href !== 'about:blank' && c.document && c.document.readyState) M = tap(c, how); } catch { /* not yet */ } if (performance.now() - t0 > 30000) throw Error('did not open'); }
   return { f, M, t0, get w() { return f.contentWindow; } };
 }
 // Wait until it has drawn steadily for a second.
