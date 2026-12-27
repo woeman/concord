@@ -52,9 +52,9 @@ const signature={
 };
 export default {
   id:'ullikummi',model:'models/ullikummi.glb',sound:'sounds/ullikummi.mp3',card:'art/ullikummi-1.jpg',icon:'art/ullikummi-spell.webp',focus:[52,20],stance:{light:1.9},
-  data:{name:'Ullikummi',cost:5,realm:'headwaters',kinds:['guardian'],role:'bulwark',range:1,vellum:'',look:['#36434b','#86dcf0'],hpMul:1,atkMul:.8,
+  data:{name:'Ullikummi',cost:5,realm:'headwaters',kinds:['guardian'],role:'bulwark',range:1,vellum:'',look:['#36434b','#86dcf0'],hpMul:.9,atkMul:.8,
     myth:'The man of basalt in a Hurrian song kept by the Hittites. Blind and deaf, he grew an acre every month until he stood against the sky, and the gods cut him loose at the feet with the blade that once parted heaven from earth.',
-    ab:{name:'An Acre a Month',type:'taunt',p:500,r:2,dur:3,txt:'Grows: shields itself for {p}, and nearby rivals must attack it for 3 seconds.'}},
+    ab:{name:'An Acre a Month',type:'taunt',p:450,r:2,dur:3,txt:'Grows: shields itself for {p}, and nearby rivals must attack it for 3 seconds.'}},
   lore:['Growth and development','Height, week one: a cubit. Month one: an acre. The goddess of love went down to sing to him, dressed in her best. A wave explained to her that he was deaf, and also blind. We have all had a week like that.'],
   spell:[ice,null,null,.62],signature,
   sounds:{strike0:[.05,.4817],strike1:[.6217,.4349],hit0:[1.1465,.2764],hit1:[1.513,.2352],cast:[1.8382,1.789],death:[3.7172,1.9943],lands:.62},

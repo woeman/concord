@@ -63,9 +63,9 @@ const signature={
 };
 export default {
   id:'twineagle',model:'models/twineagle.glb',sound:'sounds/twineagle.mp3',card:'art/twineagle-1.jpg',icon:'art/twineagle-spell.webp',focus:[46,16],stance:{size:.86,light:2.1},
-  data:{name:'Double-headed Eagle',cost:2,realm:'headwaters',kinds:['winged'],role:'hunter',range:1,vellum:'',look:['#4a3a34','#e6edf5'],
+  data:{name:'Double-headed Eagle',cost:2,realm:'headwaters',kinds:['winged'],role:'hunter',range:1,vellum:'',look:['#4a3a34','#e6edf5'],hpMul:1.25,atkMul:1.1,
     myth:'Carved on the black walls of Diyarbakır in 1208, high on the Tigris, by the Artuqid builders of the Yedi Kardeş tower. The old stone gives it no story. How it fights here is our own.',
-    ab:{name:'Both Ways',type:'multi',n:2,p:165,txt:'Each head picks a rival: the two nearest take {p} each.'}},
+    ab:{name:'Both Ways',type:'multi',n:2,p:180,txt:'Each head picks a rival: the two nearest take {p} each.'}},
   lore:['Governance review','One bird, two heads, no chair. It watches both ends of the river, and neither head can be told that it is the other’s idea. The Faculty has the same structure and has never once left the wall.'],
   spell:[amber,null,null,.58],signature,
   sounds:{strike0:[.05,.4228],strike1:[.5628,.4586],hit0:[1.1114,.2392],hit1:[1.4406,.2676],cast:[1.7982,1.479],death:[3.3672,1.8272],lands:.58},

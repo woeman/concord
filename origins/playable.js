@@ -23,7 +23,9 @@ for(const c of added)RIGGED.add(c.id);
 if(!REALMS[H]){
   const share=SPRING.slice(1).map(x=>Math.round(x*100)+'%');
   REALMS[H]=TRAITS[H]={region:'mideast',name:'Headwaters',col:'#8fd0dc',th:[2,4,6],txt:share.map((n,i)=>i?n:'The Spring: the first time a Headwaters creature falls below half health, it heals '+n+' of its health')};
-  byId.shahmaran.realm=H; // told in Tarsus and Mardin
+  const s=byId.shahmaran;s.realm=H; // told in Tarsus and Mardin
+  // Agora never finished her, and with its numbers she lost to nearly everyone of her cost (trial/, DESIGN.md)
+  s.hpMul=(s.hpMul||1)*1.35;s.atkMul=(s.atkMul||1)*1.15;s.ab={...s.ab,p:Math.round(s.ab.p*1.35)};
 }
 
 const q=new URLSearchParams(globalThis.location?.search||''),mode=q.get('mode')||'';

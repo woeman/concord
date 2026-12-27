@@ -70,21 +70,21 @@ That is 5 creatures for Headwaters, now made, and 9 still to make for the others
 
 ## The Headwaters as built
 
-5,200 simulated matches with the real creatures and the real healing spring: 2,600 with today's three lands, 2,600 with the Headwaters and three lands open.
+6,000 simulated matches with the real creatures and the real healing spring: 3,000 with today's three lands, 3,000 with the Headwaters and three lands open. 1,000 of each are match 1, 400 each of the others.
 
 | | Today | With the Headwaters |
 |---|---|---|
-| You win | 35% | 35% |
-| Three-star creatures a match | 0.17 | 0.21 |
-| Lands at the second step or above | 0.56 | 0.51 |
-| Lands at the third step | 0.13 | 0.08 |
-| Match 1 | 73% | 65% |
-| Matches 2, 3, 4 | 25, 24, 27% | 25, 24, 26% |
+| You win | 40% | 40% |
+| Three-star creatures a match | 0.16 | 0.20 |
+| Lands at the second step or above | 0.57 | 0.49 |
+| Lands at the third step | 0.14 | 0.08 |
+| Match 1 | 72% | 68% |
+| Matches 2, 3, 4 | 25, 24, 27% | 22, 24, 26% |
 | Matches 5, 6 | 19, 25% | 28, 28% |
 
-Match 1 is good to about 4 points, the others to about 5. Match 1 got harder: 65% against 73%. It opens Arabia and not Persia because with Persia it fell to 60%. The healing is not the cause: taking it away changed nothing. A rival with the Headwaters lit led the others 44% of the time, about the same as Persia and below Mesopotamia and Arabia.
+Match 1 is good to about 3 points, the others to about 5. It was 65% at first. Three things brought it back: Arabia is open and not Persia (60% with Persia), the weak two-coin creatures were raised (Shahmaran by about a third over Agora's own numbers, which left her losing to nearly everyone of her cost; the eagle by a quarter), and Ullikummi was cut and Tepegöz raised. The healing is not the cause: taking it away changed nothing. A rival with the Headwaters lit led the others 46% of the time, between Persia and Arabia.
 
-In small even fights, two a side with the same helpers, Ullikummi beats the other five-coin creatures nearly every time and Shahmaran loses to most two-coin ones (she heals; she is not a fighter). Whole matches did not show either as a problem. Those are the first two numbers to look at if a person finds something off.
+In small even fights, two a side with the same helpers, all six now sit inside the range of Agora's own creatures of their cost, except Ullikummi, who still beats most five-coin ones. Whole matches did not show that as a problem. He is the first number to look at if a person finds something off.
 
 ## What the simulated matches said (stand-ins, before anything was built)
 
