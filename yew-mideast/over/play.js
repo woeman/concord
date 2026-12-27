@@ -1,5 +1,5 @@
 // COPY, made by yew-mideast/tools/copies.mjs. Do not edit it: change tools/changes.mjs and run that again.
-// From woeman/yew, branch gh-pages, commit e8e0bb3, file play.js, with 64 changes for the Ishtar Gate.
+// From woeman/yew, branch gh-pages, commit e8e0bb3, file play.js, with 66 changes for the Ishtar Gate.
 // Yew • Agincourt, the tower defence build. Wires the simulation, the 3D field and the HUD.
 // Screens: title menu → place the army → council before each wave → battle → victory or defeat.
 import { ARCHERY, ENGLISH, ECONOMY, RANKS, SEASONS } from '../../../yew/data/agincourt.js';
@@ -128,14 +128,14 @@ function howTo(back) {
      <p><b>In battle</b>, archers loose by themselves. Tap a company to give it orders: <i>Hold</i> saves arrows, <i>Rapid</i> spends them fast, <i>Volley</i> drops every arrow on one spot, and <i>Charge</i> sends the archers in with mallets once the French are spent. Broadheads cut horses and lightly armoured men; bodkins are better against plate.</p>
      <p><b>The mud</b> is deep off the tracks and pools in the hollows. Men who leave the tracks tire and slow.</p>
      <p><b>Between waves</b>, ransoms and plunder pay for arrows, stakes, new companies and better bowmen. Lose the royal standard, or two of the three parts of the line, and the battle is lost.</p>
-     <p>Two fingers move the camera: drag, pinch and twist.</p>`,
+     <p>${matchMedia('(pointer: fine)').matches ? 'I, J, K and L move the camera, Q and E turn it, and the wheel zooms.' : 'Two fingers move the camera: drag, pinch and twist.'}</p>`,
     ['Back', back], ['Teach me again', () => { teachAgain(); back(); }]);
   $('card-text').insertAdjacentHTML('beforeend', '<p><i>Teach me again brings the tutors back, in each battle as you come to it. The first battle at Harfleur teaches the most.</i></p>');
 }
 
 // ---------------------------------------------------------------- placing the army
 const HINTS = {
-  null: 'Choose what to place, or drag a company to move it. Two fingers move the camera.',
+  null: 'Choose what to place, or drag a company to move it. ' + (matchMedia('(pointer: fine)').matches ? 'I, J, K and L move the camera. The wheel zooms.' : 'Two fingers move the camera.'),
   archers: 'Tap the ground to place an archer company: twenty men in two ranks.',
   menAtArms: 'Tap the ground to place men-at-arms. They hold the centre against the press.',
   cart: 'Tap behind the line to place an arrow cart.',

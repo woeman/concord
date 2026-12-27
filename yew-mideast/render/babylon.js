@@ -9,11 +9,16 @@ import { MOODS } from '../../../yew/render/mood.js';
 import { makeMan, tread } from '../../../yew/render/gait.js';
 import { folk, loadHeads } from '../../../yew/render/folk.js';
 import { AT, Kit, kitMaterial, makeGrass, plantSheet } from '../../../yew/render/plants.js';
-import { basket, cart } from '../../../yew/render/camp.js';
+import { cart } from '../../../yew/render/camp.js';
 import { makeDrift } from '../../../yew/render/wind.js';
 import { height as built } from '../sim/rules.js';
 import { SLUICE } from '../data/ishtar.js';
 import { face } from './relief.js';
+import { Site, palms } from '../../yew-short/render/build.js';
+import { basket, house as mudHouse } from '../../yew-short/render/things.js';
+import { reeds } from '../../yew-short/render/reeds.js';
+import { ourHeads, wearing } from '../../yew-short/render/heads.js';
+import { skin as dress } from '../../yew-short/render/skin.js';
 
 const { sin, cos, abs, max, min, floor, round, PI, hypot, exp } = Math;
 const V = (x, y, z) => new T.Vector3(x, y, z), C = (r, g, b) => new T.Color(r, g, b), sat = x => max(0, min(1, x));
@@ -144,29 +149,9 @@ function makeGate(scene, r, brick, tan) {
   return { g, rise, doors, gold, poles, floors, hide, shut: 0, closing: false };
 }
 
-// ---------------------------------------------------------------- date palms
-const frondSheet = () => picture(128, 512, (x, w, h) => {
-  x.clearRect(0, 0, w, h); x.strokeStyle = '#8f8a50'; x.lineWidth = 5; x.beginPath(); x.moveTo(64, h); x.lineTo(64, 6); x.stroke();
-  for (let i = 0; i < 74; i++) { const y = h - 26 - i * 6.4, u = i / 74, l = 60 * sin(PI * min(1, .18 + u * .86)) ** .6, v = 92 + 70 * ((i * 37 % 11) / 11); for (const s of [-1, 1]) { x.strokeStyle = `rgb(${v * .62 | 0},${v * .82 | 0},${v * .34 | 0})`; x.lineWidth = 4.6; x.beginPath(); x.moveTo(64, y); x.quadraticCurveTo(64 + s * l * .6, y - 13, 64 + s * l, y - 26 + (i % 3) * 3); x.stroke(); } }
-});
-function palms(scene, r, list, wind) {
-  const p = [], u = [], c = [], ix = [], n = [];
-  const strip = (pts, w, tone) => pts.forEach(([a, sideways, lit], i) => { const k = p.length / 3; for (const s of [-1, 1]) { p.push(a.x + sideways.x * w * s, a.y + sideways.y * w * s, a.z + sideways.z * w * s); u.push(s < 0 ? 0 : 1, i / (pts.length - 1)); c.push(tone * lit, tone * lit, tone * lit); n.push(0, 1, 0); } if (i) ix.push(k - 2, k - 1, k + 1, k - 2, k + 1, k); });
-  for (let i = 0; i < 25; i++) { const a = i * 2.4 + r(-.2, .2), up = 1.1 - i / 25 * 1.75, L = r(3.0, 3.9), d = V(cos(a), 0, sin(a)), q = V(-sin(a), .0, cos(a)), pts = []; for (let k = 0; k <= 5; k++) { const t = k / 5; pts.push([V(d.x * L * t * cos(up * (1 - t * .3)), 8 + L * (sin(up) * t - .62 * t * t), d.z * L * t * cos(up * (1 - t * .3))), q, .62 + .38 * t]); } strip(pts, .52, i < 8 ? 1.15 : .92); }
-  const leaves = new T.BufferGeometry(); for (const [k, a, s] of [['position', p, 3], ['uv', u, 2], ['color', c, 3], ['normal', n, 3]]) leaves.setAttribute(k, new T.Float32BufferAttribute(a, s)); leaves.setIndex(ix);
-  const tex = frondSheet(); tex.wrapS = tex.wrapT = T.ClampToEdgeWrapping;
-  const mat = new T.MeshLambertMaterial({ map: tex, vertexColors: true, side: T.DoubleSide, alphaTest: .35 });
-  mat.onBeforeCompile = s => { s.uniforms.wind = wind; s.vertexShader = 'uniform float wind;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n { vec3 at=vec3(instanceMatrix[3]); float far=length(position.xz); transformed.y+=far*far*.022*sin(wind*1.7+at.x+position.x*1.3+position.z); transformed.x+=far*.05*sin(wind*1.1+at.z); }'); };
-  const kit = new Kit(), bark = [C(.36, .27, .18), C(.50, .40, .27)]; let at = V(0, -.4, 0); for (let i = 1; i <= 7; i++) { const to = V(.5 * sin(i * .28), i / 7 * 8.1, .25 * sin(i * .4)); kit.rod(at, to, .34 - i * .012, .27 - i * .012, AT.bark, bark, 7); at = to; }
-  for (let i = 0; i < 5; i++) { const a = i * 1.3; kit.rod(V(.45, 7.8, .1), V(.45 + cos(a) * .9, 6.9, .1 + sin(a) * .9), .05, .17, AT.bark, C(.42, .20, .06), 5); }
-  const trunk = kit.geometry(), m = new T.Matrix4(), q = new T.Quaternion(), up = V(0, 1, 0), tint = new T.Color();
-  const make = (g, mm, name, casts) => { const i = new T.InstancedMesh(g, mm, list.length); i.name = name; i.userData.casts = casts; list.forEach(([x, y, z, s], k) => { i.setMatrixAt(k, m.compose(V(x, y, z), q.setFromAxisAngle(up, x * 7.7 + z), V(s, s * (.86 + .3 * ((x * 13.7 + z * 3.1) % 1 + 1) % 1), s))); i.setColorAt(k, tint.setScalar(.8 + .3 * abs(sin(x * 3 + z)))); }); i.computeBoundingSphere(); scene.add(i); return i; };
-  return { leaves: make(leaves, mat, 'Palms • leaves', tex), trunk: mm => make(trunk, mm, 'Palms • trunks', true) };
-}
-
 // ---------------------------------------------------------------- everything
 export async function babylon({ scene, b, look, r, ground, fx, clock, noise, makeLand, makeFarLand, makeWater }) {
-  const land = makeLand(b, look, ground.bank, noise), sheet = plantSheet(r), mat = kitMaterial(sheet, clock, ground.air.uniforms), kit = new Kit(), live = look.live, y = land.at, f = b.field;
+  const land = makeLand(b, look, ground.bank, noise), sheet = plantSheet(r), mat = kitMaterial(sheet, clock, ground.air.uniforms), kit = new Kit(), site = new Site(scene, ground.air.uniforms), live = look.live, y = land.at, f = b.field;
   makeFarLand(scene, land, { ...look, ground: { ...look.ground, ...FAR } }, ground);
   const routes = Object.values(b.routes), clear = (x, z) => routes.reduce((m, rt) => min(m, rt.project(x, z).d - rt.half), 99), off = (x, z) => min(clear(x, z), abs(x) - 10);
   const brick = new T.MeshLambertMaterial({ map: mudBrick(r), vertexColors: true }), tan = C(.90, .87, .78), pale = C(1.04, 1.01, .92), city = new Bricks();
@@ -185,8 +170,9 @@ export async function babylon({ scene, b, look, r, ground, fx, clock, noise, mak
   { const white = C(1.34, 1.27, 1.12); city.box(104, 0, -104, 36, 13, 52, white); for (let z = -127; z < -80; z += 5.2) city.box(85.6, 0, z, 1.2, 13.4, 2.4, white); city.box(86, 0, -104, 5, 16.5, 15, white); city.crown(86.2, -130, 86.2, -78, 13, white, 2.2, .9); city.crown(83.8, -111, 83.8, -97, 16.5, white, 2, .9); kit.box(83.4, 0, -104, .3, 7.4, 4.2, AT.plain, C(.07, .045, .03)); }
   // ---- houses: flat roofs, thick walls, small high windows, a mat for shade on the roof
   const wood = C(.40, .30, .20), dark = C(.055, .04, .03);
-  function house(x, z, w, d, h, yaw, t) {
-    const g = max(0, y(x, z)) - .1, tone = tan.clone().multiplyScalar(t), c = cos(yaw), s = sin(yaw), P = (a, e) => [x + a * c + e * s, z - a * s + e * c];
+  function house(x, z, w, d, h, yaw, t) {      // the near streets are built whole; far roofs are only shapes
+    if (z < 118) return mudHouse(site, r, x, max(0, y(x, z)) - .1, z, w, d, h * .92, yaw, t * 1.12, { door: z > 40 ? -1 : 1, plaster: r() < .25, shade: r() < .4 });
+    const g = max(0, y(x, z)) - .1, tone = tan.clone().multiplyScalar(t * .86).lerp(C(.42, .37, .31), .35), c = cos(yaw), s = sin(yaw), P = (a, e) => [x + a * c + e * s, z - a * s + e * c];
     city.box(x, g, z, w, h, d, tone, yaw, { batter: .02 });
     for (const [a, e, ww, dd] of [[0, d / 2 - .18, w, .36], [0, -d / 2 + .18, w, .36], [w / 2 - .18, 0, .36, d], [-w / 2 + .18, 0, .36, d]]) { const [X, Z] = P(a * .97, e * .97); city.box(X, g + h, Z, ww * .98, .75, dd, tone, yaw); }
     for (const e of [1, -1]) { let [X, Z] = P(r(-.25, .25) * w, e * (d / 2 + .02)); kit.box(X, g, Z, 1.15, 2.1, .12, AT.plain, dark, yaw); for (let k = 0; k < 2; k++) { [X, Z] = P((k - .5) * w * .56, e * (d / 2 - .02)); kit.box(X, g + h * .7, Z, .5, .6, .12, AT.plain, dark, yaw); } }
@@ -247,7 +233,7 @@ export async function babylon({ scene, b, look, r, ground, fx, clock, noise, mak
   const yards = [], dry = C(.56, .42, .275);
   for (let k = 0; k < 700 && yards.length < 30; k++) { const z = r(-140, -40), x = r(-1, 1) * (f.halfWidth(z) - 4), w = r(3, 5.4), d = r(3.4, 7), R = hypot(w, d) * .62; if (off(x, z) < R + .6 || yards.some(([a, c, e]) => hypot(a - x, c - z) < e + R + 1.6)) continue; yards.push([x, z, R]); const yaw = r(-.12, .12), tone = r(.72, 1.1), kind = r();
     for (let i = -w / 2; i < w / 2; i += .56) for (let j = -d / 2; j < d / 2; j += .56) if (r() < .93) { const up = kind < .25 && j < 0; lay.push([x + i * cos(yaw) + j * sin(yaw), 0, z - i * sin(yaw) + j * cos(yaw), yaw + r(-.05, .05), up ? .45 : 1, up ? 2.6 : 1, dry.clone().multiplyScalar(tone * r(.9, 1.1))]); };
-    if (r() < .7) stack(x + w * .5 + .9, z + r(-1, 1), 1.0, r(.7, 1.7), 2.0, r() < .45 ? burnt : r() < .5 ? blue : raw, yaw); if (r() < .4) basket(kit, x - w / 2 - .8, 0, z + r(-2, 2), .8, r); }
+    if (r() < .7) stack(x + w * .5 + .9, z + r(-1, 1), 1.0, r(.7, 1.7), 2.0, r() < .45 ? burnt : r() < .5 ? blue : raw, yaw); if (r() < .4) basket(site, x - w / 2 - .8, 0, z + r(-2, 2), 1.5, [.50, .39, .18], r(0, 6)); }
   for (const [x, z, a, l] of [[-70, -30, 1.2, 'hay'], [71, -76, .4, 'cover'], [-66, -96, 2.4, 'hay'], [30, 27, 1.2, 'hay'], [-46, 28, .5, 'cover'], [14, 52, .2, 'hay'], [-15, 56, 2.9, 'cover']]) if (clear(x, z) > 3) cart(kit, r, x, y(x, z), z, a, l);
   for (let i = 0; i < 26; i++) { const s = i % 2 ? 1 : -1, z = -146 + i * 7, x = s * (f.halfWidth(z) + r(3, 8)); stack(x, z, r(1.4, 3), r(1, 2.4), 1.2, i % 5 ? burnt : raw, r(-.2, .2)); }
   const skin = picture(128, 128, x => { x.fillStyle = '#cfc8bd'; x.fillRect(0, 0, 128, 128); for (let i = 0; i < 900; i++) { x.fillStyle = r() < .55 ? `rgba(30,22,14,${r(.05, .22)})` : `rgba(255,250,238,${r(.05, .25)})`; x.fillRect(r(0, 128), r(0, 128), r(1, 12), r(1, 3)); } const e = x.createRadialGradient(64, 64, 56, 64, 64, 92); e.addColorStop(0, 'rgba(20,12,6,0)'); e.addColorStop(1, 'rgba(20,12,6,.4)'); x.fillStyle = e; x.fillRect(0, 0, 128, 128); x.strokeStyle = 'rgba(16,10,6,.7)'; x.lineWidth = 6; x.strokeRect(0, 0, 128, 128); });
@@ -275,22 +261,23 @@ export async function babylon({ scene, b, look, r, ground, fx, clock, noise, mak
   for (let i = 0; i < 26; i++) { const z = r(-150, 20), x = f.halfWidth(z) + r(4, 9); if (abs(z + 104) > 12) palm.push([x, y(x, z), z, r(.8, 1.25)]); }
   for (let i = 0; i < 12; i++) palm.push([-83, 0, -150 + i * 14 + r(-3, 3), r(.8, 1.1)]);
   for (let i = 0; i < 40; i++) { const x = r(-180, 180), z = r(60, 210); if (abs(x) > 14 && !lots.some(([a, c, e]) => hypot(a - x, c - z) < e * .62)) palm.push([x, y(x, z), z, r(.9, 1.4)]); }
-  const grove = palms(scene, r, palm, clock); grove.trunk(mat);
-  const tufts = [], add = (kind, x, z, need, s) => { const h = y(x, z); if (h > -1.2) tufts.push({ x, y: max(-.55, h), z, kind, need, s }); };
-  for (let i = 0; i < 2300; i++) { const n = i % 2, z = n ? r(45, 47.4) : r(32.6, 35), x = r(-150, 150); if (abs(x) > 10.5 && abs(abs(x) - 24) > 3.4) add('reeds', x, z, -1, r(.5, 1)); }
+  palms(site, palm, clock, p => p[2] > -60 && p[2] < 56 && abs(p[0]) < 110);
+  const canes = [], tufts = [], add = (kind, x, z, need, s) => { const h = y(x, z); if (h > -1.2) tufts.push({ x, y: max(-.55, h), z, kind, need, s }); };
+  for (let i = 0; i < 1500; i++) { const n = i % 2, z = n ? r(45, 47.2) : r(33, 35.2), x = r(-150, 150); if (abs(x) > 10.5 && abs(abs(x) - 24) > 3.4) { const h = y(x, z), cl = noise(x * .13, n * 9); if (h > -1.2 && cl > .40) canes.push([x, max(-.55, h) - .05, z, r(.5, .85) * (.7 + .5 * cl), r(.85, 1.2)]); } }
+  reeds(scene, canes, clock, p => abs(p[0]) < 66);
   for (let i = 0; i < 2600; i++) { const n = i % 2, z = n ? r(46.6, 52) : r(29, 34), x = r(-150, 150); if (abs(x) > 10.5) add(r() < .6 ? 'grass' : 'meadow', x, z, .35, r(.7, 1.1)); }
   for (let i = 0; i < 900; i++) { const z = r(-150, 26), x = (i % 2 ? 1 : -1) * (f.halfWidth(z) + r(-3, 12)); if (off(x, z) > 2) add(r() < .5 ? 'stubble' : 'weed', x, z, -1, r(.5, .9)); }
   for (let i = 0; i < 700; i++) { const z = r(-140, -34), x = r(-1, 1) * f.halfWidth(z); if (off(x, z) > 1 && off(x, z) < 4) add('stubble', x, z, -1, r(.5, .9)); }
   const thin = makeGrass(scene, ground, sheet, r, tufts), drift = makeDrift(scene, ground, 'ash');
 
-  city.draw(scene, 'The city', brick); kit.draw(scene, 'What stands in the yard', mat);
+  city.draw(scene, 'The city', brick); site.draw(); kit.draw(scene, 'What stands in the yard', mat);
   const poles = gate.poles.draw(scene, 'Scaffolding', mat), deck = gate.floors.draw(scene, 'The working floor', mat); deck.userData.casts = false; poles.frustumCulled = deck.frustumCulled = false;
 
   // ---- the masons, up on the working floor. They do not come down.
-  const N = 10, men = await loadCrowd('Billman', false, N, { palette: true, normal: true, bare: true, folk: folk(), kit: (await loadHeads())('Billman') }), crew = [];
-  const linen = [C(3.2, 2.8, 2.2), C(2.8, 2.1, 1.4), C(2.6, 1.3, .8)];
-  for (let i = 0; i < N; i++) { men.is(i, 7000 + i); men.cap(i, i % 3 ? 'coif' : 'cap'); men.colour(i, linen[i % 3]); men.walk(i, crew[i] = makeMan(7000 + i)); crew[i].slope = 0; }
-  men.mesh.name = 'The masons'; scene.add(men.mesh);
+  const N = 10, men = await loadCrowd('Billman', false, N, { palette: true, normal: true, bare: true, folk: folk(), kit: (await ourHeads(await loadHeads()))() }), crew = [];
+  const linen = [C(.62, .55, .43), C(.52, .42, .30), C(.40, .20, .12)];
+  for (let i = 0; i < N; i++) { men.is(i, 7000 + i); men.cap(i, wearing(i)); men.colour(i, linen[i % 3]); men.walk(i, crew[i] = makeMan(7000 + i)); crew[i].slope = 0; }
+  dress(men.mesh, 'guard'); men.mesh.name = 'The masons'; scene.add(men.mesh);
   const doing = { run: 0, flee: false, fight: 0, tired: .2, mud: 0, duck: 0, ready: 0 };
 
   // ---------------------------------------------------------------- as time goes by

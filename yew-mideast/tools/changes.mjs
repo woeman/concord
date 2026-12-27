@@ -2,6 +2,9 @@
 // '@/x' is a file of ours in yew-mideast/.
 
 const play = [
+  // On a laptop there is no second finger.
+  [`null: 'Choose what to place, or drag a company to move it. Two fingers move the camera.',`, `null: 'Choose what to place, or drag a company to move it. ' + (matchMedia('(pointer: fine)').matches ? 'I, J, K and L move the camera. The wheel zooms.' : 'Two fingers move the camera.'),`],
+  [`<p>Two fingers move the camera: drag, pinch and twist.</p>`, `<p>\${matchMedia('(pointer: fine)').matches ? 'I, J, K and L move the camera, Q and E turn it, and the wheel zooms.' : 'Two fingers move the camera: drag, pinch and twist.'}</p>`],
   // ---- where the parts come from
   [`import * as S from './sim/battle.js';`, `import * as S from '@/sim/rules.js';`],
   [`import { LOADING_FACTS, pick } from './data/loading.js';`, `import { FACTS as LOADING_FACTS } from '@/data/facts.js';\nimport { gateLink } from '@/link.js';\nconst pick = list => list[Math.floor(Math.random() * list.length)];`],
