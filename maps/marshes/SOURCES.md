@@ -10,7 +10,7 @@
 | `models/buffalo-far.glb` | nguyenngu7292 | https://www.meshy.ai/posts/019fc6ee-ab47-7b30-be50-fec1ce36466d |
 | `models/pumpjack-far.glb` | Atelier Quill 51 | https://www.meshy.ai/posts/01a1f5e8-50bb-7192-88c3-acd9b165691d |
 
-The buffalo is a light model meant to be seen small.
+The buffalo is a light model meant to be seen small. The oil pump is slimmed: the same shape, with pictures of 1024 and 512 dots in place of 2048.
 
 **Facts, from Wikipedia unless it says otherwise**
 

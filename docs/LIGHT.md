@@ -11,7 +11,13 @@ Each map has its own colours, in one entry of `LOOKS` at the top of the file, li
 | Turkey's headwaters (`tig`) | A clear cold morning. Slate, snow with blue shadows, meltwater |
 | Iran (`irn`) | Sundown. Saffron land, violet haze, turquoise shallows |
 | Saudi Arabia (`sau`) | The last hot light. Red sandstone, gold sand, a clear green sea |
-| Iraq (`irq`) | Mid-morning. Wheat, date green, plain and warm |
+| Iraq (`irq`) | Mid-morning. Wheat, date green, plain and warm. Its buildings and rivers are in `maps/iraq/` |
+
+## Seen from close by
+
+The bare ground has its own fine detail: grit, small stones and wind ripples where it is dry, blades and tufts where it is green. It is one picture that repeats, drawn when the page opens and read at two sizes so the repeat doesn't show. It fades out with distance. It added no measurable time on Iran, the largest map.
+
+Houses the game sets on a hilltop are lifted to stand on it, on every map.
 
 ## How it is loaded
 
@@ -23,6 +29,8 @@ It adds to the game's own shaders by finding a line and building on it. If Vassa
 
 - `MAPLIGHT.stream()` gives moving water for canals and ponds. The mesh needs an attribute `run`: across from -1 to 1, and how far along.
 - `MAPLIGHT.plant('palm')` gives a tree shape: palm, broad, oak, olive, poplar, cypress, reed or scrub.
+- `MAPLIGHT.plant('palmfar')` is the same palm with fewer, broader leaves, for a map with a great many.
+- `MAPLIGHT.air` holds the haze and mist values, for anything that moves the light through a session.
 - `MAPLIGHT.lamps(list)` gives lamps and hearths in one mesh, from a list of `[x, y, z, size]`. They go out in political colours.
 - Check `MAPLIGHT` exists first, so the map still works without it.
 
