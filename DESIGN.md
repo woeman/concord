@@ -25,7 +25,7 @@ You are the **Sumerians of Ur**, capital Dhi Qar, in the marsh country at the he
 
 **This is a target. No person has played it.** What has been measured: the seven Vassalia rounds take 95 seconds with nobody at the controls, and a linked session playing itself runs from title to ending in 6 minutes (the lead thread's runs, in STATUS.md). The rest of the 45 minutes is your thinking time. A weak match can end in a dozen rounds or fewer, so nothing important should wait for stage 4.
 
-The two games fit together at about three Agora rounds to one Vassalia turn. This is a rhythm, not a lock: either game can run ahead, and the links wait for it.
+The two games fit together at about three Agora rounds to one Vassalia turn. This is a rhythm, not a lock. Either game can run ahead, and they meet each time the tide rises (section 7).
 
 | Clock | Vassalia | Agora | What you feel |
 |---|---|---|---|
@@ -62,6 +62,9 @@ These are the links the build uses, by the names in `link/links.js`. Five go eac
 | **Traders** (`market`) | *Vassalia:* you build a market | A free look at Agora's shop | 1 | Once a round |
 | **Veterans** (`veterans`) | *Vassalia:* you take a province by force | Experience | 2, or 4 when behind | Once a round |
 | **Saved from the fall** (`saved`) | *Vassalia:* a rival takes a province from you | An item part. People carry out what they can | 1 part | 3 a session |
+| **The guest** (`guest`) | *Agora:* the first philosopher you invite | They also take a chair at your council in Vassalia, beside the three you have. Al-Farabi: 1 Gold a turn if you hold a market, 2 if you hold four. Al-Ghazali: all your land defends at +1. Ibn Sina: after a turn when you lose armies, 1 comes back | One small gift, for the rest of the game | One guest a session |
+| **People who flee** (`boats`) | *Vassalia:* a rival takes a province from you | A one-cost creature joins your bench, from that country's own if there is one. With no room, 1 gold | 1 | Once a round, 2 a session |
+| **The crown** | *Vassalia:* you hold the crown | Every Agora shop opens with a free look, and still does if you held it when Vassalia ended | 1 a round | From round 5, when the crown appears |
 | **The land stands as one** (`whole`) | *Vassalia:* you hold a whole region | Health in Agora | 5, or 8 when behind | Once a round |
 
 **The flood should come from the sea.** The build uses Vassalia's own list, which runs down the Tigris from Nineveh to Maysan. For this match I would flood the south instead: **Basra** at stage 2, **Maysan and Dhi Qar** at stage 3, **Wasit** at stage 4. It walks up the map from the Gulf, so you learn the south of Iraq in order without being taught it, and it reaches your own capital in the middle of the session. It also fits the science: a 2025 study argues that tides once pushed far up the lower rivers and shaped early Sumer ([Woods Hole](https://www.whoi.edu/press-room/news-release/southernmesopotamia)).
@@ -106,10 +109,9 @@ That is 7 to 10 wins in 100, a little under what was wanted. With this many sess
 
 Add one at a time, and only if the session feels thin.
 
-- **The guest.** The first philosopher you invite in Agora also acts in Iraq. Al-Farabi and Al-Ghazali already sit on Vassalia's council for Iraq, so Al-Farabi can simply take his seat there (markets pay 1 more). It is the neatest join between the two games.
-- **The boats.** A province lost sends a one-cost creature to your bench: people, not things.
+- **The guest, the boats and the crown are built.** They are in the table above. The guest has a chair of their own because most of Vassalia's chancellor gifts do nothing in a quick game, and swapping one out could cost you something.
 - **The empty chair.** A keeper knocked out makes the nearest rival house miss its next attack.
-- **The crown.** While you hold Vassalia's crown, Agora's shop opens with one free roll.
+- **A map that remembers.** Land you did not hold in match 1 belongs to your rival in match 6.
 
 ---
 
@@ -192,6 +194,15 @@ This makes or breaks the mode.
 4. **While a Yew wave is running, nobody else may ask for anything.** Vassalia holds, Agora holds in planning, notes stay folded, no falcon, no bell.
 5. **Every link can be ignored.** None needs an answer or runs out. Leave the strip alone for ten minutes and you have two good games.
 6. **Sound follows your eyes.** The game you are in is at full volume, the others are low.
+7. **The games meet when the tide rises.** A strict turn lock would leave you waiting every turn. Letting them drift for good would put Vassalia's last round in Agora's stage 2. So there are three meeting points at most:
+
+| Agora reaches | Vassalia begins (7 rounds) | (10 rounds) |
+|---|---|---|
+| stage 2 | turn 3 | turn 4 |
+| stage 3 | turn 5 | turn 7 |
+| stage 4 | turn 7 | turn 10 |
+
+Whichever arrives first waits. In Agora you can still shop and arrange your board, and only the fight waits. In Vassalia your last turn is over, the rivals have moved, and the dice wait. You are told only when you ask to go on, with one button to the other game and one that says you would rather not wait. Nothing starts by itself in the window you are not looking at. The wait ends on its own if the other game is over or its window is shut. In all other pairings there are no meetings.
 
 ---
 

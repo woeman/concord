@@ -27,3 +27,7 @@ Choices made without asking, newest last. Any of them can be changed.
 23. **A finished game stays finished.** If you leave after one game has ended and before the other, coming back shows how it ended instead of starting it again.
 24. **No "Play again" inside a linked window.** Vassalia's and Agora's own restart buttons would have led out of the session, so they are hidden there. Concord's "Back to the map" does that job. The games' own pages still have them.
 25. **On half a laptop screen Vassalia's bar leaves out the map's name,** because it was pushing your points off the edge.
+26. **The games meet when Agora's tide rises, and drift freely between.** Three meetings at most. Whoever is first waits, with a button to go on alone. A strict lock on every turn would have left one window idle most of the time.
+27. **The first philosopher you invite sits in both games,** in a fourth chair in Vassalia, and the card in Agora says what they would do there. Only the first, so the choice matters. If a rival had them as chancellor, they leave that rival for you.
+28. **What the philosophers do in Vassalia is new and small.** In a quick game Vassalia's own gifts for Al-Ghazali and Ibn Sina do nothing helpful, because unrest and research are switched off.
+29. **The crown's free look lasts after Vassalia ends,** if you held the crown at the end.

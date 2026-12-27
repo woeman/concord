@@ -34,15 +34,15 @@
     // letters land here: after the fight is settled, before the next shop is dealt
     const p = me(), behind = p.hp <= G.startHp * .5;
     const v = C.standing('vassalia'), said = C.letters('vassalia').findLast(e => e.type === 'answered') || {};
-    let looks = v?.crown && !v.over ? 1 : 0;
-    if (looks && !mark().crown) C.slip('The crown is yours', 'The market opens early', 'crown'); mark().crown = !!looks;
+    let looks = v?.crown ? 1 : 0; // held at the end counts as held: the land has nothing left to take it
+    if (looks && !mark().crown) C.slip('The crown is yours', 'A free look at every shop', 'crown'); mark().crown = !!looks;
     for (const x of C.post('agora', mark().seen, { behind, lead: me().hp - Math.max(0, ...G.players.slice(1).map(q => q.hp)) })) {
       const g = x.give, got = [];
       if (g.gold) { p.gold += g.gold; got.push(`${g.gold} gold`); }
       if (g.xp) { grow(p, g.xp); got.push(`${g.xp} experience`); }
       if (g.look) { looks += g.look; got.push('a free look at the shop'); }
       if (g.heal) { const h = Math.min(g.heal, G.startHp - p.hp); if (h > 0) { p.hp += h; got.push(`${h} health`); } else { p.gold += 2; got.push('2 gold'); } }
-      if (g.friend) { const n = friend(p); if (n) got.push(n); else { p.gold++; got.push('1 gold'); } if (said.lost) g.part = (g.part || 0) + 1; }
+      if (g.friend) { const n = friend(p, HOME[v?.map]); if (n) got.push(`${n} joins your bench`); else { p.gold++; got.push('No room on your bench. 1 gold'); } if (said.lost) g.part = (g.part || 0) + 1; }
       if (g.part) { for (let n = 0; n < g.part; n++) p.tray.push(PARTS[Math.floor(G.R() * PARTS.length)]); got.push('an item part'); }
       C.slip(x.say, got.join(', '), x.link.art);
     }
@@ -51,10 +51,12 @@
     if (looks) { const base = p.freeRolls; Object.defineProperty(p, 'freeRolls', { configurable: true, enumerable: true, get: () => base + looks, set: v => own(p, 'freeRolls', v + looks) }); }
     was = seen(); C.send('round', { label: R?.label(G), stage: stage() }); setTimeout(stand, 0);
   }
-  // somebody arrives: a one-cost creature you have fewer than two of, so nothing has to be joined up outside the game's own rules
-  function friend(p) {
+  // somebody arrives: one of the province's own if there is one, a one-cost creature you have fewer than two of, so nothing has to be joined up outside the game's own rules
+  const HOME = { irq: 'mesopotamia', irn: 'persia', sau: 'arabia' };
+  function friend(p, home) {
     if (!R || R.seated(p) >= R.BENCH) return '';
-    const mine = [...p.board, ...p.bench], ones = R.shopList(G).filter(c => c.cost === 1 && G.pool[c.id] > 0 && mine.filter(u => u.cid === c.id).length < 2); if (!ones.length) return '';
+    const mine = [...p.board, ...p.bench], all = R.shopList(G).filter(c => c.cost === 1 && G.pool[c.id] > 0 && mine.filter(u => u.cid === c.id).length < 2); if (!all.length) return '';
+    const near = all.filter(c => c.realm === home), ones = near.length ? near : all;
     const c = ones[Math.floor(G.R() * ones.length)]; G.pool[c.id]--; p.bench.push({ uid: G.uid++, cid: c.id, star: 1, items: [] }); return c.name;
   }
   let PARTS = [];
@@ -67,6 +69,8 @@
     if (fought) { const foe = last.opp != null ? G.players[last.opp]?.name : ''; if (last.won) C.send('won', { foe }); else if (last.lost) C.send('lost', { foe, dmg: last.dmg }); }
     for (const id of now.out) if (id && !was.out.includes(id)) C.send('fallen', { name: G.players[id].short || G.players[id].name });
     for (const id of now.built) if (!was.built.includes(id)) { const w = L?.GATE?.find(w => w.id === id); if (w) C.send('course', { id: ['lions', 'bulls', 'dragons'][L.GATE.indexOf(w)] || id, name: w.name }); }
+    // whoever you invited first sits at your council in Vassalia too. Told once the round is over, so undo cannot send two.
+    const guest = me().counsel[0]; if (C.GUESTS[guest] && !mark().guest) { mark().guest = guest; C.send('guest', { id: guest, name: C.GUESTS[guest].name }); }
     if (now.stage > was.stage) C.send('tide', { stage: now.stage });
     was = now;
   }
@@ -80,9 +84,35 @@
     if (!playing()) return;
     C.stand({ round: R ? R.label(G) : '', stage: stage(), hp: Math.max(0, me().hp), full: G.startHp, left: G.players.filter(p => p.hp > 0).length, rank: 1 + G.players.filter(p => p !== me() && p.hp > 0 && p.hp >= me().hp).length, counsel: me().counsel.slice(), over: G.over ? { won: !!G.over.won, place: G.over.place } : null });
   }
+  // ---------- meeting the land when the tide rises (link/meet.js) ----------
+  // Held at the first fight of a stage until Vassalia's turn for it has begun. Everything but the fight stays open.
+  function held() {
+    if (!playing() || G.over || !R || !C.meet?.joined()) return null;
+    const st = stage(), v = C.standing('vassalia'), turn = C.meet.turnFor(st, v.of); if (!turn || v.round >= turn || (mark().met || 0) >= st) return null;
+    return { stage: st, turn, now: v.round };
+  }
+  const past = () => { mark().met = stage(); };
+  const plate = h => C.meet.show('The tide is in', `Vassalia is on turn ${h.now}. You go on together from turn ${h.turn}.`, 'Fight now', () => { past(); document.querySelector('#shopbar [data-a="fight"]')?.click(); });
+  addEventListener('click', e => {
+    if (!e.target.closest?.('#shopbar [data-a="fight"]') || !playing() || G.pending.length || G.fight) return;
+    const h = held(); if (!h) return past();
+    e.preventDefault(); e.stopImmediatePropagation(); plate(h);
+  }, true);
+  setInterval(() => { if (!C.meet?.shown()) return; const h = held(); if (h) return plate(h); C.meet.hide(); if (playing() && !G.over && !G.fight) C.slip('Vassalia has caught up', 'Fight when you are ready', 'wave'); }, 500);
+  C.held = held;
+
+  // ---------- what a philosopher would do for the land, on the card you choose from ----------
+  setInterval(() => {
+    const cards = document.querySelectorAll('.sage:not([data-land])'); if (!cards.length || !playing()) return;
+    for (const c of cards) {
+      c.dataset.land = ''; const g = C.GUESTS[c.querySelector('[data-i]')?.dataset.i]; if (!g || me().counsel.length || !C.others().includes('vassalia') || C.standing('vassalia')?.over) continue;
+      const p = document.createElement('p'); p.className = 'sage-land'; p.innerHTML = '<b>In Vassalia:</b> '; p.append(g.does); c.querySelector('.sage-words')?.append(p);
+    }
+  }, 250);
+
   wait();
   // starting another match from the last page would leave the session: Concord's own way back is the only one
-  document.head.appendChild(Object.assign(document.createElement('style'), { textContent: '.chron-actions:has([data-a=again]){display:none}' }));
+  document.head.appendChild(Object.assign(document.createElement('style'), { textContent: '.chron-actions:has([data-a=again]){display:none}.sage .sage-land{margin-top:8px;padding-top:8px;border-top:1px solid #7fd0e666;color:#a9e3f0}.sage .sage-land b{color:#d6f4fb}' }));
   C.match = () => G;
   C.ready = true; C.ring('here');
   setInterval(() => { if (G && !G.over) stand(); }, 4000);
