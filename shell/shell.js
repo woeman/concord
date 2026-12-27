@@ -3,6 +3,8 @@ import { GAMES, PLACES, MADE } from './places.js';
 import { makeFlood } from './flood/flood.js';
 import { chart, where, SIGNS, LAMP } from './chart.js';
 import { ENDINGS } from './endings.js';
+import { tideline } from './tideline.js';
+import { telling } from './telling.js';
 import { makeGuide } from '../guide/guide.js';
 import { LOOKS } from '../guide/words.js';
 
@@ -15,10 +17,11 @@ const pick = get('concord.pick', { games: ['vassalia', 'agora'], n: 1 });
 const open = () => ['localStorage', 'sessionStorage'].some(s => { try { return window[s].getItem('agora-saga-open') === '1'; } catch { return false; } });
 const won = () => get('agora-saga', {})?.won || [];
 // What stops a place being played, in a few words, or '' if nothing does. Agora decides what is open there; this only asks.
-function shut(p) {
-  if (pick.games.includes('agora') && p.n > 1 && !open()) return 'This place opens from inside Agora.';
-  if (pick.games.includes('agora') && p.n > 1 && !won().includes(p.n - 1)) return 'Win the place before it first.';
-  if (pick.games.includes('vassalia') && !MADE.has(p.map)) return `The map of ${p.land} is still being drawn.`;
+const FIRST = 'Win the place before it first.';
+function shut(p, games = pick.games) {
+  if (games.includes('agora') && p.n > 1 && !open()) return 'This place opens from inside Agora.';
+  if (games.includes('agora') && p.n > 1 && !won().includes(p.n - 1)) return FIRST;
+  if (games.includes('vassalia') && !MADE.has(p.map)) return `The map of ${p.land} is still being drawn.`;
   return '';
 }
 const root = $('title').style, lampAt = (x, y) => { root.setProperty('--lx', Math.round(x) + 'px'); root.setProperty('--ly', Math.round(y) + 'px'); }; // the carved letters and frames catch the same lamp as the stone
@@ -79,7 +82,7 @@ const load = f => new Promise((ok, no) => { const s = document.createElement('sc
 async function sit(id) {
   S = get('concord.' + id); if (!S) return drawTitle(); guide.sit(S);
   window.CONCORD = C = { game: 'table', session: id };
-  await load('link/bus.js'); await load('link/links.js'); await load('link/slip.js');
+  await load('link/bus.js'); await load('link/links.js'); await load('link/slip.js'); await load('link/asks.js');
   window.dispatchEvent(new CustomEvent('concord-sit', { detail: S }));
   relief.stop(); $('title').hidden = true; $('table').hidden = false; $('ending').hidden = true;
   front = S.games.includes(front) ? front : S.games[0]; $('news').innerHTML = ''; $('views').innerHTML = VIEWS.map(([k, t, d]) => `<button data-v="${k}" title="${t}" aria-label="${t}"><svg viewBox="0 0 26 18" aria-hidden="true">${d}</svg></button>`).join('');
@@ -140,11 +143,13 @@ function heard(m) {
   if (m.what?.focus && S.games.includes(m.from) && front !== m.from) { front = m.from; if (view === 'beside') seat(); else for (const s of document.querySelectorAll('.seat')) s.classList.toggle('on', s.dataset.g === front); }
   if (m.what === 'standing') stands();
 }
+const river = tideline($('strip'));
 function stands() {
   if (!S) return; const v = C.standing('vassalia'), a = C.standing('agora'), y = C.standing('yew'), out = [];
   if (v && S.games.includes('vassalia')) out.push(`Round <b>${v.round} of ${v.of}</b>`, `<b>${v.score}</b> points, ${['first', 'second', 'third', 'fourth'][v.place - 1] || 'last'}`);
   if (a && S.games.includes('agora')) out.push(a.over ? `Court <b>${['won', 'second', 'third'][a.over.place - 1] || 'lost'}</b>` : `Court <b>${a.hp}</b> health, <b>${a.left}</b> left`);
   if (y && S.games.includes('yew')) out.push(`Wave <b>${y.wave} of ${y.of}</b>`);
+  river(S.games.includes('vassalia') && v, S.games.includes('agora') && a);
   $('stands').innerHTML = out.map(x => `<span>${x}</span>`).join('');
   if (!S.done && S.games.every(g => C.standing(g)?.over)) { S.done = true; put('concord.' + S.id, S); setTimeout(ending, 5200); }
 }
@@ -161,13 +166,15 @@ function ending() {
   if (!S) return; const st = Object.fromEntries(S.games.map(g => [g, C.standing(g)])), wins = S.games.filter(g => st[g]?.over?.won);
   const words = ENDINGS[S.n] || ENDINGS[1], [name, text] = words[wins.length === S.games.length ? 'both' : wins[0] || 'neither'], nth = n => ['first', 'second', 'third', 'fourth'][n - 1] || 'last', carried = words.said[st.vassalia?.said];
   const row = { vassalia: v => `${v.over.won ? 'Won' : `Finished ${nth(v.place)}`} on ${v.score} points`, agora: a => a.over.won ? 'The last keeper standing' : `Out in ${nth(a.over.place)} place`, yew: y => y.over.won ? 'The line held' : 'The line broke' };
+  const told = telling(C, S.games), next = PLACES[S.n], way = next && shut(next, S.games); // the place after this one, and what stops you going there
   // the same water, with only the lamps of the games you won still burning
-  $('ending').innerHTML = `<div class="plate"><h2 id="endH">${name}</h2><p>${text}${carried ? ' ' + carried : ''}</p>${guide.first() ? `<p>${guide.first()}</p>` : ''}
+  $('ending').innerHTML = `<div class="plate"><h2 id="endH">${name}</h2><p>${text}${carried ? ' ' + carried : ''}</p>${guide.first() ? `<p>${guide.first()}</p>` : ''}${told.length ? `<p class="told">${told.map(esc).join(' ')}</p>` : ''}
     <ul>${S.games.map(g => `<li><b>${GAMES[g].name}</b><span>${esc(row[g](st[g]))}</span></li>`).join('')}</ul><details><summary>What is true here</summary><p>${words.truth}</p></details>
-    <div class="row"><button class="big" data-end="map">Set out again</button><button class="quiet" data-end="look">Look at the table</button></div></div>`;
+    ${next && way === FIRST ? `<p class="told">${esc(next.place)} is next. Win at court here and the way opens.</p>` : ''}
+    <div class="row">${next && !way ? `<button class="big" data-end="next">On to ${esc(next.place)}</button><button class="quiet" data-end="map">Back to the map</button>` : '<button class="big" data-end="map">Set out again</button>'}<button class="quiet" data-end="look">Look at the table</button></div></div>`;
   $('ending').prepend($('relief')); $('ending').hidden = false; relief.light(Object.fromEntries(ORDER.map(g => [g, wins.includes(g)]))); relief.go(S.n); fit(); relief.start(); $('ending').querySelector('button').focus();
 }
-$('ending').onclick = e => { const k = e.target.closest('button')?.dataset.end; if (!k) return; $('ending').hidden = true; relief.stop(); $('title').prepend($('relief')); if (k === 'map') $('home').click(); };
+$('ending').onclick = e => { const k = e.target.closest('button')?.dataset.end; if (!k) return; $('ending').hidden = true; relief.stop(); $('title').prepend($('relief')); if (k === 'next') { pick.n = S.n + 1; pick.games = [...S.games]; } if (k !== 'look') $('home').click(); if (k === 'next') $('set').click(); };
 
 place(); drawTitle(); relief.start();
 addEventListener('storage', e => { if (/^agora-saga/.test(e.key || '') && !$('title').hidden) drawTitle(); });

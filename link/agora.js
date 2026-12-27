@@ -71,7 +71,7 @@
     for (const id of now.built) if (!was.built.includes(id)) { const w = L?.GATE?.find(w => w.id === id); if (w) C.send('course', { id: ['lions', 'bulls', 'dragons'][L.GATE.indexOf(w)] || id, name: w.name }); }
     // whoever you invited first sits at your council in Vassalia too. Told once the round is over, so undo cannot send two.
     const guest = me().counsel[0]; if (C.GUESTS[guest] && !mark().guest) { mark().guest = guest; C.send('guest', { id: guest, name: C.GUESTS[guest].name }); }
-    if (now.stage > was.stage) C.send('tide', { stage: now.stage });
+    if (now.stage > was.stage) { C.send('tide', { stage: now.stage }); const v = C.standing('vassalia'); if (!C.others().includes('vassalia') || !v || v.over) C.flood?.(now.stage); } // with the land at the table the water comes in when it lands there
     was = now;
   }
   function ended() {
@@ -103,16 +103,26 @@
 
   // ---------- what a philosopher would do for the land, on the card you choose from ----------
   setInterval(() => {
-    const cards = document.querySelectorAll('.sage:not([data-land])'); if (!cards.length || !playing()) return;
+    const cards = document.querySelectorAll('.sage:not([data-land])'), small = document.querySelector('#council .teaching:not([data-land])'); if (!cards.length && !small || !playing()) return;
+    if (small) { // the same words on the small panel over the board
+      small.dataset.land = ''; const g = C.GUESTS[document.querySelector('#council [aria-pressed=true]')?.dataset.preview];
+      if (g && !me().counsel.length && C.others().includes('vassalia') && !C.standing('vassalia')?.over) { const p = document.createElement('p'); p.className = 'sage-land'; p.innerHTML = '<b>In Vassalia:</b> '; p.append(g.does); small.append(p); }
+    }
     for (const c of cards) {
       c.dataset.land = ''; const g = C.GUESTS[c.querySelector('[data-i]')?.dataset.i]; if (!g || me().counsel.length || !C.others().includes('vassalia') || C.standing('vassalia')?.over) continue;
       const p = document.createElement('p'); p.className = 'sage-land'; p.innerHTML = '<b>In Vassalia:</b> '; p.append(g.does); c.querySelector('.sage-words')?.append(p);
     }
   }, 250);
 
+  // On the board, the small panel's Invite looks for the nearest thing marked data-look to tell it from Full picture, and the
+  // shared look marks the whole page with that word: the button only opened the cards again. The mark is lifted for that one click.
+  const page = document.documentElement; let lifted = null; const back = () => { if (lifted !== null) { page.dataset.look = lifted; lifted = null; } };
+  addEventListener('click', e => { if (page.dataset.look && e.target.closest?.('#council [data-invite], #council [data-preview]')) { lifted = page.dataset.look; delete page.dataset.look; setTimeout(back, 0); } }, true);
+  addEventListener('click', back);
+
   wait();
   // starting another match from the last page would leave the session: Concord's own way back is the only one
-  document.head.appendChild(Object.assign(document.createElement('style'), { textContent: '.chron-actions:has([data-a=again]){display:none!important}.sage .sage-land{margin-top:8px;padding-top:8px;border-top:1px solid #7fd0e666;color:#a9e3f0}.sage .sage-land b{color:#d6f4fb}' }));
+  document.head.appendChild(Object.assign(document.createElement('style'), { textContent: '.chron-actions:has([data-a=again]){display:none!important}.sage .sage-land,#council .sage-land{margin-top:8px;padding-top:8px;border-top:1px solid #7fd0e666;color:#a9e3f0}.sage .sage-land b,#council .sage-land b{color:#d6f4fb}' }));
   C.match = () => G;
   C.ready = true; C.ring('here');
   setInterval(() => { if (G && !G.over) stand(); }, 4000);

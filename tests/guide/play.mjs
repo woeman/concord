@@ -14,7 +14,7 @@ await p.click('#set'); await p.waitForSelector('.aims'); await p.keyboard.press(
 await p.click('#set'); await p.click('#scene [data-begin]'); await p.waitForSelector('.seat iframe');
 const frame = async g => { for (let i = 0; i < 90; i++) { const f = await (await p.$(`.seat[data-g=${g}] iframe`)).contentFrame(); if (await f?.evaluate(() => !!window.CONCORD?.slip && document.readyState === 'complete').catch(() => 0)) return f; await p.waitForTimeout(500); } throw Error(g + ' did not open'); };
 const V = await frame('vassalia'), A = await frame('agora'); await p.waitForTimeout(2500);
-await A.evaluate(() => CONCORD.slip('A caravan from Maysan', '1 gold', 'camel')); await V.evaluate(() => CONCORD.slip('A lamp is lit', '1 Food', 'lamp')); await p.waitForTimeout(600); await shot('table');
+await A.evaluate(() => CONCORD.slip('A caravan from Maysan', '1 gold', 'camel')); await V.evaluate(() => CONCORD.slip('You beat Hana', '1 Food', 'lamp')); await p.waitForTimeout(600); await shot('table');
 await V.evaluate(() => document.body.dispatchEvent(new KeyboardEvent('keydown', { code: 'Digit0', altKey: true, bubbles: true }))); await p.waitForSelector('#guide[open]'); ok('Alt and 0 opens the guide from inside a game', true);
 await p.click('[data-tab=sofar]'); ok('it lists what crossed', await p.locator('.far li').count() === 2); await p.waitForTimeout(1200); await shot('sofar');
 await p.keyboard.press('Escape'); ok('Escape closes it', !await p.locator('#guide[open]').count());
