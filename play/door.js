@@ -14,7 +14,7 @@
       else if (left(map)) resume = true;
       else pass.set('easy', map);
       return { url: 'Anatolia/play/index.html', show: 'Anatolia/play/', put: [
-        ...dir ? [['js/roster.js', [`maps/${dir}/map.js`]], ['js/easy-rules.js', ['look', ...more].map(f => `maps/${dir}/${f}.js`)]] : map === 'irq' ? [['js/easy-rules.js', ['maps/marshes/other-you.js']]] : [], // Iraq's first match is remembered for the last one
+        ...dir ? [['js/roster.js', [`maps/${dir}/map.js`]], ['js/easy-rules.js', ['look', ...more].map(f => `maps/${dir}/${f}.js`)]] : map === 'irq' ? [['js/world3d.js', ['maps/iraq/look.js']], ['js/easy-rules.js', ['maps/marshes/other-you.js']]] : [], // Iraq is Vassalia's own map in Concord's dress, which must be on before the first board is built. Its first match is remembered for the last one
         ['js/look3d.js', ['maps/light.js', 'maps/glb.js', 'maps/footing.js']], // the light on the board, which leaves a map alone unless it has colours for it, and the check that nothing hangs over an edge
         ['js/flourish.js', ['link/tiles.js', 'link/asks.js', 'link/vassalia.js', 'link/watch.js']],
       ] };
