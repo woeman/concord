@@ -118,7 +118,8 @@ export function makeGuide({ relief, refit, GAMES, PLACES, get, put, esc, order, 
       <li><b>The hint never lies.</b> When the court goes badly, it says less.</li>
       <li><b>You will be asked one question.</b> No answer is right or wrong. It changes the rest of the game.</li>
       <li><b>Each game has its own ending.</b> Losing one does not lose the other.</li></ul>
-      <dl class="keys">${playing().map((g, i) => `<dt><kbd>${alt}</kbd> <kbd>${i + 1}</kbd></dt><dd>${GAMES[g].name}</dd>`).join('')}<dt><kbd>\`</kbd></dt><dd>The next game</dd><dt><kbd>${alt}</kbd> <kbd>0</kbd></dt><dd>This guide</dd></dl>`; }],
+      <dl class="keys">${playing().map((g, i) => `<dt><kbd>${alt}</kbd> <kbd>${i + 1}</kbd></dt><dd>${GAMES[g].name}</dd>`).join('')}<dt><kbd>\`</kbd></dt><dd>The next game</dd><dt><kbd>${alt}</kbd> <kbd>0</kbd></dt><dd>This guide</dd>
+        <dt><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></dt><dd>Move the camera${playing().includes('agora') ? '. In Agora’s shop, hold Shift too' : ''}</dd><dt><kbd>I</kbd> <kbd>J</kbd> <kbd>K</kbd> <kbd>L</kbd></dt><dd>Turn and tilt it</dd><dt><kbd>Z</kbd> <kbd>X</kbd></dt><dd>Zoom in and out</dd><dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>The next good view</dd></dl>`; }],
   };
   function draw(focus) {
     const tabs = Object.keys(PAGES).filter(k => k !== 'sofar' || at); if (!tabs.includes(tab)) tab = 'about';
@@ -136,11 +137,13 @@ export function makeGuide({ relief, refit, GAMES, PLACES, get, put, esc, order, 
     if (e.target.role !== 'tab' && e.target.getAttribute('role') !== 'tab' || !/^Arrow(Left|Right)$/.test(e.key)) return;
     const l = [...box.querySelectorAll('[role=tab]')], i = l.indexOf(e.target); tab = l[(i + (e.key === 'ArrowRight' ? 1 : -1) + l.length) % l.length].dataset.tab; draw(`#tab-${tab}`);
   };
+  // A game that finishes loading behind the guide may ask for the keys. They stay with the guide until it is closed, or Escape would go to the game.
+  addEventListener('blur', () => setTimeout(() => { if (box.open && document.activeElement?.tagName === 'IFRAME') box.querySelector('[aria-selected=true]')?.focus({ preventScroll: true }); }));
   let again = () => {}, goals = () => {}; const shut = f => box.addEventListener('close', f);
 
   // ---------------------------------------------------------------- what has crossed in this session, as it is heard
   const log = () => at ? get(`concord.${at.id}.log`, []) : [];
-  function note(game, slip) { if (!at) return; const l = log(); l.push({ in: game, say: slip.say, gain: slip.gain, art: slip.art, r: window.CONCORD.standing?.('vassalia')?.round }); put(`concord.${at.id}.log`, l.slice(-60)); if (box.open && tab === 'sofar') draw(); }
+  function note(game, slip) { if (!at) return; const l = log(); l.push({ in: game, say: slip.say, gain: slip.gain, art: slip.art, r: window.CONCORD.standing?.('vassalia')?.round }); put(`concord.${at.id}.log`, l.slice(-60)); if (box.open && tab === 'sofar') draw(box.contains(document.activeElement) && document.activeElement !== box ? '#tab-sofar' : ''); }
 
   return { opening, brief, crossing, open, note, shut, first: () => FIRST[get('concord.first', '')] || '', fresh: () => !get('concord.first'), sit(s) { at = s; }, replay(f) { again = f; }, regoal(f) { goals = f; } };
 }

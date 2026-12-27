@@ -4,7 +4,7 @@ const PLAIN = window.CONCORD_PLAIN, nth = n => ['1st', '2nd', '3rd'][n - 1] || `
 // how each game stands: [in words, how far along, the little picture]
 const HOW = {
   vassalia(s) {
-    const by = Math.abs(s.lead), how = s.over ? (s.over.won ? 'Won' : `Finished ${nth(s.place)}`) : by ? `${nth(s.place)}, ${many(by, 'point')} ${s.lead > 0 ? 'ahead' : 'behind'}` : `Level on ${many(s.score, 'point')}`, top = Math.max(1, ...(s.all || []).map(x => x[0]));
+    const by = Math.abs(s.lead), ahead = by ? `${many(by, 'point')} ${s.lead > 0 ? 'ahead' : 'behind'}` : 'level', how = s.sealed ? `Sealed, ${ahead}` : s.over ? (s.over.won ? 'Won' : `Finished ${nth(s.place)}`) : by ? `${nth(s.place)}, ${many(by, 'point')} ${s.lead > 0 ? 'ahead' : 'behind'}` : `Level on ${many(s.score, 'point')}`, top = Math.max(1, ...(s.all || []).map(x => x[0]));
     return [how, s.over ? '' : `Round ${s.round} of ${s.of}`, (s.all || []).map(([n, me]) => `<i class="bar${me ? ' me' : ''}" style="height:${Math.round(3 + 15 * Math.max(0, n) / top)}px"></i>`).join('')];
   },
   agora(s) {

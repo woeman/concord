@@ -106,7 +106,7 @@ function refreshCouncil() {`],
   [`\`The French are at \${D.standard.guns ? 'the guns' : D.id === 'bethencourt' ? 'the causeway' : 'the banners'}\``, `WORDS.at`],
   [`e.agent.def.pavise ? 'Turned by the pavise' : e.agent.def.armour === 'plate' ? 'Glanced off his plate' : 'Glanced off'`, `e.agent.def.pavise || e.agent.def.armour === 'plate' ? WORDS.turned : 'Glanced off'`],
   [`'Broadheads skate off plate. Switch to bodkins, or loose on the gold ring.'`, `WORDS.tip`],
-  [`<p>The battle waits for you.</p>`, `<p class="keys">I, J, K and L move the camera. G: \${HERE.act.label.toLowerCase()}. B takes a bow. Space waits.</p>`],
+  [`<p>The battle waits for you.</p>`, `<p class="keys">W, A, S and D move the camera. I, J, K and L turn it. G: \${HERE.act.label.toLowerCase()}. B takes a bow. Space waits.</p>`],
   [`won ? 'The French army is broken' : 'The line is broken',
     \`\${won ? '' : why()}<p>\${won ? \`All \${WAVES} waves beaten.\` : \`You held through \${b.wave} of \${WAVES} waves.\`}
      \${s.frenchLost} of \${s.frenchStart} French killed, routed or captured, \${s.captured} of them held for ransom.

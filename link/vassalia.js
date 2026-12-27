@@ -31,13 +31,13 @@
   function stand(extra = {}) {
     if (!live()) return;
     const rk = ranking(), i = rk.findIndex(x => x.i === me()), top = rk[0].s.total, mine = rk[i].s.total;
-    C.stand({ map: S.map, name: MAPD.name, house: S.f[me()].name, round: S.round, of: S.maxRounds, place: i + 1, score: mine, lead: mine - (i ? top : rk[1]?.s.total || 0), all: rk.map(x => [x.s.total, x.i === me() ? 1 : 0]), mine: S.turn === me() && !S.over, sight: mark().sight, renown: mark().renown, crown: !!S.crown && S.pv[S.crown.p].o === me(), said: mark().said, over: S.over ? { won: rk[0].i === me() || S.over.fi === me(), type: S.over.type } : null, ...extra });
+    C.stand({ map: S.map, name: MAPD.name, house: S.f[me()].name, round: S.round, of: S.maxRounds, place: i + 1, score: mine, lead: mine - (i ? top : rk[1]?.s.total || 0), all: rk.map(x => [x.s.total, x.i === me() ? 1 : 0]), mine: S.turn === me() && !S.over, sight: mark().sight, renown: mark().renown, crown: !!S.crown && S.pv[S.crown.p].o === me(), crownAt: S.crown ? P[S.crown.p].n : '', crownOf: S.crown && S.pv[S.crown.p].o === rk[0].i ? COACH.the(S.f[rk[0].i].name) : '', crownWorth: S.crown?.v || 0, sealed: sealed(), said: mark().said, over: S.over ? { won: rk[0].i === me() || S.over.fi === me(), type: S.over.type } : null, ...extra });
   }
   const claim = doClaim, build = doMarket, attack = doAttack;
   const regions = f => { const was = whole(), r = f(); for (const k of whole()) if (!was.includes(k) && !(mark().told ||= []).includes(k)) { mark().told.push(k); C.send('region', { region: MAPD.reg[k] }); } return r; };
   doClaim = (fi, p) => regions(() => { const ok = claim(fi, p); if (ok && live() && fi === me()) { C.send('settled', at(p)); key(p); } return ok; });
   doMarket = (fi, p) => { const ok = build(fi, p); if (ok && live() && fi === me()) C.send('market', at(p)); return ok; };
-  doAttack = (fi, a, b) => regions(() => { const r = attack(fi, a, b); if (r && live() && (fi === me() ? r.lostA : r.def === me() && r.lostD)) mark().hurt = 1; if (r?.won && live()) { if (fi === me()) { C.send('stormed', at(b)); key(b); } else if (r.def === me()) { C.send('fell', at(b)); if (isKey(b)) mark().lost.push(b); } } return r; });
+  doAttack = (fi, a, b) => regions(() => { const r = attack(fi, a, b); if (r && live() && (fi === me() ? r.lostA : r.def === me() && r.lostD)) mark().hurt = 1; if (r?.won && live()) { if (fi === me()) { C.send('stormed', at(b)); key(b); } else if (r.def === me()) { C.send('fell', at(b)); (mark().taken ||= []).push(b); if (isKey(b)) mark().lost.push(b); } } return r; });
   // the first time you hold each key land that was not yours at the start
   const key = p => { if (isKey(p) && !(mark().keys ||= []).includes(p)) { mark().keys.push(p); C.send('key', at(p)); } };
 
@@ -97,7 +97,7 @@
     C.flood?.(stage); // seen in every window (link/flood.js)
     const ps = (C.TIDES[S.map]?.[stage] || []).map(n => P.findIndex(x => x.n === n)).filter(p => p >= 0); if (!ps.length) return;
     mark().wet = { ps, r: S.round };
-    log(-1, `The water rose over ${names(ps)}.`); C.slip(`${names(ps)} ${ps.length > 1 ? 'are' : 'is'} under water`, 'Pays nothing for a round', 'wave');
+    log(-1, `The water rose over ${names(ps)}.`); C.slip(`${names(ps)} ${ps.length > 1 ? 'are' : 'is'} under water`, `Pay${ps.length > 1 ? '' : 's'} nothing for a round`, 'wave');
     if (V3.on && V3.ring) for (const p of ps) V3.ring(p, '#5fc6e8', 4, 2.4);
     waves();
   }
@@ -145,6 +145,7 @@
     if (live() && S.turn === me() && !S.over) {
       mark().begun = S.round;
       const rk = ranking(), mine = rk.find(x => x.i === me()).s.total, lead = mine - rk.find(x => x.i !== me()).s.total;
+      mark().last = mark().taken || []; mark().taken = [];
       ebb(); counselled();
       const post = C.post('vassalia', mark().seen, { behind: lead <= -3, lead });
       for (const x of post) land(x);
@@ -156,6 +157,14 @@
     }
     return t;
   };
+
+  // When two rivals took land from you in one round, the game's notice gives it all to the first of them. This names each one.
+  const race = document.getElementById('race'), some = a => a.length < 3 ? a.join(' and ') : `${a.slice(0, 2).join(', ')} and ${a.length - 2} more`;
+  if (race) new MutationObserver(() => {
+    const b = race.querySelector('p > b'), by = {}; if (!b || b.dataset.told || !live() || race.className !== 'bad') return; b.dataset.told = 1;
+    for (const p of new Set(mark().last || [])) if (S.pv[p].o >= 0 && S.pv[p].o !== me()) (by[S.pv[p].o] ||= []).push(P[p].n);
+    const say = Object.entries(by).map(([o, ps]) => `${COACH.the(S.f[o].name)} took ${some(ps)}`); if (say.length > 1) b.textContent = `${say.join(', and ').replace(/^./, c => c.toUpperCase())}.`;
+  }).observe(race, { childList: true });
 
   // ---------- meeting the court when the tide rises (link/meet.js) ----------
   // The turn that comes in with the tide does not begin until Agora has reached that stage. By then the rivals have moved and
@@ -205,6 +214,7 @@
       #concordAsk button{all:unset;box-sizing:border-box;cursor:pointer;padding:24px 18px 26px;border-radius:5px;color:#3a2416;background:linear-gradient(160deg,#d8b288,#b58a60);box-shadow:inset 0 2px 1px #ffe9c8aa,inset 0 -3px 5px #5a37207a,0 12px 28px #0009;transition:transform .2s,filter .2s}
       #concordAsk button:hover,#concordAsk button:focus-visible{transform:translateY(-4px);filter:brightness(1.12)}#concordAsk button:focus-visible{outline:3px solid #7fd0e6;outline-offset:4px}
       #concordAsk button b{display:block;font:400 28px/1.05 ConcordShow,Palatino,serif;margin-bottom:10px;color:#24140b;text-shadow:0 1px 0 #ffe9c880}
+      html[data-look] #concordAsk button b{color:inherit;text-shadow:none}
       @keyframes caIn{from{opacity:0;transform:translateY(20px)}}@keyframes caRise{from{transform:translateY(34%)}}
       @media (max-width:560px){#concordAsk .as{grid-template-columns:1fr;gap:10px}#concordAsk button{padding:14px}#concordAsk h2{margin-bottom:20px}}@media (prefers-reduced-motion:reduce){#concordAsk *,#concordAsk::before{animation:none!important;transition:none!important}}</style>
       <div class="in"><small>${ASK.who}</small><h2>${ASK.q}</h2><div class="as">${ASK.a.map(([k, t, w]) => `<button data-k="${k}"><b>${t}</b>${w}</button>`).join('')}</div></div>`;
@@ -294,13 +304,19 @@
     if (rows.length || document.getElementById('concordSeal') && !sealed()) { if (mark().ended) { end(); stand(); } else finish(); }
   });
 
-  // pick up a game left half way (play/door.js has seen the save)
-  if (C.resume) setTimeout(() => {
+  // ---------- opening the match ----------
+  // Once, when the map's models are here, so the board is built once and not twice. If they are slow it opens without them, and
+  // the game builds the board again when they come. The game's own menu is skipped (link/straight.js).
+  const setup = EASY_RULES.setup; EASY_RULES.setup = (...a) => { const r = setup(...a); C.open3d?.(); return r; };
+  const cry = herald; herald = (...a) => C.lifted(() => cry(...a)); // news waits until there is someone to read it
+  const pickUp = () => { // a game left half way (play/door.js has seen the save)
     // the game will not open a match whose rounds are over, so that part is lifted out while it opens, then put back
     const slot = 'vassalia.easy.v1', o = JSON.parse(localStorage.getItem(slot)), over = o.over;
     if (over) { o.over = null; localStorage.setItem(slot, JSON.stringify(o)); }
-    EASY.resume(); waves(); if (!over) return void setTimeout(ask, 1500);
+    EASY.resume(); waves(); if (!over) return void C.lifted(() => setTimeout(ask, 1500));
     S.over = over; EASY.save(); finish(); keep();
-  }, 300);
+  };
+  const play = C.play, models = play && typeof MODELS3D !== 'undefined' && V3.ok ? MODELS3D.need(play.map) : null;
+  if (play) Promise.race([Promise.resolve(models).catch(() => {}), new Promise(r => setTimeout(r, 12000))]).then(() => C.resume ? pickUp() : EASY.start(play.map, play.watch));
   C.ready = true; C.ring('here');
 })();

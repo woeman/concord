@@ -8,6 +8,8 @@ import { makeGoals } from '../guide/goals/goals.js';
 import { makeRibbon } from './ribbon.js';
 import { tideline } from './tideline.js';
 import { telling } from './telling.js';
+import { makeCover, warm } from './cover/cover.js';
+import { ahead } from './ahead.js';
 import { LOOKS } from '../guide/words.js';
 
 const $ = id => document.getElementById(id), esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -61,11 +63,12 @@ const guide = makeGuide({ relief, refit: () => fit(), GAMES, PLACES, get, put, e
 $('ask').onclick = $('guideBtn').onclick = () => guide.open();
 guide.shut(() => { if (S) face(front); });
 guide.replay(() => { relief.close(null); guide.opening(() => { place(); drawTitle(); }); });
-$('set').onclick = () => { goals.prepare([...pick.games], pick.n); guide.brief(PLACES[pick.n - 1], [...pick.games], begin); }; // the place first, then the table
+$('set').onclick = () => { const p = PLACES[pick.n - 1]; warm(p.n); goals.prepare([...pick.games], p.n); ahead(p, [...pick.games]); guide.brief(p, [...pick.games], begin); }; // the place first, then the table. While it is read, the games' files are on their way
 function begin() {
   const p = PLACES[pick.n - 1], id = Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
   put('concord.' + id, { id, n: p.n, games: pick.games, map: p.map, house: p.house, head: p.head, battle: p.battle || 'ishtar', mode: p.mode, made: Date.now() });
-  put('concord.last', id); tidy(id); sit(id).then(() => aims());
+  put('concord.last', id); tidy(id);
+  let told; scenes = new Promise(ok => { told = ok; }); sit(id).then(() => aims()).then(told, told); // the games come up behind the scenes, and wait for them to end
 }
 $('back').onclick = () => sit(get('concord.last'));
 if (new URLSearchParams(location.search).get('watch')) { // the table plays itself
@@ -90,28 +93,32 @@ async function sit(id) {
   front = S.games.includes(front) ? front : S.games[0]; $('news').innerHTML = ''; $('views').innerHTML = VIEWS.map(([k, t, d]) => `<button data-v="${k}" title="${t}" aria-label="${t}"><svg viewBox="0 0 26 18" aria-hidden="true">${d}</svg></button>`).join('');
   $('frames').innerHTML = S.games.map(g => `<div class="seat" data-g="${g}"><iframe title="${GAMES[g].name}" allow="autoplay; fullscreen; gamepad"></iframe></div>`).join('');
   ribbons = Object.fromEntries(S.games.map(g => { const r = makeRibbon(g, () => face(g)); document.querySelector(`.seat[data-g="${g}"]`).append(r.el); return [g, r]; }));
-  off = C.on(heard); history.replaceState(null, '', '#' + id); setView(view === 'apart' ? 'beside' : view); stands();
+  off = C.on(heard); history.replaceState(null, '', '#' + id); warm(S.n); setView(view === 'apart' ? 'beside' : view); stands();
 }
+const sitting = () => [...document.querySelectorAll('.seat')].map(el => ({ g: el.dataset.g, el, frame: el.querySelector('iframe') }));
+const reopen = g => { const s = sitting().find(x => x.g === g); if (!s) return; s.el.querySelector('.gone')?.remove(); s.frame.src = src(g); s.frame.contentWindow.CONCORD = s.frame.contentWindow.CONCORD_DOOR = null; cover.veil(s); };
+const cover = makeCover($('frames'), { GAMES, calm, again: reopen });
 const VIEWS = [['beside', 'Side by side', '<path d="M1 1h24v16H1zM13 1v16"/>'], ['big', 'One large', '<path d="M1 1h24v16H1zM18 1v16"/>'], ['apart', 'Separate windows', '<path d="M1 3h11v13H1zM15 1h10v13H15z"/>']];
 const goals = makeGoals({ GAMES, get, put, esc, calm, falcon: FALCON, row: (games, n) => guide.crossing(games, n), frames: $('frames') });
 // What each game asks of you, played over the windows while the games load beneath (guide/goals/goals.js).
 const aims = again => { if (S && view !== 'apart') return goals.play({ games: S.games, n: S.n, again, box: g => boxes[g] }).then(() => { if (S) face(front); }); };
 guide.regoal(() => aims(true));
-let boxes = {}, ribbons = {};
+let boxes = {}, ribbons = {}, scenes = null;
 const TOP = 30; // the ribbon over each window
 function setView(v) {
   const was = view; view = v; put('concord.view', v); for (const b of $('views').children) b.setAttribute('aria-pressed', b.dataset.v === v);
   const seats = [...document.querySelectorAll('.seat')];
   document.querySelector('.away')?.remove();
   if (v === 'apart') {
+    goals.stop(); cover.stop(); scenes = null;
     for (const s of seats) { s.hidden = true; s.firstChild.removeAttribute('src'); s.firstChild.dataset.at = ''; }
     $('frames').insertAdjacentHTML('beforeend', `<div class="away"><h2>Put them where you like</h2><p>Each game opens in a window of its own. Leave this page open behind them, or close it: the games stay joined.</p><div class="row">${S.games.map(g => `<button class="big" data-open="${g}">Open ${GAMES[g].name}</button>`).join('')}</div></div>`);
     return;
   }
   if (was === 'apart') for (const w of Object.values(windows)) if (w && !w.closed) w.close();
-  windows = {};
-  for (const s of seats) { s.hidden = false; const f = s.firstChild; if (!f.dataset.at) { f.dataset.at = '1'; f.src = src(s.dataset.g); } }
-  seat();
+  windows = {}; const fresh = seats.map(s => s.firstChild).filter(f => !f.dataset.at); for (const s of seats) s.hidden = false; for (const f of fresh) f.dataset.at = '1';
+  seat(); if (fresh.length) cover.down({ n: S.n, place: PLACES[S.n - 1].place, seats: sitting, until: scenes, open: () => { for (const s of sitting()) if (fresh.includes(s.frame)) s.frame.src = src(s.g); } }).then(yes => { if (yes && S) face(front); }); // one picture over the whole table until every game is ready
+  scenes = null;
 }
 // Where each game sits. A game that needs more room than its seat is drawn at the size it needs and shrunk to fit.
 function seat() {
@@ -134,10 +141,10 @@ $('views').onclick = e => { const v = e.target.closest('button')?.dataset.v; if 
 $('frames').onclick = e => {
   const o = e.target.closest('[data-open]')?.dataset.open, r = e.target.closest('[data-again]')?.dataset.again;
   if (o) { const i = S.games.indexOf(o), n = S.games.length, w = Math.floor(screen.availWidth / n); windows[o] = window.open(src(o).replace('play/?', 'play/window.html?'), 'concord-' + o, `popup,left=${(screen.availLeft || 0) + i * w},top=${screen.availTop || 0},width=${w},height=${screen.availHeight}`); if (!windows[o]) say('seal', 'Your browser held that window back. Allow pop-ups here, then try again.'); }
-  if (r) { const s = document.querySelector(`.seat[data-g="${r}"]`); s.querySelector('.gone').remove(); s.firstChild.src = src(r); }
+  if (r) reopen(r);
 };
 $('home').onclick = () => {
-  goals.stop();  off?.(); $('frames').innerHTML = ''; $('table').hidden = true; $('title').hidden = false; history.replaceState(null, '', location.pathname); S = null; guide.sit(null); place(); drawTitle(); relief.start();
+  goals.stop(); cover.stop(); off?.(); $('frames').innerHTML = ''; $('table').hidden = true; $('title').hidden = false; history.replaceState(null, '', location.pathname); S = null; guide.sit(null); place(); drawTitle(); relief.start();
 };
 // Alt and a number brings a game forward; ` moves to the next. The games pass these keys on (link/early.js).
 function key(code) { if (!S) return; if (code === 'Digit0') return guide.open(); if (code === 'Backquote') face(S.games[(S.games.indexOf(front) + 1) % S.games.length]); else { const g = S.games[+code.slice(5) - 1]; if (g) face(g); } }
