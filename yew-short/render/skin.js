@@ -10,17 +10,22 @@ const { sin, cos, max, min, floor, PI, abs, random } = Math;
 const MADE = {
   // Harbour silt, still wet: dark, sliding, with shell and weed in it and a skin of water that catches the sky.
   silt: `float a=cn(p*2.1), g=cn(p*24.), slide=cn(vec3(p.x*9.,p.y*1.6,p.z*9.)); c=mix(vec3(.040,.040,.036),vec3(.175,.160,.130),.22+.60*f+.22*slide)*(.74+.42*a)*(.80+.40*g)*(.90+.22*cn(p*70.)); c=mix(c,vec3(.050,.075,.030),smoothstep(.60,.78,cn(p*3.3+9.))*.35);
-    float run=smoothstep(.40,.85,cn(vec3(p.x*22.,p.y*2.6,p.z*22.))); c*=1.-.22*run; float weed=.5*smoothstep(.030,.0,abs(cn(vec3(p.x*13.,p.y*3.,p.z*13.)+5.)-.5))*smoothstep(.45,.62,cn(p*2.6+1.)); c=mix(c,vec3(.040,.062,.022)*(.5+g),weed*.9); float shell=smoothstep(.86,.89,cn(p*60.+4.))*smoothstep(.40,.62,cn(p*4.)); c=mix(c,vec3(.40,.37,.31)*(.7+.5*g),shell*.75); R=mix(.20,.62,smoothstep(.35,.75,slide))+.12*g; R=mix(R,.5,shell); c*=.72+.40*smoothstep(-.1,1.4,p.y);`,
+    float run=smoothstep(.40,.85,cn(vec3(p.x*22.,p.y*2.6,p.z*22.))); c*=1.-.22*run; float weed=.5*smoothstep(.030,.0,abs(cn(vec3(p.x*13.,p.y*3.,p.z*13.)+5.)-.5))*smoothstep(.45,.62,cn(p*2.6+1.)); c=mix(c,vec3(.040,.062,.022)*(.5+g),weed*.9); float shell=smoothstep(.86,.89,cn(p*60.+4.))*smoothstep(.40,.62,cn(p*4.)); c=mix(c,vec3(.40,.37,.31)*(.7+.5*g),shell*.75); R=mix(.20,.62,smoothstep(.35,.75,slide))+.12*g; R=mix(R,.5,shell); H=.006*slide+.004*g-.004*run+.006*weed+.004*shell; c*=.72+.40*smoothstep(-.1,1.4,p.y);`,
   // Cold river stone with water running over it, ice where it stands still.
-  river: `float a=cn(p*1.8), g=cn(p*21.), v=1.-smoothstep(.0,.045,abs(cn(p*2.7+3.)-.5)); c=mix(vec3(.085,.105,.120),vec3(.330,.375,.395),.20+.62*f)*(.78+.36*a)*(.90+.18*g); c=mix(c,vec3(.55,.60,.62),v*.5); float ice=smoothstep(.56,.72,cn(vec3(p.x*3.,p.y*1.5,p.z*3.)+7.)); c=mix(c,vec3(.44,.60,.68),ice*.55); R=mix(.46,.10,ice)+.10*g; G=vec3(.030,.052,.066)*pow(1.-seen,2.5);`,
+  river: `float a=cn(p*2.3+each*9.), g=cn(p*26.), g2=cn(p*61.), y=p.y+.20*cn(p*2.6)+.22*p.x*(each-.5)+.10*p.z, bed=y*7.5, v=fract(sin(floor(bed)*91.7+floor(each*40.))*4375.5), in_=fract(bed), gap=.7*smoothstep(.13,.0,min(in_,1.-in_)+.13*(g-.5))*smoothstep(.46,.66,cn(p*4.3+each*3.))*smoothstep(1.58,1.50,vBody.y); float cr=smoothstep(.05,.0,abs(cn(p*vec3(6.,3.4,6.)+each*11.)-.5))*(.25+.75*smoothstep(1.58,1.50,vBody.y));
+    c=mix(vec3(.022,.029,.034),vec3(.135,.155,.160),clamp(.10+.50*f+.34*v+.4*(a-.5),0.,1.))*(.55+.65*g+.30*g2); c*=1.-.62*max(gap,cr); c=mix(c,vec3(.052,.066,.022)*(.6+.8*g),smoothstep(.56,.70,cn(p*4.7+15.))*.7);
+    float run=smoothstep(.60,.78,cn(vec3(p.x*24.,p.y*1.3,p.z*24.)+each*7.))*(1.-gap); c=mix(c,c*1.5+vec3(.020,.036,.044),run); float rime=smoothstep(.52,.66,cn(p*7.+3.)*.45+g*.25+.30*smoothstep(1.18,1.62,vBody.y)); c=mix(c,vec3(.40,.47,.52)*(.75+.4*g2),rime*.72);
+    H=-.012*max(gap,cr)+.0065*g+.0030*g2+.006*v+.002*rime; R=mix(mix(.74,.24,run),.62,rime); G=vec3(.010,.022,.030)*pow(1.-seen,3.);`,
   // Desert sand that has kept the beds it was laid in. It blows off at the edges.
-  sand: `float y=p.y+.10*cn(p*2.)+.05*p.x, bed=y*15., v=fract(sin(floor(bed)*91.7)*4375.5), g=cn(p*48.); c=mix(vec3(.34,.130,.060),vec3(.66,.36,.170),v); c=mix(c,vec3(.72,.52,.33),step(.86,v)*.8); c*=(.42+.80*f)*(.80+.40*g); float ln=smoothstep(.0,.16,fract(bed))*smoothstep(1.,.84,fract(bed)); c*=.80+.20*ln; R=.96;`,
+  sand: `float g=cn(p*52.), g2=cn(p*19.), y=p.y+.42*cn(p*1.7+each*7.)+.30*p.x*(each-.5)+.16*p.z, band=cn(vec3(3.,y*5.5+each*20.,1.))*.65+cn(vec3(7.,y*17.,2.))*.35, slip=smoothstep(.44,.72,cn(vec3(p.x*13.,p.y*2.1,p.z*13.)+each*5.)); c=mix(vec3(.275,.105,.050),vec3(.600,.330,.170),smoothstep(.18,.82,band*.62+.38*f)); c=mix(c,vec3(.66,.43,.255),slip*.45); c*=(.50+.66*f)*(.70+.36*g+.28*g2);
+    float hole=smoothstep(.70,.82,cn(p*8.5+each*13.)); c*=1.-.26*hole; H=.005*g+.006*g2+.006*band+.005*slip-.012*hole; R=.97;`,
   // Dressed desert sandstone, darker, cut square, for the guards.
-  tomb: `float a=cn(p*1.6), g=cn(p*26.), st=sin((p.x+p.z+p.y*1.2)*150.); c=mix(vec3(.20,.075,.045),vec3(.50,.235,.125),.22+.62*f)*(.80+.34*a)*(.92+.08*st)*(.88+.2*g); float cr=1.-smoothstep(.0,.035,abs(cn(p*4.+9.)-.5)); c*=1.-.55*cr*step(.45,a); c=mix(c,vec3(.10,.045,.035),smoothstep(.58,.8,cn(vec3(p.x*4.,p.y*.8,p.z*4.)+2.))*.6); R=.9;`,
+  tomb: `float a=cn(p*1.9+each*8.), g=cn(p*31.), g2=cn(p*9.), wide=dot(fwidth(p),vec3(1.)), st=sin((p.x+p.z+p.y*1.2)*330.)*(1.-smoothstep(.003,.010,wide)); c=mix(vec3(.17,.075,.048),vec3(.47,.250,.145),.18+.62*f)*(.70+.40*a+.26*g2)*(.90+.05*st)*(.84+.3*g); float cr=smoothstep(.040,.0,abs(cn(p*vec3(5.,3.,5.)+9.+each*17.)-.5))*smoothstep(.38,.6,cn(p*2.6+each*4.)); c*=1.-.6*cr; float worn=smoothstep(.58,.74,cn(p*6.3+each*6.)); c=mix(c,vec3(.52,.335,.215)*(.7+.5*g),worn*.40);
+    c=mix(c,vec3(.10,.045,.035),smoothstep(.58,.8,cn(vec3(p.x*4.,p.y*.8,p.z*4.)+2.))*.6); H=.0006*st+.0035*g+.005*g2-.010*cr-.004*worn; R=.92;`,
   // Black diorite, polished once, with the law cut into every part of it in small wedges.
-  stone: `float a=cn(p*1.9), g=cn(p*30.); c=mix(vec3(.022,.023,.027),vec3(.125,.125,.132),.15+.62*f)*(.80+.40*a); vec2 w=vec2(atan(p.x,p.z)*2.6,p.y*17.), id=floor(vec2(w.x*3.1,w.y)), t=fract(vec2(w.x*3.1,w.y))-.5; float v=fract(sin(dot(id,vec2(12.9,78.2)))*43758.5), k=step(v,.80)*smoothstep(.12,.02,abs(t.x+.3*(v-.4))-.20*smoothstep(-.2,.4,t.y))*step(-.34,t.y)*step(t.y,.34); c=mix(c,vec3(.50,.43,.31),k*.62); float chip=smoothstep(.70,.80,cn(p*5.+3.)); c=mix(c,vec3(.17,.165,.16),chip*.6); R=mix(.26+.2*g,.8,max(k,chip));`,
+  stone: `float a=cn(p*1.9), g=cn(p*30.); c=mix(vec3(.022,.023,.027),vec3(.125,.125,.132),.15+.62*f)*(.80+.40*a); vec2 w=vec2(atan(p.x,p.z)*2.6,p.y*17.), id=floor(vec2(w.x*3.1,w.y)), t=fract(vec2(w.x*3.1,w.y))-.5; float v=fract(sin(dot(id,vec2(12.9,78.2)))*43758.5), k=step(v,.80)*smoothstep(.12,.02,abs(t.x+.3*(v-.4))-.20*smoothstep(-.2,.4,t.y))*step(-.34,t.y)*step(t.y,.34); c=mix(c,vec3(.50,.43,.31),k*.62); float chip=smoothstep(.70,.80,cn(p*5.+3.)); c=mix(c,vec3(.17,.165,.16),chip*.6); H=-.004*k-.006*chip+.0015*g; R=mix(.26+.2*g,.8,max(k,chip));`,
   // Reeds bound at every hand's breadth, green at the foot and gold at the head.
-  reed: `float r=atan(p.x-.02,p.z)*15.+p.x*30., s=fract(r)-.5, v=fract(sin(floor(r)*71.3)*937.1), g=cn(p*30.); c=mix(vec3(.115,.125,.040),vec3(.52,.415,.190),clamp(.12+.45*v+.42*p.y/1.7,0.,1.))*(.36+.80*f)*(.70+.42*(1.-4.*s*s))*(.86+.24*g); float tie=smoothstep(.10,.06,abs(fract(p.y*4.6+.15*sin(each*40.))-.5)); c=mix(c,vec3(.12,.075,.036)*(.7+.6*f),tie*.9); R=.86;`,
+  reed: `float r=atan(p.x-.02,p.z)*15.+p.x*30., s=fract(r)-.5, v=fract(sin(floor(r)*71.3)*937.1), g=cn(p*30.); c=mix(vec3(.115,.125,.040),vec3(.52,.415,.190),clamp(.12+.45*v+.42*p.y/1.7,0.,1.))*(.36+.80*f)*(.70+.42*(1.-4.*s*s))*(.86+.24*g); float tie=smoothstep(.10,.06,abs(fract(p.y*4.6+.15*sin(each*40.))-.5)); c=mix(c,vec3(.12,.075,.036)*(.7+.6*f),tie*.9); H=.007*(1.-4.*s*s)*(1.-tie)+.010*tie; R=.86;`,
   // The others. Your own men, with the colour gone out of them and the mist coming through.
   other: `c=mix(vec3(dot(base,vec3(.3,.59,.11))),base,.42)*vec3(.80,.92,1.02)*1.25; R=.8; G=vec3(.060,.080,.092)*pow(1.-seen,2.)+vec3(.012,.018,.021);`,
 };
@@ -55,9 +60,9 @@ export const isOther = a => !!a.def?.other;
 export function skin(root, kind, spent = false) {
   const whole = kind; const both = HERE.id === 'confluence';
   root.traverse(o => {
-    if (!o.isMesh || !/(far|near|small)$|helm|limb|shield$|(lance|axe|sword|spear|falchion)$/.test(o.name) || whole === 'guard' && /helm/.test(o.name)) return;
+    const bundle = HERE.foe.carry !== 'jar' && /torch$/.test(o.name); if (!o.isMesh || !bundle && !/(far|near|small)$|helm|limb|shield$|(lance|axe|sword|spear|falchion)$/.test(o.name) || whole === 'guard' && /helm/.test(o.name)) return;
     if (/^Billman . (near|far|small)$/.test(o.name) && !done.has(o.geometry)) { done.add(o.geometry); unman(o.geometry); }
-    const kind = /shield$/.test(o.name) ? (HERE.foe.shield === 'reed' ? 'shield_reed' : 'shield_other') : /(lance|axe|sword|spear|falchion)$/.test(o.name) ? 'arms' : whole, limb = /limb/.test(o.name);
+    const kind = /shield$/.test(o.name) ? (HERE.foe.shield === 'reed' ? 'shield_reed' : 'shield_other') : bundle || /(lance|axe|sword|spear|falchion)$/.test(o.name) ? 'arms' : whole, limb = /limb/.test(o.name);
     for (const m of [o.material].flat()) if (!done.has(m)) {
       done.add(m); const own = m.onBeforeCompile, key = m.customProgramCacheKey();
       m.customProgramCacheKey = () => `${key}-short-${kind}-${spent}-${limb}`;
@@ -68,7 +73,7 @@ export function skin(root, kind, spent = false) {
           float ch(vec3 p){ p=fract(p*.3183+.1); p*=17.; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
           float cn(vec3 p){ vec3 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(mix(ch(i),ch(i+vec3(1,0,0)),f.x),mix(ch(i+vec3(0,1,0)),ch(i+vec3(1,1,0)),f.x),f.y),mix(mix(ch(i+vec3(0,0,1)),ch(i+vec3(1,0,1)),f.x),mix(ch(i+vec3(0,1,1)),ch(i+vec3(1,1,1)),f.x),f.y),f.z); }\n` +
           (limb ? s.fragmentShader.replace(/float cell=[\s\S]*?\.06\);/, 'diffuseColor.rgb=vDrawn;') : s.fragmentShader).replace('#include <lights_physical_fragment>', `${limb && kind !== 'guard' ? `if(vLimb>.5&&vBody.y<${(HEM - .02).toFixed(3)}+.13*cn(vBody*19.+vEach*40.)) discard;` : ''}{
-            vec3 base=diffuseColor.rgb, p=vBody+vec3(0.,vEach*.9,0.), c=base, G=vec3(0.); float each=vEach, R=.8, shine=0.;
+            vec3 base=diffuseColor.rgb, p=vBody+vec3(0.,vEach*.9,0.), c=base, G=vec3(0.); float each=vEach, R=.8, shine=0., H=0.;
             #ifdef USE_INSTANCING_COLOR
             vec3 dyeOf=vColor;
             #else
@@ -76,7 +81,9 @@ export function skin(root, kind, spent = false) {
             #endif
             float f=clamp(sqrt(dot(base,vec3(.3,.59,.11)))*1.9,0.,1.), seen=clamp(dot(normalize(vViewPosition),normal),0.,1.);
             ${both ? `if(theirs>.5){ ${MADE.other} } else { ${MADE[kind]} }` : MADE[kind]}
-            c=max(c,vec3(0.)); diffuseColor.rgb=c*(.90+.2*each)${spent ? '*.86' : ''}; totalEmissiveRadiance+=G; metalnessFactor=shine; roughnessFactor=clamp(R,.08,1.); }
+            c=max(c,vec3(0.)); diffuseColor.rgb=c*(.90+.2*each)${spent ? '*.86' : ''}; totalEmissiveRadiance+=G; metalnessFactor=shine; roughnessFactor=clamp(R,.08,1.);
+            // The relief: how the height changes from one dot of the screen to the next, less of it the further off he is.
+            { vec3 X=dFdx(-vViewPosition), Y=dFdy(-vViewPosition), A=cross(Y,normal), B=cross(normal,X); float det=dot(X,A), hx=dFdx(H), hy=dFdy(H); vec3 t=sign(det)*(hx*A+hy*B); t*=1.-smoothstep(.006,.014,abs(hx)+abs(hy)); float lim=abs(det)*1.3, l=length(t); if(l>lim) t*=lim/l; normal=normalize(abs(det)*normal-t*(1.-smoothstep(9.,30.,length(vViewPosition)))); } }
             #include <lights_physical_fragment>`);
       };
       m.needsUpdate = true;
@@ -142,7 +149,7 @@ export function bigShield(kind) {
 export function carried(s) {
   const turn = (list, col, sides = 20) => list.reduce(([y, r], [y2, r2]) => (s.rod(y, y2, r, r2, col, sides), [y2, r2]));
   const JAR = [.34, .17, .085], HIDE = [.12, .065, .035], what = HERE.foe.carry;
-  if (what === 'sack') { turn([[.12, .02], [.15, .10], [.22, .155], [.31, .178], [.40, .165], [.48, .115], [.53, .055], [.56, .042], [.60, .075]], [.36, .25, .15]); return s.rod(.535, .56, .050, .050, HIDE, 14); }
+  if (what === 'sack') { turn([[.14, .02], [.17, .09], [.23, .135], [.31, .150], [.39, .135], [.46, .095], [.51, .050], [.54, .040], [.58, .068]], [.19, .125, .070]); return s.rod(.515, .54, .050, .050, HIDE, 14); }
   if (what === 'bundle') { for (let i = 0; i < 22; i++) { const a = i * 2.4, r = .018 * i ** .62, k = .7 + .5 * (i * 7 % 5) / 5; s.rod(-.38 - .02 * (i % 4), .74 + .04 * (i % 5), .017, .008, [.23 * k, .26 * k, .09 * k], 5, r * cos(a), r * sin(a)); } for (const y of [-.16, .16, .48]) s.rod(y, y + .035, .125, .125, HIDE, 14); return s; }
   turn([[.16, .045], [.20, .09], [.26, .128], [.33, .154], [.41, .165], [.48, .152], [.54, .122], [.585, .086], [.61, .064], [.64, .062], [.665, .086]], JAR);
   return s.rod(.63, .631, .06, .001, [.05, .10, .12], 14).rod(.41, .43, .168, .168, HIDE, 20).bar(JAR, [.066, .63, 0], [.15, .5, 0], .014).bar(JAR, [-.066, .63, 0], [-.15, .5, 0], .014);

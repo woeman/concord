@@ -32,22 +32,25 @@ const STUFF = {
   // Lime plaster over brick, cracked and patched.
   plaster: `float a=F(p*.8), k=F(p*6.); c=vec3(.66,.60,.49)*(.84+.24*a+.10*k); float cr=1.-smoothstep(.0,.018,abs(F(p*1.9+11.)-.5)); c*=1.-.30*cr*step(.5,a); h=.006*k-.004*cr; float run=smoothstep(.58,.92,N(vec3(q.x*2.6,q.y*.16,4.)))*(1.-up); c=mix(c,vec3(.36,.29,.20),run*.45+.35*smoothstep(1.,.0,p.y)); rough=.9;`,
   // Grey limestone in thick beds, frost-split, lichen on it, and snow where it lies flat enough and high enough to hold it.
-  limestone: `float warp=F(p*.16)*3.2, bed=p.y*1.15+warp+.25*N(p*1.3), layer=floor(bed), in_=fract(bed), v=H2(vec2(layer,3.)); float a=F(p*.75), k=F(p*4.2);
-    c=mix(vec3(.155,.160,.168),vec3(.325,.325,.318),v*.45+a*.62)*(.72+.52*k); float lip=smoothstep(.0,.10,in_)*smoothstep(1.,.90,in_); c*=.55+.45*lip;
-    float cr=1.-smoothstep(.0,.030,abs(F(vec3(p.x,p.y*.35,p.z)*.9+7.)-.5)); c*=1.-.6*cr; h=.05*lip*(.4+v)+.045*k+.03*a-.05*cr;
+  limestone: `float a=F(p*.55), k=F(p*3.4), g=N(p*17.), bend_=p.y+F(p*.11)*6.+.5*N(p*.9), bed=bend_*.62, v=H2(vec2(floor(bed),3.)), in_=fract(bed), fine=N(vec3(bend_*6.,p.x*.10,p.z*.10)), here=smoothstep(.40,.62,N(vec3(p.x*.21,bend_*.3,p.z*.21)+5.));
+    c=mix(vec3(.170,.176,.186),vec3(.360,.358,.348),clamp(v*.30+a*.75+.25*(fine-.5),0.,1.))*(.66+.46*k+.16*g); float gap=smoothstep(.055,.0,min(in_,1.-in_)+(k-.5)*.10)*here; c*=1.-.50*gap; c=mix(c,vec3(.34,.275,.205)*(.7+.5*k),smoothstep(.60,.80,F(p*vec3(.35,.16,.35)+31.))*(1.-up)*.45);
+    float cr=smoothstep(.022,.0,abs(F(vec3(p.x*.62,p.y*.17,p.z*.62)+7.)-.5))*smoothstep(.45,.62,N(p*.37+3.)); c*=1.-.55*cr; h=-.05*gap+.055*k+.05*a+.016*fine+.006*g-.05*cr;
     float lic=smoothstep(.62,.72,F(p*2.6+20.))*(.4+.6*up); c=mix(c,vec3(.29,.27,.15),lic*.38); float damp_=smoothstep(.60,.85,N(vec3(q.x*.9,p.y*.07,2.)))*(1.-up); c*=1.-.5*damp_; rough=mix(.92,.36,damp_);
     float snow=smoothstep(.52,.68,up+.20*(a-.5)+.12*(k-.5))*smoothstep(snowline-1.5,snowline+4.,p.y+3.*(a-.5)); c=mix(c,vec3(.80,.85,.95)*(.90+.12*N(p*9.)),snow); h=mix(h,.05*F(p*1.2)+.01*N(p*22.),snow); rough=mix(rough,.68,snow);`,
   // Dressed grey stone, big blocks with fine joints.
   greyblock: `float row=floor(q.y/.62), off=H2(vec2(row,7.)); vec2 b=vec2(q.x/1.25+off,q.y/.62), id=vec2(floor(b.x),row), e=vec2(.625,.31)-abs(fract(b)-.5)*vec2(1.25,.62); float ed=min(e.x,e.y), joint=1.-smoothstep(.004,.022,ed+(N(p*23.)-.5)*.016), v=mix(.5,H2(id),fade), k=F(p*7.); joint*=fade;
     c=mix(vec3(.200,.205,.212),vec3(.335,.335,.325),v*.7+.3*N(p*1.4))*(.76+.44*k); c*=1.-.62*joint; h=.014*smoothstep(.0,.06,ed)+.012*k; float moss=smoothstep(.56,.70,F(p*1.6+4.))*(.35+.65*up); c=mix(c,vec3(.085,.105,.050),moss*.55);
     float snow=smoothstep(.72,.9,up+.3*(F(p*1.1)-.5))*step(snowline,40.); c=mix(c,vec3(.80,.85,.95),snow*.9); h=mix(h,.03*k,snow); rough=.86;`,
+  // One face of the grey cliff, dressed flat for a carving a very long time ago.
+  carved: `float a=F(p*.9), k=F(p*6.); c=mix(vec3(.215,.215,.212),vec3(.365,.355,.330),a)*(.80+.36*k); float run=smoothstep(.55,.85,N(vec3(q.x*2.1,q.y*.12,6.)))*(1.-up); c*=1.-.42*run; float lic=smoothstep(.60,.72,F(p*3.1+9.)); c=mix(c,vec3(.27,.255,.14),lic*.30); h=.004*k+.003*N(p*42.); rough=mix(.9,.45,run*.6);`,
+  ice: `float a=F(p*2.2), k=N(p*15.); c=mix(vec3(.36,.47,.58),vec3(.72,.80,.88),a)*(.9+.15*k); h=.006*k; rough=.16+.2*k;`,
   // Red sandstone: beds of rose, rust and cream that lean across each other, pitted by the wind.
-  sandstone: `float a=F(p*.20), k=F(p*3.6), bend_=p.y+1.6*a+.10*p.x*.4+.22*N(p*.8); float bed=bend_*2.3, fine=bend_*17., v=H2(vec2(floor(bed),5.)), v2=N(vec3(fine,3.,1.));
-    c=mix(vec3(.420,.165,.080),vec3(.600,.300,.150),v); c=mix(c,vec3(.66,.44,.27),smoothstep(.72,.9,H2(vec2(floor(bed*.5),9.)))*.65); c*=.80+.26*v2+.18*(k-.5); float ln=smoothstep(.0,.14,fract(bed))*smoothstep(1.,.86,fract(bed)); c*=.72+.28*ln;
+  sandstone: `float a=F(p*.20), k=F(p*3.6), bend_=p.y+1.6*a+.10*p.x*.4+.22*N(p*.8); float bed=bend_*2.3, fine=bend_*17., v=H2(vec2(floor(bed),5.)), v2=mix(.5,N(vec3(fine,3.,1.)),fade);
+    c=mix(vec3(.330,.125,.070),vec3(.500,.235,.130),v*.55+.45*a); c=mix(c,vec3(.60,.41,.27),smoothstep(.66,.9,N(vec3(bend_*.55,9.,p.x*.02)))*.70); c*=.84+.18*v2+.34*(k-.5)+.16*(N(p*15.)-.5); float ln=1.-smoothstep(.13,.0,min(fract(bed),1.-fract(bed))+.10*(k-.5))*smoothstep(.42,.66,N(vec3(p.x*.23,bend_*.5,p.z*.23))); c*=.66+.34*ln;
     float pit=smoothstep(.60,.72,F(p*vec3(1.5,2.2,1.5)+13.))*(1.-dressed); c*=1.-.50*pit; float varnish=smoothstep(.50,.74,F(p*vec3(.45,.10,.45)+30.))*(1.-up)*(1.-.75*dressed); c=mix(c,vec3(.115,.055,.040),varnish*.62);
-    h=(.055*ln*(1.-dressed)+.025*v2*(1.-.7*dressed)+.05*k*(1.-.8*dressed)-.10*pit)+.004*N(p*48.); rough=.93; float sand_=smoothstep(.70,.95,up)*(1.-dressed); c=mix(c,vec3(.60,.36,.20)*(.9+.2*N(p*20.)),sand_*.7);`,
+    h=(.030*ln*(1.-dressed)+.010*v2*(1.-.7*dressed)+.075*k*(1.-.8*dressed)-.055*pit)+.004*N(p*48.); rough=.93; float sand_=smoothstep(.70,.95,up)*(1.-dressed); c=mix(c,vec3(.60,.36,.20)*(.9+.2*N(p*20.)),sand_*.7);`,
   // The same stone, worked smooth with a chisel. The strokes lean one way, then the other.
-  chiselled: `float a=F(p*.20), bend_=p.y+1.6*a+.10*p.x*.4; float v=H2(vec2(floor(bend_*2.3),5.)), v2=N(vec3(bend_*17.,3.,1.)); c=mix(vec3(.445,.185,.092),vec3(.590,.300,.155),v)*(.84+.22*v2+.10*N(p*9.));
+  chiselled: `float a=F(p*.20), bend_=p.y+1.6*a+.10*p.x*.4; float v=H2(vec2(floor(bend_*2.3),5.)), v2=N(vec3(bend_*17.,3.,1.)); c=mix(vec3(.430,.200,.115),vec3(.560,.310,.180),v*.6+.4*a)*(.86+.16*v2+.12*N(p*9.));
     float band=floor(q.y/.34), dir=mod(band,2.)*2.-1., st=sin((q.x*dir+q.y*1.25)*95.+N(p*6.)*5.); h=.0016*st+.002*v2; c*=.965+.035*st; float wash=smoothstep(.52,.86,N(vec3(q.x*1.7,p.y*.11,8.)))*(1.-up); c=mix(c,vec3(.17,.080,.052),wash*.42); rough=.9;`,
   // Pale dressed limestone of the palace, polished by hands and feet.
   marble: `float a=F(p*.9), k=N(p*13.), vein=1.-smoothstep(.0,.03,abs(F(p*1.3+5.)-.5)); c=mix(vec3(.56,.52,.44),vec3(.74,.70,.62),a)*(.93+.10*k); c*=1.-.14*vein; h=.0018*k+.001*vein; float dirt_=smoothstep(.62,.80,F(p*2.2+17.)); c=mix(c,vec3(.36,.29,.20),dirt_*.30+.22*smoothstep(.5,.0,p.y)); rough=.52+.2*k;`,
@@ -97,8 +100,8 @@ export function stuff(kind, o = {}) {
         c*=tint; ${o.air ? 'c*=.66+.36*cloudAt(p.xz);' : ''} diffuseColor.rgb=c; stuffRough=clamp(rough,.06,1.); stuffMetal=metal; stuffHigh=h; }`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=stuffRough;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=stuffMetal;')
       // The relief is felt out from how the height changes between one dot of the screen and the next. It fades with distance.
-      .replace('#include <normal_fragment_maps>', `{ vec3 X=dFdx(-vViewPosition),Y=dFdy(-vViewPosition),R1=cross(Y,normal),R2=cross(normal,X); float det=dot(X,R1), hx=dFdx(stuffHigh),hy=dFdy(stuffHigh), far_=1.-smoothstep(26.,90.,length(vViewPosition));
-        vec3 g=sign(det)*(hx*R1+hy*R2); float lim=abs(det)*2.2, gl=length(g); if(gl>lim) g*=lim/gl; normal=normalize(abs(det)*normal-g*far_); }`)
+      .replace('#include <normal_fragment_maps>', `{ vec3 X=dFdx(-vViewPosition),Y=dFdy(-vViewPosition),R1=cross(Y,normal),R2=cross(normal,X); float det=dot(X,R1), hx=dFdx(stuffHigh),hy=dFdy(stuffHigh), far_=1.-smoothstep(12.,48.,length(vViewPosition));
+        vec3 g=sign(det)*(hx*R1+hy*R2); g*=1.-smoothstep(.05,.11,abs(hx)+abs(hy)); float lim=abs(det)*1.5, gl=length(g); if(gl>lim) g*=lim/gl; normal=normalize(abs(det)*normal-g*far_); }`)
       // A metal with nothing to mirror goes black, so it is given a sky.
       .replace('#include <opaque_fragment>', `{ vec3 R=reflect(-normalize(vViewPosition),normal); float s=smoothstep(-.35,.8,(vec4(R,0.)*viewMatrix).y), fr=pow(1.-clamp(dot(normalize(vViewPosition),normal),0.,1.),4.); vec3 sky=mix(vec3(.10,.085,.07),${o.sky ? `vec3(${o.sky})` : 'vec3(.62,.66,.72)'},s); float gl=(1.-stuffRough); outgoingLight+=sky*mix(vec3(.04+.5*fr),diffuseColor.rgb*1.3,stuffMetal)*gl*gl; }\n#include <opaque_fragment>`);
   };

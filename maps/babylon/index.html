@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Babylon · Vassalia</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0b1226;color:#fbf7e4;font:18px/1.5 Georgia,serif}p{max-width:30em;padding:2em;text-align:center}a{color:#deb45c}</style>
+</head>
+<body>
+<p id="say">Unrolling the map of Babylon…</p>
+<script>
+// Opens Vassalia with Babylon added. The game itself is read from its own site and is never changed.
+//   index.html              straight into a quick game of Babylon (or the one you left)
+//   index.html?watch=bab    watch one play itself
+//   index.html?menu         the game's own menu, with Babylon among the maps
+(async () => {
+  const here = new URL('./', location.href), say = document.getElementById('say');
+  // on the web Vassalia's game is in the play folder of its site; the local server uses the same layout
+  const game = new URL('../../../Anatolia/play/', here);
+  let page;
+  try { const r = await fetch(new URL('index.html', game)); if (!r.ok) throw new Error(r.status); page = await r.text(); }
+  catch (e) { say.innerHTML = 'This map needs Vassalia beside it, and it could not be found. <a href="' + game.href + '">Try Vassalia itself</a>.'; return; }
+
+  if (!/[?&](easy|watch|menu|tour)\b/.test(location.search)) history.replaceState(null, '', here.href + '?easy=bab');
+
+  // Saves: this page reads and writes under its own names, so a game here can never replace the player's real one.
+  const own = 'concord.babylon.', key = k => own + k, S = Storage.prototype, get = S.getItem, set = S.setItem, del = S.removeItem;
+  S.getItem = function (k) { return get.call(this, key(k)); };
+  S.setItem = function (k, v) { return set.call(this, key(k), v); };
+  S.removeItem = function (k) { return del.call(this, key(k)); };
+  S.clear = function () { for (const k of Object.keys(this)) if (k.startsWith(own)) del.call(this, k); };
+
+  const put = (after, file) => {
+    const tag = new RegExp('<script src="js/' + after + '\\.js[^"]*"><\\/script>');
+    if (!tag.test(page)) throw new Error('Vassalia has changed: js/' + after + '.js is not where it was');
+    page = page.replace(tag, t => t + '\n<script src="' + new URL(file, here).href + '"><\/script>');
+  };
+  try { put('roster', 'map.js'); put('easy-rules', 'look.js'); put('flourish', '../../link/tiles.js'); }
+  catch (e) { say.textContent = e.message; return; }
+  page = page.replace(/<head[^>]*>/i, h => h + '\n<base href="' + game.href + '">').replace(/<title>[^<]*<\/title>/i, '<title>Babylon · Vassalia</title>');
+  document.open(); document.write(page); document.close();
+})();
+</script>
+</body>
+</html>

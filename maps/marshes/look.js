@@ -99,7 +99,12 @@
   if (typeof MODELS3D !== 'undefined' && MODELS3D.versions && MODELS3D.need) {
     const v = MODELS3D.versions, need = MODELS3D.need;
     MODELS3D.versions = (id, piece) => id === ID ? (piece === 'shrine' || piece === 'sign' ? [] : v('irq', piece)) : v(id, piece);
-    MODELS3D.need = id => id !== ID ? need(id) : Promise.resolve(need('irq')).then(() => { if (MODELS3D.onReady) MODELS3D.onReady(ID); });
+    // The game draws plain boxes for a house whose model has not come yet, and a slow start could leave them there. Our own houses take the
+    // place of these four, so an empty shape holds each spot until then; and if a fort came after the board was laid, the board is laid again.
+    const hold = () => { for (const k of ['irq-house', 'irq-house~2', 'irq-village', 'irq-farm', 'irq-town']) if (!MODELS3D.geo[k]) { const g = new THREE.BufferGeometry(); for (const [a, n] of [['position', 3], ['normal', 3], ['uv', 2], ['color', 3]]) g.setAttribute(a, new THREE.Float32BufferAttribute(new Float32Array(3 * n), n)); g.computeBoundingBox(); g.computeBoundingSphere(); MODELS3D.geo[k] = g; MODELS3D.size[k] = 0.3; } };
+    let come = false, early = false;
+    MODELS3D.need = id => { if (id !== ID) return need(id); if (typeof THREE !== 'undefined') hold(); if (!come) early = true;
+      return Promise.resolve(need('irq')).then(() => { come = true; if (early && typeof V3 !== 'undefined' && V3.built === ID) V3.sculpted = 0; early = false; if (MODELS3D.onReady) MODELS3D.onReady(ID); }); };
   }
   // models.js sculpts the marsh's own things and board.js sets them in place. Written into the page so they load in order, before the game starts
   if (HERE && typeof THREE !== 'undefined') document.write(`<script src="${HERE}models.js"><\/script><script src="${HERE}beyond.js"><\/script><script src="${HERE}board.js"><\/script>`);
