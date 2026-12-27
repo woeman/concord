@@ -118,7 +118,8 @@ export function makeGuide({ relief, refit, GAMES, PLACES, get, put, esc, order, 
       <li><b>The hint never lies.</b> When the court goes badly, it says less.</li>
       <li><b>You will be asked one question.</b> No answer is right or wrong. It changes the rest of the game.</li>
       <li><b>Each game has its own ending.</b> Losing one does not lose the other.</li></ul>
-      <dl class="keys">${playing().map((g, i) => `<dt><kbd>${alt}</kbd> <kbd>${i + 1}</kbd></dt><dd>${GAMES[g].name}</dd>`).join('')}<dt><kbd>\`</kbd></dt><dd>The next game</dd><dt><kbd>${alt}</kbd> <kbd>0</kbd></dt><dd>This guide</dd></dl>`; }],
+      <dl class="keys">${playing().map((g, i) => `<dt><kbd>${alt}</kbd> <kbd>${i + 1}</kbd></dt><dd>${GAMES[g].name}</dd>`).join('')}<dt><kbd>\`</kbd></dt><dd>The next game</dd><dt><kbd>${alt}</kbd> <kbd>0</kbd></dt><dd>This guide</dd>
+        <dt><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></dt><dd>Move the camera${playing().includes('agora') ? '. In Agora’s shop, hold Shift too' : ''}</dd><dt><kbd>I</kbd> <kbd>J</kbd> <kbd>K</kbd> <kbd>L</kbd></dt><dd>Turn and tilt it</dd><dt><kbd>Z</kbd> <kbd>X</kbd></dt><dd>Zoom in and out</dd><dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>The next good view</dd></dl>`; }],
   };
   function draw(focus) {
     const tabs = Object.keys(PAGES).filter(k => k !== 'sofar' || at); if (!tabs.includes(tab)) tab = 'about';
