@@ -57,11 +57,16 @@ export function house(site, r, x, y, z, w, d, h, yaw, tone = 1, { plaster = fals
   // The front is built round its doorway, so the doorway is a real hole.
   const f = door * D, dx = r(-.22, .22) * w, side = (a, b, up0, up1) => at(site.of(wall)).dye(T).box((a + b) / 2, up0, f - door * .25, b - a, up1 - up0, .5, { bevel: .03, foot: up0 ? 1 : .66 });
   side(-W, dx - dw, 0, h); side(dx + dw, W, 0, h); side(dx - dw, dx + dw, dh, h); at(site.of('timber')).dye(.8).box(dx, dh - .16, f - door * .16, dw * 2 + .7, .17, .42, { bevel: .02 });
-  at(site.of('basalt')).dye(.5).box(dx, 0, f - door * .55, dw * 2 + .1, dh, .12, { bevel: 0 });
-  at(site.of(wall)).dye(T).box(0, 0, -door * .25, w, h, d - .5, { bevel: .05, batter: .012, foot: .66 });
+  at(site.of('basalt')).dye(.5).box(dx, 0, f - door * .40, dw * 2 + .1, dh, .12, { bevel: 0 });
+  at(site.of(wall)).dye(T).box(0, 0, -door * .18, w - .02, h, d - .36, { bevel: .05, batter: .012, foot: .66 });
   for (const [a, b, ww, dd] of [[0, D - .16, w, .34], [0, -D + .16, w, .34], [W - .16, 0, .34, d - .6], [-W + .16, 0, .34, d - .6]]) at(site.of(wall)).dye(T * 1.03).box(a, h - .02, b, ww, .62 + r(-.05, .05), dd, { bevel: .07, foot: .9 });
   for (let k = -W + .6; k < W - .4; k += r(.7, .95)) { const b = at(site.of('timber')).dye(r(.7, 1)); b.tube([V(k, h - .34, f - door * .3), V(k, h - .32, f + door * r(.24, .42))], .075, 7); }
   for (const k of [-1, 1]) { const a = dx + k * r(.24, .32) * w; if (abs(a) < W - .5 && abs(a - dx) > dw + .4) { at(site.of('basalt')).dye(.5).box(a, h * .62, f + door * .004, .42, .5, .05, { bevel: 0 }); at(site.of('timber')).dye(.8).box(a, h * .62 - .07, f + door * .03, .62, .08, .14, { bevel: .015 }); for (const q of [-.1, .1]) at(site.of('timber')).dye(.7).box(a + q, h * .62, f + door * .03, .045, .5, .05, { bevel: .005 }); } }
+  // Roofs are lived on: an upper room, jars, a mat of dates drying, a hatch with the ladder standing out of it.
+  if (!shade && r() < .5) { const uw = w * r(.36, .5), ud = d * r(.42, .58), ux = (r() < .5 ? -1 : 1) * (W - uw / 2 - .05), uz = -door * (D - ud / 2 - .05), uh = r(2.1, 2.6); at(site.of(wall)).dye(T * .98).box(ux, h - .02, uz, uw, uh, ud, { bevel: .07, batter: .014, foot: .8 }); at(site.of('basalt')).dye(.5).box(ux - Math.sign(ux) * uw * .1, h, uz + door * (ud / 2 + .01), .8, 1.7, .08, { bevel: 0 }); for (let k = -uw / 2 + .4; k < uw / 2 - .2; k += .75) at(site.of('timber')).dye(.85).tube([V(ux + k, h + uh - .26, uz + door * ud * .4), V(ux + k, h + uh - .24, uz + door * (ud / 2 + .3))], .06, 6); }
+  const c = Math.cos(yaw), s = Math.sin(yaw), roof = (a, b) => [x + a * c + b * s, y + h, z - a * s + b * c];
+  for (let k = r() < .7 ? Math.floor(r(2, 5)) : 0; k > 0; k--) pot(site, Object.keys(POTS)[Math.floor(r(0, Object.keys(POTS).length - .01))], ...roof(r(-.36, .36) * w, door * r(.02, .32) * d), r(.45, .85));
+  if (r() < .4) at(site.of('mat', { double: true })).dye(r(.8, 1.1)).sheet(4, 3, (i, j) => [V(r(-.02, .02) + (i / 4 - .5) * 2.4 - w * .12, h + .04, door * d * .12 + (j / 3 - .5) * 1.6), 1]);
   if (shade) { const a = r(-.1, .1) * w, b = r(-.1, .1) * d, u = w * .30, v = d * .28; for (const i of [-1, 1]) for (const j of [-1, 1]) at(site.of('timber')).tube([V(a + i * u, h, b + j * v), V(a + i * u, h + 2.05 + j * .12, b + j * v)], .055, 7); at(site.of('mat', { double: true })).sheet(8, 8, (i, j) => [V(a + (i / 4 - 1) * (u + .3), h + 2.12 + (j / 4 - 1) * .12 - .10 * sin(i / 8 * PI) * sin(j / 8 * PI), b + (j / 4 - 1) * (v + .3)), 1]); }
 }
 // Stepped battlements along a line, each cut from one flat shape.

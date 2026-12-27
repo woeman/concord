@@ -44,7 +44,7 @@ export const SUNDERING = {
     { label: 'The tablets', effect: 'Someone has written down the tides. The water stays longer', do: { tide: 6 }, roll: 'You carried the tablets.' },
     { label: 'The people', effect: 'Three more stand in every company', do: { mend: 3 }, roll: 'You carried the people.' },
   ] } },
-  won: 'The boat is away. Nobody has told the archers where Norfolk is.',
+  won: 'Nobody has told the archers where Norfolk is.',
   film: { cast: [{ type: 'coutilier', at: [6, -124], n: 26, cols: 6, walk: 1.5 }, { type: 'footMaa', at: [6, -140], n: 18, cols: 6, walk: 1.3, banners: 1 }],
     shots: [
       { sec: 5.2, say: 'Ur, when it was still beside the sea.', path: [[44, 20, 70, -20, 12, 130], [40, 22, 40, -30, 10, 90], [34, 24, 10, 0, 2, -40]] },

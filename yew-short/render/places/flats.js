@@ -4,6 +4,7 @@
 // flat-roofed houses of mud brick; date palms. Ours: where all of it stands, and the drowned part of the town.
 import { Site, V, curve, palms, flames } from '../build.js';
 import { basket, beam, house, lashing, merlons, plank, pot, reedBoat, sack } from '../things.js';
+import { herd } from '../beasts.js';
 import { AT, Kit, kitMaterial, makeGrass, plantSheet } from '../../../../yew/render/plants.js';
 
 const { sin, cos, abs, max, min, floor, PI, hypot } = Math, sat = x => max(0, min(1, x)), ease = (a, b, x) => { const t = sat((x - a) / (b - a)); return t * t * (3 - 2 * t); };
@@ -14,7 +15,7 @@ export const FLATS = {
   place: 1, wild: 1,
   look: { fog: [150, 900], season: 'september', ground: { green1: [.150, .128, .096], green2: [.100, .090, .070], straw: [.190, .160, .118], soil1: [.105, .088, .068], soil2: [.165, .138, .104], leaf: [.07, .06, .04], mud: [.082, .072, .058], wood: [.10, .088, .068], damp: .47, woods: .99 } },
   bank(x, z, { hw, depth, hill, n }) {
-    const sea = ease(0, 1, (-z - depth - 2) / 26), out = ease(0, 1, (abs(x) - hw - 1) / 9), dock = ease(DOCK.from - .5, DOCK.from + .1, z) * ease(DOCK.to + .5, DOCK.to - .1, z), town = ease(41, 52, z), lump = n(30 + x * .09, 12 - z * .08);
+    const sea = ease(0, 1, (-z - depth - 2) / 26), out = ease(0, 1, (abs(x) - hw - 1 - 15 * ease(-34, -52, z) * n(5 + z * .035, x > 0 ? 3 : 9) - 5 * n(9 + z * .11, x > 0 ? 6 : 2)) / 11), dock = ease(DOCK.from - .5, DOCK.from + .1, z) * ease(DOCK.to + .5, DOCK.to - .1, z), town = ease(41, 52, z), lump = n(30 + x * .09, 12 - z * .08);
     const side = out * (.55 + 1.5 * lump * hill * 1.6) * (1 - ease(-60, -150, z) * .55);
     return (side * (1 - sea) - 2.8 * sea) * (1 - dock) * (1 - town) + town * (1.5 + .8 * hill) + dock * DOCK.floor;
   },
@@ -99,6 +100,11 @@ export const FLATS = {
     // ---- lamps on the quay, still burning
     const lamps = []; for (let x = -52; x <= 52; x += 13) { const X = x + (abs(x) < 1 ? 9.5 : 0), Z = 20.4; beam(site, [X, 0, Z], [X, 2.35, Z], .06, .045, 8, .8); site.of('bronze').lathe(X, 2.33, Z, [[.02, 0], [.07, .03], [.20, .12], [.225, .17], [.205, .17], [.10, .08], [.001, .07]], 18); lamps.push([X, 2.50, Z, .62, 13]); }
     const fire = flames(scene, lamps, clock, { tone: [1, .55, .22] });
+    // ---- herons on the wet edges, donkeys that brought the last loads down, goats nobody has caught
+    const wade = []; for (let i = 0; i < 16; i++) { const s = i % 2 ? 1 : -1, z = r(-104, -22), x = s * (f.halfWidth(z) - r(-7, 5)); wade.push([x, max(-.05, y(x, z)) - .04, z, r(0, 6.3), r(.85, 1.1), r(.85, 1.05)]); }
+    await Promise.all([herd(scene, 'heron', wade),
+      herd(scene, 'donkey', [[17.5, 0, 19.2, 2.5, 1, .95], [19.6, 0, 20.4, 2.9, .96, .8], [-25, 0, 20.6, -.9, 1.02, .9], [-16.5, y(-16.5, 47), 47, .3, 1, .85], [30, y(30, 45.5), 45.5, 1.7, .97, .95]]),
+      herd(scene, 'goat', [[-11.6, y(-11.6, 46), 46, 1, 1, 1], [-9.8, y(-9.8, 47.2), 47.2, 2.4, .9, .8], [-13, y(-13, 49), 49, 4, .95, .95], [38, 0, 20.8, 4.4, 1, .9], [39.4, 0, 19.7, 5.3, .85, 1]])]);
     site.draw(); if (kit.count) kit.draw(scene, 'Odds and ends', mat);
     let was = -1; void AT; void fx;
     return { mat, thin, tick(dt) { const t = b.tide ? b.tide.level : 0; up.value += (t * .30 - up.value) * min(1, dt * 2); const day = b.wave < 1 ? 1 : b.wave < 2 ? .75 : .4; if (day !== was) { was = day; lamps.forEach((_, i) => fire.set(i, day)); } } };

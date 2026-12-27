@@ -83,6 +83,9 @@ function refreshCouncil() {`],
   [`    v.dist += ((tall ? 78 : 85) - v.dist) * q;`, `    v.dist += ((tall ? 78 : 85) - v.dist) * q; v.pitch += (.62 - v.pitch) * q;`],
   [`  v.x += (Math.max(-45, Math.min(45, near.x * (tall ? .62 : .75))) - v.x) * k;`, `  v.x += (Math.max(-45, Math.min(45, near.x * (tall ? .62 : .75))) - v.x) * k;\n  v.pitch += (Math.max(.46, Math.min(.70, .82 + near.z * .0026)) - v.pitch) * k;`],
   // ---- words
+  [`menAtArms: 'Men-at-arms', cart: 'Arrow cart' };`, `menAtArms: 'Spears', cart: 'Arrow cart' };`],
+  [`Tap the ground to place men-at-arms. They hold the centre against the press.`, `Tap the ground to place spears. They hold where the pressing is worst.`],
+  [`'A company of men-at-arms'} is`, `'A company of spears'} is`],
   [`'Archers on the wings, men-at-arms in the centre. There are no stakes yet.'`, `'Archers in a line, spears between them.'`],
   [`        if (why) toast(why, 2, null);`, `        if (why) toast(/English end/.test(why) ? 'Keep the companies at this end.' : /wood/.test(why) ? 'There is no room there.' : why, 2, null);`],
   [`crowns, but no council`, `crowns, but no rest`],
@@ -154,6 +157,13 @@ const ground = [
   [`look.name === 'river' && z > 20 && z < 66; z += wet`, `LANDS[look.name]?.fine(z, depth); z += wet`],
   [`uniform float strips,`, `uniform float place,strips,`], [`      strips: { value: g.strips || 0 },`, `      place: { value: LANDS[look.name]?.place || 0 }, strips: { value: g.strips || 0 },`],
   [`    // ---- inside the town: trodden streets`, `\${PAINTS}\n    // ---- inside the town: trodden streets`],
+  // A tide is one long edge that runs in from the sea, past the grid on both sides, and finds its own shore against the banks.
+  [`  let version = -1;\n`, `  let version = -1;\n  const tide = { value: b.data.tide ? -depth + 1 : -9999 };\n`],
+  [`  function upload() {\n`, `  function upload() {\n    if (b.tide) tide.value = -depth + 1 + (b.data.tide.to + depth - 1) * b.tide.level;\n`],
+  [`{ value: g.damp || 0 }, sun: { value: SUN },`, `{ value: g.damp || 0 }, sun: { value: SUN }, tide,`],
+  [`varying vec3 xyz,N; varying float rise;\n`, `varying vec3 xyz,N; varying float rise; uniform float tide;\n`],
+  [`float flooded=smoothstep(.44,.54,deep);`, `float flooded=smoothstep(.44,.54,deep);
+        if(tide>-9000.){ float e=tide-xyz.z+3.4*sin(xyz.x*.083+1.)+2.2*sin(xyz.x*.21)+(B.a-.46)*22.+(l1.g-.5)*7.+(l2.g-.5)*3.; flooded=smoothstep(-.4,.9,e)*(1.-smoothstep(.16,.24,rise+(l1.g-.5)*.18)); deep=flooded*(.32+.40*smoothstep(0.,26.,e)); }`],
 ];
 const horizon = [
   ...without('render/horizon.js', 'river: (x, z) => {'),

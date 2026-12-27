@@ -5,6 +5,6 @@ export const NARROW = [archers(-31, -2, -.16), spears(-16, 0), archers(0, 2), sp
 export const pool = army => ({ archers: army.filter(c => c.unit === 'archers').length, menAtArms: army.filter(c => c.unit === 'menAtArms').length, cart: 2 });
 export const base = army => ({
   start: 60, stakesPerMan: 0, shop: ['arrows', 'reinforce'], stakeGap: 5, king: 'The Under-Scribe', army,
-  weather: ['dry', 'dry', 'dry'], baggage: { x: 0, z: 56 }, carts: [{ x: -30, z: 21 }, { x: 30, z: 21 }],
+  weather: ['dry', 'dry', 'dry'], baggage: { x: 0, z: 56 }, carts: [{ x: -30, z: 13 }, { x: 30, z: 13 }],
   deploy: { pool: pool(army), zone: [-30, 16], stakeZone: [-30, 5], gap: 1.5, stakeSpacing: 1.1 },
 });

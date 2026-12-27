@@ -1,5 +1,5 @@
 // COPY, made by yew-short/tools/copies.mjs. Do not edit it: change tools/changes.mjs and run that again.
-// From woeman/yew, branch gh-pages, commit e8e0bb3, file render/ground.js, with 6 changes for the short battles.
+// From woeman/yew, branch gh-pages, commit e8e0bb3, file render/ground.js, with 11 changes for the short battles.
 // Yew • the ground itself. Each field is painted once, while the loading screen is up, into two pictures of the
 // whole field seen from above: its colours, and its relief with the shadows of everything that stands on it.
 // From then on the ground costs little to draw, however much there is on it: worn roads and cart ruts,
@@ -195,7 +195,9 @@ export function makeGround(scene, renderer, b, clock, noise, look, grain) {
   const wetTex = new T.DataTexture(new Uint8Array(f.cols * f.rows * 2), f.cols, f.rows, T.RGFormat);
   wetTex.magFilter = wetTex.minFilter = T.LinearFilter; wetTex.unpackAlignment = 1;
   let version = -1;
+  const tide = { value: b.data.tide ? -depth + 1 : -9999 };
   function upload() {
+    if (b.tide) tide.value = -depth + 1 + (b.data.tide.to + depth - 1) * b.tide.level;
     if (version === f.version) return;
     version = f.version;
     const d = wetTex.image.data;
@@ -279,7 +281,7 @@ export function makeGround(scene, renderer, b, clock, noise, look, grain) {
     area: { value: area }, grid: { value: new T.Vector4(-f.half, f.zMin, f.cols * f.cell, f.rows * f.cell) },
     fogTint: { value: scene.fog.color }, fogNear: { value: scene.fog.near }, fogFar: { value: scene.fog.far },
     key: { value: live.key }, shade: { value: live.shade }, skyLow: { value: live.low }, skyHigh: { value: live.high }, day: { value: live.day },
-    mud: { value: v3(g.mud || g.soil1) }, damp: { value: g.damp || 0 }, sun: { value: SUN },
+    mud: { value: v3(g.mud || g.soil1) }, damp: { value: g.damp || 0 }, sun: { value: SUN }, tide,
   };
   const mat = new T.ShaderMaterial({
     uniforms,
@@ -287,7 +289,7 @@ export function makeGround(scene, renderer, b, clock, noise, look, grain) {
       varying vec3 xyz,N; varying float rise;${bend()}
       void main(){ xyz=vec3(position.x,position.y+ridge(position.z),position.z); N=normal; rise=position.y; gl_Position=projectionMatrix*viewMatrix*vec4(xyz,1.); }`,
     fragmentShader: `
-      varying vec3 xyz,N; varying float rise;
+      varying vec3 xyz,N; varying float rise; uniform float tide;
       uniform sampler2D paintA,paintB,grainL,grainN,churn; uniform vec4 area,grid; uniform vec3 fogTint,key,shade,mud,skyLow,skyHigh,sun; uniform float day,t,fogNear,fogFar,damp;${AIR}
       float hash_(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
       float cloud_(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hash_(i),hash_(i+vec2(1,0)),f.x),mix(hash_(i+vec2(0,1)),hash_(i+vec2(1,1)),f.x),f.y); }
@@ -310,6 +312,7 @@ export function makeGround(scene, renderer, b, clock, noise, look, grain) {
         float low=B.a-.55*(mix(l2.g,l1.g,.4)-.5);
         // Water finds the furrows and hollows first, and the crowns of the ridges stand out of it.
         float deep=wetness.g*.92+1.15*(B.a-.46)-.30*(mix(l2.g,l1.g,.3)-.5); deep*=max(smoothstep(.02,.14,wetness.g),smoothstep(.36,.5,damp)); float flooded=smoothstep(.44,.54,deep);
+        if(tide>-9000.){ float e=tide-xyz.z+3.4*sin(xyz.x*.083+1.)+2.2*sin(xyz.x*.21)+(B.a-.46)*22.+(l1.g-.5)*7.+(l2.g-.5)*3.; flooded=smoothstep(-.4,.9,e)*(1.-smoothstep(.16,.24,rise+(l1.g-.5)*.18)); deep=flooded*(.32+.40*smoothstep(0.,26.,e)); }
         float pool=max(flooded*.95,smoothstep(.80,.98,low*.72+damp*.55+churned*.34)*.85*smoothstep(.15,.32,damp));
         pool*=1.-smoothstep(.04,.30,rise);                // water lies on the flat, not on the banks
         float wet=max(max(churned*.9,damp*.6*(1.-green*.7)),smoothstep(.10,.42,deep));

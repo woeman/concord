@@ -34,7 +34,7 @@ const STYLE = {
   confluence: { share: .20, metal: [.34, .225, .10], dyes: [[.055, .120, .060], [.10, .145, .165]] },
 }[HERE.id], v3 = a => `vec3(${a.map(x => x.toFixed(3)).join()})`;
 MADE.guard = `float g=cn(p*60.), y=vBody.y; vec3 q=vBody; float ang=atan(q.x,q.z); vec3 dyeA=${v3(STYLE.dyes[0])}, dyeB=${v3(STYLE.dyes[1])}; if(each<.5){ vec3 t=dyeA; dyeA=dyeB; dyeB=t; }
-    if(vPart<.5){ c=mix(vec3(.36,.195,.120),vec3(.200,.104,.064),fract(each*5.3))*(.66+.34*f)*(.86+.16*cn(p*7.))*(.93+.14*cn(p*34.)); R=.60;
+    if(vLimb<.5){ c=mix(vec3(.36,.195,.120),vec3(.200,.104,.064),fract(each*5.3))*(.66+.34*f)*(.86+.16*cn(p*7.))*(.93+.14*cn(p*34.)); R=.60;
       float shoe=smoothstep(.085,.065,y)+(1.-smoothstep(.10,.16,abs(fract(y*11.+ang*.32)-.5)))*step(y,.36)*step(.07,y)*.95; c=mix(c,vec3(.105,.056,.030)*(.75+.5*g),clamp(shoe,0.,1.)); }
     else { float lum=.20+.80*base.r; if(y<${(HEM + .035).toFixed(3)}&&fract(ang*34.)<.42) discard;
       c=dyeOf*lum*(.95+.05*sin(y*900.))*(.95+.05*sin(ang*330.))*(.88+.2*cn(vec3(q.x*30.,y*5.,q.z*30.))); R=.9;
@@ -63,11 +63,11 @@ export function skin(root, kind, spent = false) {
       m.customProgramCacheKey = () => `${key}-short-${kind}-${spent}-${limb}`;
       m.onBeforeCompile = (s, r) => {
         own.call(m, s, r); s.uniforms.theirs = theirs;
-        s.vertexShader = 'varying vec3 vBody; varying float vEach,vPart; varying vec3 vPaint; attribute float part; attribute vec3 paint;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vBody=position; vPart=part; vPaint=paint;\n#ifdef USE_INSTANCING_COLOR\n vEach=fract(dot(instanceColor,vec3(917.31,431.77,263.13)));\n#else\n vEach=' + (/attribute vec4 who/.test(s.vertexShader) ? 'fract(dot(who,vec4(17.3,9.7,5.1,3.3)))' : 'fract(sin(float(gl_InstanceID)*12.9898)*43758.5453)') + ';\n#endif');
-        s.fragmentShader = `varying vec3 vBody,vPaint; varying float vEach,vPart; uniform float theirs;
+        s.vertexShader = 'varying vec3 vBody; varying float vEach,vLimb; varying vec3 vDrawn; attribute float part; attribute vec3 paint;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vBody=position; vLimb=part; vDrawn=paint;\n#ifdef USE_INSTANCING_COLOR\n vEach=fract(dot(instanceColor,vec3(917.31,431.77,263.13)));\n#else\n vEach=' + (/attribute vec4 who/.test(s.vertexShader) ? 'fract(dot(who,vec4(17.3,9.7,5.1,3.3)))' : 'fract(sin(float(gl_InstanceID)*12.9898)*43758.5453)') + ';\n#endif');
+        s.fragmentShader = `varying vec3 vBody,vDrawn; varying float vEach,vLimb; uniform float theirs;
           float ch(vec3 p){ p=fract(p*.3183+.1); p*=17.; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
           float cn(vec3 p){ vec3 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(mix(ch(i),ch(i+vec3(1,0,0)),f.x),mix(ch(i+vec3(0,1,0)),ch(i+vec3(1,1,0)),f.x),f.y),mix(mix(ch(i+vec3(0,0,1)),ch(i+vec3(1,0,1)),f.x),mix(ch(i+vec3(0,1,1)),ch(i+vec3(1,1,1)),f.x),f.y),f.z); }\n` +
-          (limb ? s.fragmentShader.replace(/float cell=[\s\S]*?\.06\);/, 'diffuseColor.rgb=vPaint;') : s.fragmentShader).replace('#include <lights_physical_fragment>', `${limb && kind !== 'guard' ? `if(vPart>.5&&vBody.y<${(HEM - .02).toFixed(3)}+.13*cn(vBody*19.+vEach*40.)) discard;` : ''}{
+          (limb ? s.fragmentShader.replace(/float cell=[\s\S]*?\.06\);/, 'diffuseColor.rgb=vDrawn;') : s.fragmentShader).replace('#include <lights_physical_fragment>', `${limb && kind !== 'guard' ? `if(vLimb>.5&&vBody.y<${(HEM - .02).toFixed(3)}+.13*cn(vBody*19.+vEach*40.)) discard;` : ''}{
             vec3 base=diffuseColor.rgb, p=vBody+vec3(0.,vEach*.9,0.), c=base, G=vec3(0.); float each=vEach, R=.8, shine=0.;
             #ifdef USE_INSTANCING_COLOR
             vec3 dyeOf=vColor;

@@ -1,5 +1,5 @@
 // COPY, made by yew-short/tools/copies.mjs. Do not edit it: change tools/changes.mjs and run that again.
-// From woeman/yew, branch gh-pages, commit e8e0bb3, file play.js, with 62 changes for the short battles.
+// From woeman/yew, branch gh-pages, commit e8e0bb3, file play.js, with 65 changes for the short battles.
 // Yew • Agincourt, the tower defence build. Wires the simulation, the 3D field and the HUD.
 // Screens: title menu → place the army → council before each wave → battle → victory or defeat.
 import { ARCHERY, ENGLISH, ECONOMY, RANKS, SEASONS } from '../../../yew/data/agincourt.js';
@@ -84,7 +84,7 @@ document.body.classList.toggle('pits', PITS);
 const TAUGHT = !!camp && firstLesson(D);     // the first battle, set out for the player and led by the hand
 let tutor = null, did = {};      // the tutor (tutor.js), and what the player has done that a lesson may wait for
 let french = null;      // the French side's own screens (french.js), when that is the battle
-const NAMES = { archers: 'Archer company', menAtArms: 'Men-at-arms', cart: 'Arrow cart' };
+const NAMES = { archers: 'Archer company', menAtArms: 'Spears', cart: 'Arrow cart' };
 
 function toast(text, t = 3, key = text) {
   // From your own bow only what concerns the shot is said; the rest would cover the target.
@@ -137,7 +137,7 @@ function howTo(back) {
 const HINTS = {
   null: 'Choose what to place, or drag a company to move it. Two fingers move the camera.',
   archers: 'Tap the ground to place an archer company: twenty men in two ranks.',
-  menAtArms: 'Tap the ground to place men-at-arms. They hold the centre against the press.',
+  menAtArms: 'Tap the ground to place spears. They hold where the pressing is worst.',
   cart: 'Tap behind the line to place an arrow cart.',
   stakes: PITS ? 'Drag a line where the pits should be dug. A galloping horse goes down in them.' : 'Drag a line where the stakes should stand. Horses at speed will not pass them.',
 };
@@ -294,7 +294,7 @@ function gone() {
   const parts = ['left', 'centre', 'right'], open = S.danger(b).broken.map(i => parts[i]);
   const gap = open.length ? ` The ${open.join(' and the ')} of your line is as good as broken. ${S.sells(b, 'archers') ? 'Put a new company there' : 'Move a company there'}. If one more part gives way, the battle is lost.` : '';
   if (!lost.length) return gap;
-  const who = lost.length === 1 && lost[0].name ? `${lost[0].name}’s company is` : lost.length === 1 ? `${lost[0].unit === 'archers' ? 'An archer company' : 'A company of men-at-arms'} is` : `${lost.length} companies are`;
+  const who = lost.length === 1 && lost[0].name ? `${lost[0].name}’s company is` : lost.length === 1 ? `${lost[0].unit === 'archers' ? 'An archer company' : 'A company of spears'} is` : `${lost.length} companies are`;
   return ` ${who} gone to the last man${S.sells(b, 'archers') ? '. Only a new company can fill the gap' : ''}.${gap}`;
 }
 // On a phone the sheet covers the lower half, more or less of it as the words come and go.

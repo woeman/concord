@@ -9,7 +9,7 @@ export const SHRINE = {
   look: 'gorge',
   field: { depth: 140, behind: 60, halfWidthNear: 43, halfWidthFar: 34, wetBase: .10, wetNoise: .08, centreWet: 0, flood: false },
   standard: { x: 0, z: 16, label: 'The shrine', fell: 'The shrine is dark.', guns: true, wounds: 14, household: 14 },
-  carts: [{ x: -22, z: 20 }, { x: 22, z: 20 }],
+  carts: [{ x: -22, z: 13 }, { x: 22, z: 13 }],
   routes: {
     centre: { width: 12, points: [[0, -150], [0, -120], [2, -90], [-2, -60], [0, -36]] },
     left: { width: 9, points: [[-6, -150], [-22, -128], [-26, -96], [-25, -64], [-29, -38]] },
