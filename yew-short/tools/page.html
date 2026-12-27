@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0b1230">
+<meta name="robots" content="noindex">
+<title>Yew</title>
+<!-- Made by tools/copies.mjs from tools/page.html and the body of Yew's play.html (gh-pages, commit COMMIT).
+     Yew's own files, art and sound are read from /yew/. Nothing is written to Yew's saves: see the first script. -->
+<script>
+(() => {
+  // Where this page is, before the base below points everything at Yew.
+  const here = window.GATE_HERE = new URL('.', location.href).href;
+  // Yew keeps its settings and saves under names that begin with "yew". These battles keep their own beside them, so
+  // nothing done here can touch a real game. The player's sound and speed are read from the real ones the first time.
+  const P = Storage.prototype, get = P.getItem, put = P.setItem, cut = P.removeItem, mine = k => /^yew[-.]/.test(k) ? 'concord-' + k : k, SHARED = new Set(['yew-speed', 'yew-mute', 'yew-music']);
+  P.getItem = function (k) { const v = get.call(this, mine(String(k))); return v === null && SHARED.has(String(k)) ? get.call(this, k) : v; };
+  P.setItem = function (k, v) { return put.call(this, mine(String(k)), v); };
+  P.removeItem = function (k) { return cut.call(this, mine(String(k))); };
+})();
+</script>
+<base href="../../yew/">
+<link rel="icon" type="image/png" sizes="192x192" href="./assets/icon/icon-192.png">
+<link rel="stylesheet" href="./style.css">
+<link rel="stylesheet" href="./play.css">
+<link rel="stylesheet" href="./halls.css">
+<link rel="stylesheet" href="./title.css">
+<link rel="stylesheet" href="./opening.css">
+<link rel="stylesheet" href="./ui.css">
+<script>
+for (const f of ['short.css']) document.write('<link rel="stylesheet" href="' + GATE_HERE + f + '">');
+</script>
+</head>
+<body class="short">
+<!-- BODY -->
+<script>
+for (const f of ['loading.js', 'over/play.js']) { const s = document.createElement('script'); s.type = 'module'; s.src = GATE_HERE + f; document.body.append(s); }
+</script>
+</body>
+</html>
