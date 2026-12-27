@@ -1,10 +1,10 @@
 # Status
 
-Sunday 27 December 2026. Playable. Tested hard by script and by clicking through the real screens, but no person has sat down and played it.
+Sunday 27 December 2026, evening. All six Middle East matches play from the title to an ending. Tested hard by script and through the real screens. Will has looked at it, but nobody has yet played a whole match by hand.
 
 ## Playing it
 
-On a computer with Node: put `woeman/Anatolia`, `woeman/agora` and `woeman/yew` (its `gh-pages` branch) in folders beside this one, run `node tools/serve.mjs`, then open http://127.0.0.1:8100/concord/. Once GitHub Pages is on for this repo, it is https://woeman.github.io/concord/ and needs none of that.
+On a computer with Node: put `woeman/Anatolia`, `woeman/agora` and `woeman/yew` (its `gh-pages` branch) in folders beside this one, run `node tools/serve.mjs`, then open http://127.0.0.1:8100/concord/. Or open https://woeman.github.io/concord/, which needs none of that.
 
 ## What is done
 
@@ -23,6 +23,19 @@ On a computer with Node: put `woeman/Anatolia`, `woeman/agora` and `woeman/yew` 
 
 A fast session is the real games and the real links, with scripts choosing the moves and the fights worked out at once.
 
+## The six matches
+
+| Match | Vassalia | Yew | Played from title to ending |
+|---|---|---|---|
+| 1 The Sundering, Ur | Iraq, Sumerians of Ur | The quay at Ur, short | Yes, many times |
+| 2 The Drowned Shrine, Birkleyn | The headwaters of the Tigris, Artuqids | not yet | Yes, won both |
+| 3 The Buried Treasury, Hegra | Saudi Arabia, Nabataeans | not yet | Yes |
+| 4 The Sun Court, Susa | Iran, Elamites. A new look is on its way | not yet | Yes |
+| 5 The Ishtar Gate, Babylon | Iraq, Babylonians. Its own map is on its way | The Ishtar Gate, full | Yes |
+| 6 The Confluence, Qurna | The southern marshes, Sumerians of Ur | not yet | Yes |
+
+Matches 2 to 6 were played with `tests/link/table.mjs`: the real screens, with a script pressing the buttons. No page errors. Leaving in the middle of match 3 and coming back found both games where they were. Players open matches 2 to 6 in Agora, as they always have.
+
 ## Times
 
 | What | Time | How it is known |
@@ -39,7 +52,7 @@ One map for each match looks right: an Iraq game is 7 rounds and a Sundering mat
 
 ## What does not work, or has not been tried
 
-- **Matches 2 to 6 have not been played through the link.** Agora opens them, and its lock was left alone. Their maps were linked with The Sundering instead.
+- **Matches 2 to 6 are hard for the scripted player at court.** It wins about 1 in 6. A person should tell us whether that is right.
 - **A player who only builds loses more than they win:** 42 percent of sessions, against 62 to 65 for one who attacks or follows the hint. The link adds 7 to 10 wins in 100. DESIGN.md has the numbers.
 - Not tried: Safari, Firefox, a real phone, sound by ear, and speed on a real graphics card. The test machine has none.
 - If you reload one game's window by hand, it loses the link. The table notices and offers to bring it back.
