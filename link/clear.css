@@ -4,6 +4,12 @@
 [data-clear=wait]{visibility:hidden!important}
 /* the three faces on the small counsel panel share the room they have, or the third stands on the first words beside it */
 #game #council .faces{min-width:0;gap:5px}#game #council .faces button,html[data-arena-theme] #game #council .faces button{flex:0 1 clamp(56px,6vw,92px);min-width:0}#game #council .faces img{width:100%!important}
+/* Agora in half a window: a trait is as wide as its words, or its count stands on its name; and gold held back for a champion's upkeep
+   stands beside the gold, or it is pushed out of the box */
+@media (max-width:820px) and (orientation:portrait){
+  html #game #traits .bond{flex:0 0 auto;width:auto}html #game #traits .bond .trait-art{flex:none;width:36px;height:36px}html #game #traits .bond span{flex:none}
+  html #game #shopbar .gold:has(em){flex-wrap:nowrap}html #game #shopbar .gold:has(em) span{display:none}
+}
 /* these were centred by a transform; now the place itself is exact, and only the fade and a small drop are left */
 #concordSlip[data-clear],#concordSlip[data-clear].in{transform:none;transition:opacity .35s}
 #concordMeet[data-clear]{transform:none;animation-name:clearIn}@keyframes clearIn{from{opacity:0;transform:translateY(-12px)}}

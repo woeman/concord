@@ -9,6 +9,10 @@ const B = process.env.BASE || 'http://127.0.0.1:8100', out = process.argv[2], ba
   const say = (letters, stand = {}, games = ['vassalia', 'agora']) => telling({ letters: g => letters[g] || [], standing: g => stand[g] || null, TIDES: { irq: { 2: ['Basra'], 3: ['Dhi Qar', 'Maysan'] } } }, games);
   const v = [{ type: 'stormed', place: 'Babil' }, { type: 'fell', place: 'Babil' }], a = [{ type: 'guest', name: 'Ibn Sina' }, { type: 'tide', stage: 2 }, { type: 'tide', stage: 3 }];
   const all = say({ vassalia: v, agora: a }, { vassalia: { map: 'irq' } }); ok('it tells what was lost, who came, and what the water took', all.length === 3 && /Babil was yours for a while/.test(all[0]) && /Babil came to the court/.test(all[1]) && /Basra, Dhi Qar and Maysan, and gave them back/.test(all[2]), all.join(' | '));
+  const fin = (o, ag) => say({ vassalia: [{ type: 'turn' }], agora: [{ type: 'round' }] }, { vassalia: { over: { won: true }, score: 20, renown: 2, all: [[20, 1], [18, 0]], ...o }, agora: ag })[0] || '';
+  ok('it says when the court won the land', fin({}) === 'The land alone finished level, on 18. The court won it for you.' && fin({ score: 22, all: [[22, 1], [22, 0]] }) === 'On the land alone you were 2 points behind. The court drew you level, and you held more ground.', fin({}) + ' | ' + fin({ score: 22, all: [[22, 1], [22, 0]] }));
+  ok('and when a crown did, for you or against you', fin({ renown: 0, crown: true, crownAt: 'Zanjan', crownWorth: 3 }) === 'The crown at Zanjan decided it.' && /^The Qedar held the crown at Zanjan/.test(fin({ over: { won: false }, score: 16, renown: 0, crownOf: 'the Qedar', crownAt: 'Zanjan', crownWorth: 3 })));
+  ok('and how close the court was', fin({ renown: 0, score: 30 }, { over: { won: true, place: 1 }, hp: 7, low: 7 }) === 'You won at court with 7 health left.' && fin({ renown: 0, score: 30 }, { over: { won: false, place: 2 }, foe: { name: 'Hana', hp: 5 } }) === 'Hana won the last fight at court with only 5 health left.');
   ok('it says nothing when nothing happened', !say({}).length); ok('no court, no boats', !say({ vassalia: v }, {}, ['vassalia']).join().includes('court'));
 }
 const b = await chromium.launch({ args: ['--mute-audio'] }), p = await (await b.newContext({ viewport: { width: 1440, height: 860 } })).newPage(); p.on('pageerror', e => bad.push('page: ' + e.message));
@@ -40,6 +44,12 @@ if (part(2)) {
   // slips wait for the question
   const slip = await V.evaluate(async () => { const q = document.body.appendChild(Object.assign(document.createElement('div'), { id: 'concordAsk' })); CONCORD.slip?.('A slip'); await new Promise(r => setTimeout(r, 900)); const e = document.getElementById('concordSlip'), up = !!e && +getComputedStyle(e).opacity > .1; q.remove(); return { can: !!CONCORD.slip, up }; });
   ok('a slip stays away from the question', slip.can && !slip.up, JSON.stringify(slip));
+  // and for a page of Agora's own that wants an answer
+  const page = await A.evaluate(async () => { const m = document.getElementById('modal'), was = m.className; m.classList.add('show'); CONCORD.slip('A slip'); await new Promise(r => setTimeout(r, 900)); const e = document.getElementById('concordSlip'), up = +getComputedStyle(e).opacity > .1, busy = CONCORD.busy(); m.className = was; return { busy, up }; });
+  ok('and from a page of Agora’s own', page.busy && !page.up, JSON.stringify(page));
+  // two rivals in one round: each is named for what they took
+  const told = await V.evaluate(async () => { const e = document.getElementById('race'), me = S.hi, own = S.pv.map((v, p) => p).filter(p => S.pv[p].o === me).slice(0, 2), was = own.map(p => S.pv[p].o), r = S.f.map((f, i) => i).filter(i => i !== me); own.forEach((p, i) => { S.pv[p].o = r[i]; }); S.concord.last = own; e.className = 'bad'; e.innerHTML = '<p><b>One took both.</b></p>'; await new Promise(r => setTimeout(r, 60)); const t = e.textContent; own.forEach((p, i) => { S.pv[p].o = was[i]; }); return [t, ...own.map(p => P[p].n), S.f[r[0]].name, S.f[r[1]].name]; });
+  ok('each rival is named for what it took', told.slice(1).every(n => told[0].includes(n)) && /^[A-Z].* took .*, and .* took /.test(told[0]), told.join(' | '));
   // the land waits at the last tide, the court ends, and the turn does not begin behind its last page
   await V.evaluate(() => { document.getElementById('concordAsk')?.remove(); S.round = CONCORD.meet.turnFor(4, S.maxRounds) - 1; endTurnNow(); }); const held = () => V.evaluate(() => ({ waits: !!CONCORD.waits, plate: document.querySelector('#concordMeet')?.innerText || '', mine: S.round }));
   let h; for (let i = 0; i < 90; i++) { h = await held(); if (h.waits) break; await nap(500); } ok('the land waits at a tide', h.waits, JSON.stringify(h));

@@ -21,12 +21,12 @@
     max-width:min(92vw,460px);padding:9px 20px 10px 14px;color:#2b2015;background:linear-gradient(180deg,#eadcb8,#d9c596);border:1px solid #8a6d3a;border-radius:2px;
     box-shadow:0 1px 0 #fff6 inset,0 14px 34px #000a;font:500 18px/1.25 ConcordText,"Gill Sans",sans-serif;opacity:0;transition:transform .55s cubic-bezier(.2,.8,.2,1),opacity .35s}
   #concordSlip.in{transform:translate(-50%,0);opacity:1}
-  body:has(#concordAsk) #concordSlip{opacity:0}
+  body:has(#concordAsk) #concordSlip,#concordSlip.away{opacity:0}
   #concordSlip svg{flex:none;width:28px;height:28px;fill:none;stroke:#6d3a22;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
   #concordSlip b{display:block;font-weight:500;color:#7a3218;font-size:16px}
   @media (prefers-reduced-motion:reduce){#concordSlip{transition:opacity .2s;transform:translate(-50%,0)}}`;
-  // while the question is up it has the page to itself: a slip fades out, and is read once you have answered
-  const asked = () => !!document.getElementById('concordAsk');
+  // while the question is up, or a page of the game's own that wants an answer (C.busy), a slip fades out, and is read afterwards
+  const asked = () => !!document.getElementById('concordAsk') || !!window.CONCORD.busy?.(), away = () => el.classList.toggle('away', asked());
   let el, busy = false; const queue = [];
   const next = () => {
     const s = queue.shift(); if (!s) { busy = false; return; }
@@ -34,9 +34,9 @@
     if (!el) { document.head.appendChild(Object.assign(document.createElement('style'), { textContent: css })); el = document.body.appendChild(Object.assign(document.createElement('div'), { id: 'concordSlip' })); el.setAttribute('role', 'status'); }
     el.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${ART[s.art] || ART.seal}</svg><span><span></span><b></b></span>`;
     el.querySelector('span span').textContent = s.say; el.querySelector('b').textContent = s.gain || '';
-    void el.offsetWidth; el.classList.add('in');
+    away(); void el.offsetWidth; el.classList.add('in');
     // with no open ground to stand on (link/clear.js) it waits, up to half a minute, and is read once there is
-    let left = queue.length ? 1900 : 3300, held = 30000; const go = () => { if (asked()) return void setTimeout(go, 300); if (el.dataset.clear === 'wait' && held > 0) { held -= 300; return void setTimeout(go, 300); } if (left > 0) { left -= 300; return void setTimeout(go, 300); } el.classList.remove('in'); setTimeout(next, 420); }; go();
+    let left = queue.length ? 1900 : 3300, held = 30000; const go = () => { away(); if (asked()) return void setTimeout(go, 300); if (el.dataset.clear === 'wait' && held > 0) { held -= 300; return void setTimeout(go, 300); } if (left > 0) { left -= 300; return void setTimeout(go, 300); } el.classList.remove('in'); setTimeout(next, 420); }; go();
   };
   window.CONCORD.slip = (say, gain = '', art = 'seal') => { window.CONCORD.ring?.({ slip: 1, say, gain, art }); queue.push({ say, gain, art }); if (queue.length > 4) queue.splice(0, queue.length - 4); if (!busy) { busy = true; (window.CONCORD.lifted || (f => f()))(next); } }; // behind the cover it waits to be seen (link/ready.js)
   window.CONCORD.ART = ART;
