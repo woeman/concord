@@ -10,7 +10,7 @@
 
   // ---------- the land ----------
   if (typeof BIOMES !== 'undefined') Object.assign(BIOMES, {
-    tigsnow:   { a: '#8f948c', b: '#a9ada3', trees: { conifer: 1 }, dens: 0.08, hills: 0.7 },                    // bare stone and old snow, above the trees
+    tigsnow:   { a: '#b9c0c0', b: '#d3d9d9', trees: { conifer: 1 }, dens: 0.08, hills: 0.7 },                    // bare stone and old snow, above the trees
     tigpine:   { a: '#6d7c62', b: '#8b9478', trees: { conifer: 0.7, poplar: 0.3 }, dens: 0.4, hills: 0.7 },      // the wooded valleys of the upper Euphrates
     tigmeadow: { a: '#84946a', b: '#a3aa80', trees: { poplar: 0.8, broad: 0.2 }, dens: 0.1, hills: 0.5 },        // wet summer pasture
     tigbasalt: { a: '#77776a', b: '#8f8d78', trees: { poplar: 0.7, broad: 0.3 }, dens: 0.09, hills: 0.35 },      // black lava fields and wheat, round Diyarbakır
@@ -53,12 +53,12 @@
       for (const [w, c] of [[1.75, 'rgba(92,98,78,.28)'], [1.25, 'rgba(178,174,154,.8)'], [0.95, '#2d6579'], [0.7, '#4c94a8'], [0.26, 'rgba(190,226,232,.55)']]) for (const r of RIVERS) line(r, w, c);
       g.restore();
       // snow: thick in the high provinces, broken by noise, never on water or on the towns
-      const S = 4, W = M.W * S, H = M.H * S, m = document.createElement('canvas'); m.width = W; m.height = H; const q = m.getContext('2d'), im = q.createImageData(W, H), D = im.data, land = { tigsnow: 0.5, tigpine: 0.3, tigmeadow: 0.24 }, of = M.p.map(p => (PROV_LAND[ID][p.n] in land ? land[PROV_LAND[ID][p.n]] : p.h ? 0.2 : 0));
+      const S = 4, W = M.W * S, H = M.H * S, m = document.createElement('canvas'); m.width = W; m.height = H; const q = m.getContext('2d'), im = q.createImageData(W, H), D = im.data, land = { tigsnow: 0.58, tigpine: 0.3, tigmeadow: 0.24 }, of = M.p.map(p => (PROV_LAND[ID][p.n] in land ? land[PROV_LAND[ID][p.n]] : p.h ? 0.2 : 0));
       const deep = new Float32Array(M.W * M.H); for (let y = 2; y < M.H - 2; y++) for (let x = 2; x < M.W - 2; x++) { let s = 0; for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) { const v = G[(y + j) * M.W + x + i]; s += v && v < 255 ? of[v - 1] : 0; } deep[y * M.W + x] = s / 25; }
       for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
         const X = x / S, Y = y / S, k = (Y | 0) * M.W + (X | 0), v = G[k]; if (!v || v === 255 || !deep[k]) continue;
-        const p = M.p[v - 1], town = Math.min(1, Math.max(0, (Math.hypot(X - p.lx, Y - p.ly) - 2.6) / 2)), n = soft(X * 0.23, Y * 0.23) * 0.55 + soft(X * 0.7 + 9, Y * 0.7) * 0.3 + soft(X * 2.1, Y * 2.1 + 5) * 0.15, a = Math.min(1, Math.max(0, (n - (0.86 - deep[k] * 0.75)) / 0.1)) * town, o = (y * W + x) * 4;
-        D[o] = 232; D[o + 1] = 239; D[o + 2] = 243; D[o + 3] = 215 * a;
+        const p = M.p[v - 1], town = Math.min(1, Math.max(0, (Math.hypot(X - p.lx, Y - p.ly) - 1.3) / 1.6)), n = soft(X * 0.23, Y * 0.23) * 0.55 + soft(X * 0.7 + 9, Y * 0.7) * 0.3 + soft(X * 2.1, Y * 2.1 + 5) * 0.15, a = Math.min(1, Math.max(0, (n - (0.86 - deep[k] * 0.75)) / 0.1)) * town, o = (y * W + x) * 4;
+        D[o] = 222; D[o + 1] = 233; D[o + 2] = 244; D[o + 3] = 215 * a;
       }
       q.putImageData(im, 0, 0); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(m, 0, 0, cv.width, cv.height);
     };
@@ -150,7 +150,7 @@
 
   // ---------- 3D towns: the grey keep and the mud-brick quarters that suit flat-roofed stone country. Each file loads once ----------
   if (typeof MODELS3D !== 'undefined' && MODELS3D.need) {
-    const need = MODELS3D.need, versions = MODELS3D.versions, MIX = { castle: ['gbr'], house: ['irq'], mine: ['gbr'], farm: ['irq'], village: ['irq'], town: ['irq'] };
+    const need = MODELS3D.need, versions = MODELS3D.versions, MIX = { castle: ['gbr'], mine: ['gbr'], farm: ['irq'], village: ['irq'], town: ['irq'] };
     let asked = null;
     MODELS3D.versions = (id, piece) => id === ID ? [...new Set((MIX[piece] || []).flatMap(c => versions(c, piece)))] : versions(id, piece);
     MODELS3D.need = id => id !== ID ? need(id) : asked || (asked = Promise.all([...new Set(Object.values(MIX).flat())].map(c => need(c))).then(() => { MODELS3D.done[ID] = true; if (MODELS3D.onReady) MODELS3D.onReady(ID); }));

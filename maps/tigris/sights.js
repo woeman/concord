@@ -204,6 +204,37 @@
     },
   };
 
+  // ---------- the houses of the countryside, in place of the game's desert houses ----------
+  // Highland houses: squared stone, small windows with pale lintels, flat earth roofs on poplar beams, and last winter's snow still on them.
+  const HOUSE = (() => {
+    const EARTH = '#8d8264', EARTH2 = '#7a7157', roofs = (k, x, y, z, w, d, col) => { k.box(x, y, z, w + 0.05, 0.035, d + 0.05, WOOD); k.box(x, y + 0.035, z, w + 0.035, 0.03, d + 0.035, col); for (let i = 0; i < 6; i++) k.box(x - w / 2 + (i + 0.5) / 6 * w, y - 0.004, z + d / 2 + 0.035, 0.028, 0.028, 0.06, '#54402e'); };
+    const patch = (k, x, y, z, w, d, r = 0) => k.g(once('patch', () => { const n = 14, o = []; for (let i = 0; i < n; i++) { const at = j => { const a = j % n / n * 6.2832, q = 0.5 * (0.78 + noise(j % n, 3, 1) * 0.3); return [Math.cos(a) * q, 0, Math.sin(a) * q]; }, a = at(i), b = at(i + 1); o.push(...a, a[0] * 0.8, 1, a[2] * 0.8, b[0] * 0.8, 1, b[2] * 0.8, ...a, b[0] * 0.8, 1, b[2] * 0.8, ...b, a[0] * 0.8, 1, a[2] * 0.8, 0, 1.15, 0, b[0] * 0.8, 1, b[2] * 0.8); } const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(o, 3)); g.computeVertexNormals(); return g; }), x, y, z, w, 0.022, d, SNOW, r);
+    const pane = (k, x, y, z, w = 0.07, h = 0.09) => { k.box(x, y, z, w, h, 0.012, DARK); k.box(x, y + h, z + 0.003, w + 0.035, 0.022, 0.02, PALE); k.box(x, y - 0.016, z + 0.003, w + 0.02, 0.016, 0.022, PALE); };
+    const behind = (k, x, y, z, w = 0.06, h = 0.08) => { k.box(x, y, z, w, h, 0.012, DARK); k.box(x, y + h, z - 0.003, w + 0.035, 0.022, 0.02, PALE); };
+    const opening = (k, x, z, w = 0.1, h = 0.18) => { k.g(door(), x, 0, z, w * 1.45, h * 0.86, 0.05, PALE); k.g(door(), x, 0, z + 0.008, w, h * 0.72, 0.05, '#4a3524'); };
+    const logs = (k, x, z, r) => { for (let i = 0; i < 9; i++) { const row = i < 4 ? 0 : i < 7 ? 1 : 2, c = i < 4 ? i - 1.5 : i < 7 ? i - 5 : i - 7.5; k.g(once('log', () => flat(new T.CylinderGeometry(1, 1, 1, 7).rotateX(1.5708))), x + c * 0.036, 0.018 + row * 0.031, z, 0.018, 0.018, 0.13, i % 2 ? WOOD : '#84674a', r); } };
+    const corners = (k, x, z, w, d, h, col) => { for (const a of [-1, 1]) for (let i = 0; i < 6; i++) k.box(x + a * (w / 2 - 0.02), (i + 0.12) / 6 * h, z + d / 2 - 0.02, i % 2 ? 0.05 : 0.075, h / 6 * 0.8, 0.05, col); };
+    return {
+      // two blocks at different heights, with a stair to the roof
+      house: k => { k.box(-0.1, 0, 0, 0.56, 0.32, 0.42, '#8a8279'); corners(k, -0.1, 0, 0.56, 0.42, 0.32, '#a69d90'); roofs(k, -0.1, 0.32, 0, 0.56, 0.42, EARTH); k.box(0.31, 0, 0.03, 0.3, 0.21, 0.34, '#79726a'); roofs(k, 0.31, 0.21, 0.03, 0.3, 0.34, EARTH2); opening(k, -0.12, 0.2); behind(k, -0.24, 0.15, -0.214); behind(k, 0.04, 0.15, -0.214); pane(k, -0.29, 0.14, 0.214); pane(k, 0.06, 0.14, 0.214); pane(k, 0.31, 0.1, 0.204, 0.06, 0.07);
+        for (let i = 0; i < 6; i++) k.box(-0.425, 0, 0.17 - i * 0.055, 0.1, 0.05 * (i + 1), 0.056, '#958c80'); patch(k, -0.17, 0.384, -0.04, 0.38, 0.32, 0.4); patch(k, 0.33, 0.274, -0.02, 0.26, 0.24, 1.2); k.box(0.02, 0.38, -0.12, 0.075, 0.12, 0.075, '#6f6961'); k.box(0.02, 0.5, -0.12, 0.095, 0.02, 0.095, PALE); logs(k, 0.28, 0.27, 0.1); },
+      // a taller house of red-brown tuff with a wooden gallery over the door
+      'house~2': k => { k.box(0, 0, 0, 0.5, 0.5, 0.42, '#a27a63'); corners(k, 0, 0, 0.5, 0.42, 0.5, '#b99680'); k.box(0, 0.25, 0, 0.515, 0.022, 0.435, PALE); roofs(k, 0, 0.5, 0, 0.5, 0.42, EARTH); opening(k, 0, 0.2, 0.11, 0.2); behind(k, -0.13, 0.33, -0.214); behind(k, 0.13, 0.33, -0.214); behind(k, 0.1, 0.1, -0.214); pane(k, -0.17, 0.09, 0.214); pane(k, 0.17, 0.09, 0.214); k.box(0, 0.27, 0.255, 0.27, 0.02, 0.12, WOOD); k.box(0, 0.4, 0.3, 0.27, 0.02, 0.02, WOOD); k.box(0, 0.47, 0.255, 0.3, 0.02, 0.14, '#54402e');
+        for (let i = 0; i < 7; i++) k.box(-0.125 + i * 0.0417, 0.29, 0.306, i % 3 ? 0.01 : 0.018, i % 3 ? 0.11 : 0.18, 0.014, '#7d6147'); pane(k, -0.19, 0.33, 0.214, 0.055); pane(k, 0.19, 0.33, 0.214, 0.055); k.box(0, 0.29, 0.212, 0.09, 0.15, 0.01, DARK); patch(k, 0.04, 0.564, -0.03, 0.4, 0.33, 0.9); patch(k, 0, 0.489, 0.26, 0.24, 0.1); k.box(-0.34, 0, -0.02, 0.2, 0.17, 0.3, '#86807a'); roofs(k, -0.34, 0.17, -0.02, 0.2, 0.3, EARTH2); patch(k, -0.35, 0.233, -0.05, 0.17, 0.2, 2); logs(k, 0.34, 0.1, 0); },
+      // a low cottage under a steep slate roof, snow lying on its cold side
+      'house~3': k => { const gable = once('gable', () => { const q = new T.Shape(); q.moveTo(-0.5, 0); q.lineTo(0.5, 0); q.lineTo(0, 1); q.closePath(); return slab(q, 1); }); k.box(0, 0, 0, 0.44, 0.24, 0.56, '#8f887e'); k.g(gable, 0, 0.24, 0, 0.44, 0.2, 0.555, '#8f887e'); for (const a of [-1, 1]) { k.g(once('leaf', () => flat(new T.BoxGeometry(1, 1, 1))), a * 0.128, 0.328, 0, 0.345, 0.028, 0.65, '#59646e', 0, 0, a * -0.738); if (a < 0) k.g(once('leaf'), a * 0.115, 0.36, -0.03, 0.27, 0.022, 0.55, SNOW, 0, 0, a * -0.738); }
+        k.box(0, 0.44, 0, 0.05, 0.026, 0.655, '#46505a'); opening(k, 0, 0.27, 0.1, 0.19); behind(k, 0, 0.1, -0.284); behind(k, 0, 0.29, -0.282, 0.045, 0.055); pane(k, -0.14, 0.11, 0.284, 0.055, 0.07); pane(k, 0.14, 0.11, 0.284, 0.055, 0.07); pane(k, 0, 0.29, 0.282, 0.045, 0.055); k.box(0.12, 0.3, -0.16, 0.08, 0.22, 0.08, '#78716a'); k.box(0.12, 0.52, -0.16, 0.1, 0.02, 0.1, PALE); for (let i = 0; i < 7; i++) k.box(0.36, 0, 0.27 - i * 0.09, 0.05, 0.075 + noise(i, 1, 1) * 0.025, 0.085, i % 2 ? '#86807a' : '#969086'); for (let i = 0; i < 2; i++) k.box(0.28 + i * 0.055, 0, 0.295, 0.055, 0.08, 0.05, '#8d867d'); },
+    };
+  })();
+  // one shape with its colours in it, as the game's own models have, so that every copy is drawn together
+  const cast = draw => { const P = [], C = [], N = [], m = new T.Matrix4(), q = new T.Quaternion(), e = new T.Euler(), c = new T.Color(); const g = (shape, x, y, z, w, h, d, col, r = 0, rx = 0, rz = 0) => { const o = shape.index ? shape.toNonIndexed() : shape.clone(); m.compose(new T.Vector3(x, y, z), q.setFromEuler(e.set(rx, r, rz)), new T.Vector3(w, h, d)); o.applyMatrix4(m); c.set(col).convertSRGBToLinear(); const p = o.attributes.position.array, n = o.attributes.normal.array; for (let i = 0; i < p.length; i += 3) { const v = 0.93 + 0.1 * Math.min(1, p[i + 1] * 3) + (noise(Math.round(x * 40), Math.round(y * 40), Math.round(z * 40)) - 0.5) * 0.08; P.push(p[i], p[i + 1], p[i + 2]); N.push(n[i], n[i + 1], n[i + 2]); C.push(c.r * v, c.g * v, c.b * v); } }; const unit = flat(new T.BoxGeometry(1, 1, 1).translate(0, 0.5, 0)); draw({ g, box: (x, y, z, w, h, d, col, r, rx) => g(unit, x, y, z, w, h, d, col, r, rx) }); const o = new T.BufferGeometry(); o.setAttribute('position', new T.Float32BufferAttribute(P, 3)); o.setAttribute('normal', new T.Float32BufferAttribute(N, 3)); o.setAttribute('color', new T.Float32BufferAttribute(C, 3)); o.computeBoundingBox(); o.computeBoundingSphere(); return o; };
+  if (typeof MODELS3D !== 'undefined' && MODELS3D.get) {
+    const get = MODELS3D.get, versions = MODELS3D.versions, own = Object.keys(HOUSE).map(k => `${ID}-${k}`);
+    for (const k in HOUSE) MODELS3D.geo[`${ID}-${k}`] = cast(HOUSE[k]);
+    MODELS3D.versions = (id, piece) => id === ID && piece === 'house' ? own : versions(id, piece);
+    MODELS3D.get = (key, s) => own.includes(key) ? { g: MODELS3D.geo[key], k: s * 0.72 } : get(key, s);
+  }
+
   const base = { at: SIGHTS.at, meta: SIGHTS.meta, build: SIGHTS.build };
   SIGHTS.at = (map, name, biome) => map === ID ? AT[name] || null : base.at(map, name, biome);
   SIGHTS.meta = kind => typeof MAPD !== 'undefined' && MAPD && MAPD.id === ID && META[kind] || base.meta(kind);
@@ -213,5 +244,5 @@
     const g = (shape, dx, dy, dz, w, h, d, col, r = 0, rx = 0, rz = 0) => { if (!w && !h) return; const [px, pz] = at(dx, dz); gb.add(shape, px, y + dy * s, pz, w * s, h * s, d * s, col, ry + r, 0, rx, rz, 0.04, seed); };
     DRAW[kind]({ g, R, box: (dx, dy, dz, w, h, d, col, r, rx) => g(geo.box, dx, dy, dz, w, h, d, col, r, rx), tree: (t, dx, dz, k) => { const [px, pz] = at(dx, dz); api.tree(t, px, y, pz, s * k, seed); } });
   };
-  SIGHTS.drawn = { ...SIGHTS.drawn, [ID]: { DRAW, META, AT } }; // for tests/close.mjs, which looks at each one close up
+  SIGHTS.drawn = { ...SIGHTS.drawn, [ID]: { DRAW: { ...DRAW, ...HOUSE }, META, AT } }; // for tests/close.mjs, which looks at each one close up
 })();
