@@ -1,7 +1,7 @@
 // One whole match at Concord's own table, by the screens a player sees: the map, the brief, both games, the question, the
 // ending. The land follows its own Hint; the court buys by Agora's own simple player and presses the real Fight button.
 //   node tools/serve.mjs &  then  node tests/link/table.mjs 2 /tmp/out      (place, folder for pictures)
-// Agora's Saga stays locked here as it does for everyone: places 2 to 6 need an unlocked profile's storage in CONCORD_STATE.
+// Place 1 is open to everyone. Places 2 to 6 need the storage of a profile that has opened them in CONCORD_STATE.
 import { chromium } from '/opt/node22/lib/node_modules/playwright/index.mjs';
 import fs from 'node:fs';
 const n = +process.argv[2] || 1, out = process.argv[3] || '/tmp/table', B = process.env.BASE || 'http://127.0.0.1:8100', t0 = Date.now(), errs = [], pace = +process.env.PACE || 2.2;
