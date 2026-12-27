@@ -34,7 +34,7 @@
 
   // ---------- keys that belong to Concord, passed to its page ----------
   addEventListener('keydown', e => {
-    if (e.target?.closest?.('input,textarea,select') || !(e.code === 'Backquote' || e.altKey && /^Digit[123]$/.test(e.code))) return;
+    if (e.target?.closest?.('input,textarea,select') || !(e.code === 'Backquote' || e.altKey && /^Digit[0123]$/.test(e.code))) return;
     e.preventDefault(); e.stopImmediatePropagation(); C.ring?.({ key: e.code });
   }, true);
 })();

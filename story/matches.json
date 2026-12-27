@@ -81,8 +81,8 @@
    "place": "Hegra, north-west Arabia",
    "vassalia": {
     "map": "sau",
-    "house": "",
-    "capital": ""
+    "house": "Nabataeans",
+    "capital": "AlUla"
    },
    "idea": "Does it matter who owns a thing that owns everyone?",
    "open": [
@@ -118,8 +118,8 @@
    "place": "Susa and Persepolis",
    "vassalia": {
     "map": "irn",
-    "house": "",
-    "capital": ""
+    "house": "Elamites",
+    "capital": "Khuzestan"
    },
    "idea": "Is a law still a law if someone can carry it off?",
    "open": [
