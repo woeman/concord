@@ -1,0 +1,17 @@
+<!doctype html><meta charset="utf-8"><title>The models of the marshes map, close up</title>
+<!-- models.html?one=mudhif&turn=0.6&up=0.45&near=1 shows one model; without ?one= it shows them all in rows. Needs Vassalia beside Concord, for its copy of three.js. -->
+<body>
+<style>body{margin:0;background:#a9b7b0}canvas{display:block}</style>
+<script src="../../../../Anatolia/js/vendor/three-r14x-orbit.js"></script>
+<script src="../models.js"></script>
+<script>
+const q = new URLSearchParams(location.search), one = q.get('one'), T = THREE, R = new T.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); R.setSize(innerWidth, innerHeight); R.outputEncoding = T.sRGBEncoding; R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 0.72; R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap; document.body.append(R.domElement);
+const S = new T.Scene(); S.background = new T.Color('#a9b7b0'); S.add(new T.HemisphereLight('#e6f0f2', '#6b6248', 0.75)); const sun = new T.DirectionalLight('#ffe6c0', 2.2); S.add(sun, sun.target); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.01;
+const plant = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 }), names = one ? [one] : [...MARSH.names, ...MARSH.plantNames.map(p => 'plant-' + p)], cols = one ? 1 : 6; let far = 1;
+names.forEach((n, i) => { const p = n.startsWith('plant-'), g = p ? MARSH.plant(n.slice(6)).clone() : MARSH.get(n); if (p) { const c = g.attributes.color, m = g.attributes.mixw, t = MARSH.lin(n.includes('rush') ? '#b9ad6c' : '#6d8a3c').toArray(); for (let k = 0; k < c.count; k++) for (const [j, f] of [['X', 0], ['Y', 1], ['Z', 2]]) c['set' + j](k, c['get' + j](k) * (1 - m.getX(k)) + t[f] * m.getY(k) * m.getX(k)); }
+  const m = new T.Mesh(g, p ? plant : MARSH.material()); m.castShadow = m.receiveShadow = true; const b = g.boundingBox, s = one ? 1 : 1.5 / Math.max(b.max.x - b.min.x, b.max.z - b.min.z, (b.max.y - b.min.y) * 1.3); m.scale.setScalar(s); m.position.set((i % cols) * 2, 0, (i / cols | 0) * 2); S.add(m); if (one) far = g.boundingSphere.radius; console.log(n, g.attributes.position.count / 3, 'triangles'); });
+const ground = new T.Mesh(new T.PlaneGeometry(60, 60).rotateX(-Math.PI / 2), new T.MeshStandardMaterial({ color: '#5f7a72', roughness: 0.7 })); ground.receiveShadow = true; ground.position.y = -0.002; S.add(ground);
+const rows = Math.ceil(names.length / cols), cx = (Math.min(cols, names.length) - 1), cz = rows - 1, cam = new T.PerspectiveCamera(30, innerWidth / innerHeight, 0.01, 200), a = +(q.get('turn') || 0.5), up = +(q.get('up') || (one ? 0.42 : 0.8)), d = one ? far * 4.1 / +(q.get('near') || 1) : Math.max(cx * 3.1, rows * 4.4), ty = one ? far * 0.3 : 0;
+const tx = one ? +(q.get('x') || 0) : cx, tz = one ? +(q.get('z') || 0) : cz; cam.position.set(tx + Math.sin(one ? a : 0.12) * Math.cos(up) * d, ty + Math.sin(up) * d, tz + Math.cos(one ? a : 0.12) * Math.cos(up) * d); cam.lookAt(tx, ty, tz); const w = one ? far * 1.5 : 14; sun.position.set(tx - w, w * 1.5, tz + w * 0.5); sun.target.position.set(tx, 0, tz); Object.assign(sun.shadow.camera, { left: -w, right: w, top: w, bottom: -w, near: 0.01, far: w * 5 }); sun.shadow.camera.updateProjectionMatrix();
+R.render(S, cam); document.title = 'ready';
+</script>
