@@ -56,11 +56,31 @@ const MAPLIGHT = window.THREE && typeof LOOK3D !== 'undefined' && typeof BOARDFX
   const after = (mat, key, f) => { const was = mat.onBeforeCompile, old = mat.customProgramCacheKey; mat.onBeforeCompile = (sh, r) => { was.call(mat, sh, r); f(sh); }; mat.customProgramCacheKey = () => 'light-' + key + (old ? old.call(mat) : ''); mat.needsUpdate = true; return mat; };
 
   // ---------- the ground: drifts of damp and dry colour, and low relief for the sun to rake across ----------
+  // What the ground is made of, seen from close by: grit, small stones and wind ripples where it is bare, blades and tufts where it is
+  // green. One picture that repeats: how the surface tilts (red, green), how light the sand is (blue), how light the grass is (alpha).
+  // From high up it averages out to nothing, so the view from there does not change.
+  let fineT = null;
+  function fine() {
+    if (fineT) return fineT; const S = 512, R = rnd(8123), D = new Uint8Array(S * S * 4);
+    const sheet = draw => { const cv = document.createElement('canvas'); cv.width = cv.height = S; const g = cv.getContext('2d', { willReadFrequently: true }); g.fillStyle = '#808080'; g.fillRect(0, 0, S, S); draw(g); return g.getImageData(0, 0, S, S).data; };
+    const wrap = (x, y, r, f) => { for (const a of [0, x < r ? S : x > S - r ? -S : null]) for (const b of [0, y < r ? S : y > S - r ? -S : null]) if (a !== null && b !== null) f(x + a, y + b); };
+    const sand = sheet(g => {
+      for (let i = 0; i < 260; i++) { const x = R() * S, y = R() * S, r = 14 + R() * 46, v = R() < 0.5 ? 255 : 0; wrap(x, y, r, (a, b) => { const q = g.createRadialGradient(a, b, 0, a, b, r); q.addColorStop(0, `rgba(${v},${v},${v},.10)`); q.addColorStop(1, `rgba(${v},${v},${v},0)`); g.fillStyle = q; g.fillRect(a - r, b - r, 2 * r, 2 * r); }); }
+      g.lineCap = 'round'; for (let k = 0; k < 26; k++) for (const [dy, c] of [[0, 'rgba(255,255,255,.13)'], [6, 'rgba(0,0,0,.13)']]) { g.strokeStyle = c; g.lineWidth = 6; g.beginPath(); for (let x = -8; x <= S + 8; x += 8) { const a = x / S * Math.PI * 2, y = (k + 0.5) * S / 26 + dy + 9 * Math.sin(a * 2 + k * 0.5) + 5 * Math.sin(a * 5 + k * 1.3); g[x < 0 ? 'moveTo' : 'lineTo'](x, y); } g.stroke(); }
+      for (let i = 0; i < 620; i++) { const x = R() * S, y = R() * S, r = 1.6 + R() * R() * 8, l = 95 + R() * 120, t = R() * 3; wrap(x, y, r * 2, (a, b) => { g.fillStyle = 'rgba(0,0,0,.34)'; g.beginPath(); g.ellipse(a + r * 0.35, b + r * 0.4, r * 1.1, r * 0.8, t, 0, 7); g.fill(); g.fillStyle = `rgb(${l},${l},${l})`; g.beginPath(); g.ellipse(a, b, r, r * 0.72, t, 0, 7); g.fill(); g.fillStyle = 'rgba(255,255,255,.35)'; g.beginPath(); g.ellipse(a - r * 0.25, b - r * 0.25, r * 0.5, r * 0.34, t, 0, 7); g.fill(); }); }
+      for (let i = 0; i < 9000; i++) { g.fillStyle = R() < 0.5 ? 'rgba(255,255,255,.22)' : 'rgba(0,0,0,.22)'; g.fillRect(R() * S, R() * S, 1.5, 1.5); }
+    });
+    const grass = sheet(g => { g.lineCap = 'round'; for (let i = 0; i < 720; i++) { const x = R() * S, y = R() * S, n = 6 + R() * 8, q = 7 + R() * 9; wrap(x, y, 24, (a, b) => { g.fillStyle = 'rgba(0,0,0,.10)'; g.beginPath(); g.ellipse(a, b, q * 0.8, q * 0.5, 0, 0, 7); g.fill(); }); for (let k = 0; k < n; k++) { const t = -1.57 + (R() - 0.5) * 2.3, l = q * (0.6 + R() * 0.6), v = 60 + R() * 190 | 0, o = (R() - 0.5) * q * 0.7; wrap(x, y, 24, (a, b) => { g.strokeStyle = `rgba(${v},${v},${v},.62)`; g.lineWidth = 1.3 + R(); g.beginPath(); g.moveTo(a + o, b); g.quadraticCurveTo(a + o + Math.cos(t) * l * 0.4, b + Math.sin(t) * l * 0.7, a + o + Math.cos(t) * l, b + Math.sin(t) * l * 0.9); g.stroke(); }); } } });
+    let ms = 0, mg = 0; for (let i = 0; i < S * S; i++) { ms += sand[i * 4]; mg += grass[i * 4]; } ms /= S * S; mg /= S * S; // both average to the middle, so nothing is lighter or darker for it
+    const c = v => Math.max(0, Math.min(255, v)), H = (x, y) => { const i = ((y + S) % S * S + (x + S) % S) * 4; return sand[i] + grass[i] * 0.5; };
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const i = (y * S + x) * 4; D[i] = c(128 + (H(x + 1, y) - H(x - 1, y)) * 0.7); D[i + 1] = c(128 + (H(x, y + 1) - H(x, y - 1)) * 0.7); D[i + 2] = c(sand[i] - ms + 128); D[i + 3] = c(grass[i] - mg + 128); }
+    fineT = new T.DataTexture(D, S, S, T.RGBAFormat); fineT.wrapS = fineT.wrapT = T.RepeatWrapping; fineT.magFilter = T.LinearFilter; fineT.minFilter = T.LinearMipmapLinearFilter; fineT.generateMipmaps = true; fineT.anisotropy = 4; fineT.needsUpdate = true; return fineT;
+  }
   function ground(m, L) {
     if (m.userData.lit) return; m.userData.lit = true;
     after(m, 'land', sh => {
-      Object.assign(sh.uniforms, { uLow: N(new T.Vector3(...L.land[0])), uHigh: N(new T.Vector3(...L.land[1])), uLandK: N(new T.Vector3(L.land[2], L.land[3], L.sat)) });
-      let s = 'uniform vec3 uLow, uHigh, uLandK;\n' + sh.fragmentShader;
+      Object.assign(sh.uniforms, { uLow: N(new T.Vector3(...L.land[0])), uHigh: N(new T.Vector3(...L.land[1])), uLandK: N(new T.Vector3(L.land[2], L.land[3], L.sat)), uFine: { value: fine() } });
+      let s = 'uniform vec3 uLow, uHigh, uLandK; uniform sampler2D uFine;\n' + sh.fragmentShader;
       s = swap(s, '#include <color_fragment>', `#include <color_fragment>
         vec4 gA = texture2D(uNoise, vDetW.xz * 0.0135 + 0.13), gB = texture2D(uNoise, vDetW.xz * 0.047 + 0.31), gC = texture2D(uNoise, vDetW.xz * 0.20), gD = texture2D(uNoise, vDetW.xz * 0.83), gS = texture2D(uNoise, vec2(vDetW.x * 0.10 + vDetW.z * 0.06, vDetW.z * 0.62 - vDetW.x * 0.37)); // read once, used for the colour here and the relief below
         { float a = gA.b, b = gB.b, c = gC.b;
@@ -69,10 +89,13 @@ const MAPLIGHT = window.THREE && typeof LOOK3D !== 'undefined' && typeof BOARDFX
           vec3 wash = mix(vec3(l), diffuseColor.rgb, uLandK.z) * mix(uLow, uHigh, h);              // washes of colour, as if laid on wet paper
           wash *= 1.0 - 0.20 * smoothstep(0.050, 0.0, abs(b - 0.52)) * (0.4 + 0.6 * c);   // a darker line where one wash dried against the next
           wash *= 0.90 + 0.42 * (gS.b - 0.28) * (0.5 + gA.b);                               // long dry brush strokes
-          diffuseColor.rgb = mix(diffuseColor.rgb, wash, uLandK.x * uDetK); }`);
+          diffuseColor.rgb = mix(diffuseColor.rgb, wash, uLandK.x * uDetK); }
+        vec4 fA = texture2D(uFine, vDetW.xz * 0.19), fB = texture2D(uFine, mat2(0.8, -0.6, 0.6, 0.8) * vDetW.xz * 0.53 + 0.3);
+        float green = smoothstep(0.84, 1.02, diffuseColor.g / max(diffuseColor.r, 0.001)), part = 0.35 + 0.9 * gC.b;   // stones lie thick in one place and thin in the next
+        { vec2 f = vec2(mix(fA.b, fA.a, green), mix(fB.b, fB.a, green)) - 0.502; diffuseColor.rgb *= 1.0 + (f.x * 1.45 * part + f.y * 1.15) * uDetK; }`);
       const grit = s.match(/\{ float e = 1\.0 \/ 256\.0;[^}]*\* dk\); \}/); if (grit) s = s.replace(grit[0], ''); // the game's own grit takes four more looks at a texture; one does here
       s = swap(s, '#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-        { vec2 r = (gD.rg - 0.502) * 0.34 + (gA.rg - 0.502) * 0.42 + (gB.rg - 0.502) * 0.62 + (gC.rg - 0.502) * 0.42;
+        { vec2 r = (gD.rg - 0.502) * 0.34 + (gA.rg - 0.502) * 0.42 + (gB.rg - 0.502) * 0.62 + (gC.rg - 0.502) * 0.42 - (fA.rg - 0.502) * 1.2 * part - (fB.rg - 0.502) * 0.85;
           normal = normalize(normal - (viewMatrix * vec4(r.x, 0.0, r.y, 0.0)).xyz * uLandK.y * uDetK); }`);
       sh.fragmentShader = s;
     });
