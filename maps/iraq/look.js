@@ -9,8 +9,8 @@
 
   // ---------- the land: snow and oak in the north, wheat below it, date country between the rivers, reeds in the south, desert in the west ----------
   Object.assign(BIOMES, {
-    'irq-peaks': { a: '#77804a', b: '#989458', trees: { broad: 0.8, poplar: 0.2 }, dens: 0.34, hills: 0.6 },
-    'irq-wheat': { a: '#b39c55', b: '#cbb068', trees: { broad: 0.6, poplar: 0.4 }, dens: 0.05, hills: 0.4 },
+    'irq-peaks': { a: '#77804a', b: '#989458', trees: { broad: 0.8, poplar: 0.2 }, dens: 0.34, hills: 0 },
+    'irq-wheat': { a: '#b39c55', b: '#cbb068', trees: { broad: 0.6, poplar: 0.4 }, dens: 0.05, hills: 0 },
     'irq-middle': { a: '#a5945e', b: '#bfa86c', trees: { palm: 0.6, broad: 0.25, poplar: 0.15 }, dens: 0.05, hills: 0 },
     'irq-dates': { a: '#87894f', b: '#a89a5e', trees: { palm: 0.9, broad: 0.1 }, dens: 0.16, hills: 0 },
     'irq-reeds': { a: '#74824f', b: '#93945c', trees: { palm: 0.45, reed: 0.55 }, dens: 0.2, hills: 0 },
