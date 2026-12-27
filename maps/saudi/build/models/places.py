@@ -59,21 +59,21 @@ def najran():
     for i, (x, y) in enumerate(((-.62, -.22), (-.62, .28), (.68, .34), (.64, -.46), (-.3, -.52), (.06, -.58), (-.2, .5), (.36, .48))): K.palm((x, y, 0), .34 + (i % 3) * .05, i, 11, .19)
 
 def bay(x, y, z, w, h, d, col):  # a carved wooden window bay (rawshan)
-    box(col, (x, y - d / 2, z), (w, d, h), bev=.003); box('wood:#4c2f1c', (x, y - d / 2, z - .012), (w * 1.14, d * 1.25, .014), bev=0); box('wood:#4c2f1c', (x, y - d / 2, z + h), (w * 1.2, d * 1.35, .014), bev=0)
-    for k in (-1, 0, 1): box('wood:#3a2314', (x + k * w * .3, y - d - .002, z + h * .1), (w * .17, .006, h * .35), bev=0); box('wood:#3a2314', (x + k * w * .3, y - d - .002, z + h * .55), (w * .17, .006, h * .35), bev=0)
+    box(col, (x, y - d / 2, z), (w, d, h), bev=.003); box('wood:#9a6b42', (x, y - d / 2, z - .012), (w * 1.14, d * 1.25, .014), bev=0); box('wood:#9a6b42', (x, y - d / 2, z + h), (w * 1.2, d * 1.35, .014), bev=0)
+    for k in (-1, 0, 1): box('wood:#6b4528', (x + k * w * .3, y - d - .002, z + h * .1), (w * .17, .006, h * .35), bev=0); box('wood:#6b4528', (x + k * w * .3, y - d - .002, z + h * .55), (w * .17, .006, h * .35), bev=0)
 
 @K.model(1024, 40)
 def balad():
     """Al-Balad, old Jeddah: tall houses of white coral stone hung with carved wooden bays"""
-    W = ['wood:#8a5a34', 'wood:#6f8a74', 'wood:#7a4b2b', 'wood:#5f8290']
+    W = ['wood:#b27a48', 'wood:#86a68c', 'wood:#a56c40', 'wood:#7ba3b0']
     def house(w, d, h, c):
-        box(['coral:#f1e6cf', 'coral:#ead9ba', 'coral:#f5eddc'][c % 3], (0, 0, 0), (w, d, h), bev=.008, wearby=.002, cuts=1); box('coral:#e2d0ae', (0, 0, h), (w * 1.03, d * 1.03, .022), bev=.004); box('coral:#d8c39c', (0, 0, h + .02), (w * .9, d * .88, .006), bev=0); K.merlons('coral:#f1e6cf', -w / 2, -d / 2 + .01, w / 2, -d / 2 + .01, h + .02, .06, .035, .018)
-        n = max(2, round(h / .155)); hh = h / n; col = W[c % 4]; box(['coral:#f1e6cf', 'coral:#ead9ba', 'coral:#f5eddc'][(c + 1) % 3], (w * .2, d * .15, h), (w * .4, d * .5, .1), bev=.005)
+        box(['coral:#eedcb8', 'coral:#e6cfa4', 'coral:#f0e0c0'][c % 3], (0, 0, 0), (w, d, h), bev=.008, wearby=.002, cuts=1); box('coral:#e2d0ae', (0, 0, h), (w * 1.03, d * 1.03, .022), bev=.004); box('coral:#d8c39c', (0, 0, h + .02), (w * .9, d * .88, .006), bev=0); K.merlons('coral:#eedcb8', -w / 2, -d / 2 + .01, w / 2, -d / 2 + .01, h + .02, .06, .035, .018)
+        n = max(2, round(h / .155)); hh = h / n; col = W[c % 4]; box(['coral:#eedcb8', 'coral:#e6cfa4', 'coral:#f0e0c0'][(c + 1) % 3], (w * .2, d * .15, h), (w * .4, d * .5, .1), bev=.005)
         for k in range(1, n):
-            for s in (-1, 1): bay(s * w * .26, -d / 2, k * hh, w * .3, hh * .74, .045, col)
+            for s in (-1, 1): bay(s * w * .25, -d / 2, k * hh, w * .25, hh * .62, .045, col)
         for q in (-1, 1):
             was = set(bpy.data.objects)
-            for k in range(1, n): bay(0, -w / 2, k * hh, d * .34, hh * .74, .04, col)
+            for k in range(1, n): bay(0, -w / 2, k * hh, d * .28, hh * .62, .04, col)
             for o in [o for o in bpy.data.objects if o not in was]: place(o, rz=q * PI / 2)
         K.door((0, -d / 2 - .001, 0), .07, .11, 0, 'wood:#5b3820', 'coral:#d8c39c', False)
         for s in (-1, 1): box('wood:#5b3820', (s * w * .33, -d / 2 - .004, .04), (.045, .01, .06), bev=0)

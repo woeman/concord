@@ -178,10 +178,22 @@
   const DUNES = { gobi: 1, desert: 0.6, arid: 0.35, redrock: 0.2 }; // how much of the low ground is dune and how much is rock
   const SANDS = { redrock: [0.92, 0.7, 0.62], gobi: [1.04, 0.9, 0.74], desert: [1.12, 1.12, 1.0] };
   const landOf = p => { const q = P[p], own = q && PROV_LAND[ID][q.n]; return own || (q && THEMES[ID].biome[q.r]) || 'desert'; };
+  // nothing hangs over a border: a wide piece is moved in from the edge of its territory, and made smaller only if that is not enough
+  const settle = (o, r) => {
+    const out = (x, y) => { const c = x | 0, d = y | 0; return c < 0 || d < 0 || c >= W || d >= H || G[d * W + c] !== o.p + 1; }; let f = 1;
+    for (let t = 0; t < 40; t++) {
+      let dx = 0, dz = 0, n = 0; for (let a = 0; a < 6.28; a += 0.3927) { const c = Math.cos(a), q = Math.sin(a); if (out(o.x + c * r * f, o.z + q * r * f)) { dx -= c; dz -= q; n++; } }
+      if (!n) break; const l = Math.hypot(dx, dz);
+      if (l > 0.3 && t % 10 < 8) { o.x += dx / l * 0.22; o.z += dz / l * 0.22; } else f *= 0.85;
+    }
+    return f;
+  };
+  const WIDE = { castle: 0.5, town: 0.5, village: 0.5, farm: 0.5, pool: 0.5, goldmine: 0.5, market: 0.5 };
   const adopt = o => {
     const g = MODELS3D.geo, k = SWAP[o.key], m = /^mt-(\w+)-(\d)$/.exec(o.key);
     if (k && g['sau-' + k]) { o.key = 'sau-' + k; delete o.tint; }
     else if (m && g['sau-jebel0']) { o.key = m[1] === 'hill' ? Math.abs(Math.sin(o.x * 12.99 + o.z * 78.2)) < (DUNES[landOf(o.p)] || 0) ? 'sau-hill1' : 'sau-hill0' : 'sau-jebel' + m[2]; o.tint = ROCKS[landOf(o.p)] || ROCKS.desert; if (m[1] === 'hill') { o.sy *= 1.25; o.ry = o.key === 'sau-hill1' ? 0.5 + (o.ry % 1) * 0.5 : o.ry; if (o.key === 'sau-hill1') o.tint = SANDS[landOf(o.p)] || [1, 1, 1]; else o.tint = o.tint.map(v => v * 0.82); } }
+    const w = m ? 0.92 : WIDE[o.key.slice(4)]; if (w && !o.set) { o.set = 1; const f = settle(o, o.k * w); if (f < 1) { if (o.sy) o.sy *= f; if (o.sz) o.sz *= f; o.k *= f; } }
     return o;
   };
   // the board keeps its list of copies to itself; asking it for one tree shows us the list, and from then on each new copy passes through adopt()
@@ -270,6 +282,7 @@
       const h = kind === AT[api.name][0] && HOLY.find(q => q.n === BESIDE[api.name]); const ground = y;
       if (h) { const { gb, geo } = api; [[3.75, 0.02, '#b08a5e'], [3.0, 0.05, '#8a6a48'], [2.8, 0.06, '#cdb288']].forEach(([r, up, col]) => { for (const q of [0, Math.PI / 8]) gb.add(geo.cyl, h.x + 0.5, 0.1, h.y + 0.5, r, ground - 0.1 + up, r, col, q, 0, 0, 0, 0.02, seed); });
         for (let k = 0; k < 18; k++) { const a = k / 18 * T; api.tree('palm', h.x + 0.5 + Math.cos(a) * 3.35, ground, h.y + 0.5 + Math.sin(a) * 3.35, 1.5, seed + k); } }
+      if (SHOW[kind][3] !== 'sea') { const o = { p: curTile, x, z }; s *= settle(o, SHOW[kind][0] * s * 0.95); x = o.x; z = o.z; }
       const c = Math.cos(ry), n = Math.sin(ry); for (const [m, dx, dz, k, turn] of SHOW[kind][2]) drop({ p: curTile, key: 'sau-' + m, x: x + (dx * c + dz * n) * s, y: y - 0.015 * s, z: z + (-dx * n + dz * c) * s, k: k * s, ry: ry + turn, ...(m === 'dunes' && { tint: [1.0, 0.84, 0.66] }) });
     };
   }
