@@ -77,28 +77,31 @@ vec4 wat(vec2 u){return texture2D(W,clamp(u,0.,1.))*edge(u);}
 vec4 lan(vec2 u){vec4 l=texture2D(L,clamp(u,.003,.997));return l;}
 float riv(vec3 w){return max(w.r,max(w.g,w.b));}
 // one place close up: its landmark, cut into the same stone
-vec2 mk(vec2 c){vec2 m=(c-B.xy)/B.z+.5;if(B.w<.5||min(m.x,m.y)<0.||max(m.x,m.y)>1.)return vec2(0.);return texture2D(M,m).rg;}
-float bank(vec4 w,vec2 m){return max(q>1.?riv(w.rgb)*.72:riv(w.rgb),m.y);}
+// red: height. green: water. blue: up to a third, bare rock; above that, a hole the lamp does not reach
+vec3 mk(vec2 c){vec2 m=(c-B.xy)/B.z+.5;if(B.w<.5||min(m.x,m.y)<0.||max(m.x,m.y)>1.)return vec3(0.);
+  if(G.x>.5){vec2 g=c/Z;m+=(vec2(fb(g*34.),fb(g*34.+7.))-.5)*.045;} // rock has no clean edges
+  return texture2D(M,m).rgb;}
+float bank(vec4 w,vec3 m){return max(q>1.?riv(w.rgb)*.72:riv(w.rgb),m.y);}
 float H(vec2 c){vec2 u=uv(c);vec4 w=wat(u),l=lan(u);vec2 g=c/Z;
   float ridge=1.-abs(2.*fb(g*22.+3.)-1.);
   float up=l.g*(.35+1.15*ridge*ridge);
   float plain=.10*fb(g*9.)+.045*fb(g*70.);
   float chisel=.0032*sin((g.x*.6+g.y)*620.+16.*fb(g*11.))*smoothstep(.35,.65,fb(g*17.+5.));
-  vec2 mm=mk(c);float cut=smoothstep(.10,.62,bank(w,mm));
+  vec3 mm=mk(c);float cut=smoothstep(.10,.62,bank(w,mm));
   float sea=smoothstep(.25,.62,l.r);
   float dn=G.z*.13*pow(.5+.5*sin((g.x*.45+g.y)*105.+9.*fb(g*5.)),2.)*(1.-sea);
-  float m=mm.x*(1.-cut);return up*(1.-.8*smoothstep(0.,.1,m))+plain+dn+chisel*(1.-sea)-.42*cut-.38*sea-.05*l.b+(q>1.?.5:0.)*m;}
+  float m=mm.x*(1.-cut);return up*(1.-(G.x>.5?.35:.8)*smoothstep(0.,.1,m))+plain+dn+chisel*(1.-sea)-.42*cut-.38*sea-.05*l.b+(q>1.?.5:0.)*m;}
 void main(){
   vec2 c=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y)/dpr;vec2 u=uv(c);
   float e=1.1;float hh=H(c);
   vec3 N=normalize(vec3(-(H(c+vec2(e,0))-H(c-vec2(e,0))),-(H(c+vec2(0,e))-H(c-vec2(0,e))),.17));
-  vec4 w=wat(u),l=lan(u);vec2 mm=mk(c);float bk=bank(w,mm),r=smoothstep(.34,.66,bk),sea=smoothstep(.45,.6,l.r);
+  vec4 w=wat(u),l=lan(u);vec3 mm=mk(c);float bk=bank(w,mm),r=smoothstep(.34,.66,bk),sea=smoothstep(.45,.6,l.r);
   // stone
   vec2 g=c/Z;float grain=fb(g*46.),vein=smoothstep(.47,.5,fb(g*6.+fb(g*13.)))*smoothstep(.53,.5,fb(g*6.+fb(g*13.)));
   vec3 st=mix(vec3(.60,.45,.33),vec3(.76,.62,.47),grain);st=mix(st,vec3(.50,.33,.24),l.g*.55);st*=1.-.16*vein;st*=.93+.14*n(c*.57);st*=St;
   if(q>1.){float wet=smoothstep(.004,.16,max(riv(w.rgb),mm.y))*(1.-r);st=mix(st,vec3(.30,.42,.16)*(.6+.8*grain),clamp(wet*G.y*(.35+.9*fb(g*30.)),0.,.85)*(1.-smoothstep(.02,.2,mm.x)));
-    st=mix(st,vec3(.93,.96,1.),G.x*smoothstep(.17,.36,l.g*(.3+1.2*fb(g*22.+3.)))*.9);}
-  st=mix(st,st*1.22+.05,smoothstep(.05,.3,mm.x));
+    st=mix(st,vec3(.66,.79,.97),G.x*smoothstep(.17,.36,l.g*(.3+1.2*fb(g*22.+3.)))*.9*(1.-smoothstep(.02,.24,mm.b)));}
+  st=mix(st,st*1.22+.05,smoothstep(.05,.3,mm.x)*(1.-G.x));st*=1.-.30*smoothstep(.02,.24,mm.b);
   // the lamp, low over the stone, and a cool evening from the north
   vec3 P=vec3(lamp-c,62.+Z*.05);float d=length(P)/Z;vec3 Ld=normalize(P);
   float fl=.96+.025*sin(T*7.3)+.02*sin(T*11.1+1.);
@@ -118,6 +121,7 @@ void main(){
   // gilt line where stone meets glaze
   float rim=smoothstep(.2,.36,bk)*(1.-r)*(1.-sea);col=mix(col,vec3(.93,.70,.36)*(.18+1.5*lam),rim*.5*(.35+.65*who));
   if(G.w>0.){float ms=fb(vec2(c.x*.0035-T*.012,c.y*.008+T*.004));col=mix(col,vec3(.62,.70,.66)*(.35+.9*lam),G.w*smoothstep(.36,.78,ms)*.62);}
+  col*=1.-.97*smoothstep(.4,.85,mm.b);
   vec2 e2=c/R*dpr-.5;col*=1.-.55*dot(e2,e2);
   col=col/(col+.72)*1.42;gl_FragColor=vec4(pow(max(col,0.),vec3(.9)),1.);}`;
   const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(o)); return o; };
