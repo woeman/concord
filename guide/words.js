@@ -10,9 +10,9 @@ export const FIRST = { land: 'At the start you said: the land.', argument: 'At t
 
 // What can be tried in the opening. `link` is a row of link/links.js, so the size shown is the size in play.
 export const TRY = [
-  { in: 'vassalia', link: 'caravan', do: 'Settle a province', e: { place: 'Maysan' }, from: [47.1, 31.9], to: [44.4, 33.3] },
-  { in: 'agora', link: 'lamp', do: 'Win a fight at court', e: {}, from: [44.4, 33.3], to: [46.0, 30.88] },
-  { in: 'yew', link: 'held', do: 'Beat a wave', e: { wave: 1 }, from: [44.42, 32.54], to: [43.3, 35.9] },
+  { in: 'vassalia', link: 'caravan', do: 'Settle a province', e: { place: 'Maysan' } },
+  { in: 'agora', link: 'lamp', do: 'Win a fight at court', e: {} },
+  { in: 'yew', link: 'held', do: 'Beat a wave', e: { wave: 1 } },
 ];
 
 // Plain words for the letters the games send (`on`) and for what lands (`give`). A row of link/links.js with a word missing
@@ -54,12 +54,5 @@ export function gives(r) {
   return out.join('. ');
 }
 
-// How each place looks close up. stone and water tint the picture; the rest say what the ground is like. accent dresses the page.
-export const LOOKS = {
-  1: { at: [45.85, 30.4], span: 4.2, size: 2.2, off: [-.1, -.32], stone: [1.04, .99, .9], water: [1, 1, 1], green: .35, accent: '#e6b566', mark: 'ziggurat' },
-  2: { span: 4.6, size: 2.6, stone: [.72, .83, .97], water: [.85, 1.12, 1.12], snow: .85, accent: '#cfe0ea', mark: 'cave' },
-  3: { span: 4.8, size: 2.9, stone: [1.3, .74, .55], water: [.8, .95, 1], dune: 1, accent: '#f0a25e', mark: 'rocks' },
-  4: { span: 4.2, size: 1.9, off: [.02, .28], stone: [1.2, .98, .62], water: [.5, 1.5, 1.1], green: .3, snow: .3, accent: '#f2b632', mark: 'columns' },
-  5: { span: 3.1, size: 1.36, off: [.1, -.12], stone: [1.16, .84, .68], water: [.7, .66, 1.5], green: .9, accent: '#8fa9f5', mark: 'city' },
-  6: { span: 4, size: 3.2, stone: [.74, .92, .7], water: [1.9, 1.6, 1.2], green: 1.7, mist: 1, accent: '#b9d3a4', mark: 'marsh' },
-};
+// The one colour each place lends to its words. The rest of its look is the weather in shell/flood/flood.js.
+export const LOOKS = { 1: { accent: '#dcae6c' }, 2: { accent: '#b9ccd8' }, 3: { accent: '#d98f5f' }, 4: { accent: '#d9b25a' }, 5: { accent: '#93a5d6' }, 6: { accent: '#a9bd96' } };

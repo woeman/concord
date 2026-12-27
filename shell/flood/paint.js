@@ -33,7 +33,7 @@ vec3 air(vec3 col,vec3 w,float t){
   float f=1.-exp(-t*haze*(.55+.9*wisp)*(.45+.55*hh));
   vec3 fc=mix(cFog,cGlow,.32*pow(max(0.,dot(normalize(d.xz+1e-4),keyDir.xz)),3.))+vec3(.5,.62,.9)*bolt.w*.16;
   col=mix(col,fc,f);
-  col+=FIRE*lampOn*along(eye,d,t,lamp)*.034;
+  col+=FIRE*lampOn*along(eye,d,t,lamp)*.034*min(1.,distance(lamp,eye)/36.);
   for(int i=0;i<3;i++)col+=FIRE*bowls[i].w*along(eye,d,t,bowls[i].xyz)*.0045;
   return col;}
 `;
@@ -156,7 +156,7 @@ void main(){
 // ---------------------------------------------------------------- the sky, behind everything
 export const skyVS = HEAD + `out vec2 q;void main(){q=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);gl_Position=vec4(q,.99999,1.);}`;
 export const skyFS = HEAD + SKY + AIR + `in vec2 q;out vec4 o;uniform mat4 IV;uniform float fine;void main(){vec4 a=IV*vec4(q,1.,1.);vec3 d=normalize(a.xyz/a.w-eye);if(flip<0.)d.y=-d.y;d.y=max(d.y,-.02);vec3 c=sky(d,fine);
-  float t=mix(700.,90.,smoothstep(0.,.5,d.y));float f=exp(-max(0.,d.y)*13.)*clamp(haze*95.,0.,.96);c=mix(c,cFog+cGlow*.32*pow(max(0.,dot(normalize(d.xz),keyDir.xz)),3.)+vec3(.5,.62,.9)*bolt.w*.16,f);c+=FIRE*lampOn*along(eye,d,t,lamp)*.034;for(int i=0;i<3;i++)c+=FIRE*bowls[i].w*along(eye,d,t,bowls[i].xyz)*.0045;o=vec4(c,1.);}`;
+  float t=mix(700.,90.,smoothstep(0.,.5,d.y));float f=exp(-max(0.,d.y)*13.)*clamp(haze*95.,0.,.96);c=mix(c,cFog+cGlow*.32*pow(max(0.,dot(normalize(d.xz),keyDir.xz)),3.)+vec3(.5,.62,.9)*bolt.w*.16,f);c+=FIRE*lampOn*along(eye,d,t,lamp)*.034*min(1.,distance(lamp,eye)/36.);for(int i=0;i<3;i++)c+=FIRE*bowls[i].w*along(eye,d,t,bowls[i].xyz)*.0045;o=vec4(c,1.);}`;
 // ---------------------------------------------------------------- what the wind moves
 const GUST = `float gust(vec2 p){return .35+1.15*g4(p*.006-vec2(T*.021,T*.013)).r+.22*sin(T*2.3+p.x*.7+p.y*.4);}`;
 export const reedVS = HEAD + GUST + `
