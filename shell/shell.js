@@ -79,6 +79,7 @@ async function sit(id) {
   S = get('concord.' + id); if (!S) return drawTitle(); guide.sit(S);
   window.CONCORD = C = { game: 'table', session: id };
   await load('link/bus.js'); await load('link/links.js'); await load('link/slip.js');
+  window.dispatchEvent(new CustomEvent('concord-sit', { detail: S }));
   relief.stop(); $('title').hidden = true; $('table').hidden = false; $('ending').hidden = true;
   front = S.games.includes(front) ? front : S.games[0]; $('news').innerHTML = ''; $('views').innerHTML = VIEWS.map(([k, t, d]) => `<button data-v="${k}" title="${t}" aria-label="${t}"><svg viewBox="0 0 26 18" aria-hidden="true">${d}</svg></button>`).join('');
   $('frames').innerHTML = S.games.map(g => `<div class="seat" data-g="${g}"><iframe title="${GAMES[g].name}" allow="autoplay; fullscreen; gamepad"></iframe></div>`).join('');
