@@ -171,6 +171,11 @@ const MAPALIVE = typeof MAPLIGHT === 'object' && MAPLIGHT && MAPLIGHT.air && (()
 
   // ---------- setting it all out, once for each board ----------
   let V = null, seen = null, life = null, movers = [], bits = [], lamps = null, seaMesh = null;
+  function shifts(root) { // how far each piece really stands from where it was laid: maps/footing.js steps some in from an edge
+    const laid = new Set(), homes = {}, at = {}, m = new T.Matrix4(), by = new Map(); for (const t of V.tiles) for (const o of t.inst || []) if (o.mesh) laid.add(o.mesh); root.traverse(o => { if (o.isInstancedMesh && o.userData.key && !laid.has(o)) homes[o.userData.key] = o; });
+    const read = (o, mesh, j) => { if (!mesh || j >= mesh.count) return; mesh.getMatrixAt(j, m); const x = m.elements[12] - o.x, z = m.elements[14] - o.z; if (Math.hypot(x, z) < 3) by.set(o, [x, z]); };
+    for (const t of V.tiles) { for (const o of t.inst || []) read(o, o.mesh, o.j); for (const o of t.homes || []) { const j = at[o.key] = (at[o.key] ?? -1) + 1; read(o, homes[o.key], j); } } return o => by.get(o) || [0, 0];
+  }
   function summit(i, o) { // where a mountain's highest point really is, once it has been stretched and turned
     const g = o.mesh && o.mesh.geometry, A = g && g.attributes.position, k = o.k, m = { i, x: o.x, z: o.z, top: o.y + (o.sy || k), k }; if (!A) return m; let t = g.userData.tip; if (!t) { let b = 0; for (let j = 1; j < A.count; j++) if (A.getY(j) > A.getY(b)) b = j; t = g.userData.tip = [A.getX(b), A.getY(b), A.getZ(b)]; }
     const x = t[0] * k, z = t[2] * (o.sz || k), c = Math.cos(o.ry), s = Math.sin(o.ry); m.x += x * c + z * s; m.z += -x * s + z * c; m.top = o.y + t[1] * (o.sy || k); return m;
@@ -182,7 +187,7 @@ const MAPALIVE = typeof MAPLIGHT === 'object' && MAPLIGHT && MAPLIGHT.air && (()
   function dress(id) {
     const root = V.tiles[0].mesh.parent, cfg = LIFE[id], q = V.q.deco >= 1 ? 1 : 0.65, R = rng(id.charCodeAt(0) * 331 + id.charCodeAt(1)); life = new T.Group(); life.userData.alive = true; movers = []; bits = [life]; lamps = null; seaMesh = null;
     root.traverse(o => { if (o.material && o.material.uniforms && o.material.uniforms.uDist) seaMesh = o; }); if (!cfg) return;
-    const busy = standing(root), houses = [], peaks = []; V.tiles.forEach((t, i) => { for (const o of [...t.inst || [], ...t.homes || []]) { if (/house|village|town|farm|tent/.test(o.key)) houses.push({ i, x: o.x, y: o.y, z: o.z, big: /village|town/.test(o.key) }); else if (/^mt-(alp|rock)|jebel/.test(o.key)) peaks.push(summit(i, o)); } }); peaks.sort((a, b) => b.top - a.top);
+    const busy = standing(root), houses = [], peaks = [], shift = shifts(root); V.tiles.forEach((t, i) => { for (const o of [...t.inst || [], ...t.homes || []]) { if (/house|village|town|farm|tent/.test(o.key)) houses.push({ i, x: o.x + shift(o)[0], y: o.y, z: o.z + shift(o)[1], big: /village|town/.test(o.key) }); else if (/^mt-(alp|rock)|jebel/.test(o.key)) { const p = summit(i, o); p.x += shift(o)[0]; p.z += shift(o)[1]; peaks.push(p); } } }); peaks.sort((a, b) => b.top - a.top);
     if (!houses.length) V.tiles.forEach((t, i) => houses.push({ i, x: P[i].lx + 0.5 + (i % 2 ? 1.3 : -1.3), y: t.top, z: P[i].ly - 0.6 })); // a map that builds its own houses still has a hearth in every town
     // smoke: one hearth or two for a territory, away from the middle of its town, where the number stands
     const rib = [], per = {}, white = lin('#eef3fb'); { const [n, tall, thick] = cfg.smoke, pool = houses.map(h => [R(), h]).sort((a, b) => a[0] - b[0]).map(h => h[1]); let k = 0; for (const h of pool) { if (k >= n * q) break; if ((per[h.i] || 0) >= 2 || rib.some(o => Math.hypot(o.at[0] - h.x, o.at[2] - h.z) < 3)) continue; per[h.i] = (per[h.i] || 0) + 1; k++; rib.push({ at: [h.x, h.y + (h.big ? 0.42 : 0.30), h.z, R()], form: [tall * (0.75 + R() * 0.6), 0.62 + R() * 0.28, 0.8 + R() * 0.5, 1.0 * thick], kind: 0, tint: [1, 1, 1] }); } }
