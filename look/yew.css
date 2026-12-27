@@ -30,8 +30,8 @@ html[data-look] #toast{top:150px}html[data-look] #tutor{top:148px!important}
 /* things to press */
 html[data-look] :is(#deploy button,#council .shop button,#council #upgrades button,#council #ask button,#tray button,.act,#hand button,.levels button){border-image:var(--blue)/20px;color:#f8ecd2;text-shadow:0 1px 3px #000}
 html[data-look] :is(#deploy button.on,#tray button.on,.act.hot,#hand button.on,.levels button.on){border-image:var(--l-tile) 40 fill/20px;background:linear-gradient(var(--l-glaze),var(--l-glaze2)) 50%/calc(100% - 12px) calc(100% - 12px) no-repeat;border-image:var(--l-rim) 32/13px;color:#fffbe9}
-html[data-look] #deploy .go,html[data-look] .primary,html[data-look] .flank{border:0;border-image:none;clip-path:none;background:var(--l-end) 50%/100% 100% no-repeat;color:var(--l-ink);font-family:var(--l-title);text-shadow:0 2px 3px #0009;letter-spacing:.03em}
-html[data-look] #deploy .go:disabled{border-image:none;background:var(--l-end) 50%/100% 100% no-repeat;filter:saturate(.3) brightness(.62);opacity:1}
+html[data-look] #deploy .go:not(#_),html[data-look] .primary,html[data-look] .flank{border:0;border-image:none;clip-path:none;background:var(--l-end) 50%/100% 100% no-repeat;color:var(--l-ink);font-family:var(--l-title);text-shadow:0 2px 3px #0009;letter-spacing:.03em}
+html[data-look] #deploy .go:disabled:not(#_){border-image:none;background:var(--l-end) 50%/100% 100% no-repeat;filter:saturate(.3) brightness(.62);opacity:1}
 html[data-look] .primary{min-height:66px;padding:0 52px 2px;font-size:calc(23px*var(--l-size))}
 html[data-look] #deploy .go{font-size:calc(20px*var(--l-size));padding:0 26px 2px}
 html[data-look] #deploy .tools button[data-left]:after{color:#2b1a07;background:linear-gradient(var(--l-shine),var(--l-metal));box-shadow:0 1px 4px #000a,inset 0 0 0 1px var(--l-worn);font-family:var(--l-cap);font-size:14px}
@@ -57,3 +57,15 @@ html[data-look] :is(#toast,#who,#fp-hint,#tutor){background:var(--l-parchment) 5
 html[data-look] #banner b{font-family:var(--l-title);color:var(--l-shine)}
 html[data-look] #banner small{font-style:normal;color:var(--l-muted)}
 @media (min-aspect-ratio:1/1){html[data-look] #council{border-width:9px}}
+/* a low, wide seat: the wall gives way, so it never stands in front of the army */
+@media (max-height:620px){
+  html[data-look] #deploy{padding-top:22px;background:linear-gradient(transparent,rgba(var(--l-shade),.72) 60%,rgba(var(--l-shade),.9))}
+  html[data-look] #concordWall .head{top:-14px}html[data-look] #top{height:50px}html[data-look] #wave{padding-top:2px}html[data-look] #wave b{font-size:calc(21px*var(--l-size))}
+  html[data-look] #top button{height:38px}html[data-look] #stats{top:86px}html[data-look] #toast{top:124px}html[data-look] #tutor{top:122px!important}
+}
+/* a tall seat: the hint stands on the field and the wall starts below it, so the kiln and the carts stay in sight */
+@media (min-height:621px){
+  html[data-look] body:not([data-screen=council]) #deploy{padding-top:0;background:linear-gradient(transparent 88px,rgba(var(--l-shade),.1) 88px,rgba(var(--l-shade),.75)),var(--l-ledge) 50% 40px/160px 132px repeat-x,var(--l-ledge) 50% 100px/160px 132px repeat-x,var(--l-ledge) 50% 160px/160px 132px repeat-x}
+  html[data-look] body:not([data-screen=council]) #deploy-hint{min-height:40px;display:flex;align-items:end}
+  html[data-look] body:not([data-screen=council]) #deploy .tools{margin-top:50px}
+}
