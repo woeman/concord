@@ -112,7 +112,7 @@
 
   wait();
   // starting another match from the last page would leave the session: Concord's own way back is the only one
-  document.head.appendChild(Object.assign(document.createElement('style'), { textContent: '.chron-actions:has([data-a=again]){display:none}.sage .sage-land{margin-top:8px;padding-top:8px;border-top:1px solid #7fd0e666;color:#a9e3f0}.sage .sage-land b{color:#d6f4fb}' }));
+  document.head.appendChild(Object.assign(document.createElement('style'), { textContent: '.chron-actions:has([data-a=again]){display:none!important}.sage .sage-land{margin-top:8px;padding-top:8px;border-top:1px solid #7fd0e666;color:#a9e3f0}.sage .sage-land b{color:#d6f4fb}' }));
   C.match = () => G;
   C.ready = true; C.ring('here');
   setInterval(() => { if (G && !G.over) stand(); }, 4000);

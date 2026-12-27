@@ -27,7 +27,7 @@ A fast session is the real games and the real links, with scripts choosing the m
 
 | Match | Vassalia | Yew | Played from title to ending |
 |---|---|---|---|
-| 1 The Sundering, Ur | Iraq, Sumerians of Ur | The quay at Ur, short | Yes, many times |
+| 1 The Sundering, Ur | Iraq, Sumerians of Ur | The quay at Ur, short | Yes, many times. Open to everyone, with the tide and 60 health |
 | 2 The Drowned Shrine, Birkleyn | The headwaters of the Tigris, Artuqids | The gorge at Birkleyn, short | Yes, won both |
 | 3 The Buried Treasury, Hegra | Saudi Arabia, Nabataeans | The tombs at Hegra, short | Yes |
 | 4 The Sun Court, Susa | Iran, Elamites | The palace at Susa, short | Yes |

@@ -67,3 +67,7 @@ Every notice in the three games, and Concord's own, follows one rule in `link/cl
 | Two browsers, two profiles, or a private window beside a normal one | Cannot work. They do not share storage |
 
 A game reloaded with the browser's own button comes back **without** its link, because the address is the game's own. Concord's page notices and offers to bring it back.
+
+## The first encounter
+
+`link/first.js` runs before Agora's own scripts, on the first encounter's page only, for a player who has not opened the Saga. It answers Agora's check once and stores nothing. It then sends the ways out to Agora's title. Encounters 2 to 6 and Agora's own pages are not touched. Test: `tests/link/first.mjs`.
