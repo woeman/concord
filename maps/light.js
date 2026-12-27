@@ -293,5 +293,5 @@ const MAPLIGHT = window.THREE && typeof LOOK3D !== 'undefined' && typeof BOARDFX
     } catch (e) { console.warn('Map light', e); }
     return add.apply(this, o);
   };
-  return { LOOKS, stream, plant, lamps, now };
+  return { LOOKS, stream, plant, lamps, now, air: U };
 })();
