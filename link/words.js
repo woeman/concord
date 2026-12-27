@@ -12,7 +12,7 @@ window.CONCORD_PLAIN = {
   // word: true of what they do in Agora (modes/js/agora/rules.js). kind: the creatures that earn the larger gift. film: guide/goals/<film>.webm
   sages: {
     alfarabi: { word: 'Faster', line: 'Your creatures use their powers sooner.', kind: 'trickster', many: 'Tricksters', film: 'faster' },
-    alghazali: { word: 'Untouched', line: 'Some blows never land.', kind: 'deathless', many: 'Deathless', film: 'untouched' },
+    alghazali: { word: 'Elusive', line: 'Some blows never land.', kind: 'deathless', many: 'Deathless', film: 'untouched' },
     ibnsina: { word: 'Shielded', line: 'Everyone starts each fight protected.', kind: 'guardian', many: 'Guardians', film: 'shielded' },
   },
 };

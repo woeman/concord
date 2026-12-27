@@ -44,3 +44,4 @@ Choices made without asking, newest last. Any of them can be changed.
 40. **The flood is seen, not told.** One wave crosses every window when the tide lands, and a waterline in the strip shows how near the next one is. No words on either.
 41. **One ending at a time.** If the court ends while the land waits, the land's turn waits for you to come back, for at most 25 seconds.
 42. **A gift says why it came.** "You beat Hana", not "A lamp is lit". The sizes are the same. `docs/PLAYTEST.md` has what was seen in whole matches, with pictures.
+43. **One word each.** Vassalia is Take, Agora is Outlast, Yew is Hold. Al-Farabi is Faster, Al-Ghazali is Elusive and Ibn Sina is Shielded. Will said yes on 28 December, and picked Elusive over Untouched because he makes only 6% of blows miss, 12% at best. All of them are in `link/words.js`.

@@ -7,7 +7,7 @@ them again. With reduced motion there are stills. A session that is gone back to
 
 When Yew is at the table its scene says it runs in real time, and the other panels go dark and wait.
 
-- **Words**: all in `link/words.js`. Will has not settled the verbs or the philosophers' words. "Untouched" promises more than
+- **Words**: all in `link/words.js`. Will has not settled the verbs or the philosophers' words. "Elusive" promises more than
   Al-Ghazali gives (6% of blows, or 12%); "Elusive" would be exact.
 - **Films**: silent WebM, 1080 square (560 by 840 for the philosophers), with the last picture beside each as WebP. They are
   films and not live 3D because the games share this page's processor while they load.
