@@ -20,6 +20,36 @@ const MAPLIGHT = window.THREE && typeof LOOK3D !== 'undefined' && typeof BOARDFX
       land: [[0.56, 0.71, 0.49], [1.12, 1.00, 0.76], 0.90, 0.60], sat: 1.0, bank: ['#8a6640', '#2c1c10'], leaf: '#d8c06a', wind: ['#f0d9a2', '#e2bd76', '#cfa25c'],
       rim: { at: [78.5, 78.5], from: 63, to: 112, col: '#0b1533', k: 0.92 }, stars: 104, trees: ['palm', 'broad', 'oak', 'scrub'],
     },
+    ahw: { // the marshes just after dawn: the sun low behind the reeds, silver water, mist lying in the channels
+      sun: [0.60, 0.46, -0.46], sunCol: '#ffe3b8', sunK: 4.1, sky: ['#7fa3b8', '#d5d8cc', '#4c5240'], skyK: 1.0,
+      haze: ['#b9c8c4', '#f2e3bd', 0.42], mist: ['#e4ebe4', 0.46], shade: [0.88, 1.00, 1.10], glow: [1.03, 1.01, 0.92],
+      water: ['#1d3f42', '#47706c', '#8aa58c'], foam: 0.30, shine: ['#7f9fae', '#eef0df', 0.95],
+      land: [[0.52, 0.74, 0.58], [1.06, 1.04, 0.80], 0.75, 0.55], sat: 0.92, bank: ['#6f6040', '#231f14'], leaf: '#d3d27a', wind: ['#dfe3c0', '#c3cc98', '#e9e2c0'], trees: ['broad', 'oak'],
+    },
+    tig: { // the headwaters on a clear cold morning: slate, snow with blue shadows, meltwater
+      sun: [-0.84, 0.50, -0.06], sunCol: '#fff0de', sunK: 2.5, sky: ['#3f74c0', '#c4d6e6', '#4a4f55'], skyK: 0.72,
+      haze: ['#9db6cf', '#dbe3e6', 0.38], mist: ['#dfe9f0', 0.05], shade: [0.80, 0.95, 1.28], glow: [1.02, 1.00, 0.98],
+      water: ['#04202f', '#0f5a72', '#7cc4c6'], foam: 0.55, shine: ['#2f6ca8', '#a9c9d6', 0.34],
+      land: [[0.56, 0.68, 0.56], [1.02, 1.00, 0.94], 0.80, 0.70], sat: 0.80, bank: ['#6e6c68', '#22252a'], leaf: '#c3cf78', wind: ['#e8eef2', '#cfdbe2', '#b9c49a'], trees: ['broad', 'oak', 'poplar', 'cypress', 'scrub'],
+    },
+    irn: { // Iran as the sun goes down: saffron land, violet in every shadow, turquoise like the tiles
+      sun: [-0.78, 0.48, 0.12], sunCol: '#ffe4c2', sunK: 2.75, sky: ['#5a62b4', '#d9b8a8', '#5c4c58'], skyK: 0.85,
+      haze: ['#b39bb4', '#f8bf86', 0.32], mist: ['#ecd0bc', 0.05], shade: [0.92, 0.93, 1.18], glow: [1.02, 1.0, 0.95],
+      water: ['#04283f', '#0b7482', '#5fd0c0'], foam: 0.45, shine: ['#1f6f98', '#d9c0a0', 0.32],
+      land: [[0.74, 0.82, 0.82], [1.00, 1.05, 1.00], 0.62, 0.65], sat: 1.0, bank: ['#a07048', '#38202a'], leaf: '#e0b860', wind: ['#f2d9a0', '#e8a96a', '#d9768a'], trees: ['palm', 'broad', 'oak', 'olive', 'poplar', 'cypress', 'scrub'],
+    },
+    sau: { // Arabia in the last hot light: red sandstone, gold sand, shadows the colour of wine, a clear green sea
+      sun: [0.76, 0.50, 0.22], sunCol: '#ffdcb0', sunK: 3.0, sky: ['#4a78b8', '#e0c4a4', '#7a4634'], skyK: 0.85,
+      haze: ['#c79c88', '#f7cf94', 0.30], mist: ['#f0d0a8', 0.05], shade: [1.02, 0.90, 1.08], glow: [1.03, 1.0, 0.93],
+      water: ['#033540', '#0a7a80', '#74d6c0'], foam: 0.45, shine: ['#1f7f94', '#e2c79c', 0.30],
+      land: [[0.86, 0.66, 0.58], [1.06, 1.02, 0.86], 0.65, 0.80], sat: 1.05, bank: ['#a4512f', '#3a1712'], leaf: '#d8c05a', wind: ['#f0d29a', '#e0a868', '#c98452'], trees: ['palm', 'broad', 'oak', 'olive', 'scrub'],
+    },
+    irq: { // Iraq in the middle of the morning: wheat, date green and brown river water, plain and warm
+      sun: [-0.56, 0.62, 0.30], sunCol: '#fff0d2', sunK: 2.8, sky: ['#4f8cc8', '#dcd9c4', '#6a5a3e'], skyK: 0.85,
+      haze: ['#b4bdba', '#efdcb0', 0.30], mist: ['#ebe4d0', 0.08], shade: [0.88, 0.97, 1.12], glow: [1.03, 1.0, 0.94],
+      water: ['#0a3440', '#256a70', '#a5b890'], foam: 0.45, shine: ['#4f8fae', '#dcdcc0', 0.32],
+      land: [[0.62, 0.76, 0.56], [1.08, 1.02, 0.84], 0.65, 0.65], sat: 1.0, bank: ['#94744a', '#33241a'], leaf: '#d6cc6c', wind: ['#e8cf9a', '#d9b77a', '#f1dfb8'], trees: ['palm', 'broad', 'oak', 'poplar', 'scrub'],
+    },
   };
   const now = () => typeof MAPD !== 'undefined' ? LOOKS[MAPD.id] : null;
   const swap = (s, from, to) => { if (!s.includes(from)) { console.warn('Map light: not found', from.slice(0, 60)); return s; } return s.replace(from, () => to); };
@@ -194,7 +224,7 @@ const MAPLIGHT = window.THREE && typeof LOOK3D !== 'undefined' && typeof BOARDFX
       if (dressed !== id) { dressed = id; if (made) { made.fragmentShader = L ? lit : plain; made.needsUpdate = true; }
         if (L) { U.uHazeA.value = lin(L.haze[0]); U.uHazeB.value = lin(L.haze[1]); U.uAir.value.set(L.haze[2], L.mist[1]); U.uMistC.value = lin(L.mist[0]); U.uShadeT.value.set(...L.shade); U.uGlowT.value.set(...L.glow); const R = L.rim, c = lin(R ? R.col : '#000'); U.uRimA.value.set(R ? R.at[0] : 0, R ? R.at[1] : 0, R ? R.from : 1e6, R ? R.to : 2e6); U.uRimC.value.set(c.r, c.g, c.b, R ? R.k : 0);
           LOOK3D.SUN_DIR.set(...L.sun).normalize(); const keep = renderer.getRenderTarget(); env = LOOK3D.sky(renderer, Object.fromEntries(['top', 'mid', 'low'].map((k, i) => [k, '#' + new T.Color(L.sky[i]).multiplyScalar(Math.sqrt(L.skyK)).getHexString()]))); renderer.setRenderTarget(keep); renderer.shadowMap.needsUpdate = true;
-          for (const l of scene.children) if (l.isDirectionalLight && l.castShadow) { l.color = lin(L.sunCol); l.intensity = L.sunK; l.shadow.radius = 2.6; } else if (l.isHemisphereLight) l.intensity = 0.10; } }
+          for (const l of scene.children) if (l.isDirectionalLight && l.castShadow) { l.color = lin(L.sunCol); l.intensity = L.sunK; l.shadow.radius = 2.6; const f = l.shadow.camera, dot = (f.right - f.left) / l.shadow.mapSize.x; l.shadow.normalBias = Math.max(0.16, dot * 4.5); } else if (l.isHemisphereLight) l.intensity = 0.10; } }
       if (L) { if (env && scene.environment !== env) scene.environment = env; U.uInv.value.multiplyMatrices(camera.matrixWorld, camera.projectionMatrixInverse); U.uEye.value.copy(camera.position); o = { ...o, mini: o.mini * 0.45 }; }
       render(scene, camera, o);
     };
@@ -203,7 +233,7 @@ const MAPLIGHT = window.THREE && typeof LOOK3D !== 'undefined' && typeof BOARDFX
   // the bank of cloud belongs to maps with a sea round them
   const clouds = LOOK3D.clouds; LOOK3D.clouds = (...a) => { const m = clouds(...a), L = now(); if (L && L.rim) m.material.uniforms.uK.value = 0; return m; };
   // a gust is a breath of dust, not a ribbon, and carries grains and chaff, not squares of paper
-  const gust = BOARDFX.gustMeshes; BOARDFX.gustMeshes = id => { const g = gust(id), L = now(), m = g.children[1], a = g.children[0]; if (L && a) { a.material.fragmentShader = swap(a.material.fragmentShader, '* 0.74 *', '* 0.20 *'); a.material.vertexShader = swap(a.material.vertexShader, '(0.0046 + 0.0032 * seed.w)', '(0.0022 + 0.0016 * seed.w)'); } if (L && m && m.geometry.attributes.tint) { m.material.uniforms.uLeaf.value *= 0.38; const t = m.geometry.attributes.tint, c = L.wind.map(lin); for (let i = 0; i < t.count; i++) { const k = c[i % c.length]; t.setXYZ(i, k.r, k.g, k.b); } } return g; };
+  const gust = BOARDFX.gustMeshes; BOARDFX.gustMeshes = id => { const g = gust(id), L = now(), m = g.children[1], a = g.children[0]; if (L && a) { a.material.fragmentShader = swap(a.material.fragmentShader, '* 0.74 *', '* 0.12 *'); a.material.vertexShader = swap(a.material.vertexShader, '(0.0046 + 0.0032 * seed.w)', '(0.0022 + 0.0016 * seed.w)'); } if (L && m && m.geometry.attributes.tint) { m.material.uniforms.uLeaf.value *= 0.22; const t = m.geometry.attributes.tint, c = L.wind.map(lin); for (let i = 0; i < t.count; i++) { const k = c[i % c.length]; t.setXYZ(i, k.r, k.g, k.b); } } return g; };
 
   // each finished piece of the board passes through here on its way into the scene
   const add = T.Object3D.prototype.add;
