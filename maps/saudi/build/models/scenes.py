@@ -87,8 +87,15 @@ def person_(i):   # robes that fall in folds, a cloak and a headcloth; far enoug
             for A, B in zip(rows, rows[1:]):
                 for k in range(48): fs.append(bm.faces.new((A[k], A[(k + 1) % 48], B[(k + 1) % 48], B[k])))
             return fs
-        P = [ring([(.40, 0, 1), (.34, .3, .9), (.29, .8, .7), (.27, 1.15, .4), (.30, 1.55, .25), (.33, 1.9, .15), (.26, 2.04, 0), (.1, 2.1, 0)], 9, .11), ring([(.45, .22, 1), (.40, .8, .8), (.38, 1.4, .5), (.385, 1.84, .2), (.24, 2.08, 0)], 7, .09, .07), ring([(.30, 1.86, 1), (.23, 2.05, .7), (.19, 2.22, .3), (.185, 2.36, 0), (.11, 2.49, 0), (.001, 2.52, 0)], 8, .1, .05), ring([(.001, 2.12, 0), (.1, 2.16, 0), (.125, 2.28, 0), (.1, 2.4, 0), (.001, 2.44, 0)], 1, 0, -.06, sy=.9), ring([(.001, 2.06, 0), (.07, 2.1, 0), (.1, 2.2, 0), (.06, 2.25, 0)], 5, .1, -.085, sy=.8), ring([(.195, 2.33, 0), (.205, 2.355, 0), (.195, 2.38, 0)], 1, 0, .05)]
-        for m, fs in enumerate(P):
+        P = [ring([(.33, 0, 1), (.30, .3, .9), (.27, .8, .7), (.26, 1.15, .4), (.30, 1.55, .25), (.33, 1.9, .15), (.26, 2.04, 0), (.1, 2.1, 0)], 9, .11), ring([(.38, .3, 1), (.35, .8, .8), (.345, 1.4, .5), (.36, 1.84, .2), (.24, 2.08, 0)], 7, .09, .07), ring([(.30, 1.86, 1), (.23, 2.05, .7), (.19, 2.22, .3), (.185, 2.36, 0), (.11, 2.49, 0), (.001, 2.52, 0)], 8, .1, .05), ring([(.001, 2.12, 0), (.1, 2.16, 0), (.125, 2.28, 0), (.1, 2.4, 0), (.001, 2.44, 0)], 1, 0, -.06, sy=.9), ring([(.001, 2.06, 0), (.07, 2.1, 0), (.1, 2.2, 0), (.06, 2.25, 0)], 5, .1, -.085, sy=.8), ring([(.195, 2.33, 0), (.205, 2.355, 0), (.195, 2.38, 0)], 1, 0, .05)]
+        for g in (-1, 1):   # sleeves, one hand forward
+            f = -.17 if g == (1 if i % 2 else -1) else -.03; J = [Vector((g * .25, .0, 1.93)), Vector((g * .37, .0, 1.68)), Vector((g * .43, f * .5, 1.36)), Vector((g * .37, f * 1.6, 1.12)), Vector((g * .33, f * 2.1, 1.03))]; prev = None; fs = []
+            for p, w in zip(J, (.1, .115, .105, .115, .085)):
+                row = [bm.verts.new((p.x + math.cos(a / 14 * 2 * PI) * w, p.y + math.sin(a / 14 * 2 * PI) * w, p.z + math.cos(a / 14 * 2 * PI) * w * g * .5)) for a in range(14)]
+                if prev: fs += [bm.faces.new((prev[k], prev[(k + 1) % 14], row[(k + 1) % 14], row[k])) for k in range(14)]
+                prev = row
+            P.append(fs); b0 = K.bmesh.ops.create_uvsphere(bm, u_segments=10, v_segments=8, radius=.065); [setattr(v, 'co', v.co + J[-1] + Vector((0, -.01, -.05))) for v in b0['verts']]; P.append(list({f for v in b0['verts'] for f in v.link_faces}))
+        for m, fs in zip((0, 1, 2, 3, 4, 5, 0, 3, 0, 3), P):
             for q in fs: q.material_index = m
         me = bpy.data.meshes.new('person%d' % i); bm.to_mesh(me)
         for q in me.polygons: q.use_smooth = True
@@ -97,6 +104,58 @@ def person_(i):   # robes that fall in folds, a cloak and a headcloth; far enoug
         return me
     return f
 PLANT = dict(person=person_(0), person1=person_(1), person2=person_(2), person3=person_(3), palm=palm_, juniper=juniper_, acacia=acacia_, shrub=shrub_, bush=bush_)
+
+def weather(me):   # the board's rocks have few faces. Seen this near they need soft edges, ledges and grit; cut stone and walls stay sharp
+    bm = K.bmesh.new(); bm.from_mesh(me); K.bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-4); bm.faces.ensure_lookup_table(); seen = set(); rock = set()
+    for f0 in bm.faces:
+        if f0.index in seen: continue
+        part = [f0]; seen.add(f0.index)
+        for f in part:
+            for e in f.edges:
+                for g in e.link_faces:
+                    if g.index not in seen: seen.add(g.index); part.append(g)
+        way = {}
+        for f in part: k = tuple(round(v, 1) for v in f.normal); way[k] = way.get(k, 0) + f.calc_area()
+        if len(part) > 60 and sum(sorted(way.values())[-8:]) < .5 * sum(way.values()): rock |= {f.index for f in part}   # worked stone keeps to a few directions, rock does not
+    def half(keep):
+        b = bm.copy(); b.faces.ensure_lookup_table(); K.bmesh.ops.delete(b, geom=[f for f in b.faces if (f.index in rock) != keep], context='FACES'); m = bpy.data.meshes.new('h'); b.to_mesh(m); b.free(); o = bpy.data.objects.new('h', m); bpy.context.collection.objects.link(o)
+        for q in me.materials: m.materials.append(q)
+        for p in m.polygons: p.use_smooth = keep
+        return o
+    A, B = half(True), half(False) if len(rock) < len(bm.faces) else None; size = max(A.dimensions) or 1; bm.free(); lv = 1 if len(A.data.vertices) > 6000 else 3 if not QUICK else 2
+    q = A.modifiers.new('s', 'SUBSURF'); q.levels = lv
+    for k, (sc, st) in enumerate(((.2, .035), (.06, .008), (.016, .005))): t = bpy.data.textures.new('n%d' % k, 'MUSGRAVE' if k == 1 else 'CLOUDS'); t.noise_scale = sc * size; d = A.modifiers.new('d%d' % k, 'DISPLACE'); d.texture = t; d.strength = st * size; d.mid_level = .5
+    bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get(); out = bpy.data.meshes.new_from_object(A.evaluated_get(dg)); bpy.data.objects.remove(A)
+    if B:   # back into one mesh
+        b2 = K.bmesh.new(); b2.from_mesh(out); b2.from_mesh(B.data); b2.to_mesh(out); b2.free(); bpy.data.objects.remove(B)
+    return out
+
+def seat(me):   # the little three-cornered openings stand a finger proud on the board so that they show. Here they go flush with the wall
+    bm = K.bmesh.new(); bm.from_mesh(me); K.bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5); seen = set(); small = []; rest = []
+    for v0 in bm.verts:
+        if v0 in seen: continue
+        part = [v0]; seen.add(v0)
+        for v in part:
+            for e in v.link_edges:
+                w = e.other_vert(v)
+                if w not in seen: seen.add(w); part.append(w)
+        fs = {f for v in part for f in v.link_faces}; ends = [f for f in fs if len(f.verts) == 3 and sum(f.normal.dot(g.normal) < -.98 for g in fs) == 1 and sum(f.normal.dot(g.normal) > .98 for g in fs) == 1]
+        (small if len(part) == 6 and len(ends) == 2 else rest).append((part, fs, ends))
+    from mathutils.bvhtree import BVHTree
+    P = []; T = []
+    for part, fs, _ in rest:
+        for f in fs: T.append(tuple(range(len(P), len(P) + len(f.verts)))); P += [v.co.copy() for v in f.verts]
+    tree = BVHTree.FromPolygons(P, T); moved = 0
+    for part, _, ends in small:
+        for f in ends:
+            p, n, _, t = tree.ray_cast(f.calc_center_median() + f.normal * .001, -f.normal, .08)
+            if p and n.dot(f.normal) > .3:
+                d = f.normal * -(t - .0025); moved += 1
+                for v in part: v.co += d
+                break
+    print('openings set flush:', moved, 'of', len(small)); bm.to_mesh(me); bm.free()
+    for p in me.polygons: p.use_smooth = True
+    me.set_sharp_from_angle(angle=.6); return me
 
 def model(name):
     if name in MESH: return MESH[name]
@@ -109,19 +168,21 @@ def model(name):
     for p in me.polygons: p.use_smooth = True
     me.normals_split_custom_set([(n[0], -n[2], n[1]) for n in N[I.ravel()].tolist()])
     t = tempfile.mktemp('.png'); pic.save(t); im = bpy.data.images.load(t); im.pack(); os.remove(t)
-    m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; b = nt.nodes['Principled BSDF']; tx = nt.nodes.new('ShaderNodeTexImage'); tx.image = im; nt.links.new(tx.outputs[0], b.inputs['Base Color']); b.inputs['Roughness'].default_value = .85; b.inputs['Specular IOR Level'].default_value = .2
+    m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; b = nt.nodes['Principled BSDF']; tx = nt.nodes.new('ShaderNodeTexImage'); tx.image = im; hs = nt.nodes.new('ShaderNodeHueSaturation'); hs.inputs['Saturation'].default_value = .78 if name == 'almaa' else 1; nt.links.new(tx.outputs[0], hs.inputs['Color']); nt.links.new(hs.outputs[0], b.inputs['Base Color']); b.inputs['Roughness'].default_value = .85; b.inputs['Specular IOR Level'].default_value = .2
     # a little grain, so a surface seen near keeps its tooth
     ns = nt.nodes.new('ShaderNodeTexNoise'); ns.inputs['Scale'].default_value = 90; g = nt.nodes.new('ShaderNodeNewGeometry'); nt.links.new(g.outputs['Position'], ns.inputs['Vector']); bp = nt.nodes.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = .25; bp.inputs['Distance'].default_value = .02; nt.links.new(ns.outputs[0], bp.inputs['Height']); nt.links.new(bp.outputs[0], b.inputs['Normal'])
-    me.materials.append(m); MESH[name] = me; return me
+    me.materials.append(m); MESH[name] = weather(me) if name in ('farid', 'jebel0', 'jebel1', 'jebel2', 'stone', 'hill0', 'almaa') else seat(me) if name in ('castle', 'town') else me; return MESH[name]
 
 FOLK = [0]
 def put(name, x, y, s, rz=0, dz=0, sz=None):
-    if name == 'person': FOLK[0] += 1; name = ('person', 'person1', 'person2', 'person1', 'person', 'person3')[FOLK[0] % 6]; s = R.uniform(.58, .66)
+    if name == 'person': FOLK[0] += 1; name = ('person', 'person1', 'person2', 'person1', 'person', 'person3')[FOLK[0] % 6]; s = R.uniform(.55, .62); rz = rz if 'qedar' in sys.argv else PI + R.uniform(-1.0, 1.0)   # looking into the picture, as we are
     o = bpy.data.objects.new(name, model(name)); o.location = (x, y, H(x, y) + dz); o.scale = (s, s, sz or s); o.rotation_euler = (0, 0, rz); bpy.context.collection.objects.link(o)
     f = os.path.join(BARE, 'sau-%s.json' % name)
     if os.path.exists(f):   # the building's own trees, with real leaves
         for i, (kind, px, py, pz, k) in enumerate(json.load(open(f))):
-            c, d = math.cos(rz), math.sin(rz); q = bpy.data.objects.new(kind, model(kind)); q.location = (x + (px * c - py * d) * s, y + (px * d + py * c) * s, H(x, y) + dz + pz * (sz or s)); t = k * s * (.95 if kind == 'palm' else 1.15); q.scale = (t, t, t); q.rotation_euler = (0, 0, i * 2.1); bpy.context.collection.objects.link(q)
+            c, d = math.cos(rz), math.sin(rz)
+            if name == 'haddaj' and px * d + py * c < -.1 and abs(px * c - py * d) < .42 or name == 'najran' and abs(px * c - py * d) < .12 and px * d + py * c < 0: continue   # keep the view of the building open
+            q = bpy.data.objects.new(kind, model(kind)); q.location = (x + (px * c - py * d) * s, y + (px * d + py * c) * s, H(x, y) + dz + pz * (sz or s)); t = k * s * .95 if kind == 'palm' else min(k * s * 1.15, 1.25 + .1 * (i % 3)); q.scale = (t, t, t); q.rotation_euler = (0, 0, i * 2.1); bpy.context.collection.objects.link(q)
     return o
 
 def ground(col, light, x0=-60, x1=60, y0=-14, y1=120, stones='#8a5a38', ripples=.65):
@@ -169,7 +230,7 @@ def fire(x, y, power=60, s=.12):
     me = bpy.data.meshes.new('fire'); bm.to_mesh(me); m = bpy.data.materials.new('fire'); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear(); L = nt.links.new
     g = nt.nodes.new('ShaderNodeNewGeometry'); z = nt.nodes.new('ShaderNodeSeparateXYZ'); L(g.outputs['Position'], z.inputs[0]); mr = nt.nodes.new('ShaderNodeMapRange'); mr.inputs[1].default_value = H(x, y); mr.inputs[2].default_value = H(x, y) + s * 2.6; L(z.outputs[2], mr.inputs[0]); cr = nt.nodes.new('ShaderNodeValToRGB'); e = cr.color_ramp.elements; e[0].color = K.rgb('#ffcf5a'); e[1].color = K.rgb('#c22a06'); q = e.new(.4); q.color = K.rgb('#ff7a1a'); L(mr.outputs[0], cr.inputs[0]); em = nt.nodes.new('ShaderNodeEmission'); em.inputs[1].default_value = 5; L(cr.outputs[0], em.inputs[0])
     lw = nt.nodes.new('ShaderNodeLayerWeight'); lw.inputs[0].default_value = .35; tr = nt.nodes.new('ShaderNodeBsdfTransparent'); mx = nt.nodes.new('ShaderNodeMixShader'); L(lw.outputs['Facing'], mx.inputs[0]); L(em.outputs[0], mx.inputs[1]); L(tr.outputs[0], mx.inputs[2]); o2 = nt.nodes.new('ShaderNodeOutputMaterial'); L(mx.outputs[0], o2.inputs[0]); me.materials.append(m); o = bpy.data.objects.new('fire', me); o.visible_shadow = False; bpy.context.collection.objects.link(o)
-    for k in range(7): a = k / 7 * 2 * PI; put('stone', x + math.cos(a) * s * .95, y + math.sin(a) * s * .95, s * .42, k)
+    for k in range(7): a = k / 7 * 2 * PI; put('stone', x + math.cos(a) * s * .95, y + math.sin(a) * s * .95, s * .42, k, -s * .22)
 def camera(x, y, z, tx, ty, tz, lens=35, focus=None, f=5.6):
     c = bpy.data.objects.new('c', bpy.data.cameras.new('c')); c.data.lens = lens; c.location = (x, y, H(x, y) + z); c.rotation_euler = (Vector((tx, ty, tz)) - c.location).to_track_quat('-Z', 'Y').to_euler(); bpy.context.collection.objects.link(c); bpy.context.scene.camera = c; c.data.clip_end = 900
     if focus: c.data.dof.use_dof = True; c.data.dof.focus_distance = focus; c.data.dof.aperture_fstop = f
@@ -194,18 +255,17 @@ def nabataeans():
     caravan(-4.7, 3.6, .92, .24, 5, .78); put('person', -5.5, 3.3, .17, 1.2); put('person', -.2, 4.6, .17, .4); put('camel2', 3.7, 4.6, .8, 2.4); put('person', 4.5, 4.7, .17, 2)
     for x, y, s in ((-6.2, 6.8, 1.1), (6.7, 6.4, 1.2), (-8.4, 10.5, 1.3), (8.6, 12, 1.2)): put('acacia', x, y, s * 1.5, R.random() * 6)
     for i in range(26): put('shrub', R.uniform(-9, 9), R.uniform(1.6, 12), R.uniform(.2, .45), R.random() * 6)
-    for i in range(40): put('stone', R.uniform(-10, 10), R.uniform(.4, 14), R.uniform(.05, .28), R.random() * 6)
+    for i in range(40): put('stone', R.uniform(-10, 10), R.uniform(.4, 14), R.uniform(.05, .2), R.random() * 6, -.05)
     sky('#ffd9a0', '#e9b98c', '#5f86a8', 1.0, .5); sun(17, -58, 6.2, '#ffc27a'); camera(-1.4, -4.2, 1.35, .3, 9, 2.35, 32); return dict(haze=('#efbf8e', 12, 90, .7))
 
 def kinda():
-    """Qaryat al-Faw at first light: the market with its corner towers, palms, and the long wall of the Tuwaiq escarpment behind"""
+    """Qaryat al-Faw at first light: houses of packed mud, a well, and the broken wall of the Tuwaiq escarpment behind"""
     global H; H = lambda x, y: .16 * fbm(x * .13 + 4, y * .13) + .02 * fbm(x, y) - .1 + max(0, y - 30) * .02
-    ground('#c08a50', '#e2b87c', ripples=.25); put('faw', -.6, 9.5, 9.5, .22, -.05); put('market', 4.6, 7.0, 3.6, -.35); put('castle', -7.6, 17, 5.2, .5)
+    ground('#c08a50', '#e2b87c', ripples=.25); put('town', -3.4, 11.5, 6.6, .25, -.05); put('town', 3.6, 12.8, 6.8, -.5, -.05); put('village', 8.8, 13.5, 4.6, .4); put('town', .2, 18.5, 6.6, 1.2, -.05); put('pool', 2.7, 4.9, 2.7, .3, .01)
     for i in range(11): put('jebel%d' % (i % 3), -56 + i * 11.5 + R.uniform(-2, 2), 58 + R.uniform(-4, 4), 11, R.random() * 6, -.4, 8.5)
-    grove(-6.8, 7.2, 1.6, 1.4, 13, 1.5); grove(8.8, 11, 2.2, 2.2, 16, 1.6); caravan(-3.6, 2.6, .95, .18, 4, .8); put('camel2', 2.2, 3.6, .8, 2.2); put('camel2', 3.4, 3.2, .78, 1.0)
-    for x, y, a in ((1.5, 4.1, 0), (4.3, 5.2, 1), (4.8, 5.3, 2.4), (3.0, 5.6, .5), (-4.4, 2.4, 1.4), (5.7, 5.2, 4)): put('person', x, y, .17, a)
+    grove(-6.6, 7.2, 1.5, 1.3, 11, 1.6); grove(7.4, 8.4, 1.6, 1.6, 12, 1.7); caravan(-4.3, 3.0, .95, .2, 5, .8); put('camel2', 1.0, 4.3, .8, .5); put('camel2', 4.6, 4.5, .8, 2.5)
+    for x, y in ((1.9, 3.6), (-1.6, 6.4), (-.9, 6.5), (6.3, 6.0)): put('person', x, y, .17)
     for i in range(30): put('shrub', R.uniform(-9, 9), R.uniform(.8, 9), R.uniform(.2, .42), R.random() * 6)
-    for i in range(24): put('stone', R.uniform(-9, 9), R.uniform(.2, 7), R.uniform(.05, .2), R.random() * 6)
     sky('#ffcf9a', '#f0b9a0', '#6d86ac', 1.0, .55, '#ffd9c0'); sun(14, 62, 5.6, '#ffbe80'); camera(.4, -4.6, 3.1, .2, 9, .9, 32); return dict(haze=('#efc3a0', 12, 80, .72))
 
 def gerrhaeans():
@@ -213,9 +273,9 @@ def gerrhaeans():
     global H; H = lambda x, y: (.25 + .1 * fbm(x * .2, y * .2) + .012 * fbm(x * 1.4, y * 1.4)) - .62 * max(0, min(1, (y - 3.4 - .5 * math.sin(x * .32) - x * .12) / 3.4)) - (0 if y < 9 else .3)
     ground('#d9b27a', '#f0d6a4', y1=26, stones='#c49a62'); water(0, 2.4, 400, '#0f6c74')
     for x, y, s, a in ((-3.6, 10.5, 4.6, .5), (3.2, 13.5, 5.0, -.35), (8.8, 24, 5.0, .3), (-10, 27, 5.2, -.5), (-1.2, 38, 5.2, .2)): o = put('dhow', x, y, s, a); o.location.z = -.05 * s
-    put('market', -5.6, 1.9, 3.0, .5); grove(-8.0, 2.4, 1.3, 1.0, 10, 1.7); grove(6.6, 1.6, 1.4, .8, 9, 1.8)
+    put('market', -4.0, 2.7, 2.3, .5); [put('palm', x, y, k, x * 3) for x, y, k in ((-5.3, 3.6, 1.7), (-4.75, 4.3, 1.4), (-6.0, 3.0, 1.6), (4.7, 3.0, 1.75), (5.4, 3.7, 1.5), (4.15, 3.7, 1.3))]
     put('camel2', 1.6, .4, .85, 2.7); put('camel2', 2.9, .9, .8, .7); caravan(-2.4, 1.5, -.95, .02, 2, .8, PI)
-    for x, y, a in ((.5, 1.0, .3), (-3.9, .8, 1), (-4.3, .7, 2.5), (3.6, 1.2, 2), (4.3, 2.0, 0)): put('person', x, y, .17, a)
+    put('person', -3.1, 2.2, .17)
     sky('#ffe3b4', '#f3c9a0', '#4f8fb0', 1.0, .5); sun(20, -72, 5.6, '#ffcf92'); camera(0, -4.4, 1.75, .3, 9, .75, 30); return dict(haze=('#f3d3ac', 16, 110, .7))
 
 def rashid():
@@ -231,13 +291,12 @@ def rashid():
 
 def qedar():
     """a camp of black tents at nightfall"""
-    global H; H = lambda x, y: .3 * fbm(x * .1 + 2, y * .1) + .02 * fbm(x * .9, y * .9) - .15
+    global H; H = lambda x, y: .3 * fbm(x * .1 + 2, y * .1) + .02 * fbm(x * .9, y * .9) - .15 + min(1, max(0, (y - 24) / 16)) * 4.2 * max(0, 1 - 1.5 * abs(noise.noise(Vector((x * .035, y * .06, 1.3))))) ** 2   # long dunes on the skyline
     ground('#a8713f', '#c9935a'); put('tent', -2.6, 5.4, 4.6, .16); put('tent', 3.9, 7.4, 4.6, -.2); put('tent', -7.6, 11, 4.4, .1); put('tent', 9.8, 13, 4.4, -.1); put('tent', 1.0, 14.5, 4.4, .05)
     for x, y, a in ((2.2, 3.2, 2.5), (3.4, 3.9, 1.7), (-5.6, 4.2, .6), (5.9, 4.8, 3.4), (-6.6, 6.6, 1)): put('camel2', x, y, .85, a)
     caravan(-9.4, 8.8, .95, -.05, 3, .85); fire(-.3, 3.5, 60, .2); fire(5.4, 9.6, 40, .22); fire(-6, 9.2, 34, .2)
     for x, y, a in ((-.95, 3.6, 1.6), (.35, 3.85, 4.4), (-.55, 4.15, .4), (.15, 4.2, 5.6), (4.9, 9.9, 1.8)): put('person', x, y, .175, a)
     for x, y, a in ((1.3, 1.7, .4), (1.7, 1.9, 2), (.9, 2.1, 5), (-3.8, 2.0, 1), (-4.2, 2.4, 3)): put('goat', x, y, .34, a)
-    for i in range(9): put('dunes', -60 + i * 15, 42 + (i % 3) * 7, 22, i * .7, -.2, 15)
     peaks([(-26, 52, 16, 1, .7), (30, 58, 20, 0, .7)])
     for i in range(20): put('shrub', R.uniform(-8, 8), R.uniform(.5, 7), R.uniform(.2, .42), R.random() * 6)
     sky('#e0885a', '#6a5a86', '#1a2750', .95, .35, '#c98a86', True); sun(38, -40, 1.5, '#a9bcf0', .05); camera(.2, -3.6, 1.5, .3, 8, 1.35, 32); return dict(haze=('#8a5a62', 18, 90, .7), exposure=.55)
@@ -259,20 +318,25 @@ def taymanites():
     global H; H = lambda x, y: .1 * fbm(x * .13 + 1, y * .13) + .012 * fbm(x, y) - .05 if math.hypot(x, y - 7.4) > 5.6 else 0
     ground('#bd7c48', '#dfa66a', ripples=.2); put('haddaj', 0, 7.4, 9.6, .1, .015); put('farm', -9.8, 13, 4.2, .4); put('town', 9.6, 17, 5.0, -.3); put('castle', -2.8, 23, 6.4, .2)
     grove(-8.2, 7.4, 1.5, 2.6, 16, 1.8); grove(8.2, 7.6, 1.5, 2.6, 16, 1.8); grove(0, 16, 7, 1.8, 22, 1.7)
-    put('camel2', -3.9, 1.6, .85, .8); put('camel', 3.4, 1.7, .85, 2.7); put('camel2', 4.6, 2.1, .85, 2.9); put('person', 2.7, 1.5, .17, 0); put('person', -3.0, 1.9, .17, 1); put('person', -1.0, 2.2, .17, 3)
+    put('camel2', -3.3, 2.9, .85, .8); put('camel', 2.9, 2.6, .85, 2.7); put('camel2', 4.2, 3.3, .85, 2.9); put('person', -5.6, 6.2, .17); put('person', 5.9, 7.0, .17)
     peaks([(-20, 44, 14, 2, .8), (18, 46, 16, 1, .8), (40, 60, 22, 0, .8), (-42, 60, 22, 1, .8)])
     sky('#ffdca8', '#efc09a', '#5b8bb0', 1.0, .5); sun(21, -60, 6.0, '#ffca88'); camera(-.2, -3.9, 3.5, 0, 8, .55, 31); return dict(haze=('#efc596', 14, 90, .7))
 
 def asir():
     """Rijal Almaa: stone towers with white quartz and painted shutters, among terraces and juniper"""
     global H; H = lambda x, y: .3 * fbm(x * .12 + 5, y * .12) + .03 * fbm(x * .8, y * .8) - .2 + max(0, abs(x) - 4) * .09
-    ground('#6b7040', '#a09a5e', stones='#77654a', ripples=0); put('almaa', .9, 9.0, 8.4, .1, -.12); put('terraces', -9.0, 14.5, 9.0, .3, -.2); put('terraces', 11.0, 17, 9.6, -.4, -.2)
+    ground('#6b7040', '#a09a5e', stones='#77654a', ripples=0); put('almaa', .9, 10.4, 8.4, .1, -.12); put('terraces', -9.0, 14.5, 9.0, .3, -.2); put('terraces', 11.0, 17, 9.6, -.4, -.2)
     for i, (x, y, s) in enumerate(((-17, 34, 14), (-2, 40, 17), (14, 36, 15), (30, 46, 20), (-36, 48, 22), (2, 62, 30), (-20, 66, 30), (30, 70, 34))): put('jebel%d' % (i % 3), x, y, s, i * 2.3, -.4, s * .85)
-    for i in range(46): x, y = R.uniform(-13, 13), R.uniform(3.4, 22); (put('juniper', x, y, R.uniform(.8, 1.4), i) if math.hypot(x - .9, y - 9) > 5 and abs(x) > 2.2 else None)
+    for i in range(46): x, y = R.uniform(-13, 13), R.uniform(3.4, 22); (put('juniper', x, y, R.uniform(.8, 1.4), i) if math.hypot(x - .9, y - 10.4) > 5 and abs(x) > 2.2 else None)
     for i in range(34): put('shrub', R.uniform(-8, 8), R.uniform(.4, 6), R.uniform(.22, .5), R.random() * 6)
     for x, y, a in ((-1.4, 2.6, .4), (-1.0, 2.9, 2), (-1.8, 3.1, 4), (-2.2, 2.5, 1)): put('goat', x, y, .34, a)
     for x, y, z in ((-5.0, 6.2, 1.3), (-3.9, 6.9, 1.0), (5.8, 6.0, 1.2), (4.6, 4.9, .9), (-1.6, 5.2, .9), (2.6, 5.0, .8)): put('bush', x, y, z, x)
     put('person', -.4, 2.7, .17, 3); put('person', 2.3, 3.6, .17, 1)
+    bpy.context.view_layer.update(); g = bpy.context.evaluated_depsgraph_get(); n = 0   # scrub and small trees rooted all over the crag the village stands on
+    for _ in range(4000):
+        x, y = R.uniform(-4, 5.6), R.uniform(6, 12.4); ok, p, nrm, _, o, _ = bpy.context.scene.ray_cast(g, Vector((x, y, 12)), Vector((0, 0, -1)))
+        if ok and o.name.startswith('almaa') and .35 < nrm.z < .97 and p.z < 2.75 and n < 60:
+            n += 1; k = R.choice(('bush', 'bush', 'shrub', 'juniper')); q = put(k, x, y, dict(bush=.55, shrub=.5, juniper=.6, stone=.3)[k] * R.uniform(.6, 1.1), n); q.location.z = p.z - .04
     sky('#f4e6cf', '#cfd8d8', '#5d8fb0', 1.1, .75, '#ffffff'); sun(30, -56, 5.0, '#ffe2b8'); camera(-.4, -4.4, 1.9, .3, 9, 1.75, 32); return dict(haze=('#d5dad4', 12, 64, .86))
 
 SCENES = {k: v for k, v in globals().items() if callable(v) and k in ('nabataeans', 'kinda', 'gerrhaeans', 'rashid', 'qedar', 'najranites', 'taymanites', 'asir')}
