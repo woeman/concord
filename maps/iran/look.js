@@ -120,24 +120,35 @@
 
   // ---------- the models: Iran's own landmarks, houses, forts and farms (models/, made by build/models) ----------
   // Sight models are drawn at the size they were made. Town pieces are sized by how wide a patch of ground they cover.
-  const TOWN = { 'castle': ['castle1', 1.5], 'castle~2': ['castle2', 1.35], 'house': ['house1', 0.86], 'house~2': ['house2', 0.86], 'town': ['town', 1.7], 'village': ['village', 1.45], 'farm': ['farm', 1.35], 'mine': ['mine', 1.35], 'stall': ['stall', 0.62], 'sign': ['pigeons', 1.25] };
+  const TOWN = { 'castle': ['castle1', 1.5], 'castle~2': ['castle2', 1.35], 'house': ['house1', 0.86], 'house~2': ['house2', 0.86], 'town': ['town', 1.7], 'village': ['village', 1.45], 'farm': ['farm', 1.35], 'mine': ['mine', 1.35], 'stall': ['stall', 0.62], 'sign': ['pigeons', 1.25], 'mill': ['pigeons', 1.25], 'tractor': ['camel', 0.34] };
   const AT = {
     'West Azerbaijan': ['takht'], 'East Azerbaijan': ['kandovan', 'bazaar'], 'Ardabil': ['sabalan'], 'Zanjan': ['soltaniyeh'],
-    'Gilan': ['rice', 'masuleh'], 'Mazandaran': ['damavand'], 'Golestan': ['qabus'],
-    'North Khorasan': ['mudfort'], 'Razavi Khorasan': ['saffron', 'khan'], 'South Khorasan': ['barberry', 'mudfort'],
+    'Gilan': ['rice', 'masuleh'], 'Mazandaran': ['damavand'], 'Golestan': ['qabus', 'leopard'],
+    'North Khorasan': ['mudfort', 'riders'], 'Razavi Khorasan': ['saffron', 'khan'], 'South Khorasan': ['barberry', 'mudfort'],
     'Semnan': ['salt', 'khan'], 'Tehran': ['azadi'], 'Alborz': ['dam'], 'Qazvin': ['alamut'], 'Qom': ['rugs'], 'Markazi': ['garden'],
     'Kurdistan': ['howraman'], 'Kermanshah': ['bisotun'], 'Hamadan': ['ecbatana'], 'Ilam': ['oldbridge'], 'Lorestan': ['falak'],
-    'Chaharmahal and Bakhtiari': ['camp'], 'Kohgiluyeh and Boyer-Ahmad': ['camp'],
+    'Chaharmahal and Bakhtiari': ['camp'], 'Kohgiluyeh and Boyer-Ahmad': ['camp', 'derrick'],
     'Khuzestan': ['ziggurat', 'susa', 'derrick'], 'Bushehr': ['dates'], 'Hormozgan': ['lenj', 'dates'],
     'Isfahan': ['isfahan', 'siosepol'], 'Yazd': ['yazd'], 'Fars': ['persepolis'], 'Kerman': ['bam', 'garden'], 'Sistan and Baluchestan': ['asbad', 'camp'],
   };
   // r: the ground a sight needs, h: its height, k: drawn larger or smaller, y: raised or sunk, turn: how far it may be swung round
   const META = {
     isfahan: { r: 1.15, h: 1.3, k: 1.15 }, persepolis: { r: 1.2, h: 1.0, k: 1.1 }, azadi: { r: 0.9, h: 1.3, k: 1.1 }, soltaniyeh: { r: 0.8, h: 1.4 }, qabus: { r: 0.8, h: 1.9 }, yazd: { r: 1.15, h: 1.2 }, bam: { r: 1.15, h: 1.0 }, ziggurat: { r: 1.0, h: 1.0 },
-    susa: { r: 1.0, h: 0.9 }, falak: { r: 0.95, h: 0.9 }, alamut: { r: 0.9, h: 1.3 }, takht: { r: 1.05, h: 0.7 }, bisotun: { r: 1.1, h: 1.4 }, ecbatana: { r: 1.0, h: 0.9 }, howraman: { r: 1.0, h: 1.0 }, masuleh: { r: 1.0, h: 1.0 }, asbad: { r: 1.0, h: 0.8 }, khan: { r: 1.0, h: 0.6 },
-    damavand: { r: 1.2, h: 1.6 }, sabalan: { r: 1.05, h: 1.0 }, siosepol: { r: 1.15, h: 0.5 }, oldbridge: { r: 1.0, h: 0.7 }, dam: { r: 1.05, h: 0.9 }, bazaar: { r: 1.0, h: 0.5 }, kandovan: { r: 1.0, h: 1.0 }, derrick: { r: 0.9, h: 1.1 }, garden: { r: 1.1, h: 0.7 },
-    saffron: { r: 1.0, h: 0.3 }, barberry: { r: 0.95, h: 0.4 }, rice: { r: 1.0, h: 0.6 }, salt: { r: 1.2, h: 0.3 }, rugs: { r: 1.0, h: 0.4 }, camp: { r: 1.05, h: 0.4 }, lenj: { r: 0.6, h: 1.1, where: 'sea' }, dates: { r: 0.95, h: 0.9 }, mudfort: { r: 1.05, h: 0.9 },
+    riders: { r: 1.0, h: 0.7 }, leopard: { r: 0.7, h: 0.8 }, susa: { r: 1.2, h: 0.9 }, falak: { r: 0.95, h: 0.9 }, alamut: { r: 0.9, h: 1.3 }, takht: { r: 1.05, h: 0.7 }, bisotun: { r: 1.1, h: 1.4 }, ecbatana: { r: 1.0, h: 0.9 }, howraman: { r: 1.0, h: 1.0 }, masuleh: { r: 1.0, h: 1.0 }, asbad: { r: 1.0, h: 0.8 }, khan: { r: 1.0, h: 0.6 },
+    damavand: { r: 1.2, h: 1.6 }, sabalan: { r: 1.05, h: 1.0 }, siosepol: { r: 1.15, h: 0.5 }, oldbridge: { r: 1.0, h: 0.7 }, dam: { r: 1.0, h: 0.9, k: 0.85 }, bazaar: { r: 1.0, h: 0.5 }, kandovan: { r: 1.0, h: 1.0 }, derrick: { r: 0.9, h: 1.1 }, garden: { r: 1.1, h: 0.7 },
+    saffron: { r: 1.0, h: 0.3 }, barberry: { r: 0.95, h: 0.4 }, rice: { r: 1.0, h: 0.6 }, salt: { r: 1.2, h: 0.3 }, rugs: { r: 0.85, h: 0.4, k: 0.58 }, camp: { r: 1.05, h: 0.4 }, lenj: { r: 0.6, h: 1.1, where: 'sea' }, dates: { r: 0.95, h: 0.9 }, mudfort: { r: 1.05, h: 0.9 },
   };
+  // animals and figures from Meshy's free community models (CC0, credited in NOTES.md): which one, x, height, z, size, turn
+  const line = (n, f) => Array.from({ length: n }, (_, i) => f(i)), GUESTS = {
+    persepolis: [...[-1, 1].flatMap(q => [['lamassu', -0.62 + q * 0.115, 0.2, 0.47, 0.2, 0], ['lamassu', -0.62 + q * 0.115, 0.2, 0.07, 0.2, Math.PI]])],
+    salt: line(6, i => ['camel', -0.85 + i * 0.32, 0.012, 0.1 - 0.16 * Math.sin(i * 0.75), 0.155, Math.PI / 2 - 0.25 * Math.cos(i * 0.75)]),
+    khan: line(4, i => ['camel', -0.75 + i * 0.27, 0, 0.98 + 0.04 * (i % 2), 0.125, Math.PI / 2 + 0.1 * (i % 3)]),
+    camp: [...line(6, i => ['goat', 0.42 + 0.13 * (i % 3), 0.004, 0.26 + 0.14 * (i >> 1), 0.05 + 0.006 * (i % 2), i * 1.9]), ['camel', 0.95, 0, 0.42, 0.125, -0.7]],
+    derrick: [['camel', -0.75, 0.012, 0.45, 0.14, 2.2]],
+    howraman: line(4, i => ['goat', -0.6 + 0.17 * i, 0, 0.98, 0.06, 1.2 + i * 0.8]),
+    riders: [[0, 0], [-0.3, 0.26], [0.32, 0.22], [-0.58, 0.54], [0.02, 0.56], [0.6, 0.5]].map(([x, z], i) => ['horseman', x, 0, 0.3 - z, 0.25, 0.12 * ((i % 3) - 1)]),
+    leopard: [['leopard', 0, 0.3, 0.02, 0.42, 0.25]],
+  }, TINT = { lamassu: [1.75, 1.6, 1.32], horseman: [2.3, 2.0, 1.7] };
   if (typeof MODELS3D !== 'undefined' && MODELS3D.need && typeof SIGHTS !== 'undefined' && document.currentScript) {
     const M = MODELS3D, at = new URL('models/', document.currentScript.src).href, KEY = f => `${ID}-m-${f}`, wide = {};
     const TYPE = { 5120: Int8Array, 5121: Uint8Array, 5122: Int16Array, 5123: Uint16Array, 5125: Uint32Array, 5126: Float32Array }, PARTS = { SCALAR: 1, VEC2: 2, VEC3: 3 };
@@ -150,17 +161,17 @@
       const im = j.images[0], iv = j.bufferViews[im.bufferView], url = URL.createObjectURL(new Blob([buf.slice(bin + (iv.byteOffset || 0), bin + (iv.byteOffset || 0) + iv.byteLength)], { type: im.mimeType })), img = new Image(), t = new THREE.Texture(); img.src = url; await img.decode(); URL.revokeObjectURL(url);
       t.image = img; t.flipY = false; t.encoding = THREE.sRGBEncoding; t.anisotropy = 8; t.needsUpdate = true; return { g, t };
     };
-    const load = f => fetch(`${at}${f}.glb`).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then(readModel).then(m => { const k = KEY(f), b = m.g.boundingBox; M.geo[k] = m.g; M.pic[k] = m.t; wide[k] = Math.max(b.max.x - b.min.x, b.max.z - b.min.z); }).catch(() => M.failed.push(KEY(f)));
+    const load = f => fetch(`${at}${f}.glbz`).then(r => { if (!r.ok) throw new Error(r.status); return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); }).then(readModel).then(m => { const k = KEY(f), b = m.g.boundingBox; M.geo[k] = m.g; M.pic[k] = m.t; wide[k] = Math.max(b.max.x - b.min.x, b.max.z - b.min.z); }).catch(() => M.failed.push(KEY(f)));
 
     // the country's own colours of earth. The names keep their behaviour (dunes, salt, woods); only the paint changes, and only while Iran is on the table
     const EARTH = {
-      lush: { a: '#5d8a3e', b: '#86a94c' }, forest: { a: '#35643a', b: '#578045', dens: 0.95 }, paddy: { a: '#6ea548', b: '#9cc25a' }, olive: { a: '#b08f58', b: '#cfae6c' }, grassland: { a: '#8f9c50', b: '#b5b264' },
-      steppe: { a: '#c49a58', b: '#dcb871' }, highland: { a: '#a5806a', b: '#c59c74' }, alpine: { a: '#8d7a70', b: '#a99a78' }, arid: { a: '#cb915e', b: '#dfb27a' }, desert: { a: '#dcae78', b: '#ecca98' }, gobi: { a: '#cf8f60', b: '#e2b17c' }, alluvial: { a: '#8f9a56', b: '#b7aa6a' },
+      lush: { a: '#5d8a3e', b: '#86a94c' }, forest: { a: '#35643a', b: '#578045', dens: 0.95 }, paddy: { a: '#6ea548', b: '#9cc25a' }, olive: { a: '#a8834e', b: '#c9a45e' }, grassland: { a: '#8f9c50', b: '#b5b264' },
+      steppe: { a: '#b88a46', b: '#d2ab5e' }, highland: { a: '#9c7460', b: '#bd8f66' }, alpine: { a: '#8d7a70', b: '#a99a78' }, arid: { a: '#c0814e', b: '#d8a266' }, desert: { a: '#cf9763', b: '#e2b882' }, gobi: { a: '#c27f50', b: '#d9a468' }, alluvial: { a: '#8f9a56', b: '#b7aa6a' },
     };
     let worn = null; // the colours put aside while Iran's are in use
     const paint = on => {
       if (typeof BIOMES === 'undefined' || !on === !worn) return;
-      if (on) { worn = { tone: { ...LAND_TONE } }; for (const k in EARTH) if (BIOMES[k]) { worn[k] = { ...BIOMES[k] }; Object.assign(BIOMES[k], EARTH[k]); } Object.assign(LAND_TONE, { sat: 1.0, dim: 0.94 }); }
+      if (on) { worn = { tone: { ...LAND_TONE } }; for (const k in EARTH) if (BIOMES[k]) { worn[k] = { ...BIOMES[k] }; Object.assign(BIOMES[k], EARTH[k]); } Object.assign(LAND_TONE, { sat: 1.0, dim: 0.86 }); }
       else { for (const k in EARTH) if (worn[k]) Object.assign(BIOMES[k], worn[k]); Object.assign(LAND_TONE, worn.tone); worn = null; }
     };
 
@@ -170,21 +181,25 @@
     M.get = (key, s) => key.startsWith(ID + '-m-') ? M.geo[key] ? { g: M.geo[key], k: wide[key + '*'] * s / wide[key] } : null : own.get(key, s);
     M.need = id => {
       paint(id === ID); if (id !== ID) return own.need(id); if (!window.THREE) return Promise.resolve();
-      return asked || (asked = Promise.all([...new Set(Object.values(AT).flat().concat(Object.values(TOWN).map(t => t[0])))].map(load)).then(() => { M.geo[`${ID}-sign`] = M.geo[KEY('pigeons')]; M.done[ID] = true; if (M.onReady) M.onReady(ID); }));
+      return asked || (asked = Promise.all([...new Set(Object.values(AT).flat().filter(k => k !== 'riders').concat('crags', Object.values(GUESTS).flat().map(g => g[0]), Object.values(TOWN).map(t => t[0])))].map(load)).then(() => { M.geo[`${ID}-sign`] = M.geo[KEY('pigeons')]; M.done[ID] = true; if (M.onReady) M.onReady(ID); }));
     };
+
+    // the game's own oil field, dam, quarry and salt works are plain blocks; our sights stand in for them, and the sculpted mine stays
+    if (typeof prodFx === 'function') { const all = prodFx; prodFx = pr => { const s = all(pr); if (typeof MAPD !== 'undefined' && MAPD.id === ID && /oil|gas|refin|salt|hydropower|marble|stone|cement|brick/i.test(pr)) s.delete('quarry'); return s; }; }
 
     // ---------- sights: one or two real places in every province ----------
     const base = { at: SIGHTS.at, meta: SIGHTS.meta, build: SIGHTS.build }, stuff = {};
     SIGHTS.at = (map, name, biome) => map === ID ? AT[name] || null : base.at(map, name, biome);
     SIGHTS.meta = kind => META[kind] || base.meta(kind);
-    const material = k => stuff[k] || (stuff[k] = new THREE.MeshStandardMaterial({ map: M.pic[k], roughness: 0.8, metalness: 0, color: new THREE.Color(1.04, 1.03, 1.0), envMapIntensity: 1.25 }));
+    const material = k => stuff[k] || (stuff[k] = new THREE.MeshStandardMaterial({ map: M.pic[k], roughness: 0.8, metalness: 0, color: new THREE.Color(...(TINT[k.split('-m-')[1]] || [1.04, 1.03, 1.0])), envMapIntensity: 1.25 }));
     SIGHTS.build = (kind, api, x, y, z, s, ry, R, seed) => {
       if (api.map !== ID) return base.build(kind, api, x, y, z, s, ry, R, seed);
-      const key = KEY(kind); if (!M.geo[key]) return; // still loading: the board is laid again when the models arrive
+      if (!M.done[ID]) return; // still loading: the board is laid again when the models arrive
       // the board hangs its scenery on each province, so a sight joins its province once the board is up, and rises with it
       queueMicrotask(() => {
-        const v = window.__v3 && window.__v3(), i = MAPD.p.findIndex(p => p.n === api.name), tile = v && v.tiles[i]; if (!tile || !M.geo[key]) return;
-        const m = new THREE.Mesh(M.geo[key], material(key)), k = s * (META[kind].k || 1); m.position.set(x, y, z); m.rotation.y = ry; m.scale.setScalar(k); m.castShadow = m.receiveShadow = true; m.userData.p = i; m.userData.sight = kind; tile.mesh.add(m);
+        const v = window.__v3 && window.__v3(), i = MAPD.p.findIndex(p => p.n === api.name), tile = v && v.tiles[i]; if (!tile) return;
+        const g = new THREE.Group(), put = ([f, px, py, pz, k, turn]) => { const key = KEY(f); if (!M.geo[key]) return; const m = new THREE.Mesh(M.geo[key], material(key)); m.position.set(px, py, pz); m.rotation.y = turn; m.scale.setScalar(k); m.castShadow = m.receiveShadow = true; m.userData.p = i; g.add(m); };
+        g.position.set(x, y, z); g.rotation.y = ry; g.scale.setScalar(s * (META[kind].k || 1) * 1.2); g.userData.sight = kind; if (kind !== 'riders') put([kind === 'leopard' ? 'crags' : kind, 0, 0, 0, 1, 0]); (GUESTS[kind] || []).forEach(put); tile.mesh.add(g);
       });
     };
   }

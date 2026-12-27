@@ -1,7 +1,7 @@
 """Iran's working country: bridges, fields, camps and boats, and the houses, forts and farms that stand all over the board.
 The same rules as monuments.py: each function returns (Model, picture size) and its docstring says what it is."""
 from kit import *
-from monuments import arcade, camel, crenels, fortress, minaret, pishtaq, windcatcher
+from monuments import arcade, crenels, fortress, minaret, pishtaq, windcatcher
 
 DARK = '#33241a'
 CLOTH = ['#a8322c', '#1f6f78', '#e9dcc0', '#c9973a', '#2f4f86', '#6b4a6e']
@@ -26,7 +26,7 @@ def field(m, x, y, w, d, mat, crop, rows=8, r=.018, seed=0, z=.0, sq=.8, gap=1.8
     m.box(x, y, z, w, d, .012, 'soil', k=.4)
     for i in range(rows):
         X = x - w / 2 + w * (i + .5) / rows; m.box(X, y, z + .01, w / rows * .55, d * .97, .009, mat, k=.3); n = max(2, int(d / (r * gap)))
-        for j in range(n): m.bush(X + (rnd(i * 31 + j, seed) - .5) * r * .4, y - d / 2 + d * (j + .5) / n, z + .018, r * (.8 + .4 * rnd(j, i + seed)), crop, i + j, seg=5, sq=sq)
+        for j in range(n): m.bush(X + (rnd(i * 31 + j, seed) - .5) * r * .4, y - d / 2 + d * (j + .5) / n, z + .018, r * (.8 + .4 * rnd(j, i + seed)), 'leaf' if crop == 'berry' and rnd(j, i) > .68 else crop, i + j, seg=5, sq=sq)
 
 def wall(m, pts, h=.09, t=.03, mat='mud'):
     for (a, b), (c, d) in zip(pts, pts[1:]):
@@ -81,7 +81,7 @@ def susa():
             w, h = .11 + .02 * rnd(k), .06 + .06 * rnd(k, 1); m.box(x, y, .2, w, .12, h, 'mud' if k % 2 else 'mudpale', k=.25, bev=.005); m.box(x, y, .2 + h, w * .9, .108, .01, 'mudpale', '#c9a877', k=.2); m.box(x, y - .061, .2, .025, .005, .05, '#33241a')
     with m.at(0, -.44, .17):
         for q in (-1, 1): m.box(q * .085, 0, 0, .09, .13, .24, 'brickred', k=.25, taper=.95); m.box(q * .085, 0, .2, .092, .132, .016, 'glaze', k=.08); crenels(m, q * .085 - .04, q * .085 + .04, -.054, .238, 3, .026, .024, .022, 'brickred')
-        m.box(0, .02, .13, .1, .08, .07, 'brickred', k=.2); m.box(0, -.06, 0, .08, .1, .02, 'stone', k=.2)
+        m.box(0, .02, .13, .1, .08, .07, 'brickred', k=.2); m.box(0, -.075, .005, .1, .13, .02, 'stone', k=.2)
     for i in range(13): a = 3.3 + i * .47; m.palm(cos(a) * .95, .1 + sin(a) * .84, 0, .27 + .08 * rnd(i), i, 8) if abs(cos(a)) > .16 else None
     return m, 1024
 
@@ -153,7 +153,7 @@ def kandovan():
 
 def derrick():
     """Masjed Soleyman, 1908: the wooden derrick over the first oil well in the Middle East, its boiler, tanks and pipe"""
-    m = Model('derrick'); m.box(0, 0, 0, 1.7, 1.3, .012, 'tan', k=.6); H = 1.05; B = .2; T = .045; L = lambda t: B + (T - B) * t
+    m = Model('derrick'); H = 1.05; B = .2; T = .045; L = lambda t: B + (T - B) * t
     with m.at(-.1, .08, .012):
         m.box(0, 0, 0, .5, .5, .035, 'wood', k=.2)
         for a in (-1, 1):
@@ -170,11 +170,11 @@ def derrick():
     m.tube([(.0, -.2, .03), (.0, -.42, .03), (.3, -.55, .03), (.84, -.56, .03)], .011, '#5a4a3a', 6)
     for i in range(9): m.lathe(-.6 + (i % 5) * .058, -.35 - (i // 5) * .058, .012, [(.024, 0), (.027, .03), (.024, .06), (0, .06)], 9, ['#3a3638', '#6b2f24'][i % 2])
     for i in range(6): person(m, -.35 + .14 * i, -.3 - .1 * rnd(i), .012, i, .08, i)
-    camel(m, -.75, -.45, .012, 1.2, .4, '#5a4a3a'); return m, 1024
+    return m, 1024
 
 def garden():
     """Shahzadeh Garden near Mahan: water stepping down a walled garden in bare desert, a pavilion at the top"""
-    m = Model('garden'); W, D = .52, 1.05; st = 6; m.box(0, 0, 0, W * 2 + .3, D * 2 + .3, .01, 'tan', k=.6)
+    m = Model('garden'); W, D = .52, 1.05; st = 6
     for i in range(st):
         y = -D + .1 + (i + .5) * (2 * D - .45) / st; d = (2 * D - .45) / st; z = i * .034; m.box(0, y, 0, W * 2 - .06, d, z + .02, 'grass', k=.35); m.box(0, y, z + .02, .26, d, .006, 'marble', k=.2); m.box(0, y, z + .026, .15, d * .92, .003, 'water', k=.3)
         m.face([(-.075, y - d / 2 - .002, z + .026), (.075, y - d / 2 - .002, z + .026), (.075, y - d / 2 + .006, z + .028), (-.075, y - d / 2 + .006, z + .028)], 'white')
@@ -213,7 +213,7 @@ def rice():
     """Rice terraces in Gilan: flooded steps between the forest and the Caspian, wooden houses on legs with thatched roofs"""
     m = Model('rice'); N = 5
     for i in range(N):
-        y0 = -.8 + i * .3; z = i * .055; P = [(-.98 + j * .098, y0 + .05 * sin(j * .7 + i * 1.3) + .03 * sin(j * 1.7 + i)) for j in range(21)]; Q = [(x, .85) for x, _ in P[::-1]]; m.prism(P + Q, 0 if not i else z - .055, .055 + (.0 if i else .0), 'grass', 'grass', k=.4); W = [(x * .97, y + .028) for x, y in P]; U = [(x * .97, y + .27) for x, y in P[::-1]]; m.water(W + U, z + .0555 + .002, 'lake' if i % 2 == 0 else 'water')
+        y0 = -.8 + i * .3; z = i * .055; P = [(-.98 + j * .098, y0 + .05 * sin(j * .7 + i * 1.3) + .03 * sin(j * 1.7 + i)) for j in range(21)]; Q = [(x, .85) for x, _ in P[::-1]]; m.prism(P + Q, z, .055, 'grass', 'grass', k=.4); W = [(x * .97, y + .028) for x, y in P]; U = [(x * .97, y + .27) for x, y in P[::-1]]; m.water(W + U, z + .0555 + .002, 'lake' if i % 2 == 0 else 'water')
         for r in range(6):
             for j in range(26):
                 x = -.92 + j * .073; f = (x + .98) / .098; k = int(f); y = P[min(k, 20)][1] + .055 + r * .036; rr = .017 + .006 * rnd(j, r + i); m.lathe(x, y, z + .055, [(rr * .4, 0), (rr, rr * 1.5), (0, rr * 1.7)], 4, 'rice', k=.1)
@@ -245,12 +245,12 @@ def salt():
             for q in range(6):
                 a, b = V[q], V[(q + 1) % 6]; f = lambda p, t: (x + (p[0] - x) * t, y + (p[1] - y) * t); h = .017 + .012 * rnd(k, q); a1, b1, a2, b2 = f(a, .93), f(b, .93), f(a, .76), f(b, .76); k += 1
                 m.face([(*a, .006), (*b, .006), (*b1, h), (*a1, h)], 'salt', k=.3); m.face([(*a1, h), (*b1, h), (*b2, .009), (*a2, .009)], 'salt', k=.3); m.face([(*a2, .009), (*b2, .009), (x, y, .008)], '#e3dccb', k=.3)
-    for i in range(8): x = -.86 + i * .235; camel(m, x, .16 * sin(i * .55) - .1, .016, 1.75, .2 * cos(i * .55), f'rug{i % 4 + 1}'); person(m, x + .13, .16 * sin(i * .55) - .19, .012, i, .13, i) if i in (0, 4, 7) else None
+    for i in range(8): x = -.86 + i * .235; person(m, x + .13, .16 * sin(i * .55) - .19, .012, i, .13, i) if i in (0, 4, 7) else None
     return m, 1024
 
 def rugs():
     """Carpets of Qom, washed in the river and spread on the bank to dry in the sun"""
-    m = Model('rugs'); m.water([(-1.1, .38), (1.1, .3), (1.1, .62), (-1.1, .68)], .01, 'water'); k = 0
+    m = Model('rugs'); river(m, 1.12, .15, 5, 'water', .5, .01); k = 0
     for i in range(5):
         for j in range(3):
             x, y = -.84 + i * .42 + .03 * rnd(k), -.68 + j * .34; k += 1; t = (rnd(k, 1) - .5) * .16; w, h = .165, .125
@@ -285,7 +285,7 @@ def camp():
     for i in range(6): person(m, [-.3, .35, .5, -.45, .55, -.1][i], [-.02, .1, -.4, -.45, -.18, .1][i], .005, i, .1, i)
     m.tube([(.36, -.02, 0), (.36, -.02, .11)], .004, 'wood', 4); m.box(-.12, .0, .004, .24, .07, .006, 'rug3', k=.1)
     for i in range(5): m.lathe(-.02 + cos(i * 1.26) * .03, .18 * 0 - .08 + sin(i * 1.26) * .03, .004, [(.012, 0), (0, .014)], 5, 'greystone')
-    camel(m, .88, -.3, .005, 1.35, 2.2, 'rug2'); return m, 1024
+    return m, 1024
 
 def lenj():
     """A lenj, the teak trading boat of the Gulf, sailed by the stars: high stern, raked mast and one great sail"""
@@ -326,6 +326,13 @@ def mudfort():
     for i in range(12):
         x = -.86 + (i % 6) * .34 + .06 * rnd(i); y = -.62 - (i // 6) * .19; w = .16 + .04 * rnd(i, 1); h = .1 + .04 * rnd(i, 2); m.box(x, y, 0, w, .15, h, 'mud' if i % 2 else 'mudpale', k=.25, bev=.006); m.lathe(x, y, h - .002, [(w * .4, 0), (w * .34, .03), (w * .14, .06), (0, .066)], 11, 'mudpale', k=.2); m.box(x, y - .076, 0, .034, .006, .066, 'wood', k=.1)
     return m, 1024
+
+def crags():
+    """rocks and juniper in Golestan's forest, for the Persian leopard to stand on"""
+    m = Model('crags'); m.hill(0, 0, .56, .3, 'crag', 17, 30, 9, .8, .2, .42)
+    for i in range(9): a = i * .7 + .3; r = .5 + .14 * rnd(i); m.hill(cos(a) * r, sin(a) * r * .9, .1 + .08 * rnd(i, 1), .09 + .1 * rnd(i, 2), 'crag', i + 3, 12, 5, .8, .25, .2)
+    for i in range(9): a = i * .7 + .62; r = .56 + .1 * rnd(i, 4); m.tree(cos(a) * r, sin(a) * r, 0, .3 + .16 * rnd(i, 5), 'leafdark' if i % 2 else 'leaf', i) if sin(a) > -.35 else m.bush(cos(a) * r, sin(a) * r, 0, .05, 'leaf', i)
+    return m, 768
 
 # ---------- pieces that stand all over the board ----------
 def house1():

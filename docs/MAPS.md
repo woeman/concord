@@ -125,6 +125,7 @@ Four things are private to their files, so they are wrapped instead of added to:
 
 - **Sights** (`sights.js`). Replace `SIGHTS.at`, `SIGHTS.meta` and `SIGHTS.build` with versions that answer for the new map and pass everything else on.
 - **3D buildings** (`models3d.js`). `MODELS3D.versions(id, piece)` can answer with another country's pieces, and `MODELS3D.need(id)` must load them.
+- **Models of your own.** `maps/iran/build/models/kit.py` is a small sculpting kit for any map: walls with pointed arches, domes, towers, stairs, hills, trees, people and water, covered in drawn surfaces and baked into one painted file each. Write a function that returns a model, run `make.py`, look at the picture it takes, and run `slim.py`. The block headed "the models" in `maps/iran/look.js` loads them, sizes them and stands them on the board.
 - **Drawn scene** (`mapArt` in `art.js`). It is a plain function, so it can be replaced by one that knows the new map.
 - **The guide's tour** (`guide.js`). There is no way in, so a new map has no guided tour. Quick games don't use it.
 

@@ -90,17 +90,10 @@ def persepolis():
     with m.at(0, 0, .045):
         for i in range(6):
             for j in range(5): s = (i, j) in stand; column(-.1 + i * .168, -.13 + j * .168, .56 if s else .02 + .12 * rnd(i * 7 + j) ** 2, s)
-    # Gate of All Nations: two bulls in front, two winged men behind
-    for y, wing in ((-.42, 0), (-.12, 1)):
+    # Gate of All Nations: the four winged bulls that guard it are set in place by look.js (GUESTS)
+    for y in (-.42, -.12):
         for q in (-1, 1):
             x = -.62 + q * .115; m.box(x, y, T, .085, .2, .43, 'stone', k=.25)
-            for p in (-1,):
-                m.tube([(x, y - .1, T + .17), (x, y - .13, T + .2)], .04, 'marble', 8); m.tube([(x, y - .125, T + .2), (x, y - .15, T + .27)], .029, 'marble', 8, r1=.024); m.tube([(x, y - .145, T + .285), (x, y - .185, T + .265)], .021, 'marble', 7, r1=.013)
-                for r in (-1, 1): m.tube([(x + r * .022, y - .125, T), (x + r * .022, y - .125, T + .17)], .012, 'marble', 6)
-                if wing:
-                    m.lathe(x, y - .15, T + .295, [(.021, 0), (.024, .03), (.02, .034)], 8, 'marble', k=.2)
-                    for r in (-1, 1):
-                        for f in range(5): m.box(x + r * .0445, y - .06 + f * .026, T + .15 + f * .012, .008, .024, .15 + f * .016, 'marble', k=.2)
         m.box(-.62, y, T + .43, .34, .21, .035, 'stone', k=.25); m.box(-.62, y - .004, T + .465, .38, .24, .026, 'marble', k=.25, bev=.006)
     for q in (-.7, -.54): column(q, -.27, .4)
     # the palace of Darius: door and window frames of polished stone standing without their walls
@@ -339,7 +332,7 @@ def stepvillage(name, seed, wall, trim, roof, eave=None):
     def slope(x, y): return max(0, (y + .62) * .62)
     def ground(u, v):  # the mountainside: an even slope under the houses, rough and broken round the edges, with a ridge behind
         x, y = -1.1 + 2.2 * u, -.8 + 1.95 * v; half = .92 - .2 * (y + .6); e = min(1, max(0, (half + .22 - abs(x)) / .34)); e = e * e * (3 - 2 * e); n = fbm(x * 2.1, y * 2.1, 0, seed); out = min(1, max(0, (abs(x) - half + .16) / .2)) if y < .56 else 1
-        h = slope(x, min(y, .66)) * (1 if y < .66 else max(0, 1 - ((y - .66) / .48) ** 1.6)) + (.2 + .3 * n) * math.exp(-((y - .7) / .17) ** 2); edge = min(1, v * 8, (1 - v) * 6, u * 10, (1 - u) * 10); return (x, y, max(0, (h * e + out * n * .13 * min(1, e * 3 + .3)) * edge) + (.004 if e > .02 else 0))
+        h = slope(x, min(y, .66)) * (1 if y < .66 else max(0, 1 - ((y - .66) / .48) ** 1.6)) + (.2 + .3 * n) * math.exp(-((y - .7) / .17) ** 2); edge = min(1, v * 8, (1 - v) * 6, u * 10, (1 - u) * 10); return (x, y, max(0, (h * e + out * n * .13 * min(1, e * 3)) * edge) if e > .03 else 0)
     m.mesh(ground, 52, 46, 'grass' if eave else 'tan', uv=(2.4, 2.2)); k = 0
     for r in range(6):
         y = -.52 + r * .19; z = slope(0, y - .05) ; n = 8 - (r + 1) // 2; W0 = 1.62 - .17 * r; x0 = -W0 / 2 + .05 * (r % 2) - .02
@@ -378,14 +371,6 @@ def asbad():
     for i in range(4): m.lathe(-.3 + i * .16, -.3, .05, [(.028, 0), (.034, .02), (.03, .045), (.012, .06), (0, .06)], 8, 'wool')
     return m, 1024
 
-def camel(m, x, y, z, k=1, turn=0, load='rug1'):
-    with m.at(x, y, z, turn, k):
-        B = '#b98f58'; m.tube([(-.05, 0, .1), (-.03, 0, .112), (.03, 0, .112), (.052, 0, .102)], .027, B, 8); m.lathe(0, 0, .125, [(.026, 0), (.02, .018), (0, .03)], 8, B)
-        m.tube([(.05, 0, .105), (.075, 0, .095), (.092, 0, .125), (.096, 0, .152)], .011, B, 6, r1=.008); m.tube([(.09, 0, .154), (.118, 0, .149)], .0095, B, 6, r1=.006)
-        for a in (-.042, .04):
-            for q in (-1, 1): m.tube([(a, q * .015, .095), (a + .003, q * .015, .05), (a - .002, q * .015, 0)], .008, B, 5, r1=.0055)
-        m.box(0, 0, .118, .05, .064, .028, load, k=.05); [m.box(0, q * .036, .075, .046, .018, .05, load, k=.05) for q in (-1, 1)]
-
 def khan():
     """A Safavid caravanserai: four halls around the court, stables in the corners, and a caravan at the gate"""
     m = Model('khan'); W = 1.5; m.box(0, 0, 0, W + .08, W * .9 + .08, .02, 'stone', k=.4)
@@ -398,7 +383,6 @@ def khan():
     for x in (-1, 1):
         for y in (-1, 1): m.lathe(x * W / 2, y * W * .45, .0, [(.115, 0), (.1, .29), (.11, .3), (.11, .33), (.09, .33), (0, .32)], 20, 'brick', k=.25); m.ring(x * W / 2, y * W * .45, .24, .1, .008, .03, 20, 'glaze', .12)
     pishtaq(m, 0, -W * .45 - .07, .02, .36, .46, .16, 'hazarbaf', 'star'); m.lathe(0, 0, .02, [(.12, 0), (.12, .035), (.1, .035), (.1, .02)], 8, 'marble', k=.2); m.lathe(0, 0, .036, [(.1, 0), (0, .001)], 8, 'water')
-    for i in range(6): camel(m, -.82 + i * .22, -.92 - .03 * rnd(i), 0, 1.15, .1, f'rug{i % 4 + 1}')
     return m, 1024
 
 def damavand():

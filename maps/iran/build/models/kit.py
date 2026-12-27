@@ -12,7 +12,7 @@ TEX = os.environ.get('IRAN_TEX', '/tmp/iran/tex')
 FLAT = {}  # plain colours made on demand: '#aabbcc'
 
 class Model:
-    def __init__(s, name): s.name, s.v, s.f, s.uv, s.m, s.mats, s.M, s.sm = name, [], [], [], [], [], [Matrix()], []; s.smooth = 40
+    def __init__(s, name): s.name, s.v, s.f, s.uv, s.m, s.mats, s.M, s.sm = name, [], [], [], [], [], [Matrix()], []; s.smooth = 40; s.sheet, s.sheets = [], 0
     # ---- where things go: with m.at(x, y, z, turn, scale): ...
     def at(s, x=0, y=0, z=0, turn=0, k=1, tilt=0, lean=0):
         class Ctx:
@@ -22,14 +22,14 @@ class Model:
     def _mat(s, n):
         if n not in s.mats: s.mats.append(n)
         return s.mats.index(n)
-    def face(s, pts, mat, uv=None, k=1.0):
+    def face(s, pts, mat, uv=None, k=1.0, sheet=0):
         """one flat face, corners anticlockwise seen from outside. Without uv the surface is laid on by its own plane, courses level"""
         P = [s.M[-1] @ Vector(p) for p in pts]; b = len(s.v); s.v += [tuple(p) for p in P]; s.f.append(list(range(b, b + len(P)))); s.m.append(s._mat(mat))
         if uv is None:
             n = Vector((0, 0, 0))
             for i in range(len(P)): a, c = P[i], P[(i + 1) % len(P)]; n += Vector(((a.y - c.y) * (a.z + c.z), (a.z - c.z) * (a.x + c.x), (a.x - c.x) * (a.y + c.y)))
             n = n.normalized() if n.length else Vector((0, 0, 1)); t = Vector((-n.y, n.x, 0)); t = t.normalized() if t.length > .2 else Vector((1, 0, 0)); u = n.cross(t); uv = [(p.dot(t) / k, p.dot(u) / k) for p in P]
-        s.uv.append(uv)
+        s.uv.append(uv); s.sheet.append(sheet)
     # ---- solids
     def box(s, x, y, z, w, d, h, mat, top=None, k=.5, turn=0, taper=1.0, bev=0):
         """centre of the base at x y z; taper narrows the top; bev cuts the top edge"""
@@ -117,18 +117,20 @@ class Model:
     def hill(s, x, y, r, h, mat, seed=0, seg=36, rows=12, shape=1.4, rough=.16, flat=0, uv=None, z=0, freq=2.2):
         """rising ground or rock; flat: how much of the top is level"""
         def f(u, v):
-            a = u * 2 * pi; t = 1 - v; q = flat + (1 - flat) * t; ww = min(1, v * 3) * min(1, t * 5 + (0 if flat else .0)); n = fbm(cos(a) * q * freq + seed * 3.3, sin(a) * q * freq, v * .7, seed); rr = r * q * (1 + n * rough * (1 if v < 1 else 0) * 1.6 * min(1, v * 2 + .35)); hh = h * v ** shape + n * rough * h * .7 * ww
+            a = u * 2 * pi; t = 1 - v; q = flat + (1 - flat) * t; ww = min(1, v * 3) * min(1, t * 5 + (0 if flat else .0)); n = fbm(cos(a) * q * freq + seed * 3.3, sin(a) * q * freq, v * .7, seed); rr = r * q * (1 + n * rough * min(1, (1 - v) * 3.5) * 1.6 * min(1, 2 * (1 - flat)) * min(1, v * 2 + .35)); hh = h * v ** shape + n * rough * h * .7 * ww
             return (x + cos(a) * rr, y + sin(a) * rr, z + hh)
+        if flat and not uv: uv = (max(2, round(2 * pi * r * (1 + flat) / 2 / .6)), math.hypot(h, r * (1 - flat)) / .6)  # the picture runs unbroken round the slope
         s.mesh(f, seg, rows, mat, k=.6, uv=uv)
         if flat: P = [f(i / seg, 1) for i in range(seg)]; s.water([(p[0], p[1]) for p in P], z + h - .002, mat if isinstance(mat, str) else 'mud')
         return f
     def mesh(s, fn, nu, nv, mat, k=.5, uv=None):
         """a sheet from fn(u, v) -> point, for rock, cloth and water; mat may be a function of the middle of each face"""
+        s.sheets += 4
         for i in range(nu):
             for j in range(nv):
                 c = [(i / nu, j / nv), ((i + 1) / nu, j / nv), ((i + 1) / nu, (j + 1) / nv), (i / nu, (j + 1) / nv)]; p = [fn(*q) for q in c]; m = mat(*[sum(q[a] for q in p) / 4 for a in range(3)], fn) if callable(mat) else mat
-                if max(abs(q[2]) for q in p) < 5e-4: continue  # lies flat in the ground: nothing to see, and it would bake black
-                s.face(p, m, k=k, uv=[(q[0] * uv[0], q[1] * uv[1]) for q in c] if uv else None)
+                if sum(abs(q[2]) < 5e-4 for q in p) >= 3: continue  # lies flat in the ground: nothing to see, and it would bake black
+                s.face(p, m, k=k, uv=[(q[0] * uv[0], q[1] * uv[1]) for q in c] if uv else None, sheet=s.sheets - 3 + i * 4 // nu if uv else 0)
 
 def arch(w, spring, top, n=8, base=0, x=0):
     """a Persian pointed arch, as an outline from its left foot: steep shoulders, then nearly straight to the point"""
@@ -164,9 +166,17 @@ def bake(s, out, size=1024, samples=48, reach=.35, ground=True, quality=86, dark
     me = bpy.data.meshes.new(s.name); me.from_pydata(s.v, [], s.f); ob = bpy.data.objects.new(s.name, me); sc.collection.objects.link(ob)
     for n in s.mats: me.materials.append(_material(n))
     me.polygons.foreach_set('material_index', s.m); src = me.uv_layers.new(name='src'); src.data.foreach_set('uv', np.array([c for q in s.uv for p in q for c in p], 'f')); me.uv_layers.new(name='bake')
+    me.attributes.new('sheet', 'INT', 'FACE').data.foreach_set('value', s.sheet)
     bpy.context.view_layer.objects.active = ob; ob.select_set(True); me.uv_layers.active_index = 1; me.uv_layers['bake'].active_render = True
     bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.mesh.remove_doubles(threshold=2e-4)
-    bpy.ops.uv.smart_project(angle_limit=1.05, island_margin=.0025, area_weight=.0, scale_to_bounds=False); bpy.ops.uv.average_islands_scale(); bpy.ops.uv.pack_islands(margin=.0025, rotate=True); bpy.ops.object.mode_set(mode='OBJECT')
+    bpy.ops.uv.smart_project(angle_limit=1.05, island_margin=.0025, area_weight=.0, scale_to_bounds=False)
+    # a slope is unrolled in four long pieces, not cut up by angle, so no odd scrap of it sits beside another colour
+    bpy.ops.object.mode_set(mode='OBJECT'); me = ob.data; A, B, F = me.uv_layers['src'].data, me.uv_layers['bake'].data, me.attributes['sheet'].data
+    for p in me.polygons:
+        k = F[p.index].value
+        if k:
+            for l in p.loop_indices: B[l].uv = (A[l].uv[0] + 40 * k, A[l].uv[1])
+    bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.select_all(action='SELECT'); bpy.ops.uv.average_islands_scale(); bpy.ops.uv.pack_islands(margin=.0025, rotate=True); bpy.ops.object.mode_set(mode='OBJECT')
     me = ob.data; me.polygons.foreach_set('use_smooth', [True] * len(me.polygons)); me.set_sharp_from_angle(angle=math.radians(s.smooth))
     if ground: bpy.ops.mesh.primitive_plane_add(size=40, location=(0, 0, -.001)); bpy.context.object.select_set(False)
     bpy.ops.object.select_all(action='DESELECT'); ob.select_set(True); bpy.context.view_layer.objects.active = ob
