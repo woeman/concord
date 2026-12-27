@@ -12,7 +12,18 @@ const M = (sky, mist, hemi, sun, fill, ground) => ({ sky, mist, hemi, sun, fill,
 const DOCK = { from: 23, to: 39, floor: -1.7, water: -.62 };
 
 export const FLATS = {
-  place: 1, wild: 1,
+  place: 1, wild: 1, sun: [-.25, .27, -1], weather: [.56, 1.25, .75, .9], sheen: .95, calm: .8, wash: [.016, .058, .066],
+  finish: { haze: [.0022, 11, .7], glow: .30, shafts: .13, contrast: 1.15, colour: 1.12, dark: [.95, .96, 1.07], light: [1.06, 1.0, .91] },
+  // Close to, the quay is brick by brick: each with its own colour, worn corners, and bitumen standing in the joints.
+  close: `
+    void closeUp(vec2 p,float far,inout vec3 colour,inout vec2 slope,inout float wet,float rise_){
+      float on=smoothstep(-9.4,-9.0,p.y)*(1.-smoothstep(38.,41.,p.y))*smoothstep(230.,120.,far); if(on<.01) return; float fine_=smoothstep(120.,35.,far);
+      vec2 s=vec2(p.x,p.y+step(.5,fract(floor(p.x/.66)*.5))*.33), g=s/.66, id=floor(g), f=(fract(g)-.5)*.66; float v=hash_(id+3.), w=hash_(id+41.), n1=cloud_(p*9.), n2=cloud_(p*31.+7.), sand=smoothstep(.42,.74,cloud_(p*.55+20.)*.62+cloud_(p*2.7)*.38);
+      vec2 e=abs(f)-.315+.020*(n1-.5); float j=smoothstep(-.030,.004,max(e.x,e.y))*(.25+.75*fine_), rim=smoothstep(-.075,-.012,max(e.x,e.y))*(1.-j);
+      vec2 out_=vec2(e.x>e.y?sign(f.x):0.,e.x>e.y?0.:sign(f.y)); slope+=on*fine_*(1.-.75*sand)*(out_*rim*.85+(vec2(v,w)-.5)*.16+(vec2(n2,cloud_(p*31.+50.))-.5)*.34);
+      vec3 b=mix(vec3(.74,.60,.52),vec3(1.62,1.12,.80),v)*(.80+.42*n1)*(.90+.2*n2); b=mix(b,vec3(.16,.15,.17),j*(1.-.6*sand)); b*=1.+.30*rim*(1.-sand); b=mix(b,vec3(1.18,1.08,.92)*(.86+.28*n2),sand*.62);
+      float pud=smoothstep(.60,.70,cloud_(p*.21+4.)*.7+cloud_(p*1.1+9.)*.3)*(1.-smoothstep(-2.,12.,p.y)*.5); wet=max(wet,pud*.95*on); wet=mix(wet,max(pud*.95,.10+.16*w),on); b*=1.-.35*pud; colour*=mix(vec3(1.),b,on); slope*=1.-.8*pud*on;
+    }`,
   look: { fog: [150, 900], season: 'september', ground: { green1: [.150, .128, .096], green2: [.100, .090, .070], straw: [.190, .160, .118], soil1: [.105, .088, .068], soil2: [.165, .138, .104], leaf: [.07, .06, .04], mud: [.082, .072, .058], wood: [.10, .088, .068], damp: .47, woods: .99 } },
   bank(x, z, { hw, depth, hill, n }) {
     const sea = ease(0, 1, (-z - depth - 2) / 26), out = ease(0, 1, (abs(x) - hw - 1 - 15 * ease(-34, -52, z) * n(5 + z * .035, x > 0 ? 3 : 9) - 5 * n(9 + z * .11, x > 0 ? 6 : 2)) / 11), dock = ease(DOCK.from - .5, DOCK.from + .1, z) * ease(DOCK.to + .5, DOCK.to - .1, z), town = ease(41, 52, z), lump = n(30 + x * .09, 12 - z * .08);
@@ -25,38 +36,48 @@ export const FLATS = {
     float ax=abs(p.x), quay=smoothstep(-9.6,-9.1,p.y+(quick-.5)*.4)*step(p.y,40.)*(1.-smoothstep(field.x-1.,field.x+3.,ax+(mid-.5)*6.));
     vec2 q=p+(vec2(fbm(o*.045),fbm(o*.045+50.))-.5)*15.; float rip=sin(q.y*6.2832/.62+vn(o*.35)*6.+sin(q.x*.5)*1.4)*.5+.5, ripOn=smoothstep(.34,.6,fbm(o*.06+20.));
     float a=abs(fbm(vec2(o.x*.050,o.y*.021)+3.)-.5), b_=abs(fbm(vec2(o.x*.13,o.y*.060)+17.)-.5), creek=max(smoothstep(.030,.006,a),.85*smoothstep(.020,.004,b_)*smoothstep(.16,.02,a)), lip=smoothstep(.055,.034,a)*(1.-creek);
-    vec3 silt=mix(vec3(.066,.058,.047),vec3(.178,.150,.112),smoothstep(.30,.72,mid*.6+slow*.4))*(.80+.30*quick); silt*=1.-.26*(1.-rip)*ripOn; silt=mix(silt,vec3(.205,.178,.138)*(.8+.4*rough),lip*.7);
+    vec3 silt=mix(vec3(.090,.074,.056),vec3(.255,.205,.145),smoothstep(.30,.72,mid*.6+slow*.4))*(.80+.30*quick); silt*=1.-.26*(1.-rip)*ripOn; silt=mix(silt,vec3(.205,.178,.138)*(.8+.4*rough),lip*.7);
     float weed=smoothstep(.55,.70,fbm(o*.16+44.))*smoothstep(.0,.05,a); silt=mix(silt,vec3(.050,.066,.030)*(.7+.7*rough),weed*.34); silt=mix(silt,vec3(.040,.038,.034),creek);
     float shell=step(.955,h1(floor(o*6.5)))*smoothstep(.52,.70,fbm(o*.21+70.)); silt=mix(silt,vec3(.52,.48,.40)*(.6+.5*rough),shell*.5);
+    // salt marsh where nobody walks: glasswort in its two colours, green in the hollows and red where the salt dries on it
+    float marsh=smoothstep(-6.,9.,ax-mix(field.x,field.y,clamp(-p.y/field.z,0.,1.))+(mid-.5)*22.)*(1.-smoothstep(.0,.03,.03-a))*smoothstep(.30,.46,fbm(o*.085+61.))*smoothstep(-area.x,-area.x-16.,ax); float tuft=smoothstep(.30,.72,fbm(o*1.9+12.));
+    vec3 wort=mix(mix(vec3(.072,.088,.040),vec3(.150,.150,.070),quick),mix(vec3(.150,.050,.042),vec3(.230,.105,.062),quick),smoothstep(.40,.66,fbm(o*.17+25.)*.7+fbm(o*.6+5.)*.3)*.85); silt=mix(silt,wort*(.45+.9*tuft),marsh*.88);
     float worn=spread*(.5+.5*quick); silt=mix(silt,silt*.72,worn*.5);
     // the quay: burnt bricks laid flat in bitumen, silted over where no one has swept
     vec2 s=vec2(p.x,p.y+step(.5,fract(floor(p.x/.66)*.5))*.33), id=floor(s/vec2(.66,.66)), f=abs(fract(s/vec2(.66,.66))-.5); float j=smoothstep(.455,.495,max(f.x,f.y)), v=h1(id);
-    vec3 brick=mix(vec3(.170,.120,.085),vec3(.265,.195,.140),v)*(.78+.40*rough); brick=mix(brick,vec3(.035,.030,.027),j*.5); float over=smoothstep(.50,.72,mid*.7+quick*.4+.25*smoothstep(-5.,-9.,p.y)); brick=mix(brick,vec3(.135,.115,.088)*(.8+.4*quick),over*.8);
+    vec3 brick=mix(vec3(.215,.128,.080),vec3(.345,.215,.135),v)*(.78+.40*rough); brick=mix(brick,vec3(.035,.030,.027),j*.5); float over=smoothstep(.50,.72,mid*.7+quick*.4+.25*smoothstep(-5.,-9.,p.y)); brick=mix(brick,vec3(.135,.115,.088)*(.8+.4*quick),over*.8);
     float kerb=smoothstep(.75,.6,abs(p.y+8.6)); brick=mix(brick,vec3(.30,.20,.135)*(.7+.5*rough)*(1.-.5*step(.44,abs(fract(p.x/1.3)-.5))),kerb*step(-9.4,p.y));
     float town=smoothstep(41.,46.,p.y); vec3 street=mix(vec3(.235,.185,.125),vec3(.330,.265,.185),quick)*(.8+.35*rough);
-    col=mix(silt,brick,quay); col=mix(col,street,town); grass=weed*.18*(1.-quay)*(1.-town); hollow=mix(.44+.50*creek-.16*lip-.10*ripOn*rip+.10*(1.-mid),.18+.08*j,quay); hollow=mix(hollow,.15,town);
-    high=mix(.05*rip*ripOn+.10*lip-.20*creek+.05*quick,.10-.02*j+.015*v,quay)+.03*shell;`,
+    col=mix(silt,brick,quay); col=mix(col,street,town); grass=max(weed*.18,marsh*.75)*(1.-quay)*(1.-town); hollow=mix(.44+.50*creek-.16*lip-.10*ripOn*rip+.10*(1.-mid),.18+.08*j,quay); hollow=mix(hollow,.15,town);
+    high=mix(.16*tuft*marsh+.05*rip*ripOn+.10*lip-.20*creek+.05*quick,.10-.02*j+.015*v,quay)+.03*shell;`,
   moods: [
-    // Before the sun. Everything is blue but one line.
-    M({ low: [.62, .36, .30], high: [.050, .075, .18], dark: [.045, .050, .105], horizon: [.40, .27, .28], glow: [.95, .40, .16], blush: [.16, .055, .055] },
-      [.265, .215, .255], [0xaebbe4, 0x57504a, 1.7], [0xffb184, 2.3], [0xb7c4ee, 2.0], { key: [1.02, .68, .52], shade: [.42, .48, .72] }),
+    // The first of the sun. Rose and slate.
+    M({ low: [.82, .42, .34], high: [.085, .13, .29], dark: [.085, .085, .165], horizon: [.60, .36, .34], glow: [1.10, .47, .18], blush: [.22, .070, .065] },
+      [.36, .265, .295], [0xb9c4e8, 0x6a5c50, 1.8], [0xffa873, 3.1], [0xb7c4ee, 2.2], { key: [2.05, 1.12, .70], shade: [.52, .57, .80] }),
     // It comes up out of the water.
     M({ low: [1.0, .62, .34], high: [.13, .19, .33], dark: [.13, .11, .16], horizon: [.62, .43, .34], glow: [1.05, .56, .22], blush: [.20, .075, .05] },
-      [.44, .335, .30], [0xd6d6ea, 0x77675a, 1.75], [0xffcb98, 3.1], [0xe8e2ee, 2.3], { key: [1.45, .98, .66], shade: [.56, .60, .78] }),
+      [.44, .335, .30], [0xd6d6ea, 0x77675a, 1.75], [0xffcb98, 3.1], [0xe8e2ee, 2.3], { key: [2.35, 1.50, .92], shade: [.60, .66, .86] }),
     // A clean cold morning, the flats like pewter.
     M({ low: [.60, .55, .46], high: [.12, .23, .38], dark: [.30, .34, .40], horizon: [.44, .43, .41], glow: [.62, .52, .34], blush: [.05, .035, .025] },
-      [.375, .375, .375], [0xe0e8f2, 0x80735f, 1.85], [0xfff0d8, 2.7], [0xf6f2ee, 2.7], { key: [1.22, 1.03, .80], shade: [.64, .71, .84] }),
+      [.375, .375, .375], [0xe0e8f2, 0x80735f, 1.85], [0xfff0d8, 2.7], [0xf6f2ee, 2.7], { key: [2.10, 1.72, 1.28], shade: [.68, .77, .92] }),
   ],
   async build({ scene, b, look, r, ground, clock, noise, makeLand, makeFarLand, makeWater, fx }) {
     const land = makeLand(b, look, ground.bank, noise), y = land.at, f = b.field, site = new Site(scene, ground.air.uniforms), sheet = plantSheet(r), mat = kitMaterial(sheet, clock, ground.air.uniforms), kit = new Kit();
     makeFarLand(scene, land, look, ground);
-    const up = { value: 0 }; makeWater(scene, land, ground, clock, [-1250, 1250, -1330, -120], -.42, { calm: 1.1, grain: 6, tint: [.030, .050, .052], up });
+    const up = { value: 0 }; makeWater(scene, land, ground, clock, [-1250, 1250, -1330, -120], -.42, { calm: 1.1, grain: 6, tint: [.014, .052, .062], up });
     makeWater(scene, land, ground, clock, [-900, 900, DOCK.from - .4, DOCK.to + .4], DOCK.water, { calm: .45, grain: 2.6, tint: [.030, .046, .040] });
     const routes = Object.values(b.routes), clear = (x, z) => routes.reduce((m, rt) => min(m, rt.project(x, z).d - rt.half), 99);
 
     // ---- the dock: brick walls, mooring posts, steps down
     for (const [z, s] of [[DOCK.from, 1], [DOCK.to, -1]]) for (let x = -84; x < 84; x += 12) { if (s < 0 && abs(x + 6) > 80) continue; site.of('burnt').box(x + 6, -2.2, z - s * .55, 12, 2.36, 1.3, { bevel: .03, foot: .5 }); site.of('ashlar').dye(.74, .66, .55).box(x + 6, .10, z - s * .55, 12, .16, 1.42, { bevel: .03 }); }
     for (let x = -57; x < 60; x += 9.5) { const X = x + r(-1, 1); if (abs(X) < 3) continue; beam(site, [X, -1.8, DOCK.from + .42], [X + r(-.05, .05), 1.15, DOCK.from + .42], .16, .14, 12, .85); lashing(site, X, .86, DOCK.from + .42, .165, 'y', 4); }
+    // ---- the edge of the quay: worn stone coping, a drop to the mud, steps down, posts to tie up to
+    for (let x = -112; x < 112;) { const w = r(1.1, 1.9), step_ = abs(((x + 300) % 34) - 17) < 1.9; if (!step_) { site.of('ashlar').dye(r(.62, .86), r(.56, .72), r(.46, .58)).at(x + w / 2, -.32, -9.25 + r(-.03, .03), r(-.012, .012), 1, r(-.012, .012), r(-.012, .012)).box(0, 0, 0, w - .035, .46 + r(-.03, .03), .92, { bevel: .05, foot: .55 }); } else for (let k = 0; k < 3; k++) site.of('ashlar').dye(.62, .55, .46).box(x + w / 2, -.34, -9.35 - k * .42, w - .02, .34 - k * .11, .44, { bevel: .03, foot: .6 }); x += w; }
+    for (let x = -106; x < 108; x += 17) { const X = x + r(-2, 2); if (clear(X, -9) < .8) continue; beam(site, [X, -.5, -8.2], [X + r(-.05, .05), 1.05, -8.2], .19, .16, 12, .85); for (let q = 0; q < 2; q++) lashing(site, X, .62 + q * .16, -8.2, .185, 'y', 4); site.of('reed').dye(.75, .65, .45).tube(curve([[X, .66, -8.2], [X + r(.3, .8), .2, -9.4], [X + r(.6, 1.6), -.02, -10.6], [X + r(1.4, 3), .03, -12.4]], 16), .035, 7); }
+    // ---- what a harbour leaves lying about: boats turned over to dry, nets on poles, coils, jars, bales
+    for (const [x, z, a] of [[-61, -2, .5], [-66, 8, 1.2], [63, 0, -.4], [69, 11, 2.0]]) reedBoat(site, x, y(x, z) - .1, z, a, .92, { mast: false, load: 0 });
+    for (const s of [-1, 1]) for (let i = 0; i < 4; i++) { const x = s * (57 + i * 3.1), z = 15 + (i % 2) * 2.4, h = r(1.9, 2.3), g = y(x, z); beam(site, [x, g - .1, z], [x + r(-.1, .1), g + h, z], .05, .04, 7, .7); beam(site, [x + 2.6, g - .1, z + .3], [x + 2.6, g + h, z + .3], .05, .04, 7, .7); for (let q = 0; q < 9; q++) { const u = q / 8; site.of('reed').dye(.55, .55, .5).tube(curve([[x + u * 2.6, g + h - .1 - .5 * sin(u * PI) * .5, z + u * .3], [x + u * 2.6 + .06, g + h * .45, z + u * .3 + .1], [x + u * 2.6, g + .25 + .1 * sin(q * 2), z + u * .3 + .05]], 6), .012, 4); } for (let q = 0; q < 5; q++) { const Y = g + .4 + q * .36; site.of('reed').dye(.55, .55, .5).tube(curve([[x, Y + .1, z], [x + 1.3, Y - .15, z + .25], [x + 2.6, Y + .1, z + .3]], 8), .012, 4); } }
+    for (let i = 0; i < 34; i++) { const s = i % 2 ? 1 : -1, x = s * r(47, 74), z = r(-6, 20), g = y(x, z); if (g > .5) continue; [() => pot(site, 'store', x, g, z, r(.85, 1.1), r(.8, 1.1), 0, i), () => basket(site, x, g, z, r(1, 1.4), [.42, .32, .17], i), () => sack(site, x, g, z, r(1, 1.3), r(.8, 1.05), i), () => pot(site, 'jar', x, g, z, r(1, 1.3), r(.85, 1.1), 0, i)][i % 4](); }
     // ---- the last boat, the plank to it, and what is still to go aboard
     const boat = { z: DOCK.from + 2.15, y: DOCK.water - .12 }; reedBoat(site, 0, boat.y, boat.z, 0, 1.12);
     plank(site, [.9, .16, DOCK.from - .7], [.8, .28, DOCK.from + 1.6], .85, .07); for (let k = 0; k < 6; k++) { const u = (k + .5) / 6; site.of('timber').dye(.8).box(.9 - u * .1, .235 + u * .11, DOCK.from - .7 + u * 2.3, .85, .035, .06, { bevel: .008 }); }
@@ -72,7 +93,7 @@ export const FLATS = {
 
     // ---- the drowned town: walls of houses the sea has been through, standing out on both sides of the flats
     const ruin = (x, z, w, d, yaw) => { const c = cos(yaw), s = sin(yaw), g = y(x, z) - .5; for (const [a, q, l, t] of [[0, d / 2, w, 0], [0, -d / 2, w, 0], [w / 2, 0, d, 1], [-w / 2, 0, d, 1]]) { // each wall is one ragged piece, highest at the corners where it was bonded
-        const top = [], n = Math.ceil(l / .22), gap = r(-.3, .3); for (let k = 0; k <= n; k++) { const u = k / n - .5; top.push([u * l, max(.35, .7 + 2.3 * abs(u * 2) ** 1.7 * (.7 + .6 * noise(x * .37 + k * .16, z * .3 + t * 9)) - (abs(u - gap) < .11 ? 1.1 : 0) + .30 * noise(k * .5, x + a) + (floor(k / 2) % 2 ? .06 : 0))]); }
+        const top = [], n = Math.ceil(l / .22), gap = r(-.3, .3); for (let k = 0; k <= n; k++) { const u = k / n - .5; top.push([u * l, max(.3, (abs(u - gap) < .09 && !t ? .35 : Math.round((1.15 + 2.1 * ease(.25, .75, noise(x * .37 + k * .075, z * .3 + t * 9)) + .7 * ease(.55, 1, abs(u * 2))) / .17) * .17) + .05 * noise(k * .9, x + a))]); }
         site.of('mudbrick').dye(.68).at(x + a * c + q * s, g, z - a * s + q * c, yaw + (t ? PI / 2 : 0)).slab([[-l / 2, 0], [l / 2, 0], ...top.reverse()], .31, .62, { back: true }); } for (let k = 0; k < 7; k++) { const X = x + r(-w, w) * .6, Z = z + r(-d, d) * .6; site.of('mudbrick').dye(.55).at(X, y(X, Z) - .08, Z, r(0, 6), 1, r(-.2, .2), r(-.2, .2)).box(0, 0, 0, r(.4, .9), r(.25, .5), r(.3, .7), { bevel: .08 }); } };
     for (let z = -136; z < -14; z += 13.5) for (const s of [-1, 1]) { const x = s * (f.halfWidth(z) + r(7, 15)); if (hypot(x + 72, z + 52) < 13 || hypot(x - 77, z + 92) < 13 || hypot(x + 81, z + 118) < 11) continue; ruin(x, z + r(-2, 2), r(5, 8), r(4.5, 7), r(-.25, .25)); }
     // ---- fish weirs of woven stakes, V-shaped, open to the sea; and the posts of a jetty that is gone

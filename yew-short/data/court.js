@@ -26,7 +26,7 @@ export const COURT = {
   words: { still: 'Stones still coming', at: 'They are at the court', lost: 'They reached the court. Save the mirror for the road with the most shields on it.', fellHead: 'The court has risen', wonHead: 'The votes are in', back: 'went back to rubble', turned: 'Turned by the shield', tip: 'Shields turn arrows from in front. Turn the mirror, or shoot from the side.' },
   waves: [
     { name: 'Order', herald: 'Shield stones, down the middle, in step. Arrows from in front will not do much. Turn the mirror on them.',
-      history: 'The stone with Hammurabi’s laws was made in Babylon. It was dug up here, at Susa. Someone had carried it off 3,000 years before.',
+      history: 'The stone with Hammurabi’s laws was dug up here, at Susa. A king of Elam had carried it off from Babylonia about 3,000 years before.',
       leaders: [{ type: 'footMaa', name: 'First shield', why: 'He is counting the steps.' }],
       groups: [{ type: 'footMaa', count: 44, route: 'centre', from: 10, delay: 0 }, { type: 'coutilier', count: 32, route: 'left', delay: 5 }] },
     { name: 'Points of order', herald: 'Shields on both sides. Objectors in the middle, who will walk straight past you to the court.',

@@ -8,8 +8,12 @@ import { fileURLToPath } from 'node:url';
 import { execSync } from 'node:child_process';
 import { CHANGES as GATE } from './changes.mjs';
 import { MEN } from './men.mjs';
+import { light } from '../../yew-short/tools/light.mjs';
 
-const CHANGES = { ...GATE, ...MEN };
+// The light, the sky and the last stage of the picture are shared with the short battles.
+const LIGHT = light('@/../yew-short/render'), CHANGES = { ...GATE, ...MEN };
+// (render/battle3d.js has its rows already, by way of men.mjs.)
+for (const [file, rows] of Object.entries(LIGHT)) if (!MEN[file]) CHANGES[file] = [...(CHANGES[file] || []), ...rows.map(([from, to, all]) => [from, to.replaceAll('tide>-9000.', 'false'), all])];      // no tide here
 
 const HERE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const YEW = [process.argv[2], process.env.YEW, path.resolve(HERE, '../../yew'), path.resolve(HERE, '../../yew-live')].find(d => d && fs.existsSync(path.join(d, 'play.html')));

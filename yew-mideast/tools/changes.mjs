@@ -157,9 +157,9 @@ const arms = [
   [`torch: s => s.rod(-.35, .5, .016, .02, OAK).rod(.42, .68, .034, .05, PITCH, 6),`, `torch: s => [[.16, .045], [.20, .09], [.26, .128], [.33, .154], [.41, .165], [.48, .152], [.54, .122], [.585, .086], [.61, .064], [.64, .062], [.665, .086]].reduce(([y, r], [y2, r2]) => (s.rod(y, y2, r, r2, JAR, 20), [y2, r2])) && s.rod(.63, .631, .06, .001, [.05, .10, .12], 14).rod(.41, .43, .168, .168, HIDE, 20).bar(JAR, [.066, .63, 0], [.15, .5, 0], .014).bar(JAR, [-.066, .63, 0], [-.15, .5, 0], .014),`],
 ];
 const scenery = [
-  [`import { makeFarLand, makeLand, makeWater } from './horizon.js';`, `import { makeFarLand, makeLand, makeWater } from './horizon.js';\nimport { babylon, LOOK } from '@/render/babylon.js';`],
+  [`import { makeFarLand, makeLand, makeWater } from './horizon.js';`, `import { makeFarLand, makeLand, makeWater } from './horizon.js';\nimport { babylon, LOOK } from '@/render/babylon.js';\nimport { makeWater as ourWater } from '@/../yew-short/render/water.js';`],
   [`export const lookOf = data =>`, `LOOKS.gate = LOOK;\nexport const lookOf = data =>`],
-  [`const land = makeLand(`, `if (look.name === 'gate') return babylon({ scene, b, look, r, ground, fx, clock, noise, makeLand, makeFarLand, makeWater });\n  const land = makeLand(`],
+  [`const land = makeLand(`, `if (look.name === 'gate') return babylon({ scene, b, look, r, ground, fx, clock, noise, makeLand, makeFarLand, makeWater: ourWater });\n  const land = makeLand(`],
 ];
 const ground = [
   // the yard is flat, the canal is cut across it behind the kiln, and beyond the wall the land goes down into the sea

@@ -38,6 +38,14 @@ Not drawn yet; an emblem stands in, and each needs a line in `look.js`:
 | `yew-mideast/art/defeat.webp` | 1200 x 900 | The kiln cold, blue bricks standing round it |
 | `yew-mideast/art/mason.glb` | under 15,000 triangles, Yew's skeleton | A brickmaker in a plain linen kilt. They wear Yew's villager clothes now |
 
+## The five short Yew battles
+
+Each has end pictures taken from the game itself. Painted ones would be better. Nothing is blocked on them.
+
+| File | Size | What |
+|---|---|---|
+| `yew-short/art/<battle>-*.webp` | same size as the file there now | Won and lost, for each of `sundering`, `shrine`, `treasury`, `court`, `confluence`. No Egyptian dress or buildings, and no real people as the enemy |
+
 ## The story
 
 | File | Size | What |

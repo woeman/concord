@@ -1,6 +1,9 @@
 // What the short battles change in Yew's own files. Most of it is what the Ishtar Gate already changes, so this starts
 // from that list, leaves out what belongs to the gate alone, and adds its own. '@/x' is a file of ours in yew-short/.
 import { CHANGES as GATE } from '../../yew-mideast/tools/changes.mjs';
+import { light } from './light.mjs';
+
+const LIGHT = light('@/render');
 
 const has = (...bits) => row => bits.some(b => row[0].includes(b));
 const without = (file, ...bits) => GATE[file].filter(row => !has(...bits)(row));
@@ -40,6 +43,13 @@ function autoVolley(want) {`],
     else if (e.type === 'voted') { sound.cue(2); banner('The votes are in', 'They put down their shields', '', 3); }
     else if (e.type === 'parted') { sound.cue(2); banner('The mist lifts', 'There is only the river', '', 4); }
     if (e.type === 'impale') toast(`],
+  // ---- the first sight of a wave: far enough back that the banner they carry stands whole in the picture,
+  // and the wave's name is set low, on the ground in front of them
+  [`  o.textContent = over; t.textContent = title; p.textContent = line; fit(t);`, `  $('banner').classList.remove('low'); o.textContent = over; t.textContent = title; p.textContent = line; fit(t);`],
+  [`  cine = { t: 0, for: 3.2, group: null };`, `  cine = { t: 0, for: 3.2, group: null }; $('banner').classList.add('low');`],
+  [`ahead = D.gate ? 21 : g.mounted ? 26 : 13;`, `ahead = g.mounted ? 27 : 19, flag = b.agents.find(a => a.type === 'banner' && a.group.wave === g.wave && S.isActive(a));`],
+  [`z = cine.z + ahead - u * 2, p = field.at(lead);`, `z = cine.z + ahead - u * 2, p = { ...field.at(lead) };\n      if (flag) p.x += (field.at(flag).x - p.x) * .5;`],
+  [`yaw: Math.atan2(-(cine.lx - x), dz), pitch: -.03,`, `yaw: Math.atan2(-(cine.lx - x), dz), pitch: flag ? .035 : -.03,`],
   // ---- a small gauge: the tide, the lamps, the chests, the vote, the quiet
   [`function refreshCouncil() {`, `function gauge() {
   const g = $('gauge'); let html = '';
@@ -108,30 +118,43 @@ function refreshCouncil() {`],
 const battle3d = [
   [`...(old ? headgear(close) : heads('Billman')), ...Object.fromEntries(['spear'`, `...locals(close ? 'near' : 'far'), ...Object.fromEntries(['spear'`],
   ...without('render/battle3d.js', "import { weapon, bannerCloth", 'const shields = Promise.all', 'const heavyKit = close', 'for (const c of [archers, english, french', 'const wings = new T.Group()', 'if (old) crowd.cap(k, helmOf(a))', "if (a.type === 'torch'", 'if (heavy) crowd.dress(k, dressOf(a))', "} else if (e.type === 'impale') {", 'dry: { agincourt', 'const size = (.97'),
-  [`import { weapon, bannerCloth, chargeAtlas, coatFor, woolFor, kitFor, paviseMesh, trapperSheet, ENGLISH } from './arms.js';`, `import { weapon, bannerCloth, chargeAtlas, coatFor, woolFor, kitFor, paviseMesh, trapperSheet, ENGLISH } from './arms.js';\nimport { skin, ourCloth, theirCloth, bigShield, linen, isOther } from '@/render/skin.js';\nimport { HERE } from '@/data/index.js';\nimport { ourHeads, wearing } from '@/render/heads.js';`],
+  [`import { weapon, bannerCloth, chargeAtlas, coatFor, woolFor, kitFor, paviseMesh, trapperSheet, ENGLISH } from './arms.js';`, `import { weapon, bannerCloth, chargeAtlas, coatFor, woolFor, kitFor, paviseMesh, trapperSheet, ENGLISH } from './arms.js';\nimport { skin, ourCloth, theirCloth, bigShield, linen, isOther } from '@/render/skin.js';\nimport { HERE } from '@/data/index.js';\nimport { makeRanks } from '@/render/ranks.js';\nimport { makeBirds, cloak } from '@/render/life.js';\nimport { ourHeads, wearing } from '@/render/heads.js';`],
   [`const shields = Promise.all(['france-shield', 'albret-surcoat', 'royal-shield'].map(heraldry));`, `const shields = Promise.resolve([theirCloth(), null, ourCloth()]);`],
   [`const heavyKit = close => ({ ...headgear(close), lance: weapon('lance'), axe: weapon('axe'), sword: weapon('sword'), banner: weapon('banner'), ...(arms.france ? { flag } : {}), ...(old ? { shield: { geometry: heater(), arms: true, held: 'all' } } : {}) });`,
-    `const heavyKit = close => ({ ...locals(close ? 'near' : 'far'), lance: weapon('lance'), axe: weapon('axe'), sword: weapon('sword'), banner: weapon('banner'), flag, shield: { geometry: bigShield(HERE.foe.shield), held: 'all' } });`],
+    `const heavyKit = close => ({ ...locals(close ? 'near' : 'far'), lance: weapon('lance'), axe: weapon('axe'), sword: weapon('sword'), banner: weapon('banner'), flag, 'lead lance': { geometry: weapon('lance'), held: 'lead' }, cloak: { geometry: cloak(true), held: 'lead' }, shield: { geometry: bigShield(HERE.foe.shield), held: 'all' } });`],
+  // How each company stands (render/ranks.js).
+  [`  const deadMen = [];       //`, `  const ranks = makeRanks();\n  const deadMen = [];       //`],
+  [`      crowd.arm(k, kitFor(a));`, `      crowd.arm(k, ranks.leads(a) ? 'lead' : kitFor(a));`],
+  [`['spear', 'falchion', 'crossbow', 'bow', 'torch'].map(k => [k, weapon(k)])),`, `['spear', 'falchion', 'crossbow', 'bow', 'torch'].map(k => [k, weapon(k)])), 'lead spear': { geometry: weapon('spear'), held: 'lead' }, cloak: { geometry: cloak(true), held: 'lead' },`],
+  [`  const terrain = makeGround(`, `  makeBirds(scene, clock, mood.live);\n  const terrain = makeGround(`],
+  [`    drawEnglish(b, t, dt);`, `    ranks.muster(b, big, api.fp, t, dt);\n    drawEnglish(b, t, dt);`],
+  [`      companySlots(c, slots);\n      const shooting = c.unit === 'archers' && c.state === 'line' && b.t - c.lastShot < 3;`, `      ranks.dress(c, companySlots(c, slots), dt);\n      const shooting = c.unit === 'archers' && c.state === 'line' && b.t - c.lastShot < 3, idle = !shooting && !(c.engaged > 0) && b.phase !== 'battle';`],
+  [`size = (.96 + .08 * off) * big;`, `size = ranks.height(id, man, c, i) * big;`],
+  [`size = (.98 + .06 * off) * big, fighting`, `size = 1.01 * ranks.height(id, man, c, i) * big, fighting`],
+  [`c.face + PI + (off - .5) * .1, size`, `c.face + PI + ranks.turned(id, idle), size`, true],
+  [`        const w = place(a), hurt`, `        const w = ranks.loose(a, place(a)), hurt`],
+  [`      const w = place(a), man`, `      const w = ranks.loose(a, place(a)), man`],
   // Yours are the people of the place, in linen, with spears and axes. No plate and no red cross.
-  [`    loadCrowd('ManAtArms', false, 60, { palette: true, coat, mail, kit: { ...headgear(), lance: weapon('lance'), axe: weapon('axe') } }),`, `    loadCrowd('Billman', false, 60, { palette: true, normal: true, bare: true, folk: folk(), kit: { ...locals(), lance: weapon('lance'), axe: weapon('axe') } }),`],
+  [`    loadCrowd('ManAtArms', false, 60, { palette: true, coat, mail, kit: { ...headgear(), lance: weapon('lance'), axe: weapon('axe') } }),`, `    loadCrowd('Billman', false, 60, { palette: true, normal: true, bare: true, folk: folk(), kit: { ...locals(), lance: weapon('lance'), axe: weapon('axe'), 'lead lance': { geometry: weapon('lance'), held: 'lead' }, cloak: { geometry: cloak(), held: 'lead' } } }),`],
   [`english.dress(ke, ENGLISH);`, `crowd.is(at, id); crowd.colour(at, linen(id)); crowd.cap(at, wearing(id));`],
   // Their spearmen too are drawn in full detail when the camera comes down among them.
   [`          if (ke >= english.max) continue;`, `          const shut = guardNear && kg < NEAR && camera.position.y < 12 && hypot(s.x - camera.position.x, s.z - camera.position.z) < 22; if (!shut && ke >= english.max) continue;\n          const crowd = shut ? guardNear : english, at = shut ? kg++ : ke++;`],
-  [`english.arm(ke, i % 3 ? 'axe' : 'lance'); if (old) english.cap(ke, i % 4 ? 'bascinet' : 'kettle');`, `crowd.arm(at, i % 4 ? 'lance' : 'axe');`],
+  [`english.arm(ke, i % 3 ? 'axe' : 'lance'); if (old) english.cap(ke, i % 4 ? 'bascinet' : 'kettle');`, `crowd.arm(at, ranks.captain(c, i) ? 'lead' : i % 4 ? 'lance' : 'axe');`],
   [`if (english.place(ke, x, 0, z, man.yaw, size))`, `if (crowd.place(at, x, 0, z, man.yaw, size))`], [`          fight(english, ke, man, t, off);\n          ke++;`, `          fight(crowd, at, man, t, off);`],
   [`    let ka = 0, ke = 0;`, `    let ka = 0, ke = 0, kg = 0;`], [`archers.commit(ka); english.commit(ke);`, `archers.commit(ka); english.commit(ke); guardNear?.commit(kg);`],
   [`  let knightsNear = null, lightNear = null;`, `  let knightsNear = null, lightNear = null, guardNear = null;`],
   [`    scene.add(...pair.map(c => c.mesh)); [knightsNear, lightNear] = pair;`, `    scene.add(...pair.map(c => c.mesh)); [knightsNear, lightNear, guardNear] = pair;`],
-  [`kit: lightKit(true) }),\n    ]);`, `kit: lightKit(true) }),\n      loadCrowd('Billman', false, NEAR, { near: true, normal: true, bare: true, folk: folk(), kit: { ...locals('near'), lance: weapon('lance'), axe: weapon('axe') } }),\n    ]);`],
+  [`kit: lightKit(true) }),\n    ]);`, `kit: lightKit(true) }),\n      loadCrowd('Billman', false, NEAR, { near: true, normal: true, bare: true, folk: folk(), kit: { ...locals('near'), lance: weapon('lance'), axe: weapon('axe'), 'lead lance': { geometry: weapon('lance'), held: 'lead' }, cloak: { geometry: cloak(), held: 'lead' } } }),\n    ]);`],
   [`  const heads = await loadHeads();`, `  const heads = await loadHeads(), locals = await ourHeads(heads);`],
   [`  for (const c of [archers, english, french, frenchLight, fallen, fallenEnglish]) scene.add(c.mesh);`, `  skin(french.mesh, HERE.foe.heavy); skin(frenchLight.mesh, HERE.foe.light); skin(fallen.mesh, HERE.foe.light, true); skin(english.mesh, 'guard');\n  for (const c of [archers, english, french, frenchLight, fallen, fallenEnglish]) scene.add(c.mesh);`],
   [`    const wings = new T.Group();`, `    skin(pair[0].mesh, HERE.foe.heavy); skin(pair[1].mesh, HERE.foe.light); skin(pair[2].mesh, 'guard');\n    const wings = new T.Group();`],
   [`if (heavy) crowd.dress(k, dressOf(a)); else { crowd.is(k, a.id); crowd.colour(k, a.type === 'genoese' ? genoeseCoat(a) : woolFor(a)); }`, `crowd.is(k, a.id); crowd.colour(k, linen(a.id));`],
   [`if (old) crowd.cap(k, helmOf(a)); else if (!heavy) crowd.cap(k, headOf(a.id, 'foot'));`, `crowd.cap(k, wearing(a.id));`],
-  [`const size = (.97 + .07 * off) * big, close3 =`, `const size = (heavy ? 1.08 + .06 * off : .95 + .09 * off) * (a.type === 'banner' ? 1.5 : 1) * big, close3 =`],
+  [`const size = (.97 + .07 * off) * big, close3 =`, `const size = (heavy ? 1.10 : .99) * ranks.height(a.id) * (a.type === 'banner' ? 1.5 : 1) * big, close3 =`],
   [`if (a.type === 'torch' && a.state !== 'rout' && Math.random() < dt * 16) fx.burst('fire', w.x + .4 * big, 1.75 * big, w.z + .3, 1, .55);`, `if (a.type === 'torch' && HERE.foe.carry === 'jar' && a.state !== 'rout' && Math.random() < dt * 5) fx.burst('drop', w.x + .3 * big, 1.5 * big, w.z + .2, 1, .5);`],
   [`dry: { agincourt: .1, river: .35, fields: .6, siege: .85, ridge: .75 }[look.name] ?? .5`, `dry: { flats: .15, gorge: .3, hegra: 1, court: .95, marsh: .2 }[look.name]`],
   [`      } else if (e.type === 'impale') {`, `      } else if (e.type === 'lampOut') {\n        fx.burst('smoke', e.x, 2.6, e.z, 3, .8); fx.burst('steam', e.x, 2.4, e.z, 6, 1.6);\n      } else if (e.type === 'chestBack') {\n        fx.burst('chip', e.x, .5, e.z, 8, .7);\n      } else if (e.type === 'shieldDown') {\n        if (Math.random() < .5) fx.burst('chip', e.x, .8, e.z, 3, .8);\n      } else if (e.type === 'impale') {`],
+  ...LIGHT['render/battle3d.js'],
 ];
 
 const arms = [
@@ -147,9 +170,9 @@ const arms = [
   [`torch: s => s.rod(-.35, .5, .016, .02, OAK).rod(.42, .68, .034, .05, PITCH, 6),`, `torch: s => carried(s),`],
 ];
 const scenery = [
-  [`import { makeFarLand, makeLand, makeWater } from './horizon.js';`, `import { makeFarLand, makeLand, makeWater } from './horizon.js';\nimport { LANDS } from '@/render/lands.js';\nimport { build } from '@/render/places.js';`],
+  [`import { makeFarLand, makeLand, makeWater } from './horizon.js';`, `import { makeFarLand, makeLand, makeWater } from './horizon.js';\nimport { LANDS } from '@/render/lands.js';\nimport { build } from '@/render/places.js';\nimport { makeWater as ourWater } from '@/render/water.js';`],
   [`export const lookOf = data =>`, `for (const k in LANDS) LOOKS[k] = LANDS[k].look;\nexport const lookOf = data =>`],
-  [`const land = makeLand(`, `if (LANDS[look.name]) return build({ scene, b, look, r, ground, fx, clock, noise, makeLand, makeFarLand, makeWater, camera: null });\n  const land = makeLand(`],
+  [`const land = makeLand(`, `if (LANDS[look.name]) return build({ scene, b, look, r, ground, fx, clock, noise, makeLand, makeFarLand, makeWater: ourWater, camera: null });\n  const land = makeLand(`],
 ];
 const ground = [
   [`import { MOAT } from './harfleur.js';`, `import { MOAT } from './harfleur.js';\nimport { LANDS, PAINTS } from '@/render/lands.js';`],
@@ -164,15 +187,18 @@ const ground = [
   [`varying vec3 xyz,N; varying float rise;\n`, `varying vec3 xyz,N; varying float rise; uniform float tide;\n`],
   [`float flooded=smoothstep(.44,.54,deep);`, `float flooded=smoothstep(.44,.54,deep);
         if(tide>-9000.){ float e=tide-xyz.z+3.4*sin(xyz.x*.083+1.)+2.2*sin(xyz.x*.21)+(B.a-.46)*22.+(l1.g-.5)*7.+(l2.g-.5)*3.; flooded=smoothstep(-.4,.9,e)*(1.-smoothstep(.16,.24,rise+(l1.g-.5)*.18)); deep=flooded*(.32+.40*smoothstep(0.,26.,e)); }`],
+  ...LIGHT['render/ground.js'],
 ];
 const horizon = [
   ...without('render/horizon.js', 'river: (x, z) => {'),
   [`import { AIR } from './wind.js';`, `import { AIR } from './wind.js';\nimport { LANDS } from '@/render/lands.js';`],
   [`uniforms: { ...ground.uniforms, green1: { value: v(p.green1) },`, `uniforms: { ...ground.uniforms, wild: { value: LANDS[look.name]?.wild || 0 }, snowAt: { value: LANDS[look.name]?.snow ?? 999 }, green1: { value: v(p.green1) },`],
   [`uniform float woods,day,fogNear,fogFar,t; uniform sampler2D grainL;`, `uniform float woods,day,fogNear,fogFar,t,wild,snowAt; uniform sampler2D grainL;`],
-  [`        col=mix(col,vec3(.13,.12,.08)*(.7+.6*cloth),smoothstep(.6,-.5,p.y));`, `        if(wild>0.){ float a=n(p.xz*.011)*.6+n(p.xz*.05+9.)*.4, st=smoothstep(.93,.74,normalize(N).y); col=mix(mix(green1,green2,smoothstep(.3,.7,a)),straw,smoothstep(.5,.75,n(p.xz*.028+5.)))*(.70+.62*cloth);
-          vec3 rock=mix(soil,wood,.5+.5*sin(p.y*.55+a*7.))*(.65+.7*n(p.xz*.12+p.y*.3)); col=mix(col,rock,st); col=mix(col,vec3(.72,.77,.86),smoothstep(snowAt,snowAt+26.,p.y+40.*(a-.5))*smoothstep(.50,.62,normalize(N).y*.55+n(p.xz*.045+p.y*.05)*.26+n(p.xz*.19+7.)*.18+n(p.xz*.63)*.12)); }
+  [`        col=mix(col,vec3(.13,.12,.08)*(.7+.6*cloth),smoothstep(.6,-.5,p.y));`, `        vec3 N2=normalize(N); if(wild>0.){ float up=smoothstep(14.,60.,p.y); N2=normalize(N2+up*vec3(crag(p.xz)-crag(p.xz+vec2(4.,0.)),0.,crag(p.xz)-crag(p.xz+vec2(0.,4.)))*.11); float a=n(p.xz*.011)*.6+n(p.xz*.05+9.)*.4, st=smoothstep(.93,.74,N2.y); col=mix(mix(green1,green2,smoothstep(.3,.7,a)),straw,smoothstep(.5,.75,n(p.xz*.028+5.)))*(.70+.62*cloth);
+          vec3 rock=mix(soil,wood,.5+.5*sin(p.y*.55+a*7.))*(.65+.7*n(p.xz*.12+p.y*.3)); col=mix(col,rock,st); col=mix(col,vec3(.50,.55,.63),smoothstep(snowAt,snowAt+26.,p.y+40.*(a-.5))*smoothstep(.44,.62,N2.y*.55+n(p.xz*.045+p.y*.05)*.26+n(p.xz*.19+7.)*.18+n(p.xz*.63)*.12)); }
         col=mix(col,vec3(.13,.12,.08)*(.7+.6*cloth),smoothstep(.6,-.5,p.y));`],
+  [`      void main(){\n        vec2 q=mat2(.94`, `      float crag(vec2 p){ p+=vec2(n(p*.02),n(p*.02+9.))*30.; return (1.-abs(n(p*.017)*2.-1.))*44.+(1.-abs(n(p*.047+5.)*2.-1.))*17.+n(p*.13)*6.; }\n      void main(){\n        vec2 q=mat2(.94`],
+  [`float light=max(0.,dot(normalize(N),sun))`, `float light=max(0.,dot(N2,sun))`], [`round = 128, rings = 22,`, `round = 384, rings = 44,`],
   [`  }[look.name];`, `  }[look.name] || ((x, z) => LANDS[look.name].far(x, z, roll(x, z), step));`],
 ];
 const mood = [[`import * as T from '../three.module.min.js';`, `import * as T from '../three.module.min.js';\nimport { LANDS } from '@/render/lands.js';`], [`const RAIN = {`, `for (const k in LANDS) MOODS[k] = LANDS[k].moods;\nconst RAIN = {`]];
@@ -189,4 +215,4 @@ const sim = [
   [`  const active = b.agents.some(a => isActive(a) && a.state !== 'rout');`, `  const active = b.agents.some(a => isActive(a) && (a.state !== 'rout' || a.loot));`],
   [`function loseMen(b, c, n, cause) {`, `export const hurt = (...a) => loseMen(...a), wound = (...a) => woundMan(...a);\nfunction loseMen(b, c, n, cause) {`],
 ];
-export const CHANGES = { 'sim/battle.js': sim, 'play.js': play, 'render/battle3d.js': battle3d, 'render/arms.js': arms, 'render/scenery.js': scenery, 'render/ground.js': ground, 'render/horizon.js': horizon, 'render/mood.js': mood };
+export const CHANGES = { 'render/fx.js': LIGHT['render/fx.js'], 'sim/battle.js': sim, 'play.js': play, 'render/battle3d.js': battle3d, 'render/arms.js': arms, 'render/scenery.js': scenery, 'render/ground.js': ground, 'render/horizon.js': horizon, 'render/mood.js': mood };
