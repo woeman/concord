@@ -10,6 +10,11 @@
   html #game #traits .bond{flex:0 0 auto;width:auto}html #game #traits .bond .trait-art{flex:none;width:36px;height:36px}html #game #traits .bond span{flex:none}
   html #game #shopbar .gold:has(em){flex-wrap:nowrap}html #game #shopbar .gold:has(em) span{display:none}
 }
+#minimap.allseen{visibility:hidden}
+/* room for the carved ends of a button, which stood on its first and last letters */
+html[data-look] #modal #box .btn{padding-inline:26px}
+/* the number on a plaque grew over the words beside it as it counted up; now it brightens instead */
+.deed b.up{animation-name:clearUp}@keyframes clearUp{from{filter:brightness(1.7)}}
 /* these were centred by a transform; now the place itself is exact, and only the fade and a small drop are left */
 #concordSlip[data-clear],#concordSlip[data-clear].in{transform:none;transition:opacity .35s}
 #concordMeet[data-clear]{transform:none;animation-name:clearIn}@keyframes clearIn{from{opacity:0;transform:translateY(-12px)}}
