@@ -32,13 +32,6 @@
     { id: 'quiet', from: 'yew', on: 'held', to: 'vassalia', cap: 1, give: { chair: 1 }, low: { goods: 1 }, art: 'bow', say: e => `Wave ${e.wave} is beaten` },
     { id: 'breach', from: 'yew', on: 'over', to: 'vassalia', all: 1, give: { renown: e => e.won ? 2 : 0 }, art: 'bow', say: e => e.won ? 'The wall held' : 'The wall is lost' },
   ];
-  // The lands that go under, by map and by the stage Agora has reached. Names are the game's own.
-  window.CONCORD.TIDES = {
-    irq: { 2: ['Basra'], 3: ['Dhi Qar', 'Maysan'], 4: ['Wasit'] },
-    tur: { 2: ['Batman'], 3: ['Şırnak', 'Siirt'] },
-    irn: { 2: ['Khuzestan'], 3: ['Bushehr', 'Hormozgan'] },
-    sau: { 2: ['Jeddah'], 3: ['Yanbu', 'Al Qunfudhah'] },
-  };
   // The rows that waiting letters start for `me`, worked out. `seen` is kept by the game, inside its own saved match:
   // {got: {<game>: last letter read}, all: {<link>: times}}. `lead` is how far ahead the receiver is, in its own points.
   window.CONCORD.post = (me, seen, { behind = false, lead = 0 } = {}) => {
