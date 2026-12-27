@@ -37,7 +37,7 @@ export const GIVE = {
 export const ALSO = [
   { from: 'agora', to: 'vassalia', art: 'lamp', on: 'You win a fight', give: 'Your lamp brightens. The Hint button tells you more' },
   { from: 'agora', to: 'vassalia', art: 'lamp', on: 'You lose two fights in a row', give: 'Your lamp dims. Hints are vaguer, never wrong' },
-  { from: 'vassalia', to: 'agora', art: 'crown', on: 'You hold the crown', give: 'A free look at the shop, every round' },
+  { from: 'vassalia', to: 'agora', art: 'crown', on: 'You hold the crown', give: 'A free look at the shop, every round. Still yours if you hold it when Vassalia ends' },
 ];
 // Rows that stop for a reason the row itself keeps in code (`if` in link/links.js).
 export const UNLESS = { lamp: 'not while you lead by 3 or more', theirs: 'not while you are 5 or more behind' };
