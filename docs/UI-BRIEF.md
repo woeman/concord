@@ -35,6 +35,7 @@ The sea is coming back, and everyone it reaches must answer one question: **what
 - **Never lie, never nag.** Numbers in the guide come from the game's own rules. Nothing flashes to be read.
 - **No guide character.** The Under-Scribe tells the story. He does not explain buttons.
 - **Quiet about Agora's later matches.** Say no more than the title page already does.
+- **Show the goal before saying it.** One verb a game, one word a philosopher, all in `link/words.js`. Scenes at the start of a match can always be skipped. Numbers are a press away, never gone.
 - Text is 16 pixels or more. Everything works by keyboard. With reduced motion, nothing moves and nothing is lost.
 
 ## The look

@@ -71,3 +71,11 @@ One map for each match looks right: an Iraq game is 7 rounds and a Sundering mat
 2. Matches 2 to 6 through the link, once Agora is unlocked in that browser.
 3. The Red Sea crossing.
 4. Short Yew waves for the other matches.
+
+## Going back
+
+Each release below was tested as a whole. To go back, `git revert` what came after it.
+
+| When (Sydney) | Commit before it | What it added |
+|---|---|---|
+| 28 Dec, 1:50 am | `e2a7087` | The carved look and its five stones, the goal scenes and ribbons, the plain philosopher cards |
