@@ -38,3 +38,4 @@ Choices made without asking, newest last. Any of them can be changed.
 34. **Models are looked at close up before they go in,** with `tests/close.mjs`: front, side and above. New ones are built in code or are free to use, with the source written down.
 35. **One look for all three games in a session.** The place you are playing in dresses every window, in its own colours. Will said yes to it on 27 December. The battlement button in the strip turns it off. See `docs/LOOK.md`.
 36. **Nothing hangs over an edge.** `maps/footing.js` sets any house, tree or hill that reached out over the gap between two lands back on its own land, on every map. `tests/footing.mjs` checks a board. A few of Iran's and Iraq's tallest mountains still lean out slightly, because their land is too narrow for them.
+37. **Speed is never bought with beauty.** The game you are in draws first and the others wait, and far things are drawn plainly only where the eye can't tell. See `docs/SPEED.md`.
