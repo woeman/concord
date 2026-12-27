@@ -16,7 +16,7 @@ export const TREASURY = {
   },
   hint: 'They come out from between the tombs. The chests are behind you.',
   loot: { chests: 9, keep: 4, reach: 6.5, run: 3.1, fear: .5 },
-  act: { id: 'curse', label: 'Read the curse', key: 'Out loud. Once in each wave.', wait: 'You have read it once in this wave. Twice would be rude.', none: 'Nobody is close enough to hear it.', done: '“May the one who made the moon curse whoever opens this.”' },
+  act: { id: 'curse', label: 'Read the curse', key: 'Out loud. Once in each wave.', wait: 'You have read it once in this wave. Twice would be rude.', none: 'Nobody is close enough to hear it.', done: '“May Dushara curse anyone who carries anything out of here.”' },
   foe: { light: 'sand', heavy: 'tomb', shield: 'tomb', carry: 'sack', cloth: 'sand' },
   types: {
     coutilier: { name: 'Sand men', one: 'Sand man', walk: 2.6, ransom: 4 }, torch: { name: 'Thieves', one: 'Thief', wounds: 3, walk: 4.2, guard: .4, ransom: 6, burner: true },
@@ -30,7 +30,7 @@ export const TREASURY = {
       leaders: [{ type: 'torch', route: 'left', name: 'First thief', why: 'He told the others it would be easy.' }],
       groups: [{ type: 'torch', count: 34, route: 'left', from: 6, delay: 0 }, { type: 'torch', count: 34, route: 'right', from: 6, delay: 7 }, { type: 'crossbow', count: 12, route: 'centre', delay: 2 }] },
     { name: 'While you are busy', herald: 'Sand men in the middle, to keep you looking there. Thieves behind them, and on the left.',
-      history: 'The curses are real. One asks the god Dushara to curse anyone who sells the tomb, or opens it, or buries a stranger in it.',
+      history: 'The curses are real. One asks the god Dushara to curse anyone who sells the tomb, takes a body out of it, or buries a stranger in it.',
       leaders: [{ type: 'coutilier', name: 'The loud one', why: 'He is only here to be looked at.' }],
       groups: [{ type: 'coutilier', count: 40, route: 'centre', delay: 0 }, { type: 'torch', count: 34, route: 'left', delay: 6 }, { type: 'torch', count: 26, route: 'centre', delay: 12 }] },
     { name: 'The Owner', herald: 'Tomb guards, slow and hard, with the Owner behind them. Thieves on both sides. Use bodkins in the middle.',
