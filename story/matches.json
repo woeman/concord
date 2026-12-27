@@ -43,7 +43,7 @@
    "name": "The Drowned Shrine",
    "place": "Birkleyn, Diyarbakır",
    "vassalia": {
-    "map": "tur",
+    "map": "tig",
     "house": "Artuqids",
     "capital": "Diyarbakır"
    },
@@ -81,8 +81,8 @@
    "place": "Hegra, north-west Arabia",
    "vassalia": {
     "map": "sau",
-    "house": "",
-    "capital": ""
+    "house": "Nabataeans",
+    "capital": "AlUla"
    },
    "idea": "Does it matter who owns a thing that owns everyone?",
    "open": [
@@ -118,8 +118,8 @@
    "place": "Susa and Persepolis",
    "vassalia": {
     "map": "irn",
-    "house": "",
-    "capital": ""
+    "house": "Elamites",
+    "capital": "Khuzestan"
    },
    "idea": "Is a law still a law if someone can carry it off?",
    "open": [
@@ -154,9 +154,9 @@
    "name": "The Ishtar Gate",
    "place": "Babylon, Babil",
    "vassalia": {
-    "map": "irq",
+    "map": "bab",
     "house": "Babylonians",
-    "capital": "Babil"
+    "capital": "Babylon"
    },
    "idea": "A wall is a promise to whoever is behind it.",
    "open": [
@@ -191,8 +191,8 @@
    "name": "The Confluence",
    "place": "Al-Qurnah, Basra",
    "vassalia": {
-    "map": "irq",
-    "house": "whoever did better for you",
+    "map": "ahw",
+    "house": "Sumerians of Ur",
     "capital": ""
    },
    "idea": "You are also the choices you did not make.",
