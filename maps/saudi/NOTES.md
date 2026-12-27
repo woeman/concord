@@ -29,7 +29,7 @@ On a phone-sized screen (390x844) the map sits off centre and the bars are cut, 
 - **Three key places:** Riyadh, Dammam and Bisha.
 - **The Gerrhaeans start at Jubail.** From Al Ahsa they won only 6 to 17%.
 - **Its own land.** Red sandstone in the Hejaz, pale gold in Najd, grey-gold gravel in the north, terraces in the south and dunes in the east. Real land lies to the north, dimmed, and dhows sail the seas. No snow, windmills or barns.
-- **Nothing hangs over a border.** `settle()` in `look.js` moves or shrinks each peak and landmark until it stands inside its own territory.
+- **Nothing hangs over a border.** `settle()` in `look.js` moves or shrinks every peak, landmark, camel and person until its whole footprint stands on its own territory. Trees go by their trunks, and dhows float. `tests/saudi/footing.mjs` checks all thirty on the real board, at the start and with every territory held.
 - **The board waits for its models** (about 9 MB), then draws once, so half-loaded pieces never show.
 - **Leaders are shown by their things, not their faces.** No faces are invented.
 - **Egypt** is not a place in the game. It is named only in two people's lives.
@@ -44,6 +44,7 @@ On a phone-sized screen (390x844) the map sits off centre and the bars are cut, 
     python maps/saudi/build/models/leaders.py <leader>                     one leader picture
     node maps/saudi/build/art.mjs                                          the other pictures, about 4 minutes
     python3 maps/saudi/build/frames.py                                     the frames
+    node tests/saudi/footing.mjs                                           nothing stands over an edge
     node tests/saudi/balance.mjs 1500                                      the bot games
 
 ## For ART-WANTED
