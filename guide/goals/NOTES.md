@@ -7,8 +7,7 @@ them again. With reduced motion there are stills. A session that is gone back to
 
 When Yew is at the table its scene says it runs in real time, and the other panels go dark and wait.
 
-- **Words**: all in `link/words.js`. Will has not settled the verbs or the philosophers' words. "Elusive" promises more than
-  Al-Ghazali gives (6% of blows, or 12%); "Elusive" would be exact.
+- **Words**: all in `link/words.js`. Will agreed to them on 28 December, with "Elusive" for Al-Ghazali because his dodge is only 6%, or 12% with two Deathless.
 - **Films**: silent WebM, 1080 square (560 by 840 for the philosophers), with the last picture beside each as WebP. They are
   films and not live 3D because the games share this page's processor while they load.
 - **Making them again** (`build/`): start `node tools/serve.mjs`, then
