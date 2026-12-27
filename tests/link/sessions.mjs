@@ -11,12 +11,15 @@ async function session(i) {
   const land = process.env.LAND || (i % 2 ? 'builder' : 'hint'), court = i % 4 < 2 ? 'good' : 'poor', id = 'test' + i + Date.now().toString(36), errs = [];
   const ctx = await b.newContext({ viewport: { width: 900, height: 700 }, storageState: process.env.CONCORD_STATE || undefined });
   await ctx.addInitScript(() => { try { localStorage.setItem('anatolia81.view', 'flat'); } catch { /* about:blank */ } });
+  // LEAN=1: no pictures or sound, and quick rivals, for long runs. Missing pictures are then not counted as errors.
+  const lean = !!process.env.LEAN; if (lean) await ctx.route(/\.(webp|png|jpe?g|mp3|ogg|m4a|wav|glb|agm|mp4|webm)(\?|$)/, r => r.abort());
   const V = await ctx.newPage(), A = await ctx.newPage();
-  for (const [p, n] of [[V, 'vassalia'], [A, 'agora']]) { p.on('pageerror', e => errs.push(n + ': ' + e.message)); p.on('console', m => { if (m.type() === 'error') errs.push(n + ': ' + m.text().slice(0, 160)); }); }
+  for (const [p, n] of [[V, 'vassalia'], [A, 'agora']]) { p.on('pageerror', e => errs.push(n + ': ' + e.message)); p.on('console', m => { if (m.type() === 'error' && !(lean && /Failed to load/.test(m.text()))) errs.push(n + ': ' + m.text().slice(0, 160)); }); }
   await V.goto(base + '/concord/README.md'); await V.evaluate(([k, v]) => localStorage.setItem(k, v), ['concord.' + id, JSON.stringify({ ...place, id, games: alone ? ['vassalia'] : place.games })]);
   if (alone) await A.close();
   await Promise.all([V.goto(`${base}/concord/play/?game=vassalia&map=${place.map}&s=${id}`), alone || A.goto(`${base}/concord/play/?game=agora&mode=${mode}&s=${id}&seed=${100 + i}&tut=0&flat=1&story=0`)]);
   await V.waitForFunction(() => typeof S !== 'undefined' && S?.easy && S.hi >= 0, null, { timeout: 60000 }); if (!alone) await A.waitForFunction(() => window.CONCORD?.match?.(), null, { timeout: 60000 });
+  if (lean) await V.evaluate(() => { fast = true; });
   const agora = n => A.evaluate(async ([n, court]) => {
     const R = await import(new URL('js/agora/rules.js', document.baseURI)), G = CONCORD.match();
     for (let k = 0; k < n && !G.over; k++) { if (court === 'good') { // buys what it already has, then its strongest realm, and fields its best team

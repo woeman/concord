@@ -73,11 +73,11 @@
   // Al-Farabi: a little gold for a city that trades. Ibn Sina: one of the fallen is back on their feet.
   function counselled() {
     const id = mark().guest, f = S.f[me()], hurt = mark().hurt; mark().hurt = 0;
-    if (id === 'alfarabi') { const n = ownList(me()).filter(p => S.pv[p].mk).length, gold = n >= 4 ? 2 : n ? 1 : 0; if (gold) { f.res.G += gold; log(me(), `Al-Farabi’s city brings in ${gold} Gold.`); } }
+    if (id === 'alfarabi') { const n = ownList(me()).filter(p => S.pv[p].mk).length; if (n >= 2) { f.res.G++; log(me(), 'Al-Farabi’s city brings in 1 Gold.'); } }
     if (id === 'ibnsina' && hurt) { muster(1); log(me(), 'Ibn Sina sends 1 army back to you, healed.'); }
   }
   const odds = bonuses; // Al-Ghazali: read by the dice, the odds you are shown and the rivals' own reckoning alike
-  bonuses = (fi, to) => { const r = odds(fi, to); if (live() && mark().guest === 'alghazali' && fi !== me() && S.pv[to].o === me()) r[1]++; return r; };
+  bonuses = (fi, to) => { const r = odds(fi, to); if (live() && mark().guest === 'alghazali' && fi !== me() && S.pv[to].o === me() && (isCap(to) || isKey(to))) r[1]++; return r; };
   const portrait = g => `<span class="medal"><img src="${new URL(`../Agora/art/h/${g.face}.webp`, C.base).href}" alt=""></span>`;
   const strip = renderCouncilStrip, house = renderTreasury;
   renderCouncilStrip = () => {

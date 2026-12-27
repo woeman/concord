@@ -4,9 +4,9 @@
 // `also` lists the names Vassalia's own councils use for the same person.
 window.CONCORD.GUESTS = {
   // the virtuous city: people who each do their part, and provide for one another
-  alfarabi: { name: 'Al-Farabi', also: ['Al-Farabi'], ab: 'The virtuous city', does: '1 Gold a turn if you hold a market. 2 if you hold four.', face: 'alfarabi' },
+  alfarabi: { name: 'Al-Farabi', also: ['Al-Farabi'], ab: 'The virtuous city', does: '1 Gold every turn you hold two markets or more.', face: 'alfarabi' },
   // order before all: he held that even a harsh ruler beats chaos
-  alghazali: { name: 'Al-Ghazali', also: ['Al-Ghazali'], ab: 'Order before all', does: 'All your land defends at +1.', face: 'alghazali' },
+  alghazali: { name: 'Al-Ghazali', also: ['Al-Ghazali'], ab: 'Order before all', does: 'Your capital and key lands defend at +1.', face: 'alghazali' },
   // the physician of the Canon of Medicine
   ibnsina: { name: 'Ibn Sina', also: ['Ibn Sina', 'Avicenna'], ab: 'The Canon of Medicine', does: 'After a turn when you lose armies, 1 comes back.', face: 'avicenna' },
 };

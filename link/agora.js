@@ -42,7 +42,7 @@
       if (g.xp) { grow(p, g.xp); got.push(`${g.xp} experience`); }
       if (g.look) { looks += g.look; got.push('a free look at the shop'); }
       if (g.heal) { const h = Math.min(g.heal, G.startHp - p.hp); if (h > 0) { p.hp += h; got.push(`${h} health`); } else { p.gold += 2; got.push('2 gold'); } }
-      if (g.friend) { const n = friend(p, HOME[v?.map]); if (n) got.push(`${n} joins your bench`); else { p.gold++; got.push('No room on your bench. 1 gold'); } if (said.lost) g.part = (g.part || 0) + 1; }
+      if (g.friend) { const n = friend(p, HOME[v?.map] || 'mesopotamia'); if (n) got.push(`${n} joins your bench`); else { p.gold++; got.push('No room on your bench. 1 gold'); } if (said.lost) g.part = (g.part || 0) + 1; }
       if (g.part) { for (let n = 0; n < g.part; n++) p.tray.push(PARTS[Math.floor(G.R() * PARTS.length)]); got.push('an item part'); }
       C.slip(x.say, got.join(', '), x.link.art);
     }
@@ -52,7 +52,7 @@
     was = seen(); C.send('round', { label: R?.label(G), stage: stage() }); setTimeout(stand, 0);
   }
   // somebody arrives: one of the province's own if there is one, a one-cost creature you have fewer than two of, so nothing has to be joined up outside the game's own rules
-  const HOME = { irq: 'mesopotamia', irn: 'persia', sau: 'arabia' };
+  const HOME = { irn: 'persia', sau: 'arabia' }; // everywhere else on these maps, the two rivers
   function friend(p, home) {
     if (!R || R.seated(p) >= R.BENCH) return '';
     const mine = [...p.board, ...p.bench], all = R.shopList(G).filter(c => c.cost === 1 && G.pool[c.id] > 0 && mine.filter(u => u.cid === c.id).length < 2); if (!all.length) return '';
