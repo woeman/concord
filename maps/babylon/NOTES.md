@@ -49,3 +49,7 @@ Chromium, without a graphics card. No page errors, and every model and picture l
 
 ## Art wanted
 The pictures are rendered from the map's own models and are good enough to ship. Painted ones can replace them under the same names in `art/`: `title`, `victory`, `defeat` 1920×1080, `cover` 1200×675, the event cards 960×640. Portraits of the people are still emblems.
+
+## The light (27 December 2026)
+
+`maps/light.js` now lights this map; see `docs/LIGHT.md`. Canals have lower, softer banks with reeds and moving water. The palm groves are real trees in rows. The game's stock boulders, barns, watchtowers and ruins were blocky and Turkish, so they are taken off this map.

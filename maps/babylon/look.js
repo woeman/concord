@@ -141,7 +141,9 @@
     const was = { at: SIGHTS.at, meta: SIGHTS.meta, build: SIGHTS.build };
     SIGHTS.at = (map, name, biome) => map === ID ? (AT[name] || []).map(KEY) : was.at(map, name, biome);
     SIGHTS.meta = k => { const s = SIGHT[k.slice(4)]; return k.startsWith(ID + '-') && s ? { r: s[0] * 0.56, h: s[0] * s[1] } : was.meta(k); };
-    SIGHTS.build = (kind, api, x, y, z, s, ry, R, seed) => { const n = kind.slice(4); if (api.map === ID && SIGHT[n]) placed.push({ n, x, y, z, k: SIGHT[n][0] * s, ry: ry * 0.8 }); else was.build(kind, api, x, y, z, s, ry, R, seed); };
+    SIGHTS.build = (kind, api, x, y, z, s, ry, R, seed) => { const n = kind.slice(4);
+      if (api.map === ID && n === 'grove' && typeof MAPLIGHT !== 'undefined' && MAPLIGHT) { for (let r = 0; r < 6; r++) for (let c = 0; c < 7; c++) { if (R() < 0.1) continue; const a = (c - 3) * 0.27 + (R() - 0.5) * 0.12, b = (r - 2.5) * 0.29 + (R() - 0.5) * 0.12; api.tree('palm', x + (a * Math.cos(ry) + b * Math.sin(ry)) * s, y, z + (b * Math.cos(ry) - a * Math.sin(ry)) * s, s * (0.58 + R() * 0.26), seed + r * 7 + c); } return; } // a planted grove, in rows
+      if (api.map === ID && SIGHT[n]) placed.push({ n, x, y, z, k: SIGHT[n][0] * s, ry: ry * 0.8 }); else was.build(kind, api, x, y, z, s, ry, R, seed); };
   }
 
   // ---------- moments from history, for the full game ----------
@@ -228,8 +230,9 @@
     function tile(mesh) {
       const i = mesh.userData.p, deco = mesh.children.find(c => c.userData.p === i && c.isMesh), top = (mesh.geometry.computeBoundingBox(), mesh.geometry.boundingBox.max.y), sights = placed; placed = [];
       tiles[i] = { mesh, deco, top, sights }; if (!deco) return;
-      // the game strews grey boulders about; here they become lumps of dry clay
-      const c = deco.geometry.attributes.color; if (c) for (let q = 0; q < c.count; q++) { const r = c.getX(q), g = c.getY(q), b = c.getZ(q), hi = Math.max(r, g, b); if (hi > 0.03 && hi < 0.6 && hi - Math.min(r, g, b) < hi * 0.3) c.setXYZ(q, hi * 1.25, hi * 0.82, hi * 0.46); else if (hi >= 0.6 && hi - Math.min(r, g, b) < hi * 0.3) c.setXYZ(q, hi * 0.72, hi * 0.52, hi * 0.33); } // and pale stone becomes mud brick
+      // the game strews boulders, stone ruins, barns and stock sheds about, cut from plain blocks. None belong on this plain of clay,
+      // and beside the made models they look rough, so they are left out: the villages, farms, groves and canals stay
+      const c = deco.geometry.attributes; for (const k in c) deco.geometry.setAttribute(k, new T.Float32BufferAttribute(new Float32Array(3 * c[k].itemSize), c[k].itemSize)); deco.geometry.setIndex(null); deco.geometry.computeBoundingBox(); deco.geometry.computeBoundingSphere();
       for (const s of sights) stand(s.n, deco, i, s.x, top - 0.01, s.z, s.k, s.ry);
     }
 
@@ -251,6 +254,12 @@
     function pieces(parent, sv, mark) { // the game's own towns, farms and trees are drawn as copies of one shape: read where each stands
       const m4 = new T.Matrix4(), v = new T.Vector3(), q = new T.Quaternion(), s = new T.Vector3();
       for (const m of parent.children) if (m.isInstancedMesh && m.userData.key) { const tree = m.userData.key.startsWith('tree-'); for (let j = 0; j < m.count; j++) { m.getMatrixAt(j, m4); m4.decompose(v, q, s); mark(v.x, v.z, tree ? 0.4 : s.x * 0.55 + 0.35, tree ? 3 : 40); } }
+    }
+    // a lamp at the door of every house and a few in every town, lit as the sun goes down
+    function hearths(root) {
+      if (typeof MAPLIGHT === 'undefined' || !MAPLIGHT) return; const R = noise(1207), m4 = new T.Matrix4(), v = new T.Vector3(), q = new T.Quaternion(), s = new T.Vector3(), list = [];
+      for (const m of root.children) if (m.isInstancedMesh && String(m.userData.key).startsWith(ID + '-')) { const n = /town|castle|village/.test(m.userData.key) ? 4 : 1; for (let j = 0; j < m.count; j++) { m.getMatrixAt(j, m4); m4.decompose(v, q, s); for (let i = 0; i < n; i++) { const a = R() * 6.28, r = s.x * (n > 1 ? 0.12 + R() * 0.32 : 0.30); list.push([v.x + Math.cos(a) * r, v.y + s.x * 0.10, v.z + Math.sin(a) * r, 0.30 + R() * 0.22]); } } }
+      if (list.length) add.call(root, MAPLIGHT.lamps(list));
     }
     // the shortest ways out from every start at once
     function spread(sv, starts, stop) {
@@ -292,19 +301,19 @@
     // ---- drawing them: a bank of dug earth each side with grass on it, and still blue water between ----
     const provAt = (x, z) => { const cx = Math.floor(x), cz = Math.floor(z); return cx >= 0 && cz >= 0 && cx < W && cz < H ? G[cz * W + cx] - 1 : -1; };
     function dig(runs) {
-      const bank = P.map(() => ({ p: [], c: [], i: [] })), water = P.map(() => ({ p: [], c: [], i: [] })), GRASS = lin('#6f8a3c'), EARTH = lin('#b08d58'), DAMP = lin('#5d5a34'), BLUE = lin('#1f6fd0'), DEEP = lin('#0b3a94'); let layer = 0;
+      const bank = P.map(() => ({ p: [], c: [], i: [] })), water = P.map(() => ({ p: [], c: [], i: [], r: [] })), GRASS = lin('#5e6638'), EARTH = lin('#6f6238'), DAMP = lin('#2b3018'), BLUE = lin('#1f6fd0'), DEEP = lin('#0b3a94'); let layer = 0;
       // is this spot in the water of some other canal? (looked up on a coarse grid)
       const near = new Map(), spot = (x, z) => Math.floor(x) * 1000 + Math.floor(z); for (const r of runs) for (const [x, z] of r.pts) { const k = spot(x, z); if (!near.has(k)) near.set(k, []); near.get(k).push([x, z, r]); }
       const inside = (x, z, own) => { for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (const [u, v, r] of near.get(spot(x + a, z + b)) || []) if (r !== own && Math.hypot(u - x, v - z) < r.wide + 0.06) return true; return false; };
       for (const run of runs) {
         const w = run.wide, y = 0.014 + (layer = (layer + 1) % 7) * 0.0012, pts = run.pts; let open = null, len = 0;
-        const rows = [[-w - 0.3, 0.0, GRASS], [-w - 0.1, 0.085, EARTH], [-w, 0.0, DAMP]], wat = [[-w - 0.02, 0, BLUE], [0, 0, DEEP], [w + 0.02, 0, BLUE]], all = [...rows, ...rows.map(([o, a, c]) => [-o, a, c]).reverse()];
+        const rows = [[-w - 0.55, 0.0, GRASS, 0], [-w - 0.14, 0.05, EARTH, 0.8], [-w, 0.0, DAMP, 1]], wat = [[-w - 0.02, 0, BLUE], [0, 0, DEEP], [w + 0.02, 0, BLUE]], all = [...rows, ...rows.map(([o, a, c, f]) => [-o, a, c, f]).reverse()];
         const line = pts.map(([x, z], i) => { const [ax, az] = pts[Math.max(0, i - 1)], [bx, bz] = pts[Math.min(pts.length - 1, i + 1)], l = Math.hypot(bx - ax, bz - az) || 1; if (i) len += Math.hypot(x - pts[i - 1][0], z - pts[i - 1][1]); return [x, z, -(bz - az) / l, (bx - ax) / l, provAt(x, z), len]; });
         run.at = line;
         const row = (p, i, joined) => {
           const [x, z, nx, nz] = line[i], top = tiles[p].top + y, B = bank[p], A = water[p], taper = Math.min(1, 0.35 + i / 10), b0 = B.p.length / 3, a0 = A.p.length / 3;
-          for (const [o, a, c] of all) { const vx = x + nx * o * taper, vz = z + nz * o * taper, sunk = inside(vx, vz, run); B.p.push(vx, top + (sunk ? -0.12 : a * taper - 0.01), vz); B.c.push(c.r, c.g, c.b); }
-          for (const [o, , c] of wat) { A.p.push(x + nx * o * taper, top, z + nz * o * taper); A.c.push(c.r, c.g, c.b); }
+          for (const [o, a, c, f] of all) { const vx = x + nx * o * taper, vz = z + nz * o * taper, sunk = inside(vx, vz, run); B.p.push(vx, top + (sunk ? -0.12 : a * taper - 0.01), vz); B.c.push(c.r, c.g, c.b, f); }
+          for (const [o, , c] of wat) { A.p.push(x + nx * o * taper, top, z + nz * o * taper); A.c.push(c.r, c.g, c.b); A.r.push(o / w, line[i][5]); }
           if (joined) { for (const q of [0, 1, 3, 4]) { const a = b0 - 6 + q, b = b0 + q; B.i.push(a, a + 1, b, a + 1, b + 1, b); } for (const q of [0, 1]) { const a = a0 - 3 + q, b = a0 + q; A.i.push(a, a + 1, b, a + 1, b + 1, b); } }
         };
         line.forEach((s, i) => {
@@ -313,8 +322,8 @@
           open = p;
         });
       }
-      const mesh = (d, mat, p, shade) => { if (!d.i.length) return; const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(d.p, 3)); g.setAttribute('color', new T.Float32BufferAttribute(d.c, 3)); g.setIndex(d.i); g.computeVertexNormals(); const m = new T.Mesh(g, mat); m.receiveShadow = true; m.castShadow = shade; m.userData.p = p; add.call(tiles[p].deco || tiles[p].mesh, m); };
-      const E = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.96, side: T.DoubleSide }), A = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.22, metalness: 0.0, envMapIntensity: 0.7, side: T.DoubleSide });
+      const mesh = (d, mat, p, shade) => { if (!d.i.length) return; const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(d.p, 3)); g.setAttribute('color', new T.Float32BufferAttribute(d.c, d.r ? 3 : 4)); if (d.r) g.setAttribute('run', new T.Float32BufferAttribute(d.r, 2)); g.setIndex(d.i); g.computeVertexNormals(); const m = new T.Mesh(g, mat); m.receiveShadow = true; m.castShadow = shade; m.userData.p = p; add.call(tiles[p].deco || tiles[p].mesh, m); };
+      const E = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.96, side: T.DoubleSide, transparent: true, depthWrite: false }) /* the grass at the outer edge melts into the field */, A = typeof MAPLIGHT !== 'undefined' && MAPLIGHT && MAPLIGHT.stream() || new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.22, metalness: 0.0, envMapIntensity: 0.7, side: T.DoubleSide });
       P.forEach((_, p) => { mesh(bank[p], E, p, false); mesh(water[p], A, p, false); });
     }
 
@@ -325,13 +334,18 @@
       for (const run of runs) { let next = 1; const gap = run.wide > 0.25 ? 0.95 : run.wide > 0.15 ? 1.5 : 2.6; for (const [x, z, nx, nz, , len] of run.at) if (len > next) { next = len + gap * (0.7 + R() * 0.7); for (const q of R() < 0.55 ? [-1, 1] : [R() < 0.5 ? -1 : 1]) { const o = q * (run.wide + 0.46 + R() * 0.35); put(x + nx * o + (R() - 0.5) * 0.3, z + nz * o + (R() - 0.5) * 0.3, 1.25); } } }
       // and groves on the river banks, two and three deep
       for (let z = 1; z < H - 1; z++) for (let x = 1; x < W - 1; x++) if (G[z * W + x] > 0 && Math.hypot(x + 0.5 - DISC.x, z + 0.5 - DISC.z) < DISC.land - 2.5 && [1, -1, W, -W].some(o => G[z * W + x + o] === 0)) for (let t = 0; t < 2; t++) if (R() < 0.62) put(x + R(), z + R(), 1.3);
+      // reeds stand in clumps along the wet edge, thick in some reaches and gone in others
+      const rush = P.map(() => []); if (typeof MAPLIGHT !== 'undefined' && MAPLIGHT) {
+        for (const run of runs) for (const [x, z, nx, nz, p, len] of run.at) for (const q of [-1, 1]) if (p >= 0 && R() < 0.62 * Math.max(0, Math.sin(len * 0.55 + q * 1.7 + x) + 0.35)) { const o = q * (run.wide + 0.02 + R() * 0.13); rush[p].push([x + nx * o, z + nz * o, 0.75 + R() * 0.55, R() * 6.28, R()]); }
+      }
       const m4 = new T.Matrix4(), q = new T.Quaternion(), up = new T.Vector3(0, 1, 0), v = new T.Vector3(), s = new T.Vector3(), c = new T.Color(), GR = [lin('#5f8a3a'), lin('#456f30'), lin('#769443')];
       per.forEach((list, p) => { if (!list.length) return; const m = new T.InstancedMesh(palmMat.geometry, palmMat.material, list.length); list.forEach(([x, z, k, a, t], j) => { m.setMatrixAt(j, m4.compose(v.set(x, tiles[p].top - 0.02, z), q.setFromAxisAngle(up, a), s.set(k, k * (0.95 + t * 0.35), k))); m.setColorAt(j, c.copy(GR[Math.floor(t * 3)]).multiplyScalar(0.85 + t * 0.3)); }); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; m.userData.p = p; add.call(tiles[p].deco, m); });
+      rush.forEach((list, p) => { if (!list.length || !tiles[p].deco) return; const m = new T.InstancedMesh(MAPLIGHT.plant('reed'), palmMat.material, list.length); list.forEach(([x, z, k, a, t], j) => { m.setMatrixAt(j, m4.compose(v.set(x, tiles[p].top - 0.01, z), q.setFromAxisAngle(up, a), s.set(k, k * (0.9 + t * 0.4), k))); m.setColorAt(j, c.copy(GR[Math.floor(t * 3)]).multiplyScalar(0.8 + t * 0.35)); }); m.receiveShadow = true; m.frustumCulled = false; m.userData.p = p; add.call(tiles[p].deco, m); });
     }
 
     // the ground: long thin fields lying side on to each canal, as they were laid out here for four thousand years
     function paint(runs) {
-      if (!ground) return; const { from, big, tex } = ground, g = big.getContext('2d'), k = big.width / W, R = noise(9091);
+      if (!ground) return; const { from, big, tex } = ground, g = big.getContext('2d'), k = big.width / W, R = noise(9091), lit = typeof MAPLIGHT !== 'undefined' && MAPLIGHT;
       g.globalAlpha = 1; g.drawImage(from, 0, 0, big.width, big.height); g.lineCap = g.lineJoin = 'round';
       const trace = (at, w, c) => { g.lineWidth = w * k; g.strokeStyle = c; g.beginPath(); at.forEach(([x, z], i) => i ? g.lineTo(x * k, z * k) : g.moveTo(x * k, z * k)); g.stroke(); };
       // the green reach of the water, soft at its edge
@@ -341,8 +355,8 @@
         let next = 0.6, i = 0; const at = run.at, end = at[at.length - 1][5];
         const find = l => { while (i < at.length - 2 && at[i + 1][5] < l) i++; const a = at[i], b = at[i + 1], t = Math.max(0, Math.min(1, (l - a[5]) / ((b[5] - a[5]) || 1))); return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t, a[3] + (b[3] - a[3]) * t]; };
         while (next < end - 0.5) {
-          const w = 0.34 + R() * 0.36, a = find(next), b = find(next + w - 0.05); next += w; if (R() < 0.13 || a[2] * b[2] + a[3] * b[3] < 0.985) continue; // a bend is left as grass
-          const o0 = side * (run.wide + 0.34), o1 = side * (run.wide + 0.34 + (run.wide > 0.25 ? 2.6 : run.wide > 0.15 ? 2.1 : 1.6) * (0.65 + R() * 0.55)), Q = [[a, o0], [b, o0], [b, o1], [a, o1]].map(([s, o]) => [(s[0] + s[2] * o) * k, (s[1] + s[3] * o) * k]);
+          const w = 0.34 + R() * 0.36, a = find(next), b = find(next + w - 0.05); next += w; if (R() < (lit ? 0.07 : 0.13) || a[2] * b[2] + a[3] * b[3] < 0.985) continue; // a bend is left as grass
+          const o0 = side * (run.wide + 0.34), o1 = side * (run.wide + 0.34 + (run.wide > 0.25 ? 2.6 : run.wide > 0.15 ? 2.1 : 1.6) * (0.65 + R() * 0.55) * (lit ? 1.55 : 1)), Q = [[a, o0], [b, o0], [b, o1], [a, o1]].map(([s, o]) => [(s[0] + s[2] * o) * k, (s[1] + s[3] * o) * k]);
           const c = CROP[Math.floor(R() * CROP.length)]; g.globalAlpha = 0.86; g.fillStyle = c; g.beginPath(); Q.forEach(([x, z], j) => j ? g.lineTo(x, z) : g.moveTo(x, z)); g.closePath(); g.fill();
           g.globalAlpha = 0.5; g.lineWidth = Math.max(1, 0.05 * k); g.strokeStyle = '#5a4a2a'; g.stroke();
           g.globalAlpha = 0.22; g.lineWidth = Math.max(0.8, 0.035 * k); g.strokeStyle = R() < 0.5 ? '#fff0b8' : '#2c3a16'; const n = Math.max(2, Math.round(w / 0.11)); for (let f = 1; f < n; f++) { const u = f / n; g.beginPath(); g.moveTo(Q[0][0] + (Q[1][0] - Q[0][0]) * u, Q[0][1] + (Q[1][1] - Q[0][1]) * u); g.lineTo(Q[3][0] + (Q[2][0] - Q[3][0]) * u, Q[3][1] + (Q[2][1] - Q[3][1]) * u); g.stroke(); }
@@ -404,9 +418,9 @@
     function finish(root) {
       const t0 = performance.now(), sv = survey(), { w, h, cost } = sv;
       pieces(root, sv, (px, pz, r, c) => { for (let y = Math.max(0, Math.floor((pz - r) * SUB)); y <= Math.min(h - 1, Math.ceil((pz + r) * SUB)); y++) for (let x = Math.max(0, Math.floor((px - r) * SUB)); x <= Math.min(w - 1, Math.ceil((px + r) * SUB)); x++) if (Math.hypot((x + 0.5) / SUB - px, (y + 0.5) / SUB - pz) <= r) cost[y * w + x] += c; });
-      const net = canals(sv); dig(net.runs); plant(net.runs, sv); paint(net.runs); cross();
+      const net = canals(sv); dig(net.runs); plant(net.runs, sv); paint(net.runs); cross(); hearths(root);
       if (!tablet) tablet = clay();
-      const slab = new T.Mesh(tablet.geo.clone(), new T.MeshStandardMaterial({ map: tablet.map, bumpMap: tablet.bump, bumpScale: 0.9, roughness: 0.92, color: lin('#cfc9bd') })); slab.position.set(DISC.x, 0, DISC.z); slab.receiveShadow = slab.castShadow = true; slab.userData.p = -1; add.call(root, slab);
+      const slab = new T.Mesh(tablet.geo.clone(), new T.MeshStandardMaterial({ map: tablet.map, bumpMap: tablet.bump, bumpScale: 1.6, roughness: 0.92, color: lin(typeof MAPLIGHT !== 'undefined' && MAPLIGHT ? '#bcae9e' : '#cfc9bd') })); slab.position.set(DISC.x, 0, DISC.z); slab.receiveShadow = slab.castShadow = true; slab.userData.p = -1; add.call(root, slab);
       window.__babLand = { ms: Math.round(performance.now() - t0), runs: net.runs.length };
     }
   }
