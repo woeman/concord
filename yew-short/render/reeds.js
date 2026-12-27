@@ -1,0 +1,25 @@
+// The tall reed of the southern marshes: a cane three metres high with long leaves that all blow one way, and a feathered
+// head that droops. Grown a leaf at a time, in clumps; clumps far off are grown with less in them. list: [x, y, z, size, tint]
+import { V, mix } from './build.js';
+import * as T from '../../../yew/three.module.min.js';
+
+const { sin, cos, PI, hypot, max } = Math, rnd = s => () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
+function clump(seed, near) {
+  const r = rnd(seed * 7919 + 13), p = [], n = [], c = [], ix = [], canes = near ? 16 : 9;
+  // one long thin blade along a path; the light takes it as mostly facing up, so that a bed of reed is lit as one thing
+  const blade = (path, wide, from, to, across) => { const k = p.length / 3, m = path.length; path.forEach((q, i) => { const u = i / (m - 1), w = wide(u); for (const s of [-1, 1]) { p.push(q.x + across.x * w * s, q.y, q.z + across.z * w * s); n.push(across.z * .45 + s * across.x * .3, .8, -across.x * .45 + s * across.z * .3); for (let j = 0; j < 3; j++) c.push(mix(from[j], to[j], u)); } if (i < m - 1) { const a = k + i * 2; ix.push(a, a + 1, a + 3, a, a + 3, a + 2); } }); };
+  for (let i = 0; i < canes; i++) {
+    const a = r() * 6.283, d = .80 * r() ** .6, x = cos(a) * d, z = sin(a) * d, high = 2.35 + 1.15 * r(), lx = (r() - .5) * .7 + .34, lz = (r() - .5) * .5, at = u => V(x + lx * u * u, high * u, z + lz * u * u), dry = r() < .28, k = .75 + .5 * r();
+    const low = dry ? [.16 * k, .125 * k, .060 * k] : [.060 * k, .075 * k, .028 * k], mid = dry ? [.36 * k, .29 * k, .145 * k] : [.135 * k, .185 * k, .062 * k], tip = dry ? [.44 * k, .37 * k, .20 * k] : [.24 * k, .28 * k, .105 * k], y1 = r() * PI;
+    blade(Array.from({ length: near ? 5 : 3 }, (_, q) => at(q / (near ? 4 : 2))), u => (near ? .015 : .024) * (1.15 - .6 * u), low, mid, V(cos(y1), 0, sin(y1)));
+    for (let q = 0, m = near ? 8 : 4; q < m; q++) { const u = .16 + .74 * (q + r() * .6) / m, o = at(u), side = (q % 2 ? 1 : -1) * (.7 + r() * .6) + (r() - .5) * .8, fx = cos(side) * .8 + .35, fz = sin(side), L = (near ? 1.05 : 1.15) * (.75 + .5 * r()) * (1.1 - .45 * u), f = V(fx, 0, fz).normalize(), seg = near ? 5 : 3; blade(Array.from({ length: seg }, (_, j) => { const t = j / (seg - 1); return V(o.x + f.x * L * t * .78, o.y + L * (t * .72 - t * t * .62), o.z + f.z * L * t * .78); }), t => (near ? .027 : .046) * (sin((t * .86 + .14) * PI) ** .8) + .001, mid, tip, V(-f.z, 0, f.x)); }
+    if (r() < (near ? .72 : .6)) { const o = at(1), hue = [[.33, .235, .155], [.44, .35, .235], [.26, .175, .135]][Math.floor(r() * 3)], pale = hue.map(v => v * 1.55); if (near) for (let q = 0; q < 17; q++) { const u = q / 16, s = (r() - .5) * 1.9, L = .17 + .17 * sin(u * PI) + .05 * r(), h = o.y - .30 + .42 * u, f = V(cos(s) * .75 + .15, 0, sin(s) * .8), b = V(o.x + .10 * u * u, h, o.z); blade([b, V(b.x + f.x * L * .55, h + L * .50, b.z + f.z * L * .55), V(b.x + f.x * L * 1.05, h + L * .28, b.z + f.z * L)], t => .0135 * sin((t * .8 + .2) * PI) + .0035, hue, pale, V(-f.z, .0, f.x).normalize()); } else for (const e of [0, 1.5]) blade([V(o.x, o.y - .26, o.z), V(o.x + .05, o.y + .02, o.z), V(o.x + .17, o.y + .24, o.z)], t => .012 + .058 * sin(t * PI * .92), hue, pale, V(cos(e), 0, sin(e))); }
+  }
+  const g = new T.BufferGeometry(); for (const [k, a] of [['position', p], ['normal', n], ['color', c]]) g.setAttribute(k, new T.Float32BufferAttribute(a, 3)); g.setIndex(ix); return g;
+}
+export function reeds(scene, list, clock, near = p => hypot(p[0], p[2] - 6) < 74) {
+  const leaf = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide });
+  leaf.onBeforeCompile = s => { s.uniforms.wind = clock; s.vertexShader = 'uniform float wind;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n { vec3 at=vec3(instanceMatrix[3]); float h=position.y/3.; h*=h; float gust=.55+.45*sin(wind*.35+at.x*.03+at.z*.045); transformed.x+=h*(.20*gust+.10*sin(wind*1.3+at.x*.4+at.z*.3)*gust+.035*sin(wind*3.1+position.x*5.+at.z)); transformed.z+=h*.07*sin(wind*1.1+at.z*.5+position.z*2.); }'); s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', 'vec3 normal=normalize(vNormal), nonPerturbedNormal=normal;'); };
+  const q = new T.Quaternion(), mm = new T.Matrix4(), col = new T.Color(), up = V(0, 1, 0), sets = [[list.filter(near), true, 5], [list.filter(p => !near(p)), false, 5]];
+  for (const [set, close, kinds] of sets) for (let v = 0; v < kinds; v++) { const mine = set.filter((_, i) => i % kinds === v); if (!mine.length) continue; const m = new T.InstancedMesh(clump(v + (close ? 3 : 31), close), leaf, mine.length); mine.forEach(([x, y, z, s = 1, t = 1], i) => { const turn = ((x * 12.9 + z * 7.3) % 1) * 1.5 - .75; m.setMatrixAt(i, mm.compose(V(x, y, z), q.setFromAxisAngle(up, turn), V(s * 1.05, s, s * 1.05))); m.setColorAt(i, col.setRGB(t, t, t * max(.8, 1.1 - .1 * t))); }); m.name = 'Marsh reeds'; m.userData.casts = close; m.computeBoundingSphere(); scene.add(m); }
+}

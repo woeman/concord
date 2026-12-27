@@ -8,6 +8,7 @@ import { FLATS } from './places/flats.js';
 import { HEGRA } from './places/hegra.js';
 import { COURTYARD } from './places/court.js';
 import { GORGE } from './places/gorge.js';
+import { MARSH } from './places/marsh.js';
 
-export const LANDS = { flats: FLATS, gorge: GORGE, hegra: HEGRA, court: COURTYARD };
+export const LANDS = { flats: FLATS, gorge: GORGE, hegra: HEGRA, court: COURTYARD, marsh: MARSH };
 export const PAINTS = Object.values(LANDS).map(l => `if(place>${(l.place - .5).toFixed(1)}&&place<${(l.place + .5).toFixed(1)}){ ${l.paint} }`).join('\n');
