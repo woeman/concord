@@ -35,20 +35,29 @@ const MADE = {
 };
 // Your own spearmen: bare arms and legs, sandals tied to the shin, a tunic with a woven border and a real fringe, and on
 // some a coat of scales. STYLE is what the place adds: how many have the coat, its metal, two dyes, and a pattern in the weave.
+// The weave of each place: rosettes for the court, tiers of fleece for the south, checked wool for the hills, steps for the
+// people of the rocks, and running water for the marshes.
+const WEAVES = {
+  rosettes: `vec2 k=vec2(ang*5.,y*11.); k.x+=.5*mod(floor(k.y),2.); vec2 e=fract(k)-.5; float ro=smoothstep(.27,.23,length(e)*(1.+.18*cos(atan(e.x,e.y)*8.)))*(1.-smoothstep(.09,.07,length(e))*.8); c=mix(mix(c,dyeA*lum*1.5,.72),dyeB*lum*1.6,ro*.8);`,
+  tiers: `if(y<.97){ float k=y*15.+.0, u=fract(k), tongue=abs(fract(ang*4.2+.5*mod(floor(k),2.))-.5)*2.; c*=mix(.55,1.18,smoothstep(.0,.75,u))*(1.-.45*smoothstep(.16,.0,abs(u-.24*tongue)))*(.86+.24*cn(vec3(q.x*90.,y*14.,q.z*90.))); }`,
+  bands: `vec2 k=vec2(ang*4.4,y*10.); vec2 e=abs(fract(k)-.5); float a_=smoothstep(.30,.27,e.x), b_=smoothstep(.30,.27,e.y); c=mix(c,dyeB*lum*1.25,(a_+b_)*.36); c=mix(c,vec3(.42,.36,.27)*lum,max(smoothstep(.035,.02,e.x),smoothstep(.045,.03,e.y))*.6);`,
+  steps: `vec2 k=vec2(ang*3.2,y*7.5); vec2 e=fract(k)-.5; float st=step(floor(abs(e.x)*10.)*.1,.42-abs(e.y)); float in_=step(floor(abs(e.x)*10.)*.1,.22-abs(e.y)); c=mix(c,dyeB*lum*1.35,(st-in_)*.75);`,
+  water: `float k=y*13.+.22*sin(ang*13.), u=abs(fract(k)-.5), alt=mod(floor(k),3.); c=mix(c,(alt<1.?dyeB:dyeA)*lum*1.35,smoothstep(.17,.13,u)*.85);`,
+};
 const STYLE = {
   gate: { share: .40, metal: [.46, .27, .095], dyes: [[.040, .075, .235], [.30, .075, .035]] },
-  sundering: { share: .55, metal: [.44, .255, .095], dyes: [[.24, .050, .035], [.045, .080, .200]] },
-  shrine: { share: .45, metal: [.20, .195, .19], dyes: [[.20, .055, .045], [.10, .115, .13]] },
-  treasury: { share: .25, metal: [.36, .19, .075], dyes: [[.045, .085, .175], [.30, .095, .035]] },
-  court: { share: .30, metal: [.52, .33, .10], dyes: [[.020, .190, .195], [.50, .235, .035]], pattern: true },
-  confluence: { share: .20, metal: [.34, .225, .10], dyes: [[.055, .120, .060], [.10, .145, .165]] },
+  sundering: { share: .55, metal: [.44, .255, .095], dyes: [[.24, .050, .035], [.045, .080, .200]], pattern: 'tiers' },
+  shrine: { share: .45, metal: [.20, .195, .19], dyes: [[.20, .055, .045], [.10, .115, .13]], pattern: 'bands' },
+  treasury: { share: .25, metal: [.36, .19, .075], dyes: [[.045, .085, .175], [.30, .095, .035]], pattern: 'steps' },
+  court: { share: .30, metal: [.52, .33, .10], dyes: [[.020, .190, .195], [.50, .235, .035]], pattern: 'rosettes' },
+  confluence: { share: .20, metal: [.34, .225, .10], dyes: [[.030, .105, .085], [.25, .235, .175]], pattern: 'water' },
 }[HERE.id], v3 = a => `vec3(${a.map(x => x.toFixed(3)).join()})`;
 MADE.guard = `float g=cn(p*60.), y=vBody.y; vec3 q=vBody; float ang=atan(q.x,q.z); vec3 dyeA=${v3(STYLE.dyes[0])}, dyeB=${v3(STYLE.dyes[1])}; if(each<.5){ vec3 t=dyeA; dyeA=dyeB; dyeB=t; }
     if(vLimb<.5){ c=mix(vec3(.36,.195,.120),vec3(.200,.104,.064),fract(each*5.3))*(.66+.34*f)*(.86+.16*cn(p*7.))*(.93+.14*cn(p*34.)); R=.60;
       float shoe=smoothstep(.085,.065,y)+(1.-smoothstep(.10,.16,abs(fract(y*11.+ang*.32)-.5)))*step(y,.36)*step(.07,y)*.95; c=mix(c,vec3(.105,.056,.030)*(.75+.5*g),clamp(shoe,0.,1.)); }
     else { float lum=.20+.80*base.r; if(y<${(HEM + .035).toFixed(3)}&&fract(ang*34.)<.42) discard;
       c=dyeOf*lum*(.95+.05*sin(y*900.))*(.95+.05*sin(ang*330.))*(.88+.2*cn(vec3(q.x*30.,y*5.,q.z*30.))); R=.9;
-      ${STYLE.pattern ? `vec2 k=vec2(ang*5.,y*11.); k.x+=.5*mod(floor(k.y),2.); vec2 e=fract(k)-.5; float ro=smoothstep(.27,.23,length(e)*(1.+.18*cos(atan(e.x,e.y)*8.)))*(1.-smoothstep(.09,.07,length(e))*.8); c=mix(mix(c,dyeA*lum*1.5,.72),dyeB*lum*1.6,ro*.8);` : ''}
+      ${WEAVES[STYLE.pattern] || ''}
       float b1=smoothstep(.026,.022,abs(y-${(HEM + .075).toFixed(3)})), b2=smoothstep(.006,.004,abs(y-${(HEM + .118).toFixed(3)})); c=mix(c,dyeA*lum*1.35,b1); c=mix(c,dyeB*lum*1.4,b1*step(.5,abs(fract(ang*9.)-.5)+abs(y-${(HEM + .075).toFixed(3)})*14.)); c=mix(c,dyeB*lum*1.3,b2);
       vec2 sc=vec2(ang*7.6,y*31.); sc.x+=mod(floor(sc.y),2.)*.5; vec2 t=fract(sc)-.5; t.y-=.12; float plate=smoothstep(.56,.44,length(t*vec2(1.05,.86))), worn=step(1.-${STYLE.share.toFixed(2)},fract(each*3.7))*smoothstep(1.015,1.022,y); c=mix(c,${v3(STYLE.metal)}*(.30+.75*plate-.35*t.y)*lum*(.85+.3*fract(sin(dot(floor(sc),vec2(12.9,78.2)))*437.5)),worn); R=mix(R,.40,worn*plate); shine=worn*plate*.72;
       float belt=smoothstep(.026,.023,abs(y-.985)); c=mix(c,vec3(.115,.058,.030)*(.7+.6*lum),belt); R=mix(R,.62,belt); shine*=1.-belt; }
@@ -63,7 +72,7 @@ const done = new WeakSet(), theirs = { value: 0 };
 export const wearFaces = on => { theirs.value = on ? 1 : 0; };
 export const isOther = a => !!a.def?.other;
 export function skin(root, kind, spent = false) {
-  const whole = kind; const both = HERE.id === 'confluence';
+  const whole = kind; const both = HERE.id === 'confluence' && kind !== 'guard';
   root.traverse(o => {
     const bundle = HERE.foe.carry !== 'jar' && /torch$/.test(o.name); if (!o.isMesh || !bundle && !/(far|near|small)$|helm|limb|shield$|(lance|axe|sword|spear|falchion)$/.test(o.name) || whole === 'guard' && /helm/.test(o.name)) return;
     if (/^Billman . (near|far|small)$/.test(o.name) && !done.has(o.geometry)) { done.add(o.geometry); unman(o.geometry); }

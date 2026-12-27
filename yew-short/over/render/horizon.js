@@ -1,5 +1,5 @@
 // COPY, made by yew-short/tools/copies.mjs. Do not edit it: change tools/changes.mjs and run that again.
-// From woeman/yew, branch gh-pages, commit e8e0bb3, file render/horizon.js, with 11 changes for the short battles.
+// From woeman/yew, branch gh-pages, commit e8e0bb3, file render/horizon.js, with 14 changes for the short battles.
 // Yew • the country beyond the field, out to the skyline, and the water that lies in it.
 // No man ever stands here. It is a few thousand triangles, coloured in the shader as a patchwork of fields.
 import * as T from '../../../../yew/three.module.min.js';
@@ -37,7 +37,7 @@ export function makeLand(b, look, bank, n) {
 }
 
 export function makeFarLand(scene, land, look, ground) {
-  const { W, z0, z1, at } = land, cz = (z0 + z1) / 2, round = 128, rings = 22, pos = [], ix = [], hw = W - 3, hd = (z1 - z0) / 2 - 3;
+  const { W, z0, z1, at } = land, cz = (z0 + z1) / 2, round = 384, rings = 44, pos = [], ix = [], hw = W - 3, hd = (z1 - z0) / 2 - 3;
   for (let j = 0; j <= rings; j++) for (let i = 0; i <= round; i++) {
     const a = i / round * 2 * PI, c = cos(a), s = sin(a), box = 1 / max(abs(c) / hw, abs(s) / hd), u = (j / rings) ** 1.9, d = box + (1250 - box) * u, x = c * d, z = cz + s * d;
     // The rim is tucked under the edge of the field.
@@ -53,6 +53,7 @@ export function makeFarLand(scene, land, look, ground) {
     fragmentShader: `varying vec3 p,N; uniform vec3 green1,green2,straw,soil,wood,key,shade,fogTint,sun; uniform float woods,day,fogNear,fogFar,t,wild,snowAt; uniform sampler2D grainL;${AIR}
       float h(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
       float n(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y); }
+      float crag(vec2 p){ p+=vec2(n(p*.02),n(p*.02+9.))*30.; return (1.-abs(n(p*.017)*2.-1.))*44.+(1.-abs(n(p*.047+5.)*2.-1.))*17.+n(p*.13)*6.; }
       void main(){
         vec2 q=mat2(.94,-.34,.34,.94)*(p.xz+900.); q+=vec2(n(q*.011),n(q*.011+30.))*46.;
         vec2 size=vec2(58.,96.), c=floor(q/size), f=q-c*size; float r=h(c), cloth=texture2D(grainL,p.xz*.021).r;
@@ -60,10 +61,10 @@ export function makeFarLand(scene, land, look, ground) {
         col*=.72+.6*cloth; col*=1.+.06*sin(f.x*1.7);
         float d=min(min(f.x,size.x-f.x),min(f.y,size.y-f.y)); col=mix(col,wood,(1.-smoothstep(1.6,3.4,d+cloth*1.6))*step(.3,h(c+4.))*.85);
         float forest=smoothstep(woods,woods+.05,n(p.xz*.0085+7.)*.72+n(p.xz*.035)*.28); col=mix(col,wood*(.55+1.0*texture2D(grainL,p.xz*.045).r),forest);
-        if(wild>0.){ float a=n(p.xz*.011)*.6+n(p.xz*.05+9.)*.4, st=smoothstep(.93,.74,normalize(N).y); col=mix(mix(green1,green2,smoothstep(.3,.7,a)),straw,smoothstep(.5,.75,n(p.xz*.028+5.)))*(.70+.62*cloth);
-          vec3 rock=mix(soil,wood,.5+.5*sin(p.y*.55+a*7.))*(.65+.7*n(p.xz*.12+p.y*.3)); col=mix(col,rock,st); col=mix(col,vec3(.72,.77,.86),smoothstep(snowAt,snowAt+26.,p.y+40.*(a-.5))*smoothstep(.50,.62,normalize(N).y*.55+n(p.xz*.045+p.y*.05)*.26+n(p.xz*.19+7.)*.18+n(p.xz*.63)*.12)); }
+        vec3 N2=normalize(N); if(wild>0.){ float up=smoothstep(14.,60.,p.y); N2=normalize(N2+up*vec3(crag(p.xz)-crag(p.xz+vec2(4.,0.)),0.,crag(p.xz)-crag(p.xz+vec2(0.,4.)))*.11); float a=n(p.xz*.011)*.6+n(p.xz*.05+9.)*.4, st=smoothstep(.93,.74,N2.y); col=mix(mix(green1,green2,smoothstep(.3,.7,a)),straw,smoothstep(.5,.75,n(p.xz*.028+5.)))*(.70+.62*cloth);
+          vec3 rock=mix(soil,wood,.5+.5*sin(p.y*.55+a*7.))*(.65+.7*n(p.xz*.12+p.y*.3)); col=mix(col,rock,st); col=mix(col,vec3(.50,.55,.63),smoothstep(snowAt,snowAt+26.,p.y+40.*(a-.5))*smoothstep(.44,.62,N2.y*.55+n(p.xz*.045+p.y*.05)*.26+n(p.xz*.19+7.)*.18+n(p.xz*.63)*.12)); }
         col=mix(col,vec3(.13,.12,.08)*(.7+.6*cloth),smoothstep(.6,-.5,p.y));      // salt marsh and mud at the water's edge
-        float light=max(0.,dot(normalize(N),sun)), cloud=cloudAt(p.xz);
+        float light=max(0.,dot(N2,sun)), cloud=cloudAt(p.xz);
         col*=shade+key*light*1.12*cloud; col*=mix(vec3(.2,.27,.44),vec3(1.),day)*(1.+.18*smoothstep(10.,50.,cameraPosition.y))*.82;
         // Haze never quite closes over the skyline.
         gl_FragColor=vec4(mix(col,fogTint,min(.90,smoothstep(fogNear,fogFar*1.12,distance(cameraPosition,p)))),1.);

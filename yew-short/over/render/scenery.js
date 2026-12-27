@@ -15,6 +15,7 @@ import { makeDrift, stripAt } from '../../../../yew/render/wind.js';
 import { makeFarLand, makeLand, makeWater } from './horizon.js';
 import { LANDS } from '../../render/lands.js';
 import { build } from '../../render/places.js';
+import { makeWater as ourWater } from '../../render/water.js';
 import { barrel, basket, burntHouse, campfire, cart, cog, hurdle, logPile, rick, ridgeTent, roundTent, shotPile, stook, stump } from '../../../../yew/render/camp.js';
 
 const { sin, cos, abs, max, min, floor, PI, hypot } = Math;
@@ -291,7 +292,7 @@ function planting(scene, b, look, r, land, sheet, mat, ground, kit) {
 
 export async function makeScenery(scene, b, look, r, ground, fx, clock, noise) {
   const bank = ground.bank, before = new Set(); scene.traverse(o => before.add(o));
-  if (LANDS[look.name]) return build({ scene, b, look, r, ground, fx, clock, noise, makeLand, makeFarLand, makeWater, camera: null });
+  if (LANDS[look.name]) return build({ scene, b, look, r, ground, fx, clock, noise, makeLand, makeFarLand, makeWater: ourWater, camera: null });
   const land = makeLand(b, look, bank, noise), sheet = plantSheet(r), mat = kitMaterial(sheet, clock, ground.air.uniforms), kit = new Kit(), fires = [], own = { kit, fires, mat, sheet };
   makeFarLand(scene, land, look, ground);
   const thin = planting(scene, b, look, r, land, sheet, mat, ground, kit), drift = makeDrift(scene, ground, { siege: 'ash', ridge: 'chaff' }[look.name] || 'leaves');

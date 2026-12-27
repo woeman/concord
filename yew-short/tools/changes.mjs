@@ -132,6 +132,15 @@ const battle3d = [
   [`if (a.type === 'torch' && a.state !== 'rout' && Math.random() < dt * 16) fx.burst('fire', w.x + .4 * big, 1.75 * big, w.z + .3, 1, .55);`, `if (a.type === 'torch' && HERE.foe.carry === 'jar' && a.state !== 'rout' && Math.random() < dt * 5) fx.burst('drop', w.x + .3 * big, 1.5 * big, w.z + .2, 1, .5);`],
   [`dry: { agincourt: .1, river: .35, fields: .6, siege: .85, ridge: .75 }[look.name] ?? .5`, `dry: { flats: .15, gorge: .3, hegra: 1, court: .95, marsh: .2 }[look.name]`],
   [`      } else if (e.type === 'impale') {`, `      } else if (e.type === 'lampOut') {\n        fx.burst('smoke', e.x, 2.6, e.z, 3, .8); fx.burst('steam', e.x, 2.4, e.z, 6, 1.6);\n      } else if (e.type === 'chestBack') {\n        fx.burst('chip', e.x, .5, e.z, 8, .7);\n      } else if (e.type === 'shieldDown') {\n        if (Math.random() < .5) fx.burst('chip', e.x, .8, e.z, 3, .8);\n      } else if (e.type === 'impale') {`],
+  // ---- light: our own sky, a sun that stands where the hour wants it, and the last stage of the picture (render/finish.js)
+  [`  sky(scene, clock, noise.tex, { eclipse: 0, tone: mood.live });`, `  const land_ = LANDS[look.name], over = heavens(scene, renderer, clock, noise.tex, mood.live, SUN, land_.weather); over.tick(1);`],
+  [`corona.position.set(-.25, .54, -1);`, `corona.position.copy(SUN);`],
+  [`import { lift, setHill, slope } from './ridge.js';`, `import { lift, setHill, slope } from './ridge.js';\nimport { LANDS } from '@/render/lands.js';\nimport { heavens } from '@/render/heavens.js';\nimport { makeFinish } from '@/render/finish.js';\nimport { SUN } from './ground.js';`],
+  [`{ canvas, antialias: true,`, `{ canvas, antialias: false,`],
+  [`  await warm(renderer, scene, camera);\n  loadNear()`, `  stage_ = makeFinish(renderer, scene, camera, mood.live, SUN, land_.finish); stage_.begin(); await warm(renderer, scene, camera); stage_.end();\n  loadNear()`],
+  [`    await warm(renderer, wings, camera, scene);`, `    stage_.begin(); const ready = warm(renderer, wings, camera, scene); stage_.end(); await ready;`],
+  [`  const pacer = makePacer(() => size());`, `  let stage_ = null; const pacer = makePacer(() => size());`],
+  [`    renderer.render(scene, camera);\n  }`, `    over.tick(dt); stage_.render(t, pacer.sharpness);\n  }`],
 ];
 
 const arms = [
@@ -147,12 +156,12 @@ const arms = [
   [`torch: s => s.rod(-.35, .5, .016, .02, OAK).rod(.42, .68, .034, .05, PITCH, 6),`, `torch: s => carried(s),`],
 ];
 const scenery = [
-  [`import { makeFarLand, makeLand, makeWater } from './horizon.js';`, `import { makeFarLand, makeLand, makeWater } from './horizon.js';\nimport { LANDS } from '@/render/lands.js';\nimport { build } from '@/render/places.js';`],
+  [`import { makeFarLand, makeLand, makeWater } from './horizon.js';`, `import { makeFarLand, makeLand, makeWater } from './horizon.js';\nimport { LANDS } from '@/render/lands.js';\nimport { build } from '@/render/places.js';\nimport { makeWater as ourWater } from '@/render/water.js';`],
   [`export const lookOf = data =>`, `for (const k in LANDS) LOOKS[k] = LANDS[k].look;\nexport const lookOf = data =>`],
-  [`const land = makeLand(`, `if (LANDS[look.name]) return build({ scene, b, look, r, ground, fx, clock, noise, makeLand, makeFarLand, makeWater, camera: null });\n  const land = makeLand(`],
+  [`const land = makeLand(`, `if (LANDS[look.name]) return build({ scene, b, look, r, ground, fx, clock, noise, makeLand, makeFarLand, makeWater: ourWater, camera: null });\n  const land = makeLand(`],
 ];
 const ground = [
-  [`import { MOAT } from './harfleur.js';`, `import { MOAT } from './harfleur.js';\nimport { LANDS, PAINTS } from '@/render/lands.js';`],
+  [`import { MOAT } from './harfleur.js';`, `import { MOAT } from './harfleur.js';\nimport { LANDS, PAINTS } from '@/render/lands.js';\nimport { HERE } from '@/data/index.js';\nimport { SKY, SKY_GLSL } from '@/render/heavens.js';\nimport { WATER_GLSL } from '@/render/water.js';`],
   [`    if (look.name === 'river' && z > 10) {`, `    if (LANDS[look.name]) return LANDS[look.name].bank(x, z, { hw, depth, behind, hill, e, n });\n    if (look.name === 'river' && z > 10) {`],
   [`look.name === 'river' && z > 20 && z < 66; z += wet`, `LANDS[look.name]?.fine(z, depth); z += wet`],
   [`uniform float strips,`, `uniform float place,strips,`], [`      strips: { value: g.strips || 0 },`, `      place: { value: LANDS[look.name]?.place || 0 }, strips: { value: g.strips || 0 },`],
@@ -164,15 +173,31 @@ const ground = [
   [`varying vec3 xyz,N; varying float rise;\n`, `varying vec3 xyz,N; varying float rise; uniform float tide;\n`],
   [`float flooded=smoothstep(.44,.54,deep);`, `float flooded=smoothstep(.44,.54,deep);
         if(tide>-9000.){ float e=tide-xyz.z+3.4*sin(xyz.x*.083+1.)+2.2*sin(xyz.x*.21)+(B.a-.46)*22.+(l1.g-.5)*7.+(l2.g-.5)*3.; flooded=smoothstep(-.4,.9,e)*(1.-smoothstep(.16,.24,rise+(l1.g-.5)*.18)); deep=flooded*(.32+.40*smoothstep(0.,26.,e)); }`],
+  // The sun stands where the hour of the place wants it, and pools and wet ground hold the sky that is really there.
+  [`export const SUN = v3([-.25, .54, -1]).normalize();`, `const LAND = LANDS[HERE.look];\nexport const SUN = v3(LAND?.sun || [-.25, .54, -1]).normalize();`],
+  [`uniform float day,t,fogNear,fogFar,damp;\${AIR}`, `uniform float day,t,fogNear,fogFar,damp;\${AIR}\${SKY_GLSL}\${WATER_GLSL} uniform float sheen,calmer; uniform vec3 wash;`],
+  [`      void main(){\n        vec2 p=xyz.xz, uv=`, `      \${LAND?.close || 'void closeUp(vec2 p,float far,inout vec3 colour,inout vec2 slope,inout float wet,float rise_){}'}\n      void main(){\n        vec2 p=xyz.xz, uv=`],
+  // Past the edge of the painting only its general colour carries on, or its last line would be drawn out in stripes.
+  [`vec4 A=texture2D(paintA,uv), B=texture2D(paintB,uv);`, `vec4 A=texture2D(paintA,uv), B=texture2D(paintB,uv); { float past=smoothstep(-.012,.004,max(-uv.x,uv.x-1.)); A=mix(A,textureLod(paintA,uv,7.),past); B=mix(B,vec4(.5,.5,0.,.25),past); }`],
+  [`{ value: g.damp || 0 }, sun:`, `{ value: g.damp || 0 }, ...SKY, sheen: { value: LAND?.sheen || 0 }, calmer: { value: LAND?.calm ?? .5 }, wash: { value: v3(LAND?.wash || [.03, .05, .05]) }, sun:`],
+  [`        colour*=1.-.40*wet;\n`, `        colour*=1.-.40*wet; vec2 finer=vec2(0.); closeUp(p,distance(cameraPosition,xyz),colour,finer,wet,rise);\n`],
+  [`vec2 slope=(B.rg-.5)*2.*1.7+near_*1.5+far_*1.3;`, `vec2 slope=(B.rg-.5)*2.*1.7+(near_*1.5+far_*1.3)*(finer==vec2(0.)?1.:.35)+finer;`],
+  [`        // Standing water: the sky in it,`, `        // A film of water on wet ground: at a low angle it is a mirror, broken by every ripple in the mud.
+        { float film=sheen*wet*(1.-pool)*(1.-.8*green), thin_=1.-max(.02,dot(V,U)); vec3 Q=reflect(-V,normalize(vec3(-slope.x*.55,1.,-slope.y*.55))); Q.y=abs(Q.y); colour=mix(colour,skyAt(Q,2.6)*(1.-.45*B.b),clamp(film*(.17+.83*thin_*thin_*thin_*thin_),0.,.9)); }
+        // Standing water: the sky in it,`],
+  [`        colour=mix(colour,water,pool);\n`, `        water=waterLook(xyz,deep<.2?.55:max(.03,(deep-.30)*1.9),B.b,calmer,tide>-9000.&&deep>.2?wash:mud*.42,mud*(.62+.5*l2.g),key,shade,sun,t,1.);
+        colour=mix(colour,water,pool);\n`],
 ];
 const horizon = [
   ...without('render/horizon.js', 'river: (x, z) => {'),
   [`import { AIR } from './wind.js';`, `import { AIR } from './wind.js';\nimport { LANDS } from '@/render/lands.js';`],
   [`uniforms: { ...ground.uniforms, green1: { value: v(p.green1) },`, `uniforms: { ...ground.uniforms, wild: { value: LANDS[look.name]?.wild || 0 }, snowAt: { value: LANDS[look.name]?.snow ?? 999 }, green1: { value: v(p.green1) },`],
   [`uniform float woods,day,fogNear,fogFar,t; uniform sampler2D grainL;`, `uniform float woods,day,fogNear,fogFar,t,wild,snowAt; uniform sampler2D grainL;`],
-  [`        col=mix(col,vec3(.13,.12,.08)*(.7+.6*cloth),smoothstep(.6,-.5,p.y));`, `        if(wild>0.){ float a=n(p.xz*.011)*.6+n(p.xz*.05+9.)*.4, st=smoothstep(.93,.74,normalize(N).y); col=mix(mix(green1,green2,smoothstep(.3,.7,a)),straw,smoothstep(.5,.75,n(p.xz*.028+5.)))*(.70+.62*cloth);
-          vec3 rock=mix(soil,wood,.5+.5*sin(p.y*.55+a*7.))*(.65+.7*n(p.xz*.12+p.y*.3)); col=mix(col,rock,st); col=mix(col,vec3(.72,.77,.86),smoothstep(snowAt,snowAt+26.,p.y+40.*(a-.5))*smoothstep(.50,.62,normalize(N).y*.55+n(p.xz*.045+p.y*.05)*.26+n(p.xz*.19+7.)*.18+n(p.xz*.63)*.12)); }
+  [`        col=mix(col,vec3(.13,.12,.08)*(.7+.6*cloth),smoothstep(.6,-.5,p.y));`, `        vec3 N2=normalize(N); if(wild>0.){ float up=smoothstep(14.,60.,p.y); N2=normalize(N2+up*vec3(crag(p.xz)-crag(p.xz+vec2(4.,0.)),0.,crag(p.xz)-crag(p.xz+vec2(0.,4.)))*.11); float a=n(p.xz*.011)*.6+n(p.xz*.05+9.)*.4, st=smoothstep(.93,.74,N2.y); col=mix(mix(green1,green2,smoothstep(.3,.7,a)),straw,smoothstep(.5,.75,n(p.xz*.028+5.)))*(.70+.62*cloth);
+          vec3 rock=mix(soil,wood,.5+.5*sin(p.y*.55+a*7.))*(.65+.7*n(p.xz*.12+p.y*.3)); col=mix(col,rock,st); col=mix(col,vec3(.50,.55,.63),smoothstep(snowAt,snowAt+26.,p.y+40.*(a-.5))*smoothstep(.44,.62,N2.y*.55+n(p.xz*.045+p.y*.05)*.26+n(p.xz*.19+7.)*.18+n(p.xz*.63)*.12)); }
         col=mix(col,vec3(.13,.12,.08)*(.7+.6*cloth),smoothstep(.6,-.5,p.y));`],
+  [`      void main(){\n        vec2 q=mat2(.94`, `      float crag(vec2 p){ p+=vec2(n(p*.02),n(p*.02+9.))*30.; return (1.-abs(n(p*.017)*2.-1.))*44.+(1.-abs(n(p*.047+5.)*2.-1.))*17.+n(p*.13)*6.; }\n      void main(){\n        vec2 q=mat2(.94`],
+  [`float light=max(0.,dot(normalize(N),sun))`, `float light=max(0.,dot(N2,sun))`], [`round = 128, rings = 22,`, `round = 384, rings = 44,`],
   [`  }[look.name];`, `  }[look.name] || ((x, z) => LANDS[look.name].far(x, z, roll(x, z), step));`],
 ];
 const mood = [[`import * as T from '../three.module.min.js';`, `import * as T from '../three.module.min.js';\nimport { LANDS } from '@/render/lands.js';`], [`const RAIN = {`, `for (const k in LANDS) MOODS[k] = LANDS[k].moods;\nconst RAIN = {`]];
@@ -189,4 +214,6 @@ const sim = [
   [`  const active = b.agents.some(a => isActive(a) && a.state !== 'rout');`, `  const active = b.agents.some(a => isActive(a) && (a.state !== 'rout' || a.loot));`],
   [`function loseMen(b, c, n, cause) {`, `export const hurt = (...a) => loseMen(...a), wound = (...a) => woundMan(...a);\nfunction loseMen(b, c, n, cause) {`],
 ];
-export const CHANGES = { 'sim/battle.js': sim, 'play.js': play, 'render/battle3d.js': battle3d, 'render/arms.js': arms, 'render/scenery.js': scenery, 'render/ground.js': ground, 'render/horizon.js': horizon, 'render/mood.js': mood };
+// Shadows of men are as long as the sun is low.
+const fx = [[`reach = { value: 1.9 };`, `reach = { value: Math.min(4.2, Math.hypot(SUN.x, SUN.z) / SUN.y) };`], [`import { bend } from './ridge.js';`, `import { bend } from './ridge.js';\nimport { SUN } from './ground.js';`]];
+export const CHANGES = { 'render/fx.js': fx, 'sim/battle.js': sim, 'play.js': play, 'render/battle3d.js': battle3d, 'render/arms.js': arms, 'render/scenery.js': scenery, 'render/ground.js': ground, 'render/horizon.js': horizon, 'render/mood.js': mood };

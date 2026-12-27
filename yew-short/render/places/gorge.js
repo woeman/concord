@@ -22,6 +22,20 @@ const PANELS = [{ wall: 0, s: -24, y: 5.6, w: 6.6, h: 11, kind: 0 }, { wall: 0, 
 
 export const GORGE = {
   place: 2, wild: 2, snow: 6,
+  sun: [-.42, .62, -1], weather: [.42, .9, .35, .5], sheen: .85, calm: .6,
+  finish: { haze: [.0030, 14, .5], glow: .55, shafts: .20, contrast: 1.16, colour: .94, dark: [.90, .98, 1.10], light: [1.07, 1.0, .90] },
+  // Close to, the slabs are chipped and pitted, lichen has got a hold on them, and snowmelt stands wherever they have sunk.
+  close: `
+    void closeUp(vec2 p,float far,inout vec3 colour,inout vec2 slope,inout float wet,float rise_){
+      float on=smoothstep(150.,40.,far); if(on<.01) return; float n1=cloud_(p*3.1), n2=cloud_(p*11.+7.), n3=cloud_(p*37.+3.);
+      slope+=on*(vec2(cloud_(p*7.+20.),cloud_(p*7.+60.))-.5)*.34+on*(vec2(n3,cloud_(p*37.+50.))-.5)*.26; colour*=mix(1.,(.82+.36*n2)*(.90+.20*n3),on);
+      float cr=abs(cloud_(p*.9+vec2(n1*.5,30.))-.5), crack=smoothstep(.016,.002,cr)*smoothstep(.45,.6,cloud_(p*.3+77.)); colour*=1.-.55*crack*on;
+      { float lay=smoothstep(-31.4,-30.6,p.y)*smoothstep(24.,23.,p.y)*smoothstep(44.,38.,abs(p.x)+n1*4.)*smoothstep(95.,45.,far); if(lay>.01){ vec2 q=p/1.75+(vec2(n1,cloud_(p*3.1+40.))-.5)*.16, c=floor(q), who=c; float a=9., b=9.; vec2 to=vec2(0.);
+        for(int i=-1;i<=1;i++) for(int j=-1;j<=1;j++){ vec2 k=c+vec2(i,j), d=k+.5+(vec2(hash_(k+3.),hash_(k+71.))-.5)*.78-q; float l=max(abs(d.x),abs(d.y))*.6+length(d)*.4; if(l<a){ b=a; a=l; who=k; to=d; } else if(l<b) b=l; }
+        float e=b-a, gap=smoothstep(.075,.02,e), v=hash_(who+11.); colour*=mix(1.,(.70+.62*v)*(1.-.74*gap)*(1.+.24*smoothstep(.17,.09,e)*(1.-gap)),lay); colour=mix(colour,vec3(.055,.075,.032)*(.6+.8*n3),gap*lay*.6*step(.45,n1)); slope+=lay*((vec2(v,hash_(who+19.))-.5)*.22-normalize(to+.001)*smoothstep(.17,.07,e)*(1.-gap)*.55); wet=max(wet,lay*(.30+.35*step(.7,v))*(1.-gap)); } }
+      vec2 g=p*2.3+vec2(n1,n2)*.5, id=floor(g), f=fract(g)-.5-(vec2(hash_(id+5.),hash_(id+9.))-.5)*.5; float spot=step(.80,hash_(id+21.))*smoothstep(.30,.18,length(f)+(n3-.5)*.22); colour=mix(colour,mix(vec3(.26,.25,.17),vec3(.33,.20,.07),step(.93,hash_(id+21.)))*(.6+.7*n3),spot*.42*on);
+      float melt=smoothstep(.60,.68,cloud_(p*.17+8.)*.72+cloud_(p*.8+3.)*.28)*step(dot(colour,vec3(.33)),.32); wet=max(wet,melt*.98); slope*=1.-.88*melt; colour*=1.-.25*melt;
+    }`,
   look: { fog: [110, 620], season: 'late', ground: { green1: [.105, .118, .072], green2: [.070, .084, .054], straw: [.185, .170, .115], soil1: [.105, .105, .105], soil2: [.185, .182, .175], leaf: [.06, .05, .03], mud: [.070, .068, .066], wood: [.115, .118, .125], damp: .40, woods: .99 } },
   bank(x, z, { hw, hill, n }) { const scree = ease(0, 1, (abs(x) - hw - .5) / 10) * (1.6 + 3.4 * n(9 + z * .09, x > 0 ? 6 : 2)), under = ease(foot(hw, z) + 10, foot(hw, z) + 24, abs(x)) * 6 * (1 - ease(40, 62, z)); return (scree + under) * (1 - .9 * ease(44, 80, z)) + ease(60, 110, z) * 1.5 * hill - 1.05 * arm(x, z); },
   fine: (z, depth) => z > -130 && z < -26 || z > 22 && z < 60,
@@ -45,11 +59,11 @@ export const GORGE = {
     high=mix(.05*quick+.09*cob*stones,.055*(1.-joint)+.02*v-.05*gone,paved)+snow*.07;`,
   moods: [
     // The sun has gone behind the mountain. The snow still has it.
-    M({ low: [.70, .44, .38], high: [.095, .135, .27], dark: [.085, .10, .165], horizon: [.42, .33, .37], glow: [.92, .48, .30], blush: [.20, .075, .085] }, [.275, .265, .325], [0xb9c6e6, 0x4b4d58, 1.75], [0xffc3a0, 1.75], [0xb4c4e8, 1.75], { key: [.84, .66, .60], shade: [.44, .52, .72] }),
+    M({ low: [.86, .50, .34], high: [.060, .125, .235], dark: [.070, .095, .140], horizon: [.46, .36, .35], glow: [1.05, .50, .24], blush: [.24, .080, .070] }, [.220, .235, .275], [0xa9c0e0, 0x4a4a4c, 1.70], [0xffb588, 2.5], [0xa9c0e8, 1.75], { key: [1.35, .86, .62], shade: [.40, .52, .70] }),
     // Blue hour.
-    M({ low: [.20, .22, .36], high: [.028, .046, .125], dark: [.030, .040, .085], horizon: [.135, .155, .255], glow: [.30, .22, .26], blush: [.05, .03, .06] }, [.092, .112, .180], [0x8398cc, 0x2f3342, 1.35], [0xa9b9ea, 1.05], [0x8fa3d8, 1.10], { key: [.42, .46, .66], shade: [.25, .32, .54] }),
+    M({ low: [.23, .29, .36], high: [.018, .050, .110], dark: [.024, .044, .076], horizon: [.150, .195, .250], glow: [.40, .27, .22], blush: [.07, .035, .035] }, [.070, .105, .150], [0x7fa0c8, 0x2c323a, 1.30], [0xa4c0ea, 1.35], [0x88a8d6, 1.05], { key: [.46, .56, .72], shade: [.20, .31, .46] }),
     // Night, clear, with a moon on the snow.
-    M({ low: [.085, .115, .205], high: [.010, .018, .055], dark: [.014, .020, .046], horizon: [.060, .080, .145], glow: [.24, .30, .42], blush: [.012, .016, .032] }, [.042, .058, .105], [0x7088c0, 0x232838, 1.3], [0xb4cbf6, 1.5], [0x7b93cc, 1.0], { key: [.40, .49, .70], shade: [.155, .215, .40] }),
+    M({ low: [.070, .120, .175], high: [.006, .018, .044], dark: [.010, .021, .038], horizon: [.052, .086, .125], glow: [.26, .34, .42], blush: [.008, .016, .026] }, [.032, .056, .086], [0x7ba0cc, 0x2a3038, 1.6], [0xb8d2f4, 1.9], [0x7fa4d2, 1.3], { key: [.50, .62, .80], shade: [.165, .255, .40] }),
   ],
   async build({ scene, b, look, r, ground, clock, noise, makeLand, makeFarLand, makeWater }) {
     const land = makeLand(b, look, ground.bank, noise), y = land.at, f = b.field, site = new Site(scene, ground.air.uniforms, { snow: SNOW }), sheet = plantSheet(r);

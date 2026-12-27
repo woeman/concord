@@ -43,6 +43,15 @@ function boat() {
 
 export const MARSH = {
   place: 6, wild: 6,
+  sun: [-.30, .25, -1], weather: [.50, 1.0, .8, .8], sheen: .9, calm: .92,
+  finish: { haze: [.0030, 5, .55], glow: .34, shafts: .22, contrast: 1.16, colour: 1.08, dark: [.88, 1.0, 1.03], light: [1.05, 1.01, .93] },
+  // Close to, it is blade over blade: sedge, last year's stalks lying every way, and black mud that shines between.
+  close: `
+    void closeUp(vec2 p,float far,inout vec3 colour,inout vec2 slope,inout float wet,float rise_){
+      float on=smoothstep(120.,30.,far); float n1=cloud_(p*1.1+4.), n2=cloud_(p*6.+7.), n3=cloud_(p*31.); colour*=mix(1.,.66+.68*n2,smoothstep(260.,80.,far)); if(on<.01) return;
+      float lay=0.; vec2 tilt=vec2(0.); for(int i=0;i<3;i++){ float a=float(i)*1.05+.4+(n1-.5)*1.4; vec2 d=vec2(cos(a),sin(a)), q=vec2(dot(p,d),dot(p,vec2(-d.y,d.x))); vec2 g=q*vec2(.9,7.)+float(i)*13.; g.x+=hash_(vec2(floor(g.y),float(i)+2.))*7.; vec2 id=floor(g), f=fract(g)-.5; float b=smoothstep(.34,.10,abs(f.y))*smoothstep(.5,.40,abs(f.x))*step(.52,hash_(id+3.)); if(b>.05){ colour=mix(colour,mix(vec3(.17,.16,.065),vec3(.42,.36,.19),hash_(id+7.))*(.75+.5*n3),b*.55*on*smoothstep(.34,.60,n1)); lay=max(lay,b); tilt+=vec2(-d.y,d.x)*f.y*b; } }
+      slope+=on*(tilt*1.6+(vec2(n3,cloud_(p*31.+50.))-.5)*.55); float mud_=smoothstep(.56,.68,cloud_(p*.26+70.)*.7+n2*.3)*(1.-lay*.8); colour*=1.-.45*mud_*on; wet=max(wet,mud_*.95); slope*=1.-.7*mud_;
+    }`,
   look: { fog: [70, 520], season: 'summer', wide: 14, ground: { green1: [.120, .150, .060], green2: [.070, .100, .042], straw: [.245, .225, .120], soil1: [.085, .080, .055], soil2: [.140, .125, .085], leaf: [.06, .09, .03], mud: [.070, .070, .050], wood: [.05, .07, .03], damp: .4, woods: .99 } },
   bank(x, z, { hw, n }) {
     const s = shore(x, n), wet = ease(s + 2.5, s - 5, z), ax = abs(x), isle = ease(.60, .70, n(11 + x * .055, 21 + z * .055)) * ease(hw + 1, hw + 9, ax), edge = 9 * (n(33 + z * .09, x > 0 ? 7 : 1) - .4), levee = ease(hw + 1 + edge, hw + 7 + edge, ax) * ease(hw + 19, hw + 11, ax) * ease(.38, .52, n(70 + z * .06, x > 0 ? 4 : 9)), side = ease(hw + 40, hw + 28, ax), back = ease(46, 62, z);
@@ -61,11 +70,11 @@ export const MARSH = {
     vec3 bed=mix(vec3(.018,.026,.018),vec3(.045,.055,.032),quick); col=mix(bed,land_,dry); grass=turf*(1.-path*.9)*dry*(1.-on)*.8; hollow=mix(.9,.20+.25*(1.-mid)*(1.-turf),dry)*(1.-on*.8); high=(.05*max(w1,w2)*path+.03*quick)*dry;`,
   moods: [
     // The moon, and nothing else.
-    M({ low: [.115, .175, .175], high: [.012, .030, .052], dark: [.020, .034, .044], horizon: [.115, .185, .180], glow: [.34, .46, .42], blush: [.0, .01, .01] }, [.085, .130, .128], [0x9fc6c8, 0x2c3a2c, 1.55], [0xbfe2e0, 2.1], [0x9cc4c4, 1.55], { key: [.62, .80, .76], shade: [.26, .37, .38] }),
-    // The hour before light. Green goes grey.
-    M({ low: [.30, .37, .33], high: [.050, .090, .105], dark: [.085, .110, .110], horizon: [.29, .35, .30], glow: [.52, .54, .40], blush: [.02, .015, .01] }, [.215, .270, .245], [0xc0d8cc, 0x46503a, 1.65], [0xdcebd8, 2.1], [0xc4d8cc, 1.7], { key: [.86, .92, .78], shade: [.42, .51, .48] }),
+    M({ low: [.105, .180, .185], high: [.008, .028, .048], dark: [.014, .030, .038], horizon: [.095, .165, .165], glow: [.40, .52, .46], blush: [.0, .01, .012] }, [.060, .108, .108], [0x8fc0c4, 0x26382a, 1.35], [0xc4ece6, 2.6], [0x9cc4c4, 1.4], { key: [.80, 1.0, .92], shade: [.27, .41, .43] }),
+    // The hour before light. A line of gold under the grey.
+    M({ low: [.62, .54, .34], high: [.050, .110, .130], dark: [.070, .110, .110], horizon: [.38, .40, .29], glow: [.90, .66, .30], blush: [.10, .040, .020] }, [.200, .265, .235], [0xacd0c8, 0x46503a, 1.5], [0xffe2ac, 2.7], [0xc4d8cc, 1.6], { key: [1.45, 1.20, .74], shade: [.34, .46, .44] }),
     // Mist with the sun behind it.
-    M({ low: [.66, .66, .56], high: [.22, .31, .32], dark: [.30, .35, .34], horizon: [.62, .63, .53], glow: [.95, .80, .52], blush: [.07, .035, .015] }, [.53, .555, .485], [0xe4ece0, 0x78805e, 1.75], [0xffeccc, 2.4], [0xe6ece0, 2.0], { key: [1.16, 1.06, .82], shade: [.62, .70, .66] }),
+    M({ low: [.80, .74, .62], high: [.060, .190, .265], dark: [.19, .25, .23], horizon: [.60, .60, .50], glow: [1.10, .72, .36], blush: [.14, .060, .025] }, [.33, .42, .42], [0xb4d4e4, 0x78805e, 1.6], [0xffe2b4, 3.1], [0xe6ece0, 1.8], { key: [1.95, 1.56, 1.04], shade: [.46, .58, .54] }),
   ],
   async build({ scene, b, look, r, ground, clock, noise, makeLand, makeFarLand, makeWater }) {
     const land = makeLand(b, look, ground.bank, noise), y = land.at, f = b.field, site = new Site(scene, ground.air.uniforms), sheet = plantSheet(r), routes = Object.values(b.routes), clear = (x, z) => routes.reduce((m, rt) => min(m, rt.project(x, z).d - rt.half), 99);
@@ -92,6 +101,8 @@ export const MARSH = {
     const tufts = [], canes = [], add = (kind, x, z, s) => { const h = y(x, z); if (kind === 'reeds') canes.push([x, max(-.45, h) - .06, z, s, r(.78, 1.2)]); else tufts.push({ x, y: max(-.45, h) - .05, z, kind, need: -1, s }); };
     for (let i = 0; i < 60000 && canes.length < 6200; i++) { const z = r(-205, -24), hw = f.halfWidth(z), x = r(-1, 1) * (hw + 36), ax = abs(x), c = clear(x, z), cl = noise(60 + x * .075, 20 + z * .075); if (z > -156 && c < 1.2) continue; if (at.some(h => hypot(h[0] - x, h[2] - z) < 13) || boats.some(q => hypot(q[0] - x, q[2] - z) < 3.6)) continue; if (z > -36 && cl < .5 || FILM.some(q => hypot(q[0] - x, q[1] - z) < 5)) continue; const inside = ax < hw + 1; if (cl < (inside ? .635 : .50)) continue; add('reeds', x, z, inside ? r(.40, .72) : r(.75, 1.25)); }
     for (let i = 0; i < 2600; i++) { const x = r(-1, 1) * 96, z = r(-27, 48); if (abs(x) < 57 && z > -20 && z < 38) { if (i % 4 === 0 && hypot(x, z - 15) > 15) add('stubble', x, z, r(.25, .5)); continue; } if (at.some(h => hypot(h[0] - x, h[2] - z) < 12.5)) continue; if (noise(5 + x * .08, z * .08) > .42) add('reeds', x, z, r(.6, 1.05)); }
+    for (let i = 0; i < 9000; i++) { const x = r(-60, 60), z = r(-22, 46), c = noise(70 + x * .11, 8 + z * .11); if (c < .47 || hypot(x, z - 15) < 13) continue; if (at.some(h => hypot(h[0] - x, h[2] - z) < 10)) continue; add(i % 5 ? 'grass' : 'meadow', x, z, r(.55, .95) + 1.2 * max(0, c - .5)); }
+    for (let i = 0; i < 900; i++) { const x = r(-1, 1) * 52, z = r(24, 46); if (noise(5 + x * .1, 40 + z * .1) < .60 || abs(x) < 15) continue; add('reeds', x, z, r(.55, .9)); }
     reeds(scene, canes, clock, p => hypot(p[0], p[2] - 6) < 74 || FILM.some(q => hypot(q[0] - p[0], q[1] - p[2]) < 17));
     const thin = makeGrass(scene, ground, sheet, r, tufts), mat = kitMaterial(sheet, clock, ground.air.uniforms);
     const grove = []; for (let i = 0; i < 46; i++) { const s = i % 2 ? 1 : -1, x = s * r(98, 150), z = r(-210, 30); if (at.every(h => hypot(h[0] - x, h[2] - z) > 11)) grove.push([x, max(-.3, y(x, z)), z, r(.85, 1.35)]); } for (const [x, z] of [[-88, 20], [-85, 26], [90, 16], [87, 23], [-68, -18], [70, -20]]) grove.push([x, y(x, z), z, r(.9, 1.2)]); palms(site, grove, clock);
@@ -103,7 +114,7 @@ export const MARSH = {
     [-44, -62, -80, -99, -120, -143, -166, -192, -228].forEach((z, i) => { const m = new T.Mesh(new T.PlaneGeometry(330 + i * 24, 5 + i * .9).translate(0, 2.4 + i * .45, 0), mm); m.position.set((i % 2 ? 9 : -9), .02, z); m.renderOrder = 3; m.name = 'Mist on the water'; scene.add(m); });
     const flat = new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: mu, vertexShader: 'varying vec3 w; void main(){ vec4 p=modelMatrix*vec4(position,1.); w=p.xyz; gl_Position=projectionMatrix*viewMatrix*p; }', fragmentShader: 'varying vec3 w; uniform float t,thick; uniform vec3 hue; float h(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5); } float n(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+vec2(1.,1.)),f.x),f.y); } float fb(vec2 p){ float s=0.,a=.5; for(int i=0;i<5;i++){ s+=a*n(p); p=mat2(1.6,1.2,-1.2,1.6)*p+3.1; a*=.5; } return s; } void main(){ vec2 p=vec2(w.x*.019+t*.018,w.z*.034); vec2 q=vec2(fb(p+t*.006),fb(p+vec2(5.2,1.3)-t*.008)); float a=fb(p*1.15+q*1.5); vec3 e=cameraPosition-w; float up=e.y/max(1.,length(e.xz)); float shore=smoothstep(-24.,-46.,w.z+(q.x-.5)*26.)*smoothstep(-330.,-250.,w.z)*smoothstep(260.,170.,abs(w.x)); gl_FragColor=vec4(hue,smoothstep(.36,.74,a)*shore*smoothstep(.07,.26,up)*min(.8,thick*.95)); }' });
     for (const [h, x] of [[.9, 0], [2.1, 37]]) { const m = new T.Mesh(new T.PlaneGeometry(600, 330).rotateX(-PI / 2), flat); m.position.set(x, h, -175); m.renderOrder = 3; m.name = 'Mist on the water'; scene.add(m); }
-    site.draw(); let was = -1, thick = .5; const hues = [new T.Color(.56, .68, .67), new T.Color(.72, .79, .75), new T.Color(.95, .94, .86)];
+    site.draw(); let was = -1, thick = .5; const hues = [new T.Color(.56, .68, .67), new T.Color(.72, .79, .75), new T.Color(.86, .90, .86)];
     return { mat, thin, tick(dt) {
       const w = max(0, min(2, b.wave)), late = b.wave >= 2, day = [1, .8, .38][w]; if (day !== was) { was = day; lamps.forEach((_, i) => fire.set(i, i < 5 ? max(.8, day) : day)); lit.value = [1, .85, .4][w]; } wearFaces(late);
       const want = b.parted ? .05 : [.50, .66, .80][w]; thick += (want - thick) * min(1, dt * .5); mu.thick.value = thick; mu.hue.value.lerp(hues[w], min(1, dt * .8));

@@ -63,10 +63,21 @@ const steps = (g, w, h) => { const n = 10, s = w / n; for (let i = 0; i < n; i++
 
 export const COURTYARD = {
   place: 4, wild: 4, snow: 74,
+  sun: [-.62, .46, -.85], weather: [.44, 1.1, .45, .35], sheen: .62, calm: .7,
+  finish: { haze: [.0008, 14, .6], glow: .26, shafts: .16, contrast: 1.20, colour: 1.14, dark: [.88, .97, 1.12], light: [1.04, 1.0, .93], exposure: 1.02 },
+  // Close to, the slabs are veined and rubbed smooth, with a cut edge to each, so the sky lies in them; sand has blown over the rest.
+  close: `
+    void closeUp(vec2 p,float far,inout vec3 colour,inout vec2 slope,inout float wet,float rise_){
+      float in_=step(abs(p.x),72.8)*step(-161.8,p.y)*step(p.y,58.), on=smoothstep(170.,50.,far), n1=cloud_(p*2.3), n2=cloud_(p*9.+7.), n3=cloud_(p*37.+3.);
+      vec2 s=p/2., id=floor(s), f=fract(s)-.5; vec2 e=.5-abs(f); float m=min(e.x,e.y)*2., v=hash_(id+3.), rim=smoothstep(.10,.03,m)*smoothstep(.012,.03,m), jo=smoothstep(.030,.008,m), sand=(1.-.8*smoothstep(15.,12.,length(p-vec2(0.,2.))))*smoothstep(.50,.70,cloud_(p*.12+9.)*.55+cloud_(p*.6+2.)*.30+n2*.15);
+      float ve=abs(cloud_(p*vec2(.8,.5)+vec2(v*40.,n1*.9))-.5), vein=smoothstep(.045,.0,ve)*(.4+.6*n2); vec3 c=colour; c*=mix(1.,(.80+.34*v)*(.90+.20*n1),smoothstep(260.,120.,far)); c=mix(c,c*vec3(.66,.60,.56),vein*.62*on); c*=1.-.45*jo*on; c*=1.+.22*rim*on;
+      c=mix(c,vec3(.44,.325,.195)*(.80+.40*n3),sand*.50); slope+=in_*on*((vec2(v,hash_(id+8.))-.5)*.05*(1.-sand)+vec2(e.x<e.y?-sign(f.x):0.,e.x<e.y?0.:-sign(f.y))*rim*-.5+(vec2(n3,cloud_(p*37.+50.))-.5)*.5*sand);
+      colour=mix(colour*mix(1.,.72+.56*n2,on),c,in_); wet=mix(wet,(1.-sand)*(.78-.4*jo)*smoothstep(240.,90.,far),in_);
+    }`,
   look: { fog: [210, 1250], season: 'summer', wide: 20, ground: { green1: [.330, .225, .120], green2: [.235, .165, .085], straw: [.440, .315, .165], soil1: [.240, .180, .115], soil2: [.360, .285, .190], leaf: [.1, .1, .04], mud: [.240, .190, .130], wood: [.205, .165, .125], damp: .02, woods: .99 } },
   bank(x, z, { n }) { const out_ = max(ease(WALL + 3, WALL + 30, abs(x)), ease(GATE - 6, GATE - 40, z), ease(62, 90, z)); return -1.2 * rill(x, z) - out_ * (.3 + .8 * n(20 + x * .02, 30 - z * .02)); },
   fine: (z, depth) => false,
-  far(x, z, roll, step) { const d = hypot(x, z + 40), east = step(-160, -480, z + x * .35); return 1.4 + 6 * roll * step(150, 500, d) + east * (24 + 210 * roll * roll * step(300, 900, d) + 60 * roll); },
+  far(x, z, roll, step) { const d = hypot(x, z + 40), east = step(-160, -480, z + x * .35); return 1.4 + 6 * roll * step(150, 500, d) + east * (24 + 210 * roll * roll * step(300, 900, d) + 60 * roll + 70 * step(250, 600, d) * roll * (1 - abs(2 * f3(x * .0075, z * .0075, 4, 4) - 1)) + 26 * step(250, 600, d) * roll * (1 - abs(2 * f3(x * .024, z * .024, 9, 3) - 1))); },
   paint: `
     float ax=abs(p.x), bk=p.y, lane=min(abs(ax-41.),ax), court_=(1.-smoothstep(72.6,73.,ax))*smoothstep(-162.,-161.6,bk)*(1.-smoothstep(58.,58.4,bk));
     // big pale slabs, two sorts laid turn about, set on the square
@@ -83,9 +94,9 @@ export const COURTYARD = {
     vec3 deepw=vec3(.020,.150,.165)*(.7+.5*rough); float r_=smoothstep(51.4,51.6,ax)*(1.-smoothstep(56.4,56.6,ax))*smoothstep(-134.1,-133.9,bk)*(1.-smoothstep(-36.1,-35.9,bk)); floor_=mix(floor_,deepw,r_);
     col=mix(dry,floor_,court_); grass=(1.-court_)*.8; hollow=.06; high=mix(.05*quick,.012*(1.-joint)+.004*v,court_);`,
   moods: [
-    M({ low: [.62, .70, .66], high: [.040, .185, .42], dark: [.34, .40, .46], horizon: [.74, .74, .62], glow: [.90, .78, .46], blush: [.02, .03, .03] }, [.60, .60, .52], [0xe2eef4, 0xb89a6c, 1.75], [0xfff2d2, 3.0], [0xfff0d6, 2.4], { key: [1.32, 1.18, .92], shade: [.66, .72, .80] }),
-    M({ low: [.72, .72, .60], high: [.035, .175, .40], dark: [.36, .39, .42], horizon: [.82, .74, .54], glow: [1.0, .82, .42], blush: [.03, .03, .02] }, [.66, .60, .47], [0xe8ecec, 0xb8945e, 1.75], [0xffe9ba, 3.2], [0xffe8c2, 2.4], { key: [1.38, 1.16, .82], shade: [.66, .68, .72] }),
-    M({ low: [.86, .68, .42], high: [.045, .165, .34], dark: [.33, .33, .34], horizon: [.88, .68, .40], glow: [1.10, .78, .32], blush: [.06, .04, .02] }, [.68, .54, .36], [0xe8e0d0, 0xb0864e, 1.7], [0xffdc9c, 3.2], [0xffdcae, 2.4], { key: [1.42, 1.08, .68], shade: [.64, .62, .66] }),
+    M({ low: [.66, .76, .76], high: [.014, .130, .37], dark: [.24, .33, .43], horizon: [.66, .72, .68], glow: [.90, .78, .46], blush: [.03, .03, .02] }, [.46, .54, .56], [0xb8d8f4, 0xb89a6c, 1.55], [0xffeccb, 3.6], [0xfff0d6, 2.3], { key: [1.95, 1.62, 1.16], shade: [.44, .57, .76] }),
+    M({ low: [.80, .76, .60], high: [.014, .120, .34], dark: [.23, .30, .39], horizon: [.80, .72, .54], glow: [1.0, .80, .40], blush: [.05, .035, .02] }, [.54, .53, .48], [0xbcd6f0, 0xb8945e, 1.5], [0xffdfa8, 3.8], [0xffe8c2, 2.2], { key: [2.15, 1.60, .98], shade: [.42, .54, .74] }),
+    M({ low: [1.0, .68, .36], high: [.020, .110, .29], dark: [.19, .22, .31], horizon: [.88, .62, .34], glow: [1.20, .72, .26], blush: [.14, .060, .025] }, [.56, .44, .32], [0xb8c8ec, 0xb0864e, 1.45], [0xffc67e, 3.8], [0xffdcae, 2.1], { key: [2.35, 1.42, .72], shade: [.42, .48, .72] }),
   ],
   async build({ scene, b, look, r, ground, clock, noise, makeLand, makeFarLand, makeWater }) {
     const land = makeLand(b, look, ground.bank, noise), y = land.at, site = new Site(scene, ground.air.uniforms), sheet = plantSheet(r);
