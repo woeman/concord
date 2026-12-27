@@ -14,7 +14,7 @@ import ullikummi from './champions/ullikummi.js';
 
 const H='headwaters',M='mesopotamia',P='persia',A='arabia';
 // which three are open in each match, the match's own first
-export const OPEN={quick:[M,H,P],1:[M,H,P],2:[H,M,A],3:[A,M,P],4:[P,H,A],5:[M,H,A],6:[M,P,H]};
+export const OPEN={quick:[M,H,A],1:[M,H,A],2:[H,M,A],3:[A,M,P],4:[P,H,A],5:[M,H,A],6:[M,P,H]};
 
 // If Agora has dropped a creature, or has finished it itself, Agora's own stands.
 for(const c of [karakoncolos,twineagle,vishap,tepegoz,ullikummi])if(!byId[c.id]){const d={id:c.id,...c.data};CREATURES.push(d);byId[c.id]=d}

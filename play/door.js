@@ -23,7 +23,7 @@
       pass.set('mode', kept() ? 'resume' : q.get('mode') || 'quick');
       pass.set('saves', '1'); // Agora keeps a match only when asked; early.js gives it Concord's own place to keep it
       for (const k of ['seed', 'auto', 'tut', 'flat', 'story']) if (q.get(k)) pass.set(k, q.get(k));
-      return { url: 'Agora/bestiary/modes/agora.html', put: [['../js/ui-style.js', ['origins/agora.mjs']]], early: ['link/first.js', 'link/agora.js', 'link/watch.js', 'origins/early.js'], swap: { '../js/sim.js': 'origins/sim.js' } }; // origins: Concord's own champions, ready before Agora counts who is playable
+      return { url: 'Agora/bestiary/modes/agora.html', put: heads() ? [['../js/ui-style.js', ['origins/agora.mjs']]] : [], early: ['link/first.js', 'link/agora.js', 'link/watch.js', ...heads() ? ['origins/early.js'] : []], swap: heads() && { '../js/sim.js': 'origins/sim.js' } }; // origins: Concord's own champions, ready before Agora counts who is playable
     },
     yew: () => {
       for (const k of ['seed', 'watch', 'style', 'chapter']) if (q.get(k)) pass.set(k, q.get(k));
@@ -36,6 +36,9 @@
   };
   // a Vassalia game this session left half way
   function left(map) { try { const o = JSON.parse(localStorage.getItem(`concord.${session}.save.vassalia.easy.v1`)); return !!o?.concord && o.map === map; } catch { return false; } }
+  // Concord's own champions (origins/) wait to be approved: only a browser that has turned them on at origins/ sees them, and a
+  // match begun with them keeps them. To give them to everyone, return true.
+  function heads() { try { return localStorage.getItem('concord.headwaters') === '1' || Object.keys(localStorage).some(k => k.startsWith(`concord.${session}.save.agora-court`) && 'karakoncolos' in JSON.parse(localStorage.getItem(k)).game.pool); } catch { return false; } }
   // an Agora match this session left half way: Agora picks it up itself
   function kept() { try { return Object.keys(localStorage).some(k => k.startsWith(`concord.${session}.save.agora-court`) && !JSON.parse(localStorage.getItem(k)).game.over); } catch { return false; } }
   let resume = false;

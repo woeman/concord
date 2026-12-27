@@ -1,10 +1,23 @@
 # Six origins for the Middle East
 
-A plan for Will to judge. Only Shahmaran is built. Nothing here changes Agora on its own page.
+A plan for Will to judge. The Headwaters are built: Shahmaran and five new creatures. Sumer, Babylon and the Marshes are not. Nothing here changes Agora on its own page.
 
 ## The shape
 
 One origin for each of the six matches. **Each match's shop opens three of the six**: the place you are in, and two others. The champion you carry is always kept in.
+
+This is the plan for all six. **What is built now** has four lands, and opens three:
+
+| Match | Open now |
+|---|---|
+| 1 Sundering | Mesopotamia, Headwaters, Arabia |
+| 2 Drowned Shrine | Headwaters, Mesopotamia, Arabia |
+| 3 Buried Treasury | Arabia, Mesopotamia, Persia |
+| 4 Sun Court | Persia, Headwaters, Arabia |
+| 5 Ishtar Gate | Mesopotamia, Headwaters, Arabia |
+| 6 Confluence | Mesopotamia, Persia, Headwaters |
+
+The champion you carry brings their land in if it was shut. With all six built:
 
 | Match | Home origin | Also open |
 |---|---|---|
@@ -51,11 +64,29 @@ The bonuses are invention. The places and creatures are real tradition, except w
 
 **Marshes** are all new: Kulullu (1, fish-man), Suhurmashu (2, goat-fish), Bashmu (3, horned snake), Apkallu (4, fish-cloaked sage of Eridu), Afa (5, the great serpent of the Marsh Arabs, in Thesiger's *The Marsh Arabs*).
 
-Where to read them: Asag and Gallu in Oxford's Electronic Text Corpus of Sumerian Literature ([Lugal-e](https://etcsl.orinst.ox.ac.uk/cgi-bin/etcsl.cgi?text=t.1.6.2)); the fish, goat-fish, snake, lion-man, weather-beast and sage figures in F. A. M. Wiggermann, [*Mesopotamian Protective Spirits*](https://archive.org/details/mesopotamian-protective-spirits), 1992. These books were found, not read right through. **Not confirmed:** that Afa is in Thesiger's book. If it isn't, the Marshes need another five-coin creature. Headwaters stories were looked up in short; Ullikummi and Tepegöz should be read in full translation before either is made.
+Where to read them: Asag and Gallu in Oxford's Electronic Text Corpus of Sumerian Literature ([Lugal-e](https://etcsl.orinst.ox.ac.uk/cgi-bin/etcsl.cgi?text=t.1.6.2)); the fish, goat-fish, snake, lion-man, weather-beast and sage figures in F. A. M. Wiggermann, [*Mesopotamian Protective Spirits*](https://archive.org/details/mesopotamian-protective-spirits), 1992. These books were found, not read right through. **Not confirmed:** that Afa is in Thesiger's book. If it isn't, the Marshes need another five-coin creature. Headwaters stories were looked up in short; Ullikummi and Tepegöz were made from summaries, not from full translations: worth reading before their words are final.
 
-That is 5 new creatures for Headwaters and 9 for the others: 14 in all.
+That is 5 creatures for Headwaters, now made, and 9 still to make for the others.
 
-## What the simulated matches said
+## The Headwaters as built
+
+5,200 simulated matches with the real creatures and the real healing spring: 2,600 with today's three lands, 2,600 with the Headwaters and three lands open.
+
+| | Today | With the Headwaters |
+|---|---|---|
+| You win | 35% | 35% |
+| Three-star creatures a match | 0.17 | 0.21 |
+| Lands at the second step or above | 0.56 | 0.51 |
+| Lands at the third step | 0.13 | 0.08 |
+| Match 1 | 73% | 65% |
+| Matches 2, 3, 4 | 25, 24, 27% | 25, 24, 26% |
+| Matches 5, 6 | 19, 25% | 28, 28% |
+
+Match 1 is good to about 4 points, the others to about 5. Match 1 got harder: 65% against 73%. It opens Arabia and not Persia because with Persia it fell to 60%. The healing is not the cause: taking it away changed nothing. A rival with the Headwaters lit led the others 44% of the time, about the same as Persia and below Mesopotamia and Arabia.
+
+In small even fights, two a side with the same helpers, Ullikummi beats the other five-coin creatures nearly every time and Shahmaran loses to most two-coin ones (she heals; she is not a fighter). Whole matches did not show either as a problem. Those are the first two numbers to look at if a person finds something off.
+
+## What the simulated matches said (stand-ins, before anything was built)
 
 6,000 matches, 1,200 for each way, spread evenly over the six maps. A scripted player against Agora's own bots, with a three-coin champion at two stars carried into maps 2 to 6. New creatures were stand-ins: numbers with no figure.
 

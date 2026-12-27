@@ -58,9 +58,9 @@ const signature={
 };
 export default {
   id:'karakoncolos',model:'models/karakoncolos.glb',sound:'sounds/karakoncolos.mp3',card:'art/karakoncolos-1.jpg',icon:'art/karakoncolos-spell.webp',focus:[52,18],stance:{light:1.75},
-  data:{name:'Karakoncolos',cost:1,realm:'headwaters',kinds:['trickster'],role:'trapper',range:1,vellum:'',look:['#2a2d38','#9cc6ff'],
+  data:{name:'Karakoncolos',cost:1,realm:'headwaters',kinds:['trickster'],role:'trapper',range:1,vellum:'',look:['#2a2d38','#9cc6ff'],hpMul:1.25,atkMul:1.2,
     myth:'A shaggy winter spirit of Turkish folk tales. He stops you in the snow and asks where you are going, and every answer must have the word kara, black, in it.',
-    ab:{name:'Where Are You Going?',type:'web',p:100,stun:1.1,txt:'Asks its target and the rival beside it, who have no answer: {p} damage and a 1.1 second stun.'}},
+    ab:{name:'Where Are You Going?',type:'web',p:125,stun:1.1,txt:'Asks its target and the rival beside it, who have no answer: {p} damage and a 1.1 second stun.'}},
   lore:['Oral examination','He asks where you came from, where you are going, and what you had for breakfast. The only marking criterion is the word black. The Faculty sat the test, gave a fine answer about grey areas, and was found in spring.'],
   spell:[frost,null,null,.55],signature,
   sounds:{strike0:[.05,.4006],strike1:[.5406,.3635],hit0:[.9941,.2626],hit1:[1.3467,.3106],cast:[1.7472,1.8354],death:[3.6727,1.7817],lands:.55}, // from forge/sounds.py

@@ -55,9 +55,9 @@ const signature={
 };
 export default {
   id:'tepegoz',model:'models/tepegoz.glb',sound:'sounds/tepegoz.mp3',card:'art/tepegoz-1.jpg',icon:'art/tepegoz-spell.webp',focus:[52,16],stance:{light:1.55},
-  data:{name:'Tepegöz',cost:4,realm:'headwaters',kinds:['beast'],role:'juggernaut',range:1,vellum:'',look:['#6b5a3c','#ff9a44'],
+  data:{name:'Tepegöz',cost:4,realm:'headwaters',kinds:['beast'],role:'juggernaut',range:1,vellum:'',look:['#6b5a3c','#ff9a44'],hpMul:1.08,
     myth:'The one-eyed giant of the Book of Dede Korkut, son of a shepherd and a fairy. No arrow could bite him, and he took two men and five hundred sheep a day, until Basat put out his eye.',
-    ab:{name:'Two a Day',type:'devour',p:290,exec:.22,txt:'Grabs for {p}; a rival under 22% health is eaten.'}},
+    ab:{name:'Two a Day',type:'devour',p:320,exec:.22,txt:'Grabs for {p}; a rival under 22% health is eaten.'}},
   lore:['Catering','Two men and five hundred sheep, daily, no substitutions. The Faculty asked whether he had considered lentils. He considered the Faculty. Future correspondence will be sent by a fast boy with a hot skewer.'],
   spell:[ember,null,null,.48],signature,
   sounds:{strike0:[.05,.4109],strike1:[.5509,.4118],hit0:[1.0527,.2971],hit1:[1.4398,.2999],cast:[1.8297,2.1],death:[4.0197,1.8859],lands:.48},
