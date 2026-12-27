@@ -195,7 +195,7 @@ def dress(s, m):
     for x, y, k_ in ((-.62, 8.35, .42), (.05, 8.40, .50), (.60, 8.30, .38)): instance(jar, (x, y, 1.10), (0, 0, x * 9), k_)
     for x, y, k_ in ((-2.35, 7.9, .75), (-2.75, 8.35, .62), (2.6, 8.2, .80)): instance(jar, (x, y, max(gz(x, y), -.13) - .02), (.04, .02, x), k_)
     dish = lathe('dish', [(.03, .0), (.10, .0), (.16, .05), (.17, .085), (.15, .085), (.10, .05), (.02, .04)], clay, 36, .02); dish.location = (0, 0, -700)
-    for i, (x, y, k_) in enumerate(LAMPS): z = gz(x, y); instance(cold[i % 4], (x, y, z + .10), (0, 0, i * 2.1), .50); instance(dish, (x, y, z + .31), (0, 0, i), 1.2); lamp((x * .985, y, z + .78), 34, (1., .54, .21), .07)
+    for i, (x, y, k_) in enumerate(LAMPS): z = gz(x, y) - .06; blocks('foot', [(x, y, z + .17), (x + .02, y, z + .40)], [(.46, .42, .38), (.36, .33, .14)], way, wear=.05, bump=.018, cuts=(7, 7, 6), seed=60 + i, chip=1.); instance(dish, (x + .02, y, z + .465), (0, 0, i), 1.2); lamp((x + .02, y, z + .92), 34, (1., .54, .21), .07)
 
     # ---- winter trees by the river
     from housestone import tubes, bark_mat
