@@ -19,6 +19,15 @@ One short battle for each Saga match in the Middle East that has no full one. Th
 - Test: `node tests/yew/short.test.mjs [runs] [battle]`. Use 4 runs or more; one run can't compare win rates.
 - Saves: every key starts with `concord-`, so Yew's own saves are not touched.
 
+## Light, sky and ground
+All six battles, the Ishtar Gate included, share one look. `tools/light.mjs` lists what it changes in Yew's files.
+
+- `render/heavens.js` the sky, and a small picture of the whole sky that water and wet ground reflect.
+- `render/water.js` the sea, rivers and pools. `render/finish.js` the last stage: shade where things touch the ground, haze, sun shafts, glow and the colour of the place. It drops the costly parts first when Yew's pacer lowers the sharpness.
+- Each place sets its own, in `render/places/*.js` (the gate in `yew-mideast/render/land.js`): `sun` where it stands, `weather` how much cloud and its shape, `sheen` how much wet ground reflects, `calm` how flat the water is, `wash` the colour of the tide, `finish` haze, glow, shafts, contrast and tints, `close` the fine detail of the ground near the camera, `moods` the light of each wave.
+- `WEAVES` in `render/skin.js`: the cloth of each place's spearmen.
+- When taking pictures with a stepped clock, let the 512 by 256 sky picture draw too, or water keeps the last wave's sky.
+
 ## On record and invented
 Each `render/places/*.js` opens with what is on record about the place and what is ours. The enemy is never a real people: silt,
 river, sand, stone and reed.
