@@ -28,6 +28,8 @@
       for (const k of ['seed', 'watch', 'style', 'chapter']) if (q.get(k)) pass.set(k, q.get(k));
       // the Ishtar Gate is Concord's own battle, played with Yew's rules, and has a page of its own
       if (q.get('battle') === 'ishtar') return { url: new URL('yew-mideast/index.html', here).href, put: [], early: ['link/yew.js'] };
+      // and so are the short battles, which share one
+      if (['sundering', 'shrine', 'treasury', 'court', 'confluence'].includes(q.get('battle'))) { pass.set('battle', q.get('battle')); return { url: new URL('yew-short/index.html', here).href, put: [], early: ['link/yew.js'] }; }
       return { url: 'yew/play.html', hash: q.get('battle') || 'agincourt', put: [], early: ['link/yew.js'] };
     },
   };

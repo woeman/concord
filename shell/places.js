@@ -13,7 +13,7 @@ export const RIVERS = {
 };
 // `mode` is the match in Agora. The first is open to everyone; the rest open in Agora itself as they always have.
 export const PLACES = [
-  { n: 1, at: [46.0, 30.88], place: 'Ur', land: 'Iraq', map: 'irq', house: 'Sumerians of Ur', head: 0, mode: 'saga', free: 'sundering', name: 'The Sundering', line: 'The sea is at Ur again.' },
+  { n: 1, at: [46.0, 30.88], place: 'Ur', land: 'Iraq', map: 'irq', house: 'Sumerians of Ur', head: 0, battle: 'sundering', mode: 'saga', free: 'sundering', name: 'The Sundering', line: 'The sea is at Ur again.' },
   { n: 2, at: [40.55, 38.53], place: 'Birkleyn', land: 'Turkey', map: 'tig', house: 'Artuqids', mode: 'saga2', name: 'The Drowned Shrine', line: 'The river has started to answer.' },
   { n: 3, at: [37.95, 26.8], place: 'Hegra', land: 'Saudi Arabia', map: 'sau', house: 'Nabataeans', mode: 'saga3', name: 'The Buried Treasury', line: 'The tombs carry a warning to thieves. It is very well written.' },
   { n: 4, at: [48.26, 32.19], place: 'Susa', land: 'Iran', map: 'irn', house: 'Elamites', mode: 'saga4', name: 'The Sun Court', line: 'Somebody has carried off the law.' },
