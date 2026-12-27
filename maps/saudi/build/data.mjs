@@ -24,7 +24,7 @@ export const REGIONS = { HEJ: 'The Hejaz', NAJ: 'Najd', NOR: 'The North', SOU: '
 
 // n name · in province · r region · pr product · res Food, Materials or Gold · h highland · a Arabic name · seats
 export const LAND = [
-  { n: 'Tabuk', in: 'SA-07', r: 'NOR', pr: 'Roses and wheat', res: 'F', h: 1, a: 'تبوك', seats: [[36.57, 28.38], [35.6, 28.6]] },
+  { n: 'Tabuk', in: 'SA-07', r: 'NOR', pr: 'Wheat and fruit', res: 'F', h: 1, a: 'تبوك', seats: [[36.57, 28.38], [35.6, 28.6]] },
   { n: 'Al Wajh', in: 'SA-07', r: 'NOR', pr: 'Fishing', res: 'F', h: 0, a: 'الوجه', seats: [[36.7, 26.3], [37.3, 25.3]] },
   { n: 'Tayma', in: 'SA-07', r: 'NOR', pr: 'Dates', res: 'F', h: 0, a: 'تيماء', seats: [[38.5, 27.63]] },
   { n: 'Sakaka', in: 'SA-12', r: 'NOR', pr: 'Olives', res: 'F', h: 0, a: 'سكاكا', seats: [[40.2, 29.9]] },
@@ -37,7 +37,7 @@ export const LAND = [
   { n: 'Yanbu', in: 'SA-03', r: 'HEJ', pr: 'Oil refining', res: 'M', h: 0, a: 'ينبع', seats: [[38.3, 24.2], [38.2, 25.0]] },
   { n: 'Al Mahd', in: 'SA-03', r: 'HEJ', pr: 'Gold mining', res: 'G', h: 0, a: 'المهد', seats: [[40.86, 23.5], [40.7, 24.7]] },
   { n: 'Jeddah', in: 'SA-02', r: 'HEJ', pr: 'Port trade', res: 'G', h: 0, a: 'جدة', seats: [[39.3, 21.6]] },
-  { n: 'Taif', in: 'SA-02', r: 'HEJ', pr: 'Rose oil', res: 'G', h: 1, a: 'الطائف', seats: [[41.3, 21.5], [41.8, 22.3]] },
+  { n: 'Taif', in: 'SA-02', r: 'HEJ', pr: 'Attar and pomegranates', res: 'G', h: 1, a: 'الطائف', seats: [[41.3, 21.5], [41.8, 22.3]] },
   { n: 'Al Qunfudhah', in: 'SA-02', r: 'HEJ', pr: 'Fish and grain', res: 'F', h: 0, a: 'القنفذة', seats: [[41.0, 19.4]] },
   { n: 'Al Bahah', in: 'SA-11', r: 'SOU', pr: 'Honey', res: 'F', h: 1, a: 'الباحة', seats: [[41.47, 20.0]] },
   { n: 'Abha', in: 'SA-14', r: 'SOU', pr: 'Mountain tourism', res: 'G', h: 1, a: 'أبها', seats: [[42.5, 18.22]] },

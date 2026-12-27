@@ -62,7 +62,7 @@ def dunes():
         for k, (cy, h, w, ph) in enumerate(((-.30, .13, .20, .3), (-.02, .20, .26, 1.4), (.28, .15, .22, 2.6))):
             c = cy + .07 * math.sin(x * 4.2 + ph) + .03 * math.sin(x * 9 + ph * 2); d = (y - c) / w; hh = h * (.62 + .38 * math.sin(x * 3.1 + ph * 1.7)); z = max(z, hh * (max(0, 1 + d) ** 1.35 if d < 0 else max(0, 1 - d * 2.3)))
         e = max(0, 1 - (math.hypot(x / .74, y / .54)) ** 5); return z * min(1, e * 1.8)
-    o = sheet('sand:#d8873f', lambda u, v: Vector(((u - .5) * 1.5, (v - .5) * 1.1, H((u - .5) * 1.5, (v - .5) * 1.1))), 92, 70, False); thin(o, 5000); sharp(o, .55)
+    o = sheet('sand:#b9763a:#d99e5c', lambda u, v: Vector(((u - .5) * 1.5, (v - .5) * 1.1, H((u - .5) * 1.5, (v - .5) * 1.1))), 92, 70, False); thin(o, 5000); sharp(o, .55)
 
 @K.model(768, 40)
 def rajajil():
