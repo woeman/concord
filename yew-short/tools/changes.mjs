@@ -131,7 +131,7 @@ const battle3d = [
   [`const size = (.97 + .07 * off) * big, close3 =`, `const size = (heavy ? 1.08 + .06 * off : .95 + .09 * off) * (a.type === 'banner' ? 1.5 : 1) * big, close3 =`],
   [`if (a.type === 'torch' && a.state !== 'rout' && Math.random() < dt * 16) fx.burst('fire', w.x + .4 * big, 1.75 * big, w.z + .3, 1, .55);`, `if (a.type === 'torch' && HERE.foe.carry === 'jar' && a.state !== 'rout' && Math.random() < dt * 5) fx.burst('drop', w.x + .3 * big, 1.5 * big, w.z + .2, 1, .5);`],
   [`dry: { agincourt: .1, river: .35, fields: .6, siege: .85, ridge: .75 }[look.name] ?? .5`, `dry: { flats: .15, gorge: .3, hegra: 1, court: .95, marsh: .2 }[look.name]`],
-  [`      } else if (e.type === 'impale') {`, `      } else if (e.type === 'lampOut') {\n        fx.burst('smoke', e.x, 2.6, e.z, 3, .8); fx.burst('water', e.x, 2.4, e.z, 5, .9);\n      } else if (e.type === 'chestBack') {\n        fx.burst('chip', e.x, .5, e.z, 8, .7);\n      } else if (e.type === 'shieldDown') {\n        if (Math.random() < .5) fx.burst('chip', e.x, .8, e.z, 3, .8);\n      } else if (e.type === 'impale') {`],
+  [`      } else if (e.type === 'impale') {`, `      } else if (e.type === 'lampOut') {\n        fx.burst('smoke', e.x, 2.6, e.z, 3, .8); fx.burst('steam', e.x, 2.4, e.z, 6, 1.6);\n      } else if (e.type === 'chestBack') {\n        fx.burst('chip', e.x, .5, e.z, 8, .7);\n      } else if (e.type === 'shieldDown') {\n        if (Math.random() < .5) fx.burst('chip', e.x, .8, e.z, 3, .8);\n      } else if (e.type === 'impale') {`],
 ];
 
 const arms = [
@@ -171,7 +171,7 @@ const horizon = [
   [`uniforms: { ...ground.uniforms, green1: { value: v(p.green1) },`, `uniforms: { ...ground.uniforms, wild: { value: LANDS[look.name]?.wild || 0 }, snowAt: { value: LANDS[look.name]?.snow ?? 999 }, green1: { value: v(p.green1) },`],
   [`uniform float woods,day,fogNear,fogFar,t; uniform sampler2D grainL;`, `uniform float woods,day,fogNear,fogFar,t,wild,snowAt; uniform sampler2D grainL;`],
   [`        col=mix(col,vec3(.13,.12,.08)*(.7+.6*cloth),smoothstep(.6,-.5,p.y));`, `        if(wild>0.){ float a=n(p.xz*.011)*.6+n(p.xz*.05+9.)*.4, st=smoothstep(.93,.74,normalize(N).y); col=mix(mix(green1,green2,smoothstep(.3,.7,a)),straw,smoothstep(.5,.75,n(p.xz*.028+5.)))*(.70+.62*cloth);
-          vec3 rock=mix(soil,wood,.5+.5*sin(p.y*.55+a*7.))*(.65+.7*n(p.xz*.12+p.y*.3)); col=mix(col,rock,st); col=mix(col,vec3(.72,.77,.86),smoothstep(snowAt,snowAt+26.,p.y+40.*(a-.5))*smoothstep(.62,.80,normalize(N).y)); }
+          vec3 rock=mix(soil,wood,.5+.5*sin(p.y*.55+a*7.))*(.65+.7*n(p.xz*.12+p.y*.3)); col=mix(col,rock,st); col=mix(col,vec3(.72,.77,.86),smoothstep(snowAt,snowAt+26.,p.y+40.*(a-.5))*smoothstep(.50,.62,normalize(N).y*.55+n(p.xz*.045+p.y*.05)*.26+n(p.xz*.19+7.)*.18+n(p.xz*.63)*.12)); }
         col=mix(col,vec3(.13,.12,.08)*(.7+.6*cloth),smoothstep(.6,-.5,p.y));`],
   [`  }[look.name];`, `  }[look.name] || ((x, z) => LANDS[look.name].far(x, z, roll(x, z), step));`],
 ];

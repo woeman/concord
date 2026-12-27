@@ -61,7 +61,7 @@ export function makeFarLand(scene, land, look, ground) {
         float d=min(min(f.x,size.x-f.x),min(f.y,size.y-f.y)); col=mix(col,wood,(1.-smoothstep(1.6,3.4,d+cloth*1.6))*step(.3,h(c+4.))*.85);
         float forest=smoothstep(woods,woods+.05,n(p.xz*.0085+7.)*.72+n(p.xz*.035)*.28); col=mix(col,wood*(.55+1.0*texture2D(grainL,p.xz*.045).r),forest);
         if(wild>0.){ float a=n(p.xz*.011)*.6+n(p.xz*.05+9.)*.4, st=smoothstep(.93,.74,normalize(N).y); col=mix(mix(green1,green2,smoothstep(.3,.7,a)),straw,smoothstep(.5,.75,n(p.xz*.028+5.)))*(.70+.62*cloth);
-          vec3 rock=mix(soil,wood,.5+.5*sin(p.y*.55+a*7.))*(.65+.7*n(p.xz*.12+p.y*.3)); col=mix(col,rock,st); col=mix(col,vec3(.72,.77,.86),smoothstep(snowAt,snowAt+26.,p.y+40.*(a-.5))*smoothstep(.62,.80,normalize(N).y)); }
+          vec3 rock=mix(soil,wood,.5+.5*sin(p.y*.55+a*7.))*(.65+.7*n(p.xz*.12+p.y*.3)); col=mix(col,rock,st); col=mix(col,vec3(.72,.77,.86),smoothstep(snowAt,snowAt+26.,p.y+40.*(a-.5))*smoothstep(.50,.62,normalize(N).y*.55+n(p.xz*.045+p.y*.05)*.26+n(p.xz*.19+7.)*.18+n(p.xz*.63)*.12)); }
         col=mix(col,vec3(.13,.12,.08)*(.7+.6*cloth),smoothstep(.6,-.5,p.y));      // salt marsh and mud at the water's edge
         float light=max(0.,dot(normalize(N),sun)), cloud=cloudAt(p.xz);
         col*=shade+key*light*1.12*cloud; col*=mix(vec3(.2,.27,.44),vec3(1.),day)*(1.+.18*smoothstep(10.,50.,cameraPosition.y))*.82;

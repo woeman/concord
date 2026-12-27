@@ -271,7 +271,7 @@ export async function makeBattlefield(canvas, b) {
         // Each arrow throws up its own mud as it strikes (salvo.landed), and each man hit shows it (drawFrench).
         if (e.flight.n > 20) api.shake = min(1, api.shake + .05);
       } else if (e.type === 'lampOut') {
-        fx.burst('smoke', e.x, 2.6, e.z, 3, .8); fx.burst('water', e.x, 2.4, e.z, 5, .9);
+        fx.burst('smoke', e.x, 2.6, e.z, 3, .8); fx.burst('steam', e.x, 2.4, e.z, 6, 1.6);
       } else if (e.type === 'chestBack') {
         fx.burst('chip', e.x, .5, e.z, 8, .7);
       } else if (e.type === 'shieldDown') {

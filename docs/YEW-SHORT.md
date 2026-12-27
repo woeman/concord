@@ -6,7 +6,7 @@ One short battle for each Saga match in the Middle East that has no full one. Th
 | Match | id | Place | What is new | State |
 |---|---|---|---|---|
 | 1 The Sundering | `sundering` | the quay at Ur | a tide that runs in and out; shut the tide gate | ready |
-| 2 The Drowned Shrine | `shrine` | the gorge of the Tigris Tunnel | lamps that go out; archers can't aim in the dark | rules done |
+| 2 The Drowned Shrine | `shrine` | the gorge of the Tigris Tunnel | lamps that go out; archers can't aim in the dark | ready |
 | 3 The Buried Treasury | `treasury` | Hegra | they come to carry chests away | rules done |
 | 4 The Sun Court | `court` | the king's hall at Susa | bronze mirrors | rules done |
 | 6 The Confluence | `confluence` | Qurna | the last wave has your own faces; lower the bows | rules done |
