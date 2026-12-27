@@ -1,6 +1,7 @@
 // What the other side is made of in each battle, and what each side carries. The bodies are Yew's own: the cloth and
 // flesh are taken off them in the shader and silt, river water, sand, stone or reed put on.
 import * as T from '../../../yew/three.module.min.js';
+import { unman, HEM } from './limbs.js';
 import { HERE } from '../data/index.js';
 
 const { sin, cos, max, min, floor, PI, abs, random } = Math;
@@ -8,8 +9,8 @@ const { sin, cos, max, min, floor, PI, abs, random } = Math;
 // each: a number from 0 to 1 that is this man's own. seen: how squarely he is seen. Sets c (colour), R (roughness), G (its own light).
 const MADE = {
   // Harbour silt, still wet: dark, sliding, with shell and weed in it and a skin of water that catches the sky.
-  silt: `float a=cn(p*2.1), g=cn(p*24.), slide=cn(vec3(p.x*9.,p.y*1.6,p.z*9.)); c=mix(vec3(.040,.040,.036),vec3(.175,.160,.130),.22+.60*f+.22*slide)*(.74+.42*a); c=mix(c,vec3(.050,.075,.030),smoothstep(.60,.78,cn(p*3.3+9.))*.7);
-    float shell=smoothstep(.80,.84,cn(p*17.+4.)); c=mix(c,vec3(.62,.58,.50),shell*.8); R=mix(.20,.62,smoothstep(.35,.75,slide))+.12*g; R=mix(R,.5,shell); c*=.72+.40*smoothstep(-.1,1.4,p.y);`,
+  silt: `float a=cn(p*2.1), g=cn(p*24.), slide=cn(vec3(p.x*9.,p.y*1.6,p.z*9.)); c=mix(vec3(.040,.040,.036),vec3(.175,.160,.130),.22+.60*f+.22*slide)*(.74+.42*a)*(.80+.40*g)*(.90+.22*cn(p*70.)); c=mix(c,vec3(.050,.075,.030),smoothstep(.60,.78,cn(p*3.3+9.))*.35);
+    float run=smoothstep(.40,.85,cn(vec3(p.x*22.,p.y*2.6,p.z*22.))); c*=1.-.22*run; float weed=.5*smoothstep(.030,.0,abs(cn(vec3(p.x*13.,p.y*3.,p.z*13.)+5.)-.5))*smoothstep(.45,.62,cn(p*2.6+1.)); c=mix(c,vec3(.040,.062,.022)*(.5+g),weed*.9); float shell=smoothstep(.86,.89,cn(p*60.+4.))*smoothstep(.40,.62,cn(p*4.)); c=mix(c,vec3(.40,.37,.31)*(.7+.5*g),shell*.75); R=mix(.20,.62,smoothstep(.35,.75,slide))+.12*g; R=mix(R,.5,shell); c*=.72+.40*smoothstep(-.1,1.4,p.y);`,
   // Cold river stone with water running over it, ice where it stands still.
   river: `float a=cn(p*1.8), g=cn(p*21.), v=1.-smoothstep(.0,.045,abs(cn(p*2.7+3.)-.5)); c=mix(vec3(.085,.105,.120),vec3(.330,.375,.395),.20+.62*f)*(.78+.36*a)*(.90+.18*g); c=mix(c,vec3(.55,.60,.62),v*.5); float ice=smoothstep(.56,.72,cn(vec3(p.x*3.,p.y*1.5,p.z*3.)+7.)); c=mix(c,vec3(.44,.60,.68),ice*.55); R=mix(.46,.10,ice)+.10*g; G=vec3(.030,.052,.066)*pow(1.-seen,2.5);`,
   // Desert sand that has kept the beds it was laid in. It blows off at the edges.
@@ -23,30 +24,50 @@ const MADE = {
   // The others. Your own men, with the colour gone out of them and the mist coming through.
   other: `c=mix(vec3(dot(base,vec3(.3,.59,.11))),base,.42)*vec3(.80,.92,1.02)*1.25; R=.8; G=vec3(.060,.080,.092)*pow(1.-seen,2.)+vec3(.012,.018,.021);`,
 };
-// Your own spearmen: a linen tunic to the knee with a fringe, bare arms and legs, sandals, a wide belt and a coat of bronze scales.
-MADE.guard = `float g=cn(p*60.), y=p.y; vec3 q=vBody; float arm=smoothstep(.235,.27,abs(q.x)), leg=smoothstep(.56,.53,q.y); vec3 flesh=mix(vec3(.36,.195,.120),vec3(.215,.112,.068),each); vec3 tint=dyeOf*(.40+.72*f)*(.96+.04*sin(q.y*520.))*(.88+.16*cn(vec3(q.x*30.,q.y*5.,q.z*30.)))*(.9+.16*g);
-    c=mix(tint,flesh*(.42+.80*f),max(leg,arm*step(q.y,1.33))); float fringe=smoothstep(.03,.0,abs(q.y-.575)); c=mix(c,tint*(.5+.7*step(0.,sin(q.x*300.+q.z*300.))),fringe*(1.-arm)); R=.86;
-    vec2 sc=vec2(q.x*34.+q.z*20.*sign(q.x),q.y*30.); sc.x+=mod(floor(sc.y),2.)*.5; vec2 t=fract(sc)-.5; float scale_=smoothstep(.52,.36,length(t*vec2(1.,.9)+vec2(0.,-.1))), mail_=smoothstep(1.015,1.03,q.y)*smoothstep(1.46,1.44,q.y)*(1.-arm)*step(.35,each); c=mix(c,vec3(.44,.255,.095)*(.35+.85*scale_)*(.5+.75*f),mail_); R=mix(R,.36,mail_); shine=mail_*.75;
-    float shawl=smoothstep(1.455,1.47,q.y); c=mix(c,mix(vec3(.24,.055,.040),vec3(.055,.085,.190),step(.5,fract(each*7.)))*(.35+.9*f),shawl); R=mix(R,.9,shawl); shine*=1.-shawl;
-    float belt=smoothstep(.042,.034,abs(q.y-.985))*(1.-arm); c=mix(c,vec3(.12,.060,.032)*(.6+.6*f),belt); float shoe=smoothstep(.085,.06,q.y)+.8*smoothstep(.018,.008,abs(fract(q.y*7.)-.5)*.14)*step(q.y,.34)*leg; c=mix(c,vec3(.13,.070,.036)*(.6+.7*f),clamp(shoe,0.,1.)); float dust=smoothstep(.42,.0,q.y+.1*cn(q*9.)); c=mix(c,vec3(.24,.185,.125),dust*.5);`;
+// Your own spearmen: bare arms and legs, sandals tied to the shin, a tunic with a woven border and a real fringe, and on
+// some a coat of scales. STYLE is what the place adds: how many have the coat, its metal, two dyes, and a pattern in the weave.
+const STYLE = {
+  sundering: { share: .55, metal: [.44, .255, .095], dyes: [[.24, .050, .035], [.045, .080, .200]] },
+  shrine: { share: .45, metal: [.20, .195, .19], dyes: [[.20, .055, .045], [.10, .115, .13]] },
+  treasury: { share: .25, metal: [.36, .19, .075], dyes: [[.045, .085, .175], [.30, .095, .035]] },
+  court: { share: .30, metal: [.52, .33, .10], dyes: [[.020, .190, .195], [.50, .235, .035]], pattern: true },
+  confluence: { share: .20, metal: [.34, .225, .10], dyes: [[.055, .120, .060], [.10, .145, .165]] },
+}[HERE.id], v3 = a => `vec3(${a.map(x => x.toFixed(3)).join()})`;
+MADE.guard = `float g=cn(p*60.), y=vBody.y; vec3 q=vBody; float ang=atan(q.x,q.z); vec3 dyeA=${v3(STYLE.dyes[0])}, dyeB=${v3(STYLE.dyes[1])}; if(each<.5){ vec3 t=dyeA; dyeA=dyeB; dyeB=t; }
+    if(vPart<.5){ c=mix(vec3(.36,.195,.120),vec3(.200,.104,.064),fract(each*5.3))*(.66+.34*f)*(.86+.16*cn(p*7.))*(.93+.14*cn(p*34.)); R=.60;
+      float shoe=smoothstep(.085,.065,y)+(1.-smoothstep(.10,.16,abs(fract(y*11.+ang*.32)-.5)))*step(y,.36)*step(.07,y)*.95; c=mix(c,vec3(.105,.056,.030)*(.75+.5*g),clamp(shoe,0.,1.)); }
+    else { float lum=.20+.80*base.r; if(y<${(HEM + .035).toFixed(3)}&&fract(ang*34.)<.42) discard;
+      c=dyeOf*lum*(.95+.05*sin(y*900.))*(.95+.05*sin(ang*330.))*(.88+.2*cn(vec3(q.x*30.,y*5.,q.z*30.))); R=.9;
+      ${STYLE.pattern ? `vec2 k=vec2(ang*5.,y*11.); k.x+=.5*mod(floor(k.y),2.); vec2 e=fract(k)-.5; float ro=smoothstep(.27,.23,length(e)*(1.+.18*cos(atan(e.x,e.y)*8.)))*(1.-smoothstep(.09,.07,length(e))*.8); c=mix(mix(c,dyeA*lum*1.5,.72),dyeB*lum*1.6,ro*.8);` : ''}
+      float b1=smoothstep(.026,.022,abs(y-${(HEM + .075).toFixed(3)})), b2=smoothstep(.006,.004,abs(y-${(HEM + .118).toFixed(3)})); c=mix(c,dyeA*lum*1.35,b1); c=mix(c,dyeB*lum*1.4,b1*step(.5,abs(fract(ang*9.)-.5)+abs(y-${(HEM + .075).toFixed(3)})*14.)); c=mix(c,dyeB*lum*1.3,b2);
+      vec2 sc=vec2(ang*7.6,y*31.); sc.x+=mod(floor(sc.y),2.)*.5; vec2 t=fract(sc)-.5; t.y-=.12; float plate=smoothstep(.56,.44,length(t*vec2(1.05,.86))), worn=step(1.-${STYLE.share.toFixed(2)},fract(each*3.7))*smoothstep(1.015,1.022,y); c=mix(c,${v3(STYLE.metal)}*(.30+.75*plate-.35*t.y)*lum*(.85+.3*fract(sin(dot(floor(sc),vec2(12.9,78.2)))*437.5)),worn); R=mix(R,.40,worn*plate); shine=worn*plate*.72;
+      float belt=smoothstep(.026,.023,abs(y-.985)); c=mix(c,vec3(.115,.058,.030)*(.7+.6*lum),belt); R=mix(R,.62,belt); shine*=1.-belt; }
+    float dust=smoothstep(.55,.0,y+.12*cn(q*9.)); c=mix(c,vec3(.24,.185,.125),dust*.42);`;
+// What they hold. Bronze is found by its colour and made to shine, dull where it was hammered; shafts get their grain.
+MADE.arms = `float m=smoothstep(.20,.26,base.r-base.b)*step(.30,base.r), g=cn(vBody*90.), a=cn(vBody*21.); vec3 bronze=mix(vec3(.78,.47,.175),vec3(.52,.33,.14),smoothstep(.45,.8,a))*(.72+.30*g); vec3 wood=base*(.62+.55*cn(vec3(vBody.x*130.,vBody.y*7.,vBody.z*130.))); c=mix(wood,bronze,m); R=mix(.80,.30+.22*a,m); shine=m*.80;`;
+// The faces of the big shields, by what they are made of.
+MADE.shield_reed = `float back=step(base.r,.12), s=vBody.z*62.+.4*sin(vBody.y*5.), r=abs(fract(s)-.5)*2., v=fract(sin(floor(s)*71.3)*937.1), row=vBody.y*7.2+.12*sin(vBody.z*8.), tie=smoothstep(.13,.09,abs(fract(row)-.5)); c=mix(vec3(.20,.165,.060),vec3(.50,.385,.170),v)*(1.12-.80*r*r)*(.8+.3*cn(vec3(vBody.z*90.,vBody.y*6.,1.))); vec3 rope=vec3(.16,.095,.045)*(.6+.8*abs(fract(vBody.z*44.+vBody.y*30.)-.5)*2.); c=mix(c,rope,tie); c=mix(c,c*.35,back); float boss=smoothstep(.26,.30,base.r-base.b)*step(.38,base.r); c=mix(c,vec3(.52,.29,.10)*(.75+.35*cn(vBody*60.)),boss); R=mix(.86,.34,boss); shine=boss*.85; c*=.65+.35*smoothstep(.36,.9,vBody.y);`;
+MADE.shield_other = `float boss=smoothstep(.20,.26,base.r-base.b)*step(.38,base.r); c=base*(.72+.5*cn(vBody*31.))*(.85+.25*cn(vBody*110.)); c=mix(c,vec3(.52,.29,.10)*(.75+.35*cn(vBody*60.)),boss); R=mix(.84,.34,boss); shine=boss*.85;`;
 const done = new WeakSet(), theirs = { value: 0 };
 // Called as a wave of the others comes on, and when it has gone.
 export const wearFaces = on => { theirs.value = on ? 1 : 0; };
 export const isOther = a => !!a.def?.other;
 export function skin(root, kind, spent = false) {
-  const both = HERE.id === 'confluence';
+  const whole = kind; const both = HERE.id === 'confluence';
   root.traverse(o => {
-    if (!o.isMesh || !/(far|near|small)$|helm/.test(o.name) || kind === 'guard' && /helm/.test(o.name)) return;
+    if (!o.isMesh || !/(far|near|small)$|helm|limb|shield$|(lance|axe|sword|spear|falchion)$/.test(o.name) || whole === 'guard' && /helm/.test(o.name)) return;
+    if (/^Billman . (near|far|small)$/.test(o.name) && !done.has(o.geometry)) { done.add(o.geometry); unman(o.geometry); }
+    const kind = /shield$/.test(o.name) ? (HERE.foe.shield === 'reed' ? 'shield_reed' : 'shield_other') : /(lance|axe|sword|spear|falchion)$/.test(o.name) ? 'arms' : whole, limb = /limb/.test(o.name);
     for (const m of [o.material].flat()) if (!done.has(m)) {
       done.add(m); const own = m.onBeforeCompile, key = m.customProgramCacheKey();
-      m.customProgramCacheKey = () => `${key}-short-${kind}-${spent}`;
+      m.customProgramCacheKey = () => `${key}-short-${kind}-${spent}-${limb}`;
       m.onBeforeCompile = (s, r) => {
         own.call(m, s, r); s.uniforms.theirs = theirs;
-        s.vertexShader = 'varying vec3 vBody; varying float vEach;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vBody=position; vEach=fract(sin(float(gl_InstanceID)*12.9898)*43758.5453);');
-        s.fragmentShader = `varying vec3 vBody; varying float vEach; uniform float theirs;
+        s.vertexShader = 'varying vec3 vBody; varying float vEach,vPart; varying vec3 vPaint; attribute float part; attribute vec3 paint;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vBody=position; vPart=part; vPaint=paint;\n#ifdef USE_INSTANCING_COLOR\n vEach=fract(dot(instanceColor,vec3(917.31,431.77,263.13)));\n#else\n vEach=' + (/attribute vec4 who/.test(s.vertexShader) ? 'fract(dot(who,vec4(17.3,9.7,5.1,3.3)))' : 'fract(sin(float(gl_InstanceID)*12.9898)*43758.5453)') + ';\n#endif');
+        s.fragmentShader = `varying vec3 vBody,vPaint; varying float vEach,vPart; uniform float theirs;
           float ch(vec3 p){ p=fract(p*.3183+.1); p*=17.; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
           float cn(vec3 p){ vec3 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(mix(ch(i),ch(i+vec3(1,0,0)),f.x),mix(ch(i+vec3(0,1,0)),ch(i+vec3(1,1,0)),f.x),f.y),mix(mix(ch(i+vec3(0,0,1)),ch(i+vec3(1,0,1)),f.x),mix(ch(i+vec3(0,1,1)),ch(i+vec3(1,1,1)),f.x),f.y),f.z); }\n` +
-          s.fragmentShader.replace('#include <lights_physical_fragment>', `{
+          (limb ? s.fragmentShader.replace(/float cell=[\s\S]*?\.06\);/, 'diffuseColor.rgb=vPaint;') : s.fragmentShader).replace('#include <lights_physical_fragment>', `${limb && kind !== 'guard' ? `if(vPart>.5&&vBody.y<${(HEM - .02).toFixed(3)}+.13*cn(vBody*19.+vEach*40.)) discard;` : ''}{
             vec3 base=diffuseColor.rgb, p=vBody+vec3(0.,vEach*.9,0.), c=base, G=vec3(0.); float each=vEach, R=.8, shine=0.;
             #ifdef USE_INSTANCING_COLOR
             vec3 dyeOf=vColor;
@@ -93,7 +114,8 @@ export const ourCloth = () => cloth(256, 320, (x, w, h) => { OURS[HERE.id](x, w,
 export const theirCloth = () => cloth(256, 256, (x, w, h) => { (THEIRS[HERE.foe.cloth] || THEIRS.sea)(x, w, h); weave(x, w, h); });
 // Undyed linen and wool, with the odd one dyed.
 const LINEN = [[.62, .55, .43], [.52, .44, .33], [.68, .62, .52], [.44, .35, .25], [.30, .17, .11], [.17, .20, .29]], tone = new T.Color();
-export const linen = id => { const [r, g, b] = LINEN[id * 7 % LINEN.length], k = .84 + .3 * ((id * 13 % 17) / 17); return tone.setRGB(r * k, g * k, b * k).clone(); };
+const spun = new Map();
+export const linen = id => { if (spun.has(id)) return spun.get(id); const [r, g, b] = LINEN[id * 7 % LINEN.length], k = .84 + .3 * ((id * 13 % 17) / 17); const c = tone.setRGB(r * k, g * k, b * k).clone(); spun.set(id, c); return c; };
 
 // ---------------------------------------------------------------- what they carry
 // Tall shields on the left arm. Each is a curved board with a face of its own.

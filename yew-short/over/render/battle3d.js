@@ -149,8 +149,8 @@ export async function makeBattlefield(canvas, b) {
   // The plain men differ in dress, face and build. At Crécy the French foot have the helmets of 1346.
   const heads = await loadHeads(), locals = await ourHeads(heads);
   const helms = old ? await loadHelms() : null, headgear = close => (old ? helms.foot(close) : {});
-  const heavyKit = () => ({ ...locals(), lance: weapon('lance'), axe: weapon('axe'), sword: weapon('sword'), banner: weapon('banner'), flag, shield: { geometry: bigShield(HERE.foe.shield), held: 'all' } });
-  const lightKit = close => ({ ...locals(), ...Object.fromEntries(['spear', 'falchion', 'crossbow', 'bow', 'torch'].map(k => [k, weapon(k)])), ...(old ? { quiver: { geometry: weapon('quiver'), held: 'crossbow' } } : {}) });
+  const heavyKit = close => ({ ...locals(close ? 'near' : 'far'), lance: weapon('lance'), axe: weapon('axe'), sword: weapon('sword'), banner: weapon('banner'), flag, shield: { geometry: bigShield(HERE.foe.shield), held: 'all' } });
+  const lightKit = close => ({ ...locals(close ? 'near' : 'far'), ...Object.fromEntries(['spear', 'falchion', 'crossbow', 'bow', 'torch'].map(k => [k, weapon(k)])), ...(old ? { quiver: { geometry: weapon('quiver'), held: 'crossbow' } } : {}) });
   const [archers, english, french, frenchLight, fallen, fallenEnglish, horses] = await Promise.all([
     loadCrowd('Longbow', true, 220, { folk: folk('Longbow', false), kit: { ...heads('Longbow'), sidearm: weapon('sidearm') } }),
     loadCrowd('Billman', false, 60, { palette: true, normal: true, bare: true, folk: folk(), kit: { ...locals(), lance: weapon('lance'), axe: weapon('axe') } }),
@@ -170,7 +170,7 @@ export async function makeBattlefield(canvas, b) {
     const pair = await Promise.all([
       loadCrowd('Billman', false, NEAR, { near: true, normal: true, bare: true, folk: folk(), kit: heavyKit(true) }),
       loadCrowd('Billman', false, NEAR, { near: true, normal: true, bare: true, folk: folk(), kit: lightKit(true) }),
-      loadCrowd('Billman', false, NEAR, { near: true, normal: true, bare: true, folk: folk(), kit: { ...locals(), lance: weapon('lance'), axe: weapon('axe') } }),
+      loadCrowd('Billman', false, NEAR, { near: true, normal: true, bare: true, folk: folk(), kit: { ...locals('near'), lance: weapon('lance'), axe: weapon('axe') } }),
     ]);
     skin(pair[0].mesh, HERE.foe.heavy); skin(pair[1].mesh, HERE.foe.light); skin(pair[2].mesh, 'guard');
     const wings = new T.Group(); for (const c of pair) wings.add(c.mesh);
@@ -395,7 +395,7 @@ export async function makeBattlefield(canvas, b) {
       const crowd = close ? (heavy ? knightsNear : lightNear) : heavy ? french : frenchLight, k = close ? (heavy ? nf : nl) : heavy ? kf : kl;
       if (k >= crowd.max) continue;
       const off = hash(a.id, 1);
-      crowd.is(k, a.id); crowd.colour(k, isOther(a) ? linen(a.id) : woolFor(a));
+      crowd.is(k, a.id); crowd.colour(k, linen(a.id));
       crowd.arm(k, kitFor(a)); crowd.cap(k, wearing(a.id));
       const w = place(a), man = a.man ??= makeMan(a.id, heavy ? 'plate' : 'light'), melee = a.state === 'melee', rout = a.state === 'rout';
       // A man thrown or beaten down rises again as he finds his feet.

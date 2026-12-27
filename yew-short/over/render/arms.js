@@ -1,9 +1,11 @@
 // COPY, made by yew-short/tools/copies.mjs. Do not edit it: change tools/changes.mjs and run that again.
-// From woeman/yew, branch gh-pages, commit e8e0bb3, file render/arms.js, with 5 changes for the short battles.
+// From woeman/yew, branch gh-pages, commit e8e0bb3, file render/arms.js, with 12 changes for the short battles.
 // Yew • what men carry and wear on top of the shared bodies: weapons, pavises and coat colours.
 // Every weapon is built round the shaft joint of the common skeleton (joint 8), so it follows the hands.
 import * as T from '../../../../yew/three.module.min.js';
 import { carried } from '../../render/skin.js';
+import { soften } from '../../render/limbs.js';
+import { lance, axe, sword, shortSpear } from '../../render/weapons.js';
 
 const { sin, cos, PI, floor, max, min } = Math;
 const frac = x => x - floor(x);
@@ -14,7 +16,7 @@ const OAK = [.13, .085, .05], ASH = [.24, .165, .095], STEEL = [.42, .25, .10], 
 class Shape {
   constructor() { this.p = []; this.c = []; this.i = []; }
   // A tapering bar along the shaft from y0 to y1.
-  rod(y0, y1, r0, r1, col, n = 5, x = 0, z = 0) {
+  rod(y0, y1, r0, r1, col, n = 8, x = 0, z = 0) {
     const k = this.p.length / 3;
     for (let j = 0; j < n; j++) { const a = j / n * 2 * PI; for (const [y, r] of [[y0, r0], [y1, r1]]) { this.p.push(x + cos(a) * r, y, z + sin(a) * r); this.c.push(...col); } }
     for (let j = 0; j < n; j++) { const a = k + 2 * j, b = k + 2 * ((j + 1) % n); this.i.push(a, a + 1, b + 1, a, b + 1, b); }
@@ -46,7 +48,7 @@ class Shape {
     const { joint = 8, at = GRIP } = this;
     for (let i = 0; i < n; i++) for (let a = 0; a < 3; a++) this.p[3 * i + a] += at[a];
     g.setAttribute('position', new T.Float32BufferAttribute(this.p, 3)); g.setAttribute('color', new T.Float32BufferAttribute(this.c, 3)); g.setIndex(this.i);
-    g = g.toNonIndexed(); g.computeVertexNormals();
+    g = g.toNonIndexed(); g.computeVertexNormals(); soften(g);
     const m = g.attributes.position.count, id = new Uint8Array(4 * m), w = new Uint8Array(4 * m);
     for (let i = 0; i < m; i++) { id[4 * i] = joint; w[4 * i] = 255; }
     g.setAttribute('jointId', new T.BufferAttribute(id, 4)); g.setAttribute('influence', new T.BufferAttribute(w, 4, true));
@@ -56,11 +58,11 @@ class Shape {
 
 // The French men-at-arms cut their lances short to fight on foot; others carried axes and swords.
 const MAKE = {
-  lance: s => s.rod(-.95, 1.05, .019, .016, ASH).rod(-1.03, -.95, .006, .021, STEEL, 4).rod(1.0, 1.13, .023, .017, STEEL).slab(STEEL, .008, [-.004, 1.38], [-.032, 1.17], [0, 1.1], [.032, 1.17]),
-  axe: s => s.rod(-.95, .72, .018, .017, OAK).rod(.5, .74, .024, .024, STEEL).slab(STEEL, .011, [-.02, .62], [-.02, .72], [-.15, .79], [-.18, .67], [-.15, .55]).slab(STEEL, .026, [.02, .64], [.11, .635], [.11, .705], [.02, .70]).rod(.74, 1.0, .017, .001, STEEL, 4),
-  sword: s => s.rod(-.10, .12, .015, .014, DARK).rod(-.14, -.10, .024, .024, STEEL).slab(STEEL, .012, [-.11, .12], [.11, .12], [.11, .145], [-.11, .145]).slab(STEEL, .006, [-.027, .14], [.027, .14], [.019, .8], [0, .96], [-.019, .8]),
-  falchion: s => s.rod(-.10, .1, .015, .014, DARK).slab(STEEL, .011, [-.08, .10], [.08, .10], [.08, .12], [-.08, .12]).slab(STEEL, .006, [-.018, .12], [.02, .12], [.045, .56], [.012, .74], [-.018, .62]),
-  spear: s => s.rod(-.95, .95, .017, .014, ASH).rod(.9, 1.0, .02, .014, STEEL).slab(STEEL, .007, [0, 1.25], [-.026, 1.07], [0, .98], [.026, 1.07]),
+  lance: s => lance(s),
+  axe: s => axe(s),
+  sword: s => sword(s),
+  falchion: s => sword(s),
+  spear: s => shortSpear(s),
   bow: s => { for (let j = 0; j < 8; j++) { const y = -.88 + j * .22, f = q => .16 * (1 - (q / .88) ** 2); s.bar(ASH, [-f(y), y, 0], [-f(y + .22), y + .22, 0], .013); } return s.bar(HEMP, [0, -.86, 0], [0, .86, 0], .003); },
   crossbow: s => { for (const x of [-.012, .012]) s.bar(HEMP, [x, .02, 0], [x * 2.6, -.42, .02], .007); return s.slab(HIDE, .012, [-.05, -.42], [.05, -.42], [.035, -.52], [-.035, -.52]).rod(-.51, -.43, .034, .034, [.5, .42, .32], 6); },
   crossbowOld: s => s.slab(OAK, .024, [-.026, -.3], [.026, -.3], [.02, .4], [-.02, .4]).bar(DARK, [0, .36, 0], [-.21, .33, 0], .016).bar(DARK, [0, .36, 0], [.21, .33, 0], .016).bar(DARK, [-.21, .33, 0], [-.35, .25, 0], .011).bar(DARK, [.21, .33, 0], [.35, .25, 0], .011)

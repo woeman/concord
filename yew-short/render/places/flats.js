@@ -43,8 +43,8 @@ export const FLATS = {
     M({ low: [1.0, .62, .34], high: [.13, .19, .33], dark: [.13, .11, .16], horizon: [.62, .43, .34], glow: [1.05, .56, .22], blush: [.20, .075, .05] },
       [.44, .335, .30], [0xd6d6ea, 0x77675a, 1.75], [0xffcb98, 3.1], [0xe8e2ee, 2.3], { key: [1.45, .98, .66], shade: [.56, .60, .78] }),
     // A clean cold morning, the flats like pewter.
-    M({ low: [.80, .74, .62], high: [.17, .30, .46], dark: [.30, .34, .40], horizon: [.58, .56, .52], glow: [.62, .52, .34], blush: [.05, .035, .025] },
-      [.47, .465, .455], [0xe0e8f2, 0x80735f, 1.85], [0xfff0d8, 3.1], [0xf6f2ee, 2.7], { key: [1.36, 1.16, .90], shade: [.64, .71, .84] }),
+    M({ low: [.60, .55, .46], high: [.12, .23, .38], dark: [.30, .34, .40], horizon: [.44, .43, .41], glow: [.62, .52, .34], blush: [.05, .035, .025] },
+      [.375, .375, .375], [0xe0e8f2, 0x80735f, 1.85], [0xfff0d8, 2.7], [0xf6f2ee, 2.7], { key: [1.22, 1.03, .80], shade: [.64, .71, .84] }),
   ],
   async build({ scene, b, look, r, ground, clock, noise, makeLand, makeFarLand, makeWater, fx }) {
     const land = makeLand(b, look, ground.bank, noise), y = land.at, f = b.field, site = new Site(scene, ground.air.uniforms), sheet = plantSheet(r), mat = kitMaterial(sheet, clock, ground.air.uniforms), kit = new Kit();

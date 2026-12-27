@@ -103,12 +103,12 @@ function refreshCouncil() {`],
 ];
 
 const battle3d = [
-  [`...(old ? headgear(close) : heads('Billman')), ...Object.fromEntries(['spear'`, `...locals(), ...Object.fromEntries(['spear'`],
+  [`...(old ? headgear(close) : heads('Billman')), ...Object.fromEntries(['spear'`, `...locals(close ? 'near' : 'far'), ...Object.fromEntries(['spear'`],
   ...without('render/battle3d.js', "import { weapon, bannerCloth", 'const shields = Promise.all', 'const heavyKit = close', 'for (const c of [archers, english, french', 'const wings = new T.Group()', 'if (old) crowd.cap(k, helmOf(a))', "if (a.type === 'torch'", 'if (heavy) crowd.dress(k, dressOf(a))', "} else if (e.type === 'impale') {", 'dry: { agincourt', 'const size = (.97'),
   [`import { weapon, bannerCloth, chargeAtlas, coatFor, woolFor, kitFor, paviseMesh, trapperSheet, ENGLISH } from './arms.js';`, `import { weapon, bannerCloth, chargeAtlas, coatFor, woolFor, kitFor, paviseMesh, trapperSheet, ENGLISH } from './arms.js';\nimport { skin, ourCloth, theirCloth, bigShield, linen, isOther } from '@/render/skin.js';\nimport { HERE } from '@/data/index.js';\nimport { ourHeads, wearing } from '@/render/heads.js';`],
   [`const shields = Promise.all(['france-shield', 'albret-surcoat', 'royal-shield'].map(heraldry));`, `const shields = Promise.resolve([theirCloth(), null, ourCloth()]);`],
   [`const heavyKit = close => ({ ...headgear(close), lance: weapon('lance'), axe: weapon('axe'), sword: weapon('sword'), banner: weapon('banner'), ...(arms.france ? { flag } : {}), ...(old ? { shield: { geometry: heater(), arms: true, held: 'all' } } : {}) });`,
-    `const heavyKit = () => ({ ...locals(), lance: weapon('lance'), axe: weapon('axe'), sword: weapon('sword'), banner: weapon('banner'), flag, shield: { geometry: bigShield(HERE.foe.shield), held: 'all' } });`],
+    `const heavyKit = close => ({ ...locals(close ? 'near' : 'far'), lance: weapon('lance'), axe: weapon('axe'), sword: weapon('sword'), banner: weapon('banner'), flag, shield: { geometry: bigShield(HERE.foe.shield), held: 'all' } });`],
   // Yours are the people of the place, in linen, with spears and axes. No plate and no red cross.
   [`    loadCrowd('ManAtArms', false, 60, { palette: true, coat, mail, kit: { ...headgear(), lance: weapon('lance'), axe: weapon('axe') } }),`, `    loadCrowd('Billman', false, 60, { palette: true, normal: true, bare: true, folk: folk(), kit: { ...locals(), lance: weapon('lance'), axe: weapon('axe') } }),`],
   [`english.dress(ke, ENGLISH);`, `crowd.is(at, id); crowd.colour(at, linen(id)); crowd.cap(at, wearing(id));`],
@@ -119,11 +119,11 @@ const battle3d = [
   [`    let ka = 0, ke = 0;`, `    let ka = 0, ke = 0, kg = 0;`], [`archers.commit(ka); english.commit(ke);`, `archers.commit(ka); english.commit(ke); guardNear?.commit(kg);`],
   [`  let knightsNear = null, lightNear = null;`, `  let knightsNear = null, lightNear = null, guardNear = null;`],
   [`    scene.add(...pair.map(c => c.mesh)); [knightsNear, lightNear] = pair;`, `    scene.add(...pair.map(c => c.mesh)); [knightsNear, lightNear, guardNear] = pair;`],
-  [`kit: lightKit(true) }),\n    ]);`, `kit: lightKit(true) }),\n      loadCrowd('Billman', false, NEAR, { near: true, normal: true, bare: true, folk: folk(), kit: { ...locals(), lance: weapon('lance'), axe: weapon('axe') } }),\n    ]);`],
+  [`kit: lightKit(true) }),\n    ]);`, `kit: lightKit(true) }),\n      loadCrowd('Billman', false, NEAR, { near: true, normal: true, bare: true, folk: folk(), kit: { ...locals('near'), lance: weapon('lance'), axe: weapon('axe') } }),\n    ]);`],
   [`  const heads = await loadHeads();`, `  const heads = await loadHeads(), locals = await ourHeads(heads);`],
   [`  for (const c of [archers, english, french, frenchLight, fallen, fallenEnglish]) scene.add(c.mesh);`, `  skin(french.mesh, HERE.foe.heavy); skin(frenchLight.mesh, HERE.foe.light); skin(fallen.mesh, HERE.foe.light, true); skin(english.mesh, 'guard');\n  for (const c of [archers, english, french, frenchLight, fallen, fallenEnglish]) scene.add(c.mesh);`],
   [`    const wings = new T.Group();`, `    skin(pair[0].mesh, HERE.foe.heavy); skin(pair[1].mesh, HERE.foe.light); skin(pair[2].mesh, 'guard');\n    const wings = new T.Group();`],
-  [`if (heavy) crowd.dress(k, dressOf(a)); else { crowd.is(k, a.id); crowd.colour(k, a.type === 'genoese' ? genoeseCoat(a) : woolFor(a)); }`, `crowd.is(k, a.id); crowd.colour(k, isOther(a) ? linen(a.id) : woolFor(a));`],
+  [`if (heavy) crowd.dress(k, dressOf(a)); else { crowd.is(k, a.id); crowd.colour(k, a.type === 'genoese' ? genoeseCoat(a) : woolFor(a)); }`, `crowd.is(k, a.id); crowd.colour(k, linen(a.id));`],
   [`if (old) crowd.cap(k, helmOf(a)); else if (!heavy) crowd.cap(k, headOf(a.id, 'foot'));`, `crowd.cap(k, wearing(a.id));`],
   [`const size = (.97 + .07 * off) * big, close3 =`, `const size = (heavy ? 1.08 + .06 * off : .95 + .09 * off) * (a.type === 'banner' ? 1.5 : 1) * big, close3 =`],
   [`if (a.type === 'torch' && a.state !== 'rout' && Math.random() < dt * 16) fx.burst('fire', w.x + .4 * big, 1.75 * big, w.z + .3, 1, .55);`, `if (a.type === 'torch' && HERE.foe.carry === 'jar' && a.state !== 'rout' && Math.random() < dt * 5) fx.burst('drop', w.x + .3 * big, 1.5 * big, w.z + .2, 1, .5);`],
@@ -133,7 +133,14 @@ const battle3d = [
 
 const arms = [
   ...without('render/arms.js', 'torch: s =>'),
-  [`import * as T from '../three.module.min.js';`, `import * as T from '../three.module.min.js';\nimport { carried } from '@/render/skin.js';`],
+  [`import * as T from '../three.module.min.js';`, `import * as T from '../three.module.min.js';\nimport { carried } from '@/render/skin.js';\nimport { soften } from '@/render/limbs.js';\nimport { lance, axe, sword, shortSpear } from '@/render/weapons.js';`],
+  [`  falchion: s => s.rod(-.10, .1, .015, .014, DARK).slab(STEEL, .011, [-.08, .10], [.08, .10], [.08, .12], [-.08, .12]).slab(STEEL, .006, [-.018, .12], [.02, .12], [.045, .56], [.012, .74], [-.018, .62]),`, `  falchion: s => sword(s),`],
+  [`  spear: s => s.rod(-.95, .95, .017, .014, ASH).rod(.9, 1.0, .02, .014, STEEL).slab(STEEL, .007, [0, 1.25], [-.026, 1.07], [0, .98], [.026, 1.07]),`, `  spear: s => shortSpear(s),`],
+  [`  lance: s => s.rod(-.95, 1.05, .019, .016, ASH).rod(-1.03, -.95, .006, .021, STEEL, 4).rod(1.0, 1.13, .023, .017, STEEL).slab(STEEL, .008, [-.004, 1.38], [-.032, 1.17], [0, 1.1], [.032, 1.17]),`, `  lance: s => lance(s),`],
+  [`  axe: s => s.rod(-.95, .72, .018, .017, OAK).rod(.5, .74, .024, .024, STEEL).slab(STEEL, .011, [-.02, .62], [-.02, .72], [-.15, .79], [-.18, .67], [-.15, .55]).slab(STEEL, .026, [.02, .64], [.11, .635], [.11, .705], [.02, .70]).rod(.74, 1.0, .017, .001, STEEL, 4),`, `  axe: s => axe(s),`],
+  [`  sword: s => s.rod(-.10, .12, .015, .014, DARK).rod(-.14, -.10, .024, .024, STEEL).slab(STEEL, .012, [-.11, .12], [.11, .12], [.11, .145], [-.11, .145]).slab(STEEL, .006, [-.027, .14], [.027, .14], [.019, .8], [0, .96], [-.019, .8]),`, `  sword: s => sword(s),`],
+  [`g = g.toNonIndexed(); g.computeVertexNormals();`, `g = g.toNonIndexed(); g.computeVertexNormals(); soften(g);`],
+  [`rod(y0, y1, r0, r1, col, n = 5,`, `rod(y0, y1, r0, r1, col, n = 8,`],
   [`torch: s => s.rod(-.35, .5, .016, .02, OAK).rod(.42, .68, .034, .05, PITCH, 6),`, `torch: s => carried(s),`],
 ];
 const scenery = [
