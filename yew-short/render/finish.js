@@ -25,13 +25,15 @@ export function makeFinish(renderer, scene, camera, live, sun, tune = {}) {
   const U = { deep: { value: lit.depthTexture }, lens: { value: new T.Vector4() }, clip: { value: new T.Vector2() }, dot: { value: new T.Vector2() } };
   const pass = (fragmentShader, uniforms, more) => new T.ShaderMaterial({ vertexShader: FLAT, fragmentShader, uniforms, depthTest: false, depthWrite: false, toneMapped: false, ...more });
 
-  const nookPass = pass(`varying vec2 v; uniform vec2 dot_; ${DEEP}
-    void main(){ float d=away(v); if(d>260.){ gl_FragColor=vec4(1.); return; } vec3 p=place(v,d);
+  // This picture is half the size, so its dots fall on the seams between the full one's. Each is moved to the middle of one,
+  // or the rounding tips over every so many rows and draws a dark line across flat ground.
+  const nookPass = pass(`varying vec2 v0; uniform vec2 dot_; ${DEEP}
+    void main(){ vec2 v=(floor(v0/dot_+.5)+.5)*dot_; float d=away(v); if(d>260.){ gl_FragColor=vec4(1.); return; } vec3 p=place(v,d);
       vec2 e=dot_; float l=away(v-vec2(e.x,0.)),r=away(v+vec2(e.x,0.)),b=away(v-vec2(0.,e.y)),t=away(v+vec2(0.,e.y));
       vec3 X=abs(l-d)<abs(r-d)?p-place(v-vec2(e.x,0.),l):place(v+vec2(e.x,0.),r)-p, Y=abs(b-d)<abs(t-d)?p-place(v-vec2(0.,e.y),b):place(v+vec2(0.,e.y),t)-p, N=normalize(cross(X,Y));
       float reach=min(1.5+d*.012,3.2), spin=6.2831853*fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))), sum=0.; vec2 size=reach/(d*lens.xy*2.); size=min(size,vec2(.10));
       for(int i=0;i<12;i++){ float u=(float(i)+.5)/12., a=spin+float(i)*2.399963; vec2 q=v+vec2(cos(a),sin(a))*size*u; vec3 w=place(q,away(q))-p; float k=dot(w,w); sum+=max(0.,dot(w,N)-.02*d*.12-.03)/(k+.05)*smoothstep(reach*reach*1.6,0.,k)*sqrt(k); }
-      gl_FragColor=vec4(clamp(1.-sum*.24,0.,1.)); }`, { deep: U.deep, lens: U.lens, clip: U.clip, dot_: U.dot });
+      gl_FragColor=vec4(clamp(1.-sum*.24,0.,1.)); }`, { deep: U.deep, lens: U.lens, clip: U.clip, dot_: U.dot }, { vertexShader: 'varying vec2 v0; void main(){ v0=uv; gl_Position=vec4(position.xy,0.,1.); }' });
   const at = { value: new T.Vector3() }, rayPass = pass(`varying vec2 v; uniform sampler2D pic; uniform vec3 at; ${DEEP}
     void main(){ vec2 step_=(at.xy-v)/26.*.92, q=v+step_*fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))); vec3 s=vec3(0.); float w=1.;
       for(int i=0;i<26;i++){ q+=step_; vec2 c=clamp(q,vec2(.002),vec2(.998)); vec3 a=min(texture2D(pic,c).rgb,vec3(3.)); s+=a*step(700.,away(c))*w*smoothstep(1.3,.0,distance(c,at.xy)); w*=.945; } gl_FragColor=vec4(s/26.*at.z,1.); }`, { pic: { value: lit.texture }, at, deep: U.deep, lens: U.lens, clip: U.clip });

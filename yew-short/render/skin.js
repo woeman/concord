@@ -56,7 +56,7 @@ MADE.guard = `float g=cn(p*60.), y=vBody.y; vec3 q=vBody; float ang=atan(q.x,q.z
     if(vLimb<.5){ c=mix(vec3(.36,.195,.120),vec3(.200,.104,.064),fract(each*5.3))*(.66+.34*f)*(.86+.16*cn(p*7.))*(.93+.14*cn(p*34.)); R=.60;
       float shoe=smoothstep(.085,.065,y)+(1.-smoothstep(.10,.16,abs(fract(y*11.+ang*.32)-.5)))*step(y,.36)*step(.07,y)*.95; c=mix(c,vec3(.105,.056,.030)*(.75+.5*g),clamp(shoe,0.,1.)); }
     else { float lum=.20+.80*base.r; if(y<${(HEM + .035).toFixed(3)}&&fract(ang*34.)<.42) discard;
-      c=dyeOf*lum*(.95+.05*sin(y*900.))*(.95+.05*sin(ang*330.))*(.88+.2*cn(vec3(q.x*30.,y*5.,q.z*30.))); R=.9;
+      vec3 clothOf=mix(dyeOf,dyeA*1.25,step(.66,fract(each*11.3))*.85); c=clothOf*lum*(.95+.05*sin(y*900.))*(.95+.05*sin(ang*330.))*(.88+.2*cn(vec3(q.x*30.,y*5.,q.z*30.))); R=.9;
       ${WEAVES[STYLE.pattern] || ''}
       float b1=smoothstep(.026,.022,abs(y-${(HEM + .075).toFixed(3)})), b2=smoothstep(.006,.004,abs(y-${(HEM + .118).toFixed(3)})); c=mix(c,dyeA*lum*1.35,b1); c=mix(c,dyeB*lum*1.4,b1*step(.5,abs(fract(ang*9.)-.5)+abs(y-${(HEM + .075).toFixed(3)})*14.)); c=mix(c,dyeB*lum*1.3,b2);
       vec2 sc=vec2(ang*7.6,y*31.); sc.x+=mod(floor(sc.y),2.)*.5; vec2 t=fract(sc)-.5; t.y-=.12; float plate=smoothstep(.56,.44,length(t*vec2(1.05,.86))), worn=step(1.-${STYLE.share.toFixed(2)},fract(each*3.7))*smoothstep(1.015,1.022,y); c=mix(c,${v3(STYLE.metal)}*(.30+.75*plate-.35*t.y)*lum*(.85+.3*fract(sin(dot(floor(sc),vec2(12.9,78.2)))*437.5)),worn); R=mix(R,.40,worn*plate); shine=worn*plate*.72;
@@ -67,13 +67,21 @@ MADE.arms = `float m=smoothstep(.20,.26,base.r-base.b)*step(.30,base.r), g=cn(vB
 // The faces of the big shields, by what they are made of.
 MADE.shield_reed = `float back=step(base.r,.12), s=vBody.z*62.+.4*sin(vBody.y*5.), r=abs(fract(s)-.5)*2., v=fract(sin(floor(s)*71.3)*937.1), row=vBody.y*7.2+.12*sin(vBody.z*8.), tie=smoothstep(.13,.09,abs(fract(row)-.5)); c=mix(vec3(.20,.165,.060),vec3(.50,.385,.170),v)*(1.12-.80*r*r)*(.8+.3*cn(vec3(vBody.z*90.,vBody.y*6.,1.))); vec3 rope=vec3(.16,.095,.045)*(.6+.8*abs(fract(vBody.z*44.+vBody.y*30.)-.5)*2.); c=mix(c,rope,tie); c=mix(c,c*.35,back); float boss=smoothstep(.26,.30,base.r-base.b)*step(.38,base.r); c=mix(c,vec3(.52,.29,.10)*(.75+.35*cn(vBody*60.)),boss); R=mix(.86,.34,boss); shine=boss*.85; c*=.65+.35*smoothstep(.36,.9,vBody.y);`;
 MADE.shield_other = `float boss=smoothstep(.20,.26,base.r-base.b)*step(.38,base.r); c=base*(.72+.5*cn(vBody*31.))*(.85+.25*cn(vBody*110.)); c=mix(c,vec3(.52,.29,.10)*(.75+.35*cn(vBody*60.)),boss); R=mix(.84,.34,boss); shine=boss*.85;`;
+const GRIP_X = '-.285';       // where the pole of a carried banner stands
 const done = new WeakSet(), theirs = { value: 0 };
 // Called as a wave of the others comes on, and when it has gone.
 export const wearFaces = on => { theirs.value = on ? 1 : 0; };
+// The wind's clock, for the cloth they carry. render/ranks.js keeps it going.
+export const breeze = { value: 0 };
 export const isOther = a => !!a.def?.other;
 export function skin(root, kind, spent = false) {
   const whole = kind; const both = HERE.id === 'confluence' && kind !== 'guard';
   root.traverse(o => {
+    if (o.isMesh && /flag$/.test(o.name)) for (const m of [o.material].flat()) if (!done.has(m)) {
+      done.add(m); const own = m.onBeforeCompile, key = m.customProgramCacheKey(); m.customProgramCacheKey = () => key + '-streams';
+      m.onBeforeCompile = (s, r) => { own.call(m, s, r); s.uniforms.breeze = breeze; s.vertexShader = 'uniform float breeze;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+        { float k=abs(position.x-(${GRIP_X})), loose=k*(1.5-.5*k), a=k*7.5-breeze*5.2+position.y*1.4; transformed.z+=(.11*sin(a)+.04*sin(a*1.9+1.))*loose; transformed.y+=(.030*sin(a+.7)-.05*k)*loose; }`); }; m.needsUpdate = true; return; }
+    if (o.isMesh && /cloak$/.test(o.name)) { o.material.metalness = 0; o.material.roughness = .94; return; }
     const bundle = HERE.foe.carry !== 'jar' && /torch$/.test(o.name); if (!o.isMesh || !bundle && !/(far|near|small)$|helm|limb|shield$|(lance|axe|sword|spear|falchion)$/.test(o.name) || whole === 'guard' && /helm/.test(o.name)) return;
     if (/^Billman . (near|far|small)$/.test(o.name) && !done.has(o.geometry)) { done.add(o.geometry); unman(o.geometry); }
     const kind = /shield$/.test(o.name) ? (HERE.foe.shield === 'reed' ? 'shield_reed' : 'shield_other') : bundle || /(lance|axe|sword|spear|falchion)$/.test(o.name) ? 'arms' : whole, limb = /limb/.test(o.name);
@@ -95,7 +103,7 @@ export function skin(root, kind, spent = false) {
             #endif
             float f=clamp(sqrt(dot(base,vec3(.3,.59,.11)))*1.9,0.,1.), seen=clamp(dot(normalize(vViewPosition),normal),0.,1.);
             ${both ? `if(theirs>.5){ ${MADE.other} } else { ${MADE[kind]} }` : MADE[kind]}
-            c=max(c,vec3(0.)); diffuseColor.rgb=c*(.90+.2*each)${spent ? '*.86' : ''}; totalEmissiveRadiance+=G; metalnessFactor=shine; roughnessFactor=clamp(R,.08,1.);
+            c=max(c,vec3(0.)); float own1=fract(each*23.7), own2=fract(each*57.3); diffuseColor.rgb=c*(${whole === 'guard' ? '.86+.28*own1' : '.66+.68*own1*own1+.18*own2'})*mix(vec3(1.),${whole === 'guard' ? 'vec3(1.)' : 'mix(vec3(1.10,.98,.86),vec3(.90,1.0,1.10),own2)'},.8)${spent ? '*.86' : ''}; totalEmissiveRadiance+=G; metalnessFactor=shine; roughnessFactor=clamp(R,.08,1.);
             // The relief: how the height changes from one dot of the screen to the next, less of it the further off he is.
             { vec3 X=dFdx(-vViewPosition), Y=dFdy(-vViewPosition), A=cross(Y,normal), B=cross(normal,X); float det=dot(X,A), hx=dFdx(H), hy=dFdy(H); vec3 t=sign(det)*(hx*A+hy*B); t*=1.-smoothstep(.006,.014,abs(hx)+abs(hy)); float lim=abs(det)*1.3, l=length(t); if(l>lim) t*=lim/l; normal=normalize(abs(det)*normal-t*(1.-smoothstep(9.,30.,length(vViewPosition)))); } }
             #include <lights_physical_fragment>`);

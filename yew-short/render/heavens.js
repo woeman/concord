@@ -15,6 +15,8 @@ const HEAVEN = `
   float fb(vec2 p){ float s=0.,a=.5; for(int i=0;i<6;i++){ s+=a*n(p); p=mat2(1.62,1.18,-1.18,1.62)*p+5.7; a*=.5; } return s; }
   // How thick the cloud is at a point of the layer. weather: cover, size, how drawn out it is, bars along the skyline.
   float bank(vec2 p){ p*=weather.y; p.x*=mix(1.,.34,weather.z); vec2 q=vec2(fb(p*.55+3.),fb(p*.55+19.)); return fb(p+q*1.25)+.20*n(p*6.3+q*3.); }
+  // The bars along the skyline: how thick, and how much thicker than just below.
+  vec2 bars(float turn,float up){ float w=n(vec2(turn*5.+t*.006,floor(up*30.)*3.7))*.5; vec2 b=vec2(turn*3.1+t*.004,up*34.); float a=fb(vec2(b.x,b.y*.9)+w*.2); return vec2(a,a-fb(vec2(b.x,b.y*.9-.55)+w*.2)); }
   vec3 heavens(vec3 d){
     float up=max(d.y,0.), s=max(dot(d,sun),0.), side=dot(normalize(d.xz+1e-4),normalize(sun.xz))*.5+.5, near_=side*side;
     vec3 low=c_low*mix(vec3(.50,.56,.74),vec3(1.08,1.,.94),near_), col=mix(low,c_high,smoothstep(.0,.46,up)*.65+.35*smoothstep(.0,.20,up));
@@ -27,8 +29,10 @@ const HEAVEN = `
     vec3 body=mix(dim,lit,clamp(shade*.62+.30*rim*near_+.10-.24*thick,0.,1.)); body+=c_glow*rim*(pow(s,9.)*1.3+.10*near_);
     col=mix(col,body,thick*.90);
     // long bars low down, dark against the glow with their lower edges alight
-    float y=up*30., w=n(vec2(atan(d.x,-d.z)*5.+t*.006,floor(y)*3.7))*.5; vec2 b=vec2(atan(d.x,-d.z)*3.1+t*.004,up*34.); float bar=fb(vec2(b.x,b.y*.9)+w*.2), low_=smoothstep(.02,.055,up)*smoothstep(.30,.12,up);
-    float g=smoothstep(.50,.72,bar)*low_*weather.w, under=smoothstep(.0,.16,bar-fb(vec2(b.x,b.y*.9-.55)+w*.2));
+    // (they run round the whole skyline, so behind the camera, where the two ends of the circle meet, one end fades into the other)
+    float turn=atan(d.x,-d.z), join=.5*smoothstep(2.4,3.14159,abs(turn)), low_=smoothstep(.02,.055,up)*smoothstep(.30,.12,up);
+    vec2 bar=bars(turn,up); if(join>0.) bar=mix(bar,bars(turn-sign(turn)*6.2831853,up),join);
+    float g=smoothstep(.50,.72,bar.x)*low_*weather.w, under=smoothstep(.0,.16,bar.y);
     col=mix(col,mix(dim*1.05+c_horizon*.22,c_glow*(.35+1.2*near_)+c_blush*2.,under*.75),g*.85);
     // the sun itself
     float disc=smoothstep(.99972,.99984,dot(d,sun)); col+=(c_glow+vec3(.45,.30,.16))*(disc*16.*(1.-.75*thick)+pow(s,1400.)*2.4);

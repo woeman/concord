@@ -238,7 +238,7 @@ def arrays(o):
     nr = np.empty(len(me.loops) * 3, np.float32); me.corner_normals.foreach_get('vector', nr); uv = np.empty(len(me.loops) * 2, np.float32); me.uv_layers[0].data.foreach_get('uv', uv)
     P = co.reshape(-1, 3)[vi[li]]; N = nr.reshape(-1, 3)[li]; U = uv.reshape(-1, 2)[li]; sw = lambda a: np.stack([a[:, 0], a[:, 2], -a[:, 1]], 1); return sw(P), sw(N), np.stack([U[:, 0], 1 - U[:, 1]], 1)
 
-def write(o, pic, dst, quality=84):
+def write(o, pic, dst, quality=84, credit='Made for Concord, 2026'):
     """stand it on y = 0, centred, its wider footprint side one unit; one WebP picture"""
     P, N, U = arrays(o); lo, hi = P.min(0), P.max(0); k = 1 / max(hi[0] - lo[0], hi[2] - lo[2]); P = (P - [(lo[0] + hi[0]) / 2, 0, (lo[2] + hi[2]) / 2]) * k
     ext = np.maximum(np.abs(P).max(0), 1e-6); q = np.zeros((len(P), 10), np.int32); q[:, :3] = np.round(P / ext * 32767); q[:, 4:7] = np.round(N * 127); q[:, 8:] = np.round(np.clip(U, 0, 1) * 65535)
@@ -250,7 +250,7 @@ def write(o, pic, dst, quality=84):
         if i < 3: bv['byteStride'] = [8, 4, 4][i]
         views.append(bv); blob += b
     blob += b'\0' * (-len(blob) % 4); X = ['KHR_mesh_quantization', 'EXT_texture_webp']; f = lambda a: [float(x) for x in a]
-    g = {'asset': {'version': '2.0', 'generator': 'Concord maps/saudi/build/models', 'copyright': 'Made for Concord, 2026'}, 'extensionsUsed': X, 'extensionsRequired': X, 'scene': 0, 'scenes': [{'nodes': [0]}], 'nodes': [{'mesh': 0, 'scale': f(ext)}],
+    g = {'asset': {'version': '2.0', 'generator': 'Concord maps/saudi/build/models', 'copyright': credit}, 'extensionsUsed': X, 'extensionsRequired': X, 'scene': 0, 'scenes': [{'nodes': [0]}], 'nodes': [{'mesh': 0, 'scale': f(ext)}],
          'meshes': [{'primitives': [{'attributes': {'POSITION': 0, 'NORMAL': 1, 'TEXCOORD_0': 2}, 'indices': 3, 'material': 0}]}], 'materials': [{'pbrMetallicRoughness': {'baseColorTexture': {'index': 0}, 'metallicFactor': 0, 'roughnessFactor': .85}}],
          'textures': [{'extensions': {'EXT_texture_webp': {'source': 0}}}], 'images': [{'bufferView': 4, 'mimeType': 'image/webp'}], 'buffers': [{'byteLength': len(blob)}], 'bufferViews': views,
          'accessors': [{'bufferView': 0, 'componentType': 5122, 'normalized': True, 'count': len(u), 'type': 'VEC3', 'min': f(pb[:, :3].min(0) / 32767), 'max': f(pb[:, :3].max(0) / 32767)}, {'bufferView': 1, 'componentType': 5120, 'normalized': True, 'count': len(u), 'type': 'VEC3'},
