@@ -21,7 +21,7 @@ const MAPLIGHT = window.THREE && typeof LOOK3D !== 'undefined' && typeof BOARDFX
       rim: { at: [78.5, 78.5], from: 63, to: 112, col: '#0b1533', k: 0.92 }, stars: 104, trees: ['palm', 'broad', 'oak', 'scrub'],
     },
     ahw: { // the marshes just after dawn: the sun low behind the reeds, silver water, mist lying in the channels
-      sun: [0.60, 0.46, -0.46], sunCol: '#ffe3b8', sunK: 4.1, sky: ['#7fa3b8', '#d5d8cc', '#4c5240'], skyK: 1.0,
+      sun: [0.60, 0.46, -0.46], sunCol: '#ffe3b8', sunK: 3.7, sky: ['#7fa3b8', '#d5d8cc', '#4c5240'], skyK: 1.0,
       haze: ['#b9c8c4', '#f2e3bd', 0.42], mist: ['#e4ebe4', 0.46], shade: [0.88, 1.00, 1.10], glow: [1.03, 1.01, 0.92],
       water: ['#1d3f42', '#47706c', '#8aa58c'], foam: 0.30, shine: ['#7f9fae', '#eef0df', 0.95],
       land: [[0.52, 0.74, 0.58], [1.06, 1.04, 0.80], 0.75, 0.55], cloud: 0.4, sat: 0.92, bank: ['#6f6040', '#231f14'], leaf: '#d3d27a', wind: ['#dfe3c0', '#c3cc98', '#e9e2c0'], trees: ['broad', 'oak'],
@@ -292,8 +292,9 @@ const MAPLIGHT = window.THREE && typeof LOOK3D !== 'undefined' && typeof BOARDFX
       if (dressed !== id) { dressed = id; if (made) { made.fragmentShader = L ? lit : plain; made.needsUpdate = true; }
         if (L) { U.uHazeA.value = lin(L.haze[0]); U.uHazeB.value = lin(L.haze[1]); U.uAir.value.set(L.haze[2], L.mist[1]); U.uMistC.value = lin(L.mist[0]); U.uShadeT.value.set(...L.shade); U.uGlowT.value.set(...L.glow); const R = L.rim, c = lin(R ? R.col : '#000'); U.uRimA.value.set(R ? R.at[0] : 0, R ? R.at[1] : 0, R ? R.from : 1e6, R ? R.to : 2e6); U.uRimC.value.set(c.r, c.g, c.b, R ? R.k : 0);
           LOOK3D.SUN_DIR.set(...L.sun).normalize(); const keep = renderer.getRenderTarget(); env = LOOK3D.sky(renderer, Object.fromEntries(['top', 'mid', 'low'].map((k, i) => [k, '#' + new T.Color(L.sky[i]).multiplyScalar(Math.sqrt(L.skyK)).getHexString()]))); renderer.setRenderTarget(keep); renderer.shadowMap.needsUpdate = true;
-          for (const l of scene.children) if (l.isDirectionalLight && l.castShadow) { U.uSweep.value.set(l.target.position.x, l.target.position.z, (R ? R.from : l.shadow.camera.right) * 1.1, L.sweep === undefined ? 0.7 : L.sweep); l.color = lin(L.sunCol); l.intensity = L.sunK; l.shadow.radius = 2.6; const f = l.shadow.camera, dot = (f.right - f.left) / l.shadow.mapSize.x; l.shadow.normalBias = Math.max(0.16, dot * 4.5); } else if (l.isHemisphereLight) l.intensity = 0.10; } }
-      if (L) { if (env && scene.environment !== env) scene.environment = env; U.uInv.value.multiplyMatrices(camera.matrixWorld, camera.projectionMatrixInverse); U.uEye.value.copy(camera.position); o = { ...o, mini: o.mini * 0.45 }; }
+          for (const l of scene.children) if (l.isDirectionalLight && l.castShadow) { U.uSweep.value.set(l.target.position.x, l.target.position.z, (R ? R.from : l.shadow.camera.right) * 1.1, L.sweep === undefined ? 0.7 : L.sweep); l.color = lin(L.sunCol); l.intensity = L.sunK; l.shadow.radius = 2.6; } else if (l.isHemisphereLight) l.intensity = 0.10; } }
+      if (L) { for (const l of scene.children) if (l.isDirectionalLight && l.castShadow) { const f = l.shadow.camera; l.shadow.normalBias = Math.max(0.16, (f.right - f.left) / l.shadow.mapSize.x * 4.5); } // coarser shadows need a wider margin or they stripe the land, and the quality can change in the middle of a game
+        if (env && scene.environment !== env) scene.environment = env; U.uInv.value.multiplyMatrices(camera.matrixWorld, camera.projectionMatrixInverse); U.uEye.value.copy(camera.position); o = { ...o, mini: o.mini * 0.45 }; }
       render(scene, camera, o);
     };
     return L0;

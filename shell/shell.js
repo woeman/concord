@@ -1,8 +1,10 @@
-// Concord's own page: the map where you choose, and the table where the games sit side by side.
+// Concord's own page: the flood where you choose, and the table where the games sit side by side.
 import { GAMES, PLACES, MADE } from './places.js';
-import { makeRelief } from './relief.js';
+import { makeFlood } from './flood/flood.js';
+import { chart, where, SIGNS, LAMP } from './chart.js';
 import { ENDINGS } from './endings.js';
 import { makeGuide } from '../guide/guide.js';
+import { LOOKS } from '../guide/words.js';
 
 const $ = id => document.getElementById(id), esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const get = (k, or = null) => { try { return JSON.parse(localStorage.getItem(k)) ?? or; } catch { return or; } }, put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* closed */ } };
@@ -19,42 +21,41 @@ function shut(p) {
   if (pick.games.includes('vassalia') && !MADE.has(p.map)) return `The map of ${p.land} is still being drawn.`;
   return '';
 }
-const relief = makeRelief($('relief'), { calm, lit: Object.fromEntries(ORDER.map(g => [g, pick.games.includes(g)])) });
-const STAR = '<svg viewBox="0 0 26 26" aria-hidden="true"><path d="M13 1l2.6 6.8L22 4.5l-3.3 6.3L25 13l-6.3 2.2L22 21.5l-6.4-3.3L13 25l-2.6-6.8L4 21.5l3.3-6.3L1 13l6.3-2.2L4 4.5l6.4 3.3z"/></svg>';
-$('rivers').innerHTML = ORDER.map(g => `<button data-g="${g}"><i></i><b>${GAMES[g].name}</b><span>${GAMES[g].does}</span></button>`).join('');
-$('marks').innerHTML = PLACES.map(p => `<button data-n="${p.n}" class="${{ 2: 'up', 4: 'side', 5: 'left', 6: 'side', 1: '', 3: '' }[p.n]}">${STAR}<span></span></button>`).join('');
-const namesOut = () => open() || !pick.games.includes('agora');
+const root = $('title').style, lampAt = (x, y) => { root.setProperty('--lx', Math.round(x) + 'px'); root.setProperty('--ly', Math.round(y) + 'px'); }; // the carved letters and frames catch the same lamp as the stone
+const relief = makeFlood($('relief'), { calm, places: PLACES, first: pick.n, onlamp: lampAt, lit: Object.fromEntries(ORDER.map(g => [g, pick.games.includes(g)])) }) || flatPicture();
+// A browser that can't draw the scene is shown a photograph of it, and everything else still works.
+function flatPicture() { document.body.classList.add('flat'); const no = () => {}, mid = () => [innerWidth * .68, innerHeight * .6]; return { fit: no, size: no, go: no, light: no, aim: lampAt, close: no, start: no, stop: no, spot: at => typeof at === 'string' ? [innerWidth * (.55 + .13 * ORDER.indexOf(at)), innerHeight * .74] : mid() }; }
+$('rivers').innerHTML = ORDER.map(g => `<button data-g="${g}"><i>${LAMP}</i><b>${GAMES[g].name}</b><span>${GAMES[g].does}</span></button>`).join('');
+$('marks').innerHTML = PLACES.map(p => `<button data-n="${p.n}"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="${SIGNS[p.n]}"/></svg><span></span></button>`).join('');
+$('chart').innerHTML = chart();
 function drawTitle() {
   for (const b of $('rivers').children) b.setAttribute('aria-pressed', pick.games.includes(b.dataset.g));
-  relief.light(Object.fromEntries(ORDER.map(g => [g, pick.games.includes(g)])));
-  const p = PLACES[pick.n - 1], why = shut(p), few = pick.games.length < 2;
+  for (const r of $('chart').querySelectorAll('.river')) r.classList.toggle('on', r.dataset.r === 'one' ? pick.games.length > 1 : pick.games.includes(r.dataset.r));
+  relief.light(Object.fromEntries(ORDER.map(g => [g, pick.games.includes(g)]))); relief.go(pick.n);
+  const p = PLACES[pick.n - 1], why = shut(p), few = pick.games.length < 2, [cx, cy] = where(p.n), ring = $('chart').querySelector('.here'); ring.setAttribute('cx', cx); ring.setAttribute('cy', cy);
   for (const b of $('marks').children) {
-    const q = PLACES[b.dataset.n - 1], no = shut(q); b.className = b.className.replace(/ ?(shut|far)/g, '') + (no ? ' shut' : '');
+    const q = PLACES[b.dataset.n - 1], no = shut(q); b.classList.toggle('shut', !!no);
     b.setAttribute('aria-pressed', q.n === pick.n); b.setAttribute('aria-label', `${q.place}, ${q.land}${no ? '. ' + no : ''}`); b.querySelector('span').textContent = q.place;
   }
-  $('where').innerHTML = `<b>${esc(p.place)}, ${esc(p.land)}</b><span>${esc(p.line)}</span>`;
+  $('where').innerHTML = `<b>${esc(p.place)}</b><i>${esc(p.land)}</i><span>${esc(p.line)}</span>`; $('title').style.setProperty('--accent', LOOKS[p.n].accent);
   $('set').disabled = few || !!why; $('why').textContent = few ? 'Choose at least two.' : why;
   const s = get('concord.last'), old = s && get('concord.' + s); $('back').hidden = !old || old.done; if (old) $('back').textContent = `Go back to ${PLACES[old.n - 1].place}`;
   put('concord.pick', pick);
 }
 const tallPage = () => innerWidth <= 760;
-function fit() { // a place too far south for the picture sits on its lower edge
-
-  const w = innerWidth, h = innerHeight, tall = w <= 760, left = tall ? 0 : Math.min(500, w * .37);
-  relief.fit(tall ? { x: 10, y: 6, w: w - 20, h: h * .52 } : { x: left, y: 12, w: w - left - 24, h: h - 24 }); relief.size();
+function fit() { // the place stands in the part of the page with no words on it
+  const w = innerWidth, h = innerHeight, tall = tallPage(), left = tall ? 0 : Math.min(620, w * .4);
+  relief.fit(tall ? { x: 0, y: 0, w, h: h * .5 } : { x: left, y: 0, w: w - left, h: h - 130 }); relief.size();
 }
-function place() {
-  fit();
-  for (const b of $('marks').children) { let [x, y] = relief.spot(PLACES[b.dataset.n - 1].at); if (!tallPage()) { x = Math.max(x, Math.min(500, innerWidth * .37) + 60); y = Math.min(y, innerHeight - 62); } b.style.left = x + 'px'; b.style.top = y + 'px'; }
-}
+const place = fit;
 $('rivers').onclick = e => { const g = e.target.closest('button')?.dataset.g; if (!g) return; pick.games = ORDER.filter(x => x === g ? !pick.games.includes(x) : pick.games.includes(x)); drawTitle(); };
 $('marks').onclick = e => { const n = +e.target.closest('button')?.dataset.n; if (n) { pick.n = n; drawTitle(); } };
-addEventListener('pointermove', e => { if (!$('title').hidden) relief.aim?.(e.clientX, e.clientY); }, { passive: true });
+addEventListener('pointermove', e => { if (!$('title').hidden && e.clientX + e.clientY) relief.aim(e.clientX, e.clientY); }, { passive: true });
 addEventListener('resize', () => { if (!$('title').hidden) place(); else seat(); if (!$('ending').hidden) fit(); });
 const guide = makeGuide({ relief, refit: () => fit(), GAMES, PLACES, get, put, esc, order: ORDER, pick, calm });
 $('ask').onclick = $('guideBtn').onclick = () => guide.open();
 guide.shut(() => { if (S) face(front); });
-guide.replay(() => { relief.close(null); fit(); guide.opening(() => { place(); drawTitle(); }); });
+guide.replay(() => { relief.close(null); guide.opening(() => { place(); drawTitle(); }); });
 $('set').onclick = () => guide.brief(PLACES[pick.n - 1], [...pick.games], begin); // the place first, then the table
 function begin() {
   const p = PLACES[pick.n - 1], id = Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
@@ -123,7 +124,7 @@ $('frames').onclick = e => {
   if (r) { const s = document.querySelector(`.seat[data-g="${r}"]`); s.querySelector('.gone').remove(); s.firstChild.src = src(r); }
 };
 $('home').onclick = () => {
-  off?.(); $('frames').innerHTML = ''; $('table').hidden = true; $('title').hidden = false; history.replaceState(null, '', location.pathname); S = null; guide.sit(null); place(); drawTitle(); relief.start?.();
+  off?.(); $('frames').innerHTML = ''; $('table').hidden = true; $('title').hidden = false; history.replaceState(null, '', location.pathname); S = null; guide.sit(null); place(); drawTitle(); relief.start();
 };
 // Alt and a number brings a game forward; ` moves to the next. The games pass these keys on (link/early.js).
 function key(code) { if (!S) return; if (code === 'Digit0') return guide.open(); if (code === 'Backquote') face(S.games[(S.games.indexOf(front) + 1) % S.games.length]); else { const g = S.games[+code.slice(5) - 1]; if (g) face(g); } }
@@ -160,15 +161,15 @@ function ending() {
   if (!S) return; const st = Object.fromEntries(S.games.map(g => [g, C.standing(g)])), wins = S.games.filter(g => st[g]?.over?.won);
   const words = ENDINGS[S.n] || ENDINGS[1], [name, text] = words[wins.length === S.games.length ? 'both' : wins[0] || 'neither'], nth = n => ['first', 'second', 'third', 'fourth'][n - 1] || 'last', carried = words.said[st.vassalia?.said];
   const row = { vassalia: v => `${v.over.won ? 'Won' : `Finished ${nth(v.place)}`} on ${v.score} points`, agora: a => a.over.won ? 'The last keeper standing' : `Out in ${nth(a.over.place)} place`, yew: y => y.over.won ? 'The line held' : 'The line broke' };
-  // the title's rivers again, with only the ones you won still lit
+  // the same water, with only the lamps of the games you won still burning
   $('ending').innerHTML = `<div class="plate"><h2 id="endH">${name}</h2><p>${text}${carried ? ' ' + carried : ''}</p>${guide.first() ? `<p>${guide.first()}</p>` : ''}
     <ul>${S.games.map(g => `<li><b>${GAMES[g].name}</b><span>${esc(row[g](st[g]))}</span></li>`).join('')}</ul><details><summary>What is true here</summary><p>${words.truth}</p></details>
-    <div class="row"><button class="big" data-end="map">Back to the map</button><button class="quiet" data-end="look">Look at the table</button></div></div>`;
-  $('ending').prepend($('relief')); $('ending').hidden = false; relief.light(Object.fromEntries(ORDER.map(g => [g, wins.includes(g)]))); fit(); relief.aim?.(...relief.spot(PLACES.find(p => p.n === S.n)?.at || [47.4, 31])); relief.start?.(); $('ending').querySelector('button').focus();
+    <div class="row"><button class="big" data-end="map">Set out again</button><button class="quiet" data-end="look">Look at the table</button></div></div>`;
+  $('ending').prepend($('relief')); $('ending').hidden = false; relief.light(Object.fromEntries(ORDER.map(g => [g, wins.includes(g)]))); relief.go(S.n); fit(); relief.start(); $('ending').querySelector('button').focus();
 }
 $('ending').onclick = e => { const k = e.target.closest('button')?.dataset.end; if (!k) return; $('ending').hidden = true; relief.stop(); $('title').prepend($('relief')); if (k === 'map') $('home').click(); };
 
-place(); drawTitle(); relief.start?.();
+place(); drawTitle(); relief.start();
 addEventListener('storage', e => { if (/^agora-saga/.test(e.key || '') && !$('title').hidden) drawTitle(); });
 const asked = location.hash.slice(1); if (/^[a-z0-9]{9,}$/.test(asked) && get('concord.' + asked)) sit(asked);
 else if (guide.fresh() && !new URLSearchParams(location.search).get('watch')) guide.opening(() => { place(); drawTitle(); });

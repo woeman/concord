@@ -13,7 +13,7 @@ const MAPALIVE = typeof MAPLIGHT === 'object' && MAPLIGHT && MAPLIGHT.air && (()
   // sun, sunCol, sunK, haze, mist, shade, glow: as in light.js. hor: the sky low down, seen in the water. dim: how bright the picture is.
   const DAY = {
     bab: { sun: [-0.90, 0.27, 0.30], sunCol: '#ffae76', sunK: 4.3, haze: ['#9088b2', '#f2a77c', 0.31], mist: ['#cdb6c2', 0.34], shade: [0.82, 0.89, 1.25], glow: [1.07, 0.98, 0.90], hor: '#dba58c', dim: 0.93 },  // dusk comes to the river
-    ahw: { sun: [0.40, 0.78, -0.40], sunCol: '#fff3da', sunK: 4.0, haze: ['#b4cbd0', '#e6ecd8', 0.24], mist: ['#eaf1ec', 0.08], shade: [0.90, 1.00, 1.07], glow: [1.03, 1.02, 0.95], hor: '#dfe9e6', dim: 1.0 },      // the mist burns off the marsh
+    ahw: { sun: [0.40, 0.78, -0.40], sunCol: '#ffeccb', sunK: 2.45, haze: ['#b4cbd0', '#e6ecd8', 0.24], mist: ['#eaf1ec', 0.08], shade: [0.90, 1.00, 1.07], glow: [1.03, 1.02, 0.95], hor: '#dfe9e6', dim: 1.0 },      // the mist burns off the marsh
     tig: { sun: [-0.90, 0.34, 0.16], sunCol: '#ffc6a4', sunK: 2.9, haze: ['#8f9cc8', '#f0c4b8', 0.42], mist: ['#cfd3ea', 0.20], shade: [0.76, 0.90, 1.34], glow: [1.07, 0.98, 0.96], hor: '#e6bdb4', dim: 0.95 },    // the snow turns rose
     irn: { sun: [-0.86, 0.31, 0.22], sunCol: '#ffbe88', sunK: 2.9, haze: ['#9a82b0', '#f6a272', 0.38], mist: ['#e2b6b4', 0.12], shade: [0.86, 0.87, 1.27], glow: [1.07, 0.98, 0.91], hor: '#e0a184', dim: 0.93 },    // the last of the sun
     sau: { sun: [0.86, 0.31, 0.32], sunCol: '#ffc292', sunK: 2.9, haze: ['#a08a9c', '#f2b384', 0.36], mist: ['#e4b698', 0.10], shade: [0.86, 0.88, 1.24], glow: [1.07, 0.98, 0.91], hor: '#e2a988', dim: 0.93 },     // the heat goes out of the rock

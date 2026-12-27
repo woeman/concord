@@ -15,6 +15,7 @@ All three games and Concord live on one web address, so the browser lets their p
 | `link/guests.js` | The philosophers who sit in both games, and what each does in Vassalia |
 | `link/meet.js` | The meeting points: which turn goes with which tide, whether the other window is open, and the strip that says who is waited for |
 | `link/asks.js` | The question for each place, and what each answer does |
+| `link/clear.js`, `clear.css` | **Where notices may stand.** Never on anything you press or read. See below |
 | `link/slip.js` | The strip of paper that says what has arrived |
 | `link/vassalia.js`, `agora.js`, `yew.js` | What each game tells the others, and how gifts land in it |
 | `lab/` | A bare page showing every letter as it is sent. It can send test ones |
@@ -32,6 +33,15 @@ Letters wait. If a window is shut or asleep its post is there when it comes back
 **Knowing if a window is open.** Each game holds a browser lock (`navigator.locks`) named for itself while its page lives, and the browser drops it however the page ends. A timer would not do, because browsers slow the timers of a covered window. Without locks, a game that has said nothing for two minutes counts as shut.
 
 Gifts land at the start of your turn (Vassalia), before the shop is dealt (Agora), or between waves (Yew). Never in the middle of a move.
+
+## Where notices may stand
+
+Every notice in the three games, and Concord's own, follows one rule in `link/clear.js`: it may only stand on open ground. Just before a notice is painted, the panels, buttons, cards and numbers on screen are measured, the empty space between them is worked out, and the notice goes to the free spot nearest to where the game wanted it. It is measured again whenever the screen changes, so new frames or a new window size need no change here. If nothing fits, the notice is made smaller, and then waits. A few that must be seen at once (the tide, a hint you asked for, a Yew lesson) may stand on an open panel instead, but not on the buttons outside it.
+
+- **A new notice:** add its selector to `notes`. **A new panel or button:** add it to `keep`.
+- Its looks belong to `look/`. Leave `top`, `left`, `right`, `bottom` and centring transforms to `clear.css`.
+- `node tests/clear.mjs` fires every notice at once at every size and asks the browser what is really on top of each button.
+- `clear.css` also puts Vassalia's narrow window right: at 860 px or less its province card used to cover End turn.
 
 ## What would break it
 

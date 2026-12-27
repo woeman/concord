@@ -20,8 +20,8 @@ The sea is coming back, and everyone it reaches must answer one question: **what
 
 ## The four parts
 
-1. **The opening** (first visit, and from the guide after that). You answer before you are told anything. Each answer lights a river on the map and shows which game it belongs to. Then you send something across yourself. It can be skipped, and is never shown twice unasked.
-2. **The brief** (each time you set out). The picture moves in on the place. Three sentences, who you are, how each game is won, and one thought to carry into play. Never a tip.
+1. **The opening** (first visit, and from the guide after that). You answer before you are told anything. Each answer lights a clay lamp on the water and shows which game it belongs to. Then you send something across yourself. It can be skipped, and is never shown twice unasked.
+2. **The brief** (each time you set out). The picture glides in on the place. Three sentences, who you are, how each game is won, and one thought to carry into play. Never a tip.
 3. **The guide** (the button, or Alt and 0; Option and 0 on a Mac). What it is about, what crosses, what has crossed so far, and how to play. It lists only the games you are playing.
 4. **The ending** gives your first answer back beside what you did. It says nothing about it.
 
@@ -37,20 +37,22 @@ The sea is coming back, and everyone it reaches must answer one question: **what
 - **Quiet about Agora's later matches.** Say no more than the title page already does.
 - Text is 16 pixels or more. Everything works by keyboard. With reduced motion, nothing moves and nothing is lost.
 
-## A look for each place
+## The look
 
-Same stone, same lamp, different ground. Set in `LOOKS` in `guide/words.js`; the landmarks are drawn in `guide/landmarks.js`.
+One night storm over black floodwater, with the six places standing drowned in a ring. The mouse carries the lamp. It lights the stone, and it also warms the carved lettering and the edges of the frames. Three clay lamps on the water are the three games: chosen means burning. On the ending, only the games you won still burn.
 
-| Place | Ground | Water | Cut into the stone |
-|---|---|---|---|
-| Ur | Pale silt | Blue | The ziggurat, with its three stairs |
-| Birkleyn | Grey rock and snow | Snowmelt | The river going in behind the rock and coming out of the cave |
-| Hegra | Red sand in long dunes | The Red Sea | The rocks the tombs are cut in |
-| Susa | Saffron, with mountains behind | Turquoise | The hall of columns |
-| Babylon | Baked brick and palm green | Lapis | The double wall, the Ishtar Gate, the Processional Way and the great ziggurat |
-| Qurna | Reed green under mist | Pale silver blue | Reed islands and open water |
+Type is Cinzel for names and buttons, Cormorant Garamond italic for quiet lines, Alegreya Sans for reading. Material is slate, weathered limestone and dark bronze. The main button comes from Agora. The small chart beside the place name keeps the real rivers and coasts in view: Euphrates for Vassalia, Tigris for Agora, Karun for Yew.
 
-The landmarks are larger than life, as on an old map. Their plans are simplified and were drawn from general knowledge, not traced from surveys.
+| Place | Weather | Standing in the water |
+|---|---|---|
+| Ur | Rain, blue night, amber break in the cloud | The ziggurat with its three stairs, palms, reeds |
+| Birkleyn | Snow, grey light | The crag and cave the Tigris comes out of, a broken bridge |
+| Hegra | Red sandstorm | A tomb front cut in the rock |
+| Susa | Dusk, violet and saffron | The hall of columns with bull capitals |
+| Babylon | Indigo rain | The Ishtar Gate and its walls |
+| Qurna | Green mist, light rain | Arched reed halls |
+
+The places are larger than life and simplified. They were modelled from general knowledge, not from surveys. How the scene is made and changed is in `shell/flood/NOTES.md`. The one colour each place lends to words is in `LOOKS` in `guide/words.js`.
 
 ## Not tested
 
