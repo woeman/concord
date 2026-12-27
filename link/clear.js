@@ -11,23 +11,23 @@
 //     small: it has a smaller form ([data-size=small] in clear.css)
 (() => {
   const C = window.CONCORD; if (!C?.game || C.game === 'table') return;
-  const MEET = ['#concordMeet', 'top', { must: 1 }], SLIP = ['#concordSlip', 'top'];
+  const MEET = ['#concordMeet', 'top', { must: 1 }], SLIP = ['#concordSlip', 'top'], VIEW = ['#concordView', 'bottom']; // VIEW: the name of a camera view (link/camera.js)
   const G = {
     vassalia: {
       keep: '.topbar,.rail,.turnctl,.mapctl,#councilStrip,#card,#drawer,#minimap,#watchBar,#counsel,#quiz',
       yields: '#drawer,#card', // in a narrow window an open panel can fill the page: then a notice may stand on the panel, never on a button outside it
       within: '#drawer button,#card button,#card .ch',
-      notes: [MEET, ['#toast', 'bottom', { must: 1 }], ['#race', 'top'], ['#herald', 'top', { stack: 1, small: 1 }], SLIP, ['#advise', 'left bottom']],
+      notes: [MEET, ['#toast', 'bottom', { must: 1 }], ['#race', 'top'], ['#herald', 'top', { stack: 1, small: 1 }], SLIP, ['#advise', 'left bottom'], VIEW],
     },
     agora: {
       keep: '#shop .card,#shopbar button,#bench .slot,#tools .btn,#tray,#tray .it,#tray .quick-items,#inspect,.logbox,#traits,#lobby,#floor .cap,#stats span,#strip .chipx,.top .btn,.top .back,.top .brand,#sky,#socrates,.hud3,.btn3,#readout',
       // planning: your creatures stand on the near half of the board, so the far half is the open ground
-      notes: [['#council', 'top', { own: 1 }], ['#sel', 'top', { own: 1 }], MEET, ['.at-tip', 'top'], ['#banner', 'top'], ['#toast', 'top'], ['.deed.ours', () => fighting() ? 'left bottom' : 'left top', { small: 1 }], SLIP, ['.deed.theirs', 'left top', { small: 1 }]],
+      notes: [['#council', 'top', { own: 1 }], ['#sel', 'top', { own: 1 }], MEET, ['.at-tip', 'top'], ['#banner', 'top'], ['#toast', 'top'], ['.deed.ours', () => fighting() ? 'left bottom' : 'left top', { small: 1 }], SLIP, ['.deed.theirs', 'left top', { small: 1 }], VIEW],
       soft: () => fighting() ? null : [0, innerHeight * .44, innerWidth, innerHeight * .56],
     },
     yew: {
       keep: '#top,#stats span,#deploy,#tray,#cmd,#council,#gauge,#breath,.flank,#fp-tag,#fp-bar,#hand,#lanes,#fp-hint,#card .panel',
-      notes: [MEET, ['#tutor', 'top', { must: 1 }], ['#toast', 'top'], SLIP, ['#who', 'bottom']],
+      notes: [MEET, ['#tutor', 'top', { must: 1 }], ['#toast', 'top'], SLIP, ['#who', 'bottom'], VIEW],
     },
   }[C.game];
   const fighting = () => !!document.querySelector('#arena3d.on');
@@ -124,10 +124,15 @@
   }
   C.clear = clear;
   let due = 0; const soon = () => { due ||= requestAnimationFrame(() => { due = 0; try { clear(); } catch (e) { console.error('Concord:', e); } }); };
+  // Vassalia's small map shows which part of the big one you are looking at. With the flat map all in view it only covers a corner of it.
+  function small() {
+    const m = document.getElementById('minimap'); if (!m || typeof cv === 'undefined' || typeof V3 === 'undefined') return;
+    const r = cv.getBoundingClientRect(), all = !V3.on && r.width > 0 && r.left > -2 && r.top > -2 && r.right < innerWidth + 2 && r.bottom < innerHeight + 2; if (m.classList.contains('allseen') !== all) m.classList.toggle('allseen', all);
+  }
   document.addEventListener('DOMContentLoaded', () => {
     document.head.appendChild(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: new URL('link/clear.css', C.base).href }));
     new MutationObserver(soon).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'hidden', 'open', 'data-screen'] });
-    addEventListener('resize', soon); setInterval(() => { if (any) soon(); }, 300); // panels that slide in have moved by then
+    addEventListener('resize', soon); setInterval(() => { small(); if (any) soon(); }, 300); // panels that slide in have moved by then
     soon();
   });
 })();

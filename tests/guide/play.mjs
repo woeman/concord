@@ -17,7 +17,7 @@ const V = await frame('vassalia'), A = await frame('agora'); await p.waitForTime
 await A.evaluate(() => CONCORD.slip('A caravan from Maysan', '1 gold', 'camel')); await V.evaluate(() => CONCORD.slip('You beat Hana', '1 Food', 'lamp')); await p.waitForTimeout(600); await shot('table');
 await V.evaluate(() => document.body.dispatchEvent(new KeyboardEvent('keydown', { code: 'Digit0', altKey: true, bubbles: true }))); await p.waitForSelector('#guide[open]'); ok('Alt and 0 opens the guide from inside a game', true);
 await p.click('[data-tab=sofar]'); ok('it lists what crossed', await p.locator('.far li').count() === 2); await p.waitForTimeout(1200); await shot('sofar');
-await p.keyboard.press('Escape'); ok('Escape closes it', !await p.locator('#guide[open]').count());
+await p.keyboard.press('Escape'); ok('Escape closes it', await p.waitForSelector('#guide:not([open])', { state: 'attached', timeout: 9000 }).then(() => true, () => false));
 // The ending, with the games' windows left empty and their last standing written for them.
 await p.route('**/concord/play/?*', r => r.fulfill({ contentType: 'text/html', body: '' })); await p.click('#home'); await p.click('#set'); await p.click('#scene [data-begin]'); await p.waitForSelector('.seat');
 await p.evaluate(() => { const id = JSON.parse(localStorage['concord.last']), st = (g, v) => { localStorage[`concord.${id}.st.${g}`] = JSON.stringify(v); }; st('agora', { hp: 20, left: 1, over: { won: true, place: 1 } }); st('vassalia', { round: 7, of: 7, score: 21, place: 1, said: 'grain', over: { won: true } }); new BroadcastChannel('concord').postMessage({ s: id, from: 'agora', what: 'standing' }); });

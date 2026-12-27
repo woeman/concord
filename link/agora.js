@@ -82,8 +82,11 @@
   }
   function stand() {
     if (!playing()) return;
-    C.stand({ round: R ? R.label(G) : '', stage: stage(), hp: Math.max(0, me().hp), full: G.startHp, left: G.players.filter(p => p.hp > 0).length, of: G.players.length, rank: 1 + G.players.filter(p => p !== me() && p.hp > 0 && p.hp >= me().hp).length, counsel: me().counsel.slice(), over: G.over ? { won: !!G.over.won, place: G.over.place } : null });
+    const foe = G.players.filter(p => p !== me() && p.hp > 0).sort((a, b) => b.hp - a.hp)[0];
+    C.stand({ round: R ? R.label(G) : '', stage: stage(), hp: Math.max(0, me().hp), full: G.startHp, left: G.players.filter(p => p.hp > 0).length, of: G.players.length, rank: 1 + G.players.filter(p => p !== me() && p.hp > 0 && p.hp >= me().hp).length, counsel: me().counsel.slice(), low: mark().low = Math.min(mark().low ?? G.startHp, Math.max(0, me().hp)), foe: foe && { name: foe.short || foe.name, hp: foe.hp }, over: G.over ? { won: !!G.over.won, place: G.over.place } : null });
   }
+  // a page of Agora's own is up and waits for an answer: slips keep off it
+  C.busy = () => [...document.querySelectorAll('#modal.show,#tale.on')].some(e => e.getClientRects().length);
   // ---------- meeting the land when the tide rises (link/meet.js) ----------
   // Held at the first fight of a stage until Vassalia's turn for it has begun. Everything but the fight stays open.
   function held() {
