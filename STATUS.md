@@ -54,7 +54,8 @@ One map for each match looks right: an Iraq game is 7 rounds and a Sundering mat
 
 - **Matches 2 to 6 are hard for the scripted player at court.** It wins about 1 in 6. On the land, a player who follows the hints wins about half: 5 of 8 at Susa, 4 of 8 at Qurna. A person should tell us whether that is right.
 - **A player who only builds loses more than they win:** 42 percent of sessions, against 62 to 65 for one who attacks or follows the hint. The link adds 7 to 10 wins in 100. DESIGN.md has the numbers.
-- Not tried: Safari, Firefox, a real phone, sound by ear, and speed on a real graphics card. The test machine has none.
+- Not tried: Safari, Firefox, a real phone, and sound by ear.
+- Speed has been measured on Will's Mac, one game at a time. Several games at once and first loading have not been measured with the page in view. See docs/SPEED.md.
 - If you reload one game's window by hand, it loses the link. The table notices and offers to bring it back.
 - A phone shows one game at a time and is not a good way to play.
 - Three games side by side are tight on a laptop. One large and two small is better.

@@ -11,7 +11,7 @@ const MAPLIGHT = window.THREE && typeof LOOK3D !== 'undefined' && typeof BOARDFX
   // sun: direction (x, up, z), colour, strength. sky: top, horizon, ground, and how strongly it lights the shade.
   // haze: far colour, colour towards the sun, amount. mist: colour, amount, lying low on the water.
   // shade, glow: what the grade does to dark and light parts. water: deep, shallow, edge, then foam and sky shine.
-  // land: tint of low damp ground, tint of rises, how strong, how much relief. sat: how much of the game's own green to keep. bank: top, foot. rim: the dark beyond the board.
+  // land: tint of low damp ground, tint of rises, how strong, how much relief. sat: how much of the game's own green to keep. dull: the same for the trees. cloud: how thick the clouds round the board are. bank: top, foot. rim: the dark beyond the board.
   const LOOKS = {
     bab: { // late sun on a clay tablet, lapis water, and the night sky the Babylonians charted lying all round it
       sun: [-0.84, 0.40, 0.18], sunCol: '#ffd3a2', sunK: 4.5, sky: ['#3f69c4', '#c3bcc0', '#5d4a3a'], skyK: 0.92,
@@ -24,13 +24,13 @@ const MAPLIGHT = window.THREE && typeof LOOK3D !== 'undefined' && typeof BOARDFX
       sun: [0.60, 0.46, -0.46], sunCol: '#ffe3b8', sunK: 4.1, sky: ['#7fa3b8', '#d5d8cc', '#4c5240'], skyK: 1.0,
       haze: ['#b9c8c4', '#f2e3bd', 0.42], mist: ['#e4ebe4', 0.46], shade: [0.88, 1.00, 1.10], glow: [1.03, 1.01, 0.92],
       water: ['#1d3f42', '#47706c', '#8aa58c'], foam: 0.30, shine: ['#7f9fae', '#eef0df', 0.95],
-      land: [[0.52, 0.74, 0.58], [1.06, 1.04, 0.80], 0.75, 0.55], sat: 0.92, bank: ['#6f6040', '#231f14'], leaf: '#d3d27a', wind: ['#dfe3c0', '#c3cc98', '#e9e2c0'], trees: ['broad', 'oak'],
+      land: [[0.52, 0.74, 0.58], [1.06, 1.04, 0.80], 0.75, 0.55], cloud: 0.4, sat: 0.92, bank: ['#6f6040', '#231f14'], leaf: '#d3d27a', wind: ['#dfe3c0', '#c3cc98', '#e9e2c0'], trees: ['broad', 'oak'],
     },
     tig: { // the headwaters on a clear cold morning: slate, snow with blue shadows, meltwater
       sun: [-0.84, 0.50, -0.06], sunCol: '#fff0de', sunK: 2.5, sky: ['#3f74c0', '#c4d6e6', '#4a4f55'], skyK: 0.72,
       haze: ['#9db6cf', '#dbe3e6', 0.38], mist: ['#dfe9f0', 0.05], shade: [0.80, 0.95, 1.28], glow: [1.02, 1.00, 0.98],
       water: ['#04202f', '#0f5a72', '#7cc4c6'], foam: 0.55, shine: ['#2f6ca8', '#a9c9d6', 0.34],
-      land: [[0.56, 0.68, 0.56], [1.02, 1.00, 0.94], 0.80, 0.70], sat: 0.80, bank: ['#6e6c68', '#22252a'], leaf: '#c3cf78', wind: ['#e8eef2', '#cfdbe2', '#b9c49a'], trees: ['broad', 'oak', 'poplar', 'cypress', 'scrub'],
+      land: [[0.56, 0.68, 0.56], [1.02, 1.00, 0.94], 0.80, 0.70], sat: 0.80, bank: ['#6e6c68', '#22252a'], leaf: '#9fa878', dull: 0.3, wind: ['#e8eef2', '#cfdbe2', '#b9c49a'], trees: ['broad', 'oak', 'poplar', 'cypress', 'scrub'],
     },
     irn: { // Iran as the sun goes down: saffron land, violet in every shadow, turquoise like the tiles
       sun: [-0.78, 0.48, 0.12], sunCol: '#ffe4c2', sunK: 2.75, sky: ['#5a62b4', '#d9b8a8', '#5c4c58'], skyK: 0.85,
@@ -56,11 +56,31 @@ const MAPLIGHT = window.THREE && typeof LOOK3D !== 'undefined' && typeof BOARDFX
   const after = (mat, key, f) => { const was = mat.onBeforeCompile, old = mat.customProgramCacheKey; mat.onBeforeCompile = (sh, r) => { was.call(mat, sh, r); f(sh); }; mat.customProgramCacheKey = () => 'light-' + key + (old ? old.call(mat) : ''); mat.needsUpdate = true; return mat; };
 
   // ---------- the ground: drifts of damp and dry colour, and low relief for the sun to rake across ----------
+  // What the ground is made of, seen from close by: grit, small stones and wind ripples where it is bare, blades and tufts where it is
+  // green. One picture that repeats: how the surface tilts (red, green), how light the sand is (blue), how light the grass is (alpha).
+  // From high up it averages out to nothing, so the view from there does not change.
+  let fineT = null;
+  function fine() {
+    if (fineT) return fineT; const S = 512, R = rnd(8123), D = new Uint8Array(S * S * 4);
+    const sheet = draw => { const cv = document.createElement('canvas'); cv.width = cv.height = S; const g = cv.getContext('2d', { willReadFrequently: true }); g.fillStyle = '#808080'; g.fillRect(0, 0, S, S); draw(g); return g.getImageData(0, 0, S, S).data; };
+    const wrap = (x, y, r, f) => { for (const a of [0, x < r ? S : x > S - r ? -S : null]) for (const b of [0, y < r ? S : y > S - r ? -S : null]) if (a !== null && b !== null) f(x + a, y + b); };
+    const sand = sheet(g => {
+      for (let i = 0; i < 260; i++) { const x = R() * S, y = R() * S, r = 14 + R() * 46, v = R() < 0.5 ? 255 : 0; wrap(x, y, r, (a, b) => { const q = g.createRadialGradient(a, b, 0, a, b, r); q.addColorStop(0, `rgba(${v},${v},${v},.10)`); q.addColorStop(1, `rgba(${v},${v},${v},0)`); g.fillStyle = q; g.fillRect(a - r, b - r, 2 * r, 2 * r); }); }
+      g.lineCap = 'round'; for (let k = 0; k < 26; k++) for (const [dy, c] of [[0, 'rgba(255,255,255,.13)'], [6, 'rgba(0,0,0,.13)']]) { g.strokeStyle = c; g.lineWidth = 6; g.beginPath(); for (let x = -8; x <= S + 8; x += 8) { const a = x / S * Math.PI * 2, y = (k + 0.5) * S / 26 + dy + 9 * Math.sin(a * 2 + k * 0.5) + 5 * Math.sin(a * 5 + k * 1.3); g[x < 0 ? 'moveTo' : 'lineTo'](x, y); } g.stroke(); }
+      for (let i = 0; i < 620; i++) { const x = R() * S, y = R() * S, r = 1.6 + R() * R() * 8, l = 95 + R() * 120, t = R() * 3; wrap(x, y, r * 2, (a, b) => { g.fillStyle = 'rgba(0,0,0,.34)'; g.beginPath(); g.ellipse(a + r * 0.35, b + r * 0.4, r * 1.1, r * 0.8, t, 0, 7); g.fill(); g.fillStyle = `rgb(${l},${l},${l})`; g.beginPath(); g.ellipse(a, b, r, r * 0.72, t, 0, 7); g.fill(); g.fillStyle = 'rgba(255,255,255,.35)'; g.beginPath(); g.ellipse(a - r * 0.25, b - r * 0.25, r * 0.5, r * 0.34, t, 0, 7); g.fill(); }); }
+      for (let i = 0; i < 9000; i++) { g.fillStyle = R() < 0.5 ? 'rgba(255,255,255,.22)' : 'rgba(0,0,0,.22)'; g.fillRect(R() * S, R() * S, 1.5, 1.5); }
+    });
+    const grass = sheet(g => { g.lineCap = 'round'; for (let i = 0; i < 720; i++) { const x = R() * S, y = R() * S, n = 6 + R() * 8, q = 7 + R() * 9; wrap(x, y, 24, (a, b) => { g.fillStyle = 'rgba(0,0,0,.10)'; g.beginPath(); g.ellipse(a, b, q * 0.8, q * 0.5, 0, 0, 7); g.fill(); }); for (let k = 0; k < n; k++) { const t = -1.57 + (R() - 0.5) * 2.3, l = q * (0.6 + R() * 0.6), v = 60 + R() * 190 | 0, o = (R() - 0.5) * q * 0.7; wrap(x, y, 24, (a, b) => { g.strokeStyle = `rgba(${v},${v},${v},.62)`; g.lineWidth = 1.3 + R(); g.beginPath(); g.moveTo(a + o, b); g.quadraticCurveTo(a + o + Math.cos(t) * l * 0.4, b + Math.sin(t) * l * 0.7, a + o + Math.cos(t) * l, b + Math.sin(t) * l * 0.9); g.stroke(); }); } } });
+    let ms = 0, mg = 0; for (let i = 0; i < S * S; i++) { ms += sand[i * 4]; mg += grass[i * 4]; } ms /= S * S; mg /= S * S; // both average to the middle, so nothing is lighter or darker for it
+    const c = v => Math.max(0, Math.min(255, v)), H = (x, y) => { const i = ((y + S) % S * S + (x + S) % S) * 4; return sand[i] + grass[i] * 0.5; };
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const i = (y * S + x) * 4; D[i] = c(128 + (H(x + 1, y) - H(x - 1, y)) * 0.7); D[i + 1] = c(128 + (H(x, y + 1) - H(x, y - 1)) * 0.7); D[i + 2] = c(sand[i] - ms + 128); D[i + 3] = c(grass[i] - mg + 128); }
+    fineT = new T.DataTexture(D, S, S, T.RGBAFormat); fineT.wrapS = fineT.wrapT = T.RepeatWrapping; fineT.magFilter = T.LinearFilter; fineT.minFilter = T.LinearMipmapLinearFilter; fineT.generateMipmaps = true; fineT.anisotropy = 4; fineT.needsUpdate = true; return fineT;
+  }
   function ground(m, L) {
     if (m.userData.lit) return; m.userData.lit = true;
     after(m, 'land', sh => {
-      Object.assign(sh.uniforms, { uLow: N(new T.Vector3(...L.land[0])), uHigh: N(new T.Vector3(...L.land[1])), uLandK: N(new T.Vector3(L.land[2], L.land[3], L.sat)) });
-      let s = 'uniform vec3 uLow, uHigh, uLandK;\n' + sh.fragmentShader;
+      Object.assign(sh.uniforms, { uLow: N(new T.Vector3(...L.land[0])), uHigh: N(new T.Vector3(...L.land[1])), uLandK: N(new T.Vector3(L.land[2], L.land[3], L.sat)), uFine: { value: fine() } });
+      let s = 'uniform vec3 uLow, uHigh, uLandK; uniform sampler2D uFine;\n' + sh.fragmentShader;
       s = swap(s, '#include <color_fragment>', `#include <color_fragment>
         vec4 gA = texture2D(uNoise, vDetW.xz * 0.0135 + 0.13), gB = texture2D(uNoise, vDetW.xz * 0.047 + 0.31), gC = texture2D(uNoise, vDetW.xz * 0.20), gD = texture2D(uNoise, vDetW.xz * 0.83), gS = texture2D(uNoise, vec2(vDetW.x * 0.10 + vDetW.z * 0.06, vDetW.z * 0.62 - vDetW.x * 0.37)); // read once, used for the colour here and the relief below
         { float a = gA.b, b = gB.b, c = gC.b;
@@ -69,10 +89,13 @@ const MAPLIGHT = window.THREE && typeof LOOK3D !== 'undefined' && typeof BOARDFX
           vec3 wash = mix(vec3(l), diffuseColor.rgb, uLandK.z) * mix(uLow, uHigh, h);              // washes of colour, as if laid on wet paper
           wash *= 1.0 - 0.20 * smoothstep(0.050, 0.0, abs(b - 0.52)) * (0.4 + 0.6 * c);   // a darker line where one wash dried against the next
           wash *= 0.90 + 0.42 * (gS.b - 0.28) * (0.5 + gA.b);                               // long dry brush strokes
-          diffuseColor.rgb = mix(diffuseColor.rgb, wash, uLandK.x * uDetK); }`);
+          diffuseColor.rgb = mix(diffuseColor.rgb, wash, uLandK.x * uDetK); }
+        vec4 fA = texture2D(uFine, vDetW.xz * 0.19), fB = texture2D(uFine, mat2(0.8, -0.6, 0.6, 0.8) * vDetW.xz * 0.53 + 0.3);
+        float green = smoothstep(0.84, 1.02, diffuseColor.g / max(diffuseColor.r, 0.001)), part = 0.35 + 0.9 * gC.b;   // stones lie thick in one place and thin in the next
+        { vec2 f = vec2(mix(fA.b, fA.a, green), mix(fB.b, fB.a, green)) - 0.502; diffuseColor.rgb *= 1.0 + (f.x * 1.45 * part + f.y * 1.15) * uDetK; }`);
       const grit = s.match(/\{ float e = 1\.0 \/ 256\.0;[^}]*\* dk\); \}/); if (grit) s = s.replace(grit[0], ''); // the game's own grit takes four more looks at a texture; one does here
       s = swap(s, '#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-        { vec2 r = (gD.rg - 0.502) * 0.34 + (gA.rg - 0.502) * 0.42 + (gB.rg - 0.502) * 0.62 + (gC.rg - 0.502) * 0.42;
+        { vec2 r = (gD.rg - 0.502) * 0.34 + (gA.rg - 0.502) * 0.42 + (gB.rg - 0.502) * 0.62 + (gC.rg - 0.502) * 0.42 - (fA.rg - 0.502) * 1.2 * part - (fB.rg - 0.502) * 0.85;
           normal = normalize(normal - (viewMatrix * vec4(r.x, 0.0, r.y, 0.0)).xyz * uLandK.y * uDetK); }`);
       sh.fragmentShader = s;
     });
@@ -184,10 +207,11 @@ const MAPLIGHT = window.THREE && typeof LOOK3D !== 'undefined' && typeof BOARDFX
       o.tri(at(A, s, 1.12), at(B, s), at(B, s + 1), [nm(s), nm(s), nm(s + 1)], f, col, 0); o.tri(at(A, s, 1.12), at(B, s + 1), at(A, s + 1, 1.12), [nm(s), nm(s + 1), nm(s + 1)], f * 0.86, col, 0); } };
     return o; }
   const MAKE = {
-    palm() { // a date palm: a rough trunk, grey-green plumes that rise and fall, and a skirt of dry ones under them
+    palmfar: () => MAKE.palm(4), // the same tree with fewer, broader leaves, for a map with a great many
+    palm(K = 7) { // a date palm: a rough trunk, grey-green plumes that rise and fall, and a skirt of dry ones under them
       const o = leafy(), R = rnd(733), tx = 0.05, ty = 0.70; o.stem([[0, -0.02, 0, 0.036], [0.004, 0.16, 0, 0.027], [0.012, 0.34, 0, 0.024], [0.026, 0.52, 0, 0.023], [tx, ty, 0, 0.026]], '#7d6547', 5, 0.2);
-      const frond = (a, L, rise, fall, f, dry) => { const c = Math.cos(a), s = Math.sin(a), at = u => [tx + c * L * u * (1 - 0.10 * u * u), ty + rise * Math.sin(u * 1.9) - fall * u * u, s * L * u * (1 - 0.10 * u * u)], K = 7;
-        for (let k = 0; k < K; k++) { const u = 0.10 + k / K * 0.86, q = at(u), r = at(Math.min(1.04, u + 0.20)), b = at(u + 0.095), w = 0.112 * Math.pow(Math.sin(Math.PI * Math.min(1, 0.20 + u * 0.72)), 0.8) * (0.9 + R() * 0.25);
+      const frond = (a, L, rise, fall, f, dry) => { const c = Math.cos(a), s = Math.sin(a), at = u => [tx + c * L * u * (1 - 0.10 * u * u), ty + rise * Math.sin(u * 1.9) - fall * u * u, s * L * u * (1 - 0.10 * u * u)], wide = K < 7 ? 1.5 : 1, step = 1.4 / K;
+        for (let k = 0; k < K; k++) { const u = 0.10 + k / K * 0.86, q = at(u), r = at(Math.min(1.04, u + step)), b = at(u + step * 0.475), w = 0.112 * wide * Math.pow(Math.sin(Math.PI * Math.min(1, 0.20 + u * 0.72)), 0.8) * (0.9 + R() * 0.25);
           for (const d of [-1, 1]) { const tip = [r[0] - s * w * d, r[1] - 0.030 - 0.035 * u + (dry ? -0.03 : 0), r[2] + c * w * d]; o.tri(q, b, tip, [c * 0.25 - s * d * 0.35, 0.92, s * 0.25 + c * d * 0.35], [f * (0.52 + 0.3 * u), f * (0.60 + 0.3 * u), f * (0.92 + 0.35 * u)], dry ? '#a98a52' : null, dry ? 0 : 1); } } };
       for (let i = 0; i < 8; i++) frond(i / 8 * 6.2832 + R() * 0.3, 0.33 + R() * 0.05, 0.115, 0.20 + R() * 0.05, 0.92);
       for (let i = 0; i < 5; i++) frond(i / 5 * 6.2832 + 0.35 + R() * 0.3, 0.28 + R() * 0.04, 0.20, 0.13, 1.08);
@@ -195,7 +219,7 @@ const MAPLIGHT = window.THREE && typeof LOOK3D !== 'undefined' && typeof BOARDFX
       return o.done(); },
     crown(balls, trunk, seed, n = 34) { // each clump is a dark heart with leaves standing off it, all lit as one crown
       const o = leafy(), R = rnd(seed), lo = Math.min(...balls.map(b => b[1] - b[3])), hi = Math.max(...balls.map(b => b[1] + b[3])); if (trunk) o.stem(trunk, '#5d4932', 5);
-      const nm = (x, y, z) => [x * 1.6, (y - (lo + hi) / 2) * 1.7 + 0.13, z * 1.6], sh = y => 0.42 + 0.72 * (y - lo) / (hi - lo);
+      const nm = (x, y, z) => [x * 1.6, (y - (lo + hi) / 2) * 1.7 + 0.13, z * 1.6], sh = y => 0.52 + 0.58 * (y - lo) / (hi - lo);
       for (const [x, y, z, r, sy = 0.86] of balls) { const S = 6, Q = 4, pt = (i, j) => { const t = j / Q * Math.PI, a = i / S * 6.2832; return [x + Math.sin(t) * Math.cos(a) * r * 0.80, y + Math.cos(t) * r * 0.80 * sy, z + Math.sin(t) * Math.sin(a) * r * 0.80]; };
         for (let j = 0; j < Q; j++) for (let i = 0; i < S; i++) { const a = pt(i, j), b = pt(i + 1, j), c = pt(i, j + 1), d = pt(i + 1, j + 1), k = v => sh(v[1]) * 0.66; if (j) o.tri(a, b, d, [nm(...a), nm(...b), nm(...d)], [k(a), k(b), k(d)]); if (j < Q - 1) o.tri(a, d, c, [nm(...a), nm(...d), nm(...c)], [k(a), k(d), k(c)]); }
         for (let i = 0; i < n; i++) { const v = 1 - (i + 0.5) / n * 1.8, a = i * 2.39996 + R(), h = Math.sqrt(Math.max(0, 1 - v * v)), d = [h * Math.cos(a), v, h * Math.sin(a)], q = [x + d[0] * r, y + d[1] * r * sy, z + d[2] * r], z0 = r * (0.30 + R() * 0.24), t1 = R() * 6.28, up = Math.abs(d[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0];
@@ -224,7 +248,7 @@ const MAPLIGHT = window.THREE && typeof LOOK3D !== 'undefined' && typeof BOARDFX
       s = swap(s, '#include <normal_fragment_begin>', '#include <normal_fragment_begin>\n normal = normalize(vNormal);');
       s = swap(s, '#include <emissivemap_fragment>', `#include <emissivemap_fragment>
         { float b = max(dot(normalize(-vViewPosition), normalize((viewMatrix * vec4(uSunV, 0.0)).xyz)), 0.0); totalEmissiveRadiance += diffuseColor.rgb * uThru * (0.05 + 0.9 * b * b); }`);
-      s = swap(s, '#include <color_fragment>', '#include <color_fragment>\n diffuseColor.rgb *= vec3(0.80, 0.78, 0.74);'); sh.fragmentShader = s;
+      s = swap(s, '#include <color_fragment>', `#include <color_fragment>\n diffuseColor.rgb *= vec3(0.80, 0.78, 0.74); diffuseColor.rgb = mix(vec3(dot(diffuseColor.rgb, vec3(0.30, 0.59, 0.11))), diffuseColor.rgb, ${(L.dull || 1).toFixed(2)});`); sh.fragmentShader = s;
     });
   }
 
@@ -275,9 +299,22 @@ const MAPLIGHT = window.THREE && typeof LOOK3D !== 'undefined' && typeof BOARDFX
     return L0;
   };
   // the bank of cloud belongs to maps with a sea round them
-  const clouds = LOOK3D.clouds; LOOK3D.clouds = (...a) => { const m = clouds(...a), L = now(); if (L && L.rim) m.material.uniforms.uK.value = 0; return m; };
+  const clouds = LOOK3D.clouds; LOOK3D.clouds = (...a) => { const m = clouds(...a), L = now(); if (L && L.rim) m.material.uniforms.uK.value = 0; else if (L && L.cloud) { m.material.uniforms.uK.value = L.cloud; m.material.uniforms.uDim.value = lin('#d9d2bd'); } return m; };
   // a gust is a breath of dust, not a ribbon, and carries grains and chaff, not squares of paper
   const gust = BOARDFX.gustMeshes; BOARDFX.gustMeshes = id => { const g = gust(id), L = now(), m = g.children[1], a = g.children[0]; if (L && a) { a.material.fragmentShader = swap(a.material.fragmentShader, '* 0.74 *', '* 0.12 *'); a.material.vertexShader = swap(a.material.vertexShader, '(0.0046 + 0.0032 * seed.w)', '(0.0022 + 0.0016 * seed.w)'); } if (L && m && m.geometry.attributes.tint) { m.material.uniforms.uLeaf.value *= 0.22; const t = m.geometry.attributes.tint, c = L.wind.map(lin); for (let i = 0; i < t.count; i++) { const k = c[i % c.length]; t.setXYZ(i, k.r, k.g, k.b); } } return g; };
+
+  // the game sets a few houses on some hilltops, a little too low for these models, so only their roofs showed: stand them on the grass
+  let perching = false;
+  function perch() {
+    perching = false; const all = window.__v3 && __v3().tiles || [], ray = new T.Raycaster(), down = new T.Vector3(0, -1, 0), M4 = new T.Matrix4(), one = new T.Mesh(), up = new T.Vector3(0, 1, 0);
+    for (const t of all) for (const h of t.inst || []) if (h.key.startsWith('mt-hill') && h.mesh) for (const o of t.inst) {
+      if (/^(mt|tree)-/.test(o.key) || !o.mesh || Math.hypot(o.x - h.x, o.z - h.z) > h.k * 0.45) continue;
+      one.geometry = h.mesh.geometry; one.material = h.mesh.material; h.mesh.getMatrixAt(h.j, M4); one.matrixWorld.copy(M4); let y = 1e9;
+      for (const [a, b] of [[0, 0], [1, 1], [1, -1], [-1, 1], [-1, -1]]) { ray.set(new T.Vector3(o.x + a * o.k * 0.3, 90, o.z + b * o.k * 0.3), down); const hit = ray.intersectObject(one)[0]; if (hit) y = Math.min(y, hit.point.y); }
+      o.mesh.getMatrixAt(o.j, M4); const lift = y - M4.elements[13]; if (y > 1e8 || lift < 0.02) continue; // already on top
+      o.y += lift; M4.compose(new T.Vector3(o.x, M4.elements[13] + lift, o.z), new T.Quaternion().setFromAxisAngle(up, o.ry), new T.Vector3(o.k, o.sy || o.k, o.sz || o.k)); o.mesh.setMatrixAt(o.j, M4); o.mesh.instanceMatrix.needsUpdate = true;
+    }
+  }
 
   // each finished piece of the board passes through here on its way into the scene
   const add = T.Object3D.prototype.add;
@@ -290,8 +327,9 @@ const MAPLIGHT = window.THREE && typeof LOOK3D !== 'undefined' && typeof BOARDFX
       else if (Array.isArray(m.material)) { }
       else if (m.material.userData.sea) m.renderOrder = 2; // last, so the card skips the water that land hides
       else if (m.material.isMeshStandardMaterial && (m.material.map || m.material.vertexColors) && !m.material.transparent) tone(m.material);
+      if (m.isInstancedMesh && !perching && String(m.userData.key).startsWith('mt-hill')) { perching = true; queueMicrotask(() => { try { perch(); } catch (e) { console.warn('Map light', e); } }); }
     } catch (e) { console.warn('Map light', e); }
     return add.apply(this, o);
   };
-  return { LOOKS, stream, plant, lamps, now };
+  return { LOOKS, stream, plant, lamps, now, air: U };
 })();
