@@ -68,7 +68,7 @@ h1,#scene h2,#ending h2{font:400 clamp(58px,6.6vw,112px)/1 var(--show);letter-sp
 #news.in>*{animation:drop .5s both}@keyframes drop{from{opacity:0;transform:translateY(-12px)}}
 #views{display:flex;gap:2px}#views button{width:42px;height:40px;display:grid;place-items:center;border-radius:3px}#views svg{width:26px;height:18px;fill:none;stroke:var(--clay);stroke-width:1.5}
 #views button:hover{background:#0004}#views [aria-pressed=true] svg{stroke:#efc48c}#views [aria-pressed=true]{background:#0006}
-#frames{position:relative;overflow:hidden}
+#frames{position:relative;overflow:hidden}#table:has(#ending:not([hidden])) #frames{visibility:hidden}
 .seat{position:absolute;overflow:hidden;background:#07090c;transition:box-shadow .25s}
 .seat iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0;background:#07090c}
 .seat::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 0 1px #000;transition:box-shadow .25s}
