@@ -12,7 +12,7 @@ Measured on Will's Mac on 27 December 2026: a MacBook Air with an M2 chip and 16
 
 The Agora figure was taken while something else was also using the card, so the true one is likely lower. The first loading times and the frame rates with several games open were taken with the browser out of sight, where it slows every page down, so they are not given here.
 
-In cloud Chromium, whole map in view, the new Iraq map went from 2.5 million faces to 1.3, and a closer view of Turkey from 1.4 million to 1.0.
+In cloud Chromium, whole map in view, the new Iraq map went from 1.5 million faces to 1.2, and Turkey from 1.6 million to 0.95.
 
 ## What was done
 
