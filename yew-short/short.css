@@ -12,6 +12,10 @@
 .short #banner:after{width:118px;height:62px;background:url(./art/rosettes.webp) 50%/118px no-repeat}
 .short #toast{top:calc(var(--top) + 130px)}
 .short #gauge[hidden]{display:none}
+/* the name of a wave stands where the gauge does, so the gauge waits for it to go */
+.short:has(#banner.on) #gauge{visibility:hidden}
+.short #banner{background:radial-gradient(ellipse 38% 50% at 50% 50%,#0c0812b8,#0c081270 50%,#0c081200)}
+.short #banner.low{top:auto;bottom:5%}
 .short #gauge i{display:block;width:112px;height:7px;border-radius:4px;background:linear-gradient(90deg,#e3b55c,#f2d28b) 0/calc(var(--u)*100%) 100% no-repeat,#0009;transition:background-size .3s linear}
 .short #gauge i.wet{background-image:linear-gradient(90deg,#3f7f97,#8fd0dd)}
 .short #gauge i.dry{background-image:linear-gradient(90deg,#8a6a45,#caa26c)}

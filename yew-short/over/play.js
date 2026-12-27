@@ -1,5 +1,5 @@
 // COPY, made by yew-short/tools/copies.mjs. Do not edit it: change tools/changes.mjs and run that again.
-// From woeman/yew, branch gh-pages, commit e8e0bb3, file play.js, with 67 changes for the short battles.
+// From woeman/yew, branch gh-pages, commit e8e0bb3, file play.js, with 72 changes for the short battles.
 // Yew • Agincourt, the tower defence build. Wires the simulation, the 3D field and the HUD.
 // Screens: title menu → place the army → council before each wave → battle → victory or defeat.
 import { ARCHERY, ENGLISH, ECONOMY, RANKS, SEASONS } from '../../../yew/data/agincourt.js';
@@ -453,7 +453,7 @@ let waveMen = 1, bannerT = 0;
 // A title across the field: the name of a wave as it opens, and how it ended.
 function banner(over, title, line = '', sec = 2.6) {
   const [o, t, p] = $('banner').children;
-  o.textContent = over; t.textContent = title; p.textContent = line; fit(t); $('fp-streak').textContent = '';
+  $('banner').classList.remove('low'); o.textContent = over; t.textContent = title; p.textContent = line; fit(t); $('fp-streak').textContent = '';
   $('banner').classList.add('on'); bannerT = sec;
 }
 
@@ -464,7 +464,7 @@ function openWave() {
   const w = D.waves[b.wave];
   banner(`Wave ${roman(b.wave + 1)}`, w.name, '', 3.2);
   sound.cue(1); buzz(60); battery(); around.waveOpens();
-  cine = { t: 0, for: 3.2, group: null };
+  cine = { t: 0, for: 3.2, group: null }; $('banner').classList.add('low');
 }
 // At Harfleur the great guns speak as each wave opens.
 function battery() {
@@ -499,11 +499,12 @@ function cineFrame(dt) {
     if (lead) {
       if (!cine.x) { cine.x = lead.x; cine.z = lead.z; cine.side = lead.x > 0 ? -1 : 1; field.fly(.9); }
       // Stand off to one side and let them come past.
-      const u = cine.t / cine.for, ahead = D.gate ? 21 : g.mounted ? 26 : 13;
-      const x = cine.x + cine.side * (5.5 - u * 1.5), z = cine.z + ahead - u * 2, p = field.at(lead);
+      const u = cine.t / cine.for, ahead = g.mounted ? 27 : 19, flag = g.agents.find(a => a.type === 'banner' && S.isActive(a));
+      const x = cine.x + cine.side * (5.5 - u * 1.5), z = cine.z + ahead - u * 2, p = { ...field.at(lead) };
+      if (flag) p.x += (field.at(flag).x - p.x) * .5;
       cine.lx = cine.lx === undefined ? p.x : cine.lx + (p.x - cine.lx) * Math.min(1, dt * 3);
       const dz = z - Math.min(p.z - 1, z - 4);
-      field.shot = { x, y: 2.1 + u * .5, z, yaw: Math.atan2(-(cine.lx - x), dz), pitch: -.03, fov: innerWidth < innerHeight * .9 ? 48 : 34 };
+      field.shot = { x, y: 2.1 + u * .5, z, yaw: Math.atan2(-(cine.lx - x), dz), pitch: flag ? .035 : -.03, fov: innerWidth < innerHeight * .9 ? 48 : 34 };
       document.body.classList.add('cine');
     }
   }
