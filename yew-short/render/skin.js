@@ -130,10 +130,11 @@ const SHIELD = {
   reed: { w: .34, high: 1.18, top: 1.54, round: .12, face: (u, t) => { const k = (t * 7) % 1 < .16 ? .45 : .78 + .3 * abs(sin(u * 24)); return [.34 * k, .27 * k, .13 * k]; } },
   river: { w: .36, high: 1.05, top: 1.48, round: .5, face: (u, t) => { const k = .7 + .4 * abs(sin(u * 3 + t * 9)); return [.24 * k, .28 * k, .30 * k]; } },
   tomb: { w: .35, high: 1.22, top: 1.56, round: 0, steps: true, face: (u, t) => { const k = abs(u) > .8 || t > .94 ? .6 : abs(u) < .28 && t > .5 ? .34 : 1; return [.46 * k, .22 * k, .12 * k]; } },
-  slab: { w: .37, high: 1.30, top: 1.60, round: .28, face: (u, t) => { const k = abs(u) > .84 || t > .95 ? 1.6 : (t * 13 % 1 < .5 && abs(sin(u * 31 + floor(t * 13) * 7)) > .5) ? 3.4 : 1; return [.055 * k, .054 * k, .056 * k]; } },
+  // A slab of black stone with lines of wedge writing cut in it, ruled off, five rows of points to a line.
+  slab: { w: .37, high: 1.30, top: 1.60, round: .28, rows: 72, cols: 36, face: (u, t) => { const j = Math.round(t * 72), i = Math.round((u + 1) * 18), line = floor(j / 6), r = j % 6, cell = floor(i / 3), at = i % 3, v = Math.abs(sin(line * 41.3 + cell * 17.9) * 43758.5) % 1; if (abs(u) > .88 || t > .96 || t < .06) return [.115, .115, .122]; if (r === 0) return [.030, .031, .035]; const cut = v < .16 ? false : v < .62 ? (r === 2 || (at === 1 && r > 1 && r < 5)) && !(r === 2 && at === 2) : v < .84 ? r === 3 && at < 2 : at === (r % 3); return cut ? [.52, .45, .32] : [.052 + .012 * sin(u * 5 + t * 7), .052, .057]; } },
 };
 export function bigShield(kind) {
-  const S = SHIELD[kind] || SHIELD.reed, p = [], c = [], ix = [], rows = 26, cols = 18;
+  const S = SHIELD[kind] || SHIELD.reed, p = [], c = [], ix = [], rows = S.rows || 26, cols = S.cols || 18;
   const half = t => (S.steps ? S.w * (t < .05 ? .45 : t < .10 ? .72 : 1) : S.w * (t < S.round ? max(.05, (1 - (1 - t / S.round) ** 2) ** .5) : 1));
   for (const back of [0, 1]) for (let j = 0; j <= rows; j++) for (let i = 0; i <= cols; i++) {
     const t = j / rows, u = i / cols * 2 - 1, across = u * half(t); p.push(-.45 + .26 * across * across / S.w + back * .035, S.top - t * S.high, -.05 + across);
