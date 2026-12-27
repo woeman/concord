@@ -3,7 +3,7 @@
 import * as T from '../../../yew/three.module.min.js';
 import { AIR } from '../../../yew/render/wind.js';
 
-const { sin, cos, abs, max, min, floor, round, PI, hypot, atan2, sqrt } = Math;
+const { sin, cos, abs, max, min, floor, round, PI, hypot, atan2, sqrt, sign } = Math;
 export const V = (x, y, z) => new T.Vector3(x, y, z), C = (r, g, b) => new T.Color(r, g, b), sat = x => max(0, min(1, x)), ease = (a, b, x) => { const t = sat((x - a) / (b - a)); return t * t * (3 - 2 * t); }, mix = (a, b, u) => a + (b - a) * u;
 
 // ---------------------------------------------------------------- noise for the shapes, the same each time
@@ -43,6 +43,8 @@ const STUFF = {
     float snow=smoothstep(.72,.9,up+.3*(F(p*1.1)-.5))*step(snowline,40.); c=mix(c,vec3(.80,.85,.95),snow*.9); h=mix(h,.03*k,snow); rough=.86;`,
   // One face of the grey cliff, dressed flat for a carving a very long time ago.
   carved: `float a=F(p*.9), k=F(p*6.); c=mix(vec3(.215,.215,.212),vec3(.365,.355,.330),a)*(.80+.36*k); float run=smoothstep(.55,.85,N(vec3(q.x*2.1,q.y*.12,6.)))*(1.-up); c*=1.-.42*run; float lic=smoothstep(.60,.72,F(p*3.1+9.)); c=mix(c,vec3(.27,.255,.14),lic*.30); h=.004*k+.003*N(p*42.); rough=mix(.9,.45,run*.6);`,
+  // Cypress: close dark leaf in upright locks.
+  leaf: `float a=N(vec3(p.x*7.,p.y*2.1,p.z*7.)), g=N(p*26.), d=N(p*61.); c=mix(vec3(.012,.026,.012),vec3(.075,.120,.040),a*.65+g*.35)*(.55+.7*d); h=.05*a+.03*g+.012*d; rough=.95;`,
   ice: `float a=F(p*2.2), k=N(p*15.); c=mix(vec3(.36,.47,.58),vec3(.72,.80,.88),a)*(.9+.15*k); h=.006*k; rough=.16+.2*k;`,
   // Red sandstone: beds of rose, rust and cream that lean across each other, pitted by the wind.
   sandstone: `float a=F(p*.20), k=F(p*3.6), bend_=p.y+1.6*a+.10*p.x*.4+.22*N(p*.8); float bed=bend_*2.3, fine=bend_*17., v=H2(vec2(floor(bed),5.)), v2=mix(.5,N(vec3(fine,3.,1.)),fade);
@@ -88,15 +90,15 @@ const NOISE = `
 const made = new Map();
 // o: { air: the ground's air uniforms, so cloud shadow falls on buildings too; snow: the height snow begins; side }
 export function stuff(kind, o = {}) {
-  const key = kind + JSON.stringify([o.snow, o.dressed, o.double, o.glow]); if (made.has(key)) return made.get(key);
+  const key = kind + JSON.stringify([o.snow, o.dressed, o.double, o.glow, o.pic?.name]); if (made.has(key)) return made.get(key);
   const m = new T.MeshStandardMaterial({ vertexColors: true, side: o.double ? T.DoubleSide : T.FrontSide });
   m.customProgramCacheKey = () => 'short-' + key;
   m.onBeforeCompile = s => {
-    if (o.air) Object.assign(s.uniforms, o.air);
-    s.vertexShader = 'attribute vec2 metre; varying vec2 vMetre; varying vec3 vAt,vUp;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
-      vec4 at_=vec4(position,1.); vec3 up_=normal;\n#ifdef USE_INSTANCING\n at_=instanceMatrix*at_; up_=mat3(instanceMatrix)*up_;\n#endif\n vAt=(modelMatrix*at_).xyz; vUp=normalize(mat3(modelMatrix)*up_); vMetre=metre;`);
-    s.fragmentShader = `varying vec2 vMetre; varying vec3 vAt,vUp; float stuffRough,stuffMetal,stuffHigh; const float snowline=${(o.snow ?? 99).toFixed(1)},dressed=${o.dressed ? '1.' : '0.'};${NOISE}${o.air ? AIR : ''}\n` + s.fragmentShader
-      .replace('#include <color_fragment>', `{ vec3 p=vAt,c=vec3(.5),tint=vColor; vec2 q=vMetre; float h=0.,rough=.9,metal=0.,up=clamp(normalize(vUp).y,0.,1.), fade=1.-smoothstep(.018,.06,length(fwidth(q))); ${STUFF[kind]}
+    if (o.air) Object.assign(s.uniforms, o.air); if (o.pic) s.uniforms.pic = { value: o.pic.map };
+    s.vertexShader = 'attribute vec2 metre; varying vec2 vMetre,vPic; varying vec3 vAt,vUp;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+      vec4 at_=vec4(position,1.); vec3 up_=normal;\n#ifdef USE_INSTANCING\n at_=instanceMatrix*at_; up_=mat3(instanceMatrix)*up_;\n#endif\n vAt=(modelMatrix*at_).xyz; vUp=normalize(mat3(modelMatrix)*up_); vMetre=metre; vPic=${o.pic ? `vec2(position.x/${o.pic.w.toFixed(3)}+.5,position.y/${o.pic.h.toFixed(3)})` : 'vec2(0.)'};`);
+    s.fragmentShader = `varying vec2 vMetre,vPic; ${o.pic ? 'uniform sampler2D pic;' : ''} varying vec3 vAt,vUp; float stuffRough,stuffMetal,stuffHigh; const float snowline=${(o.snow ?? 99).toFixed(1)},dressed=${o.dressed ? '1.' : '0.'};${NOISE}${o.air ? AIR : ''}\n` + s.fragmentShader
+      .replace('#include <color_fragment>', `{ vec3 p=vAt,c=vec3(.5),tint=vColor${o.pic ? '*texture2D(pic,vPic).rgb' : ''}; vec2 q=vMetre; float h=0.,rough=.9,metal=0.,up=clamp(normalize(vUp).y,0.,1.), fade=1.-smoothstep(.018,.06,length(fwidth(q))); ${STUFF[kind]}
         c*=tint; ${o.air ? 'c*=.66+.36*cloudAt(p.xz);' : ''} diffuseColor.rgb=c; stuffRough=clamp(rough,.06,1.); stuffMetal=metal; stuffHigh=h; }`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=stuffRough;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=stuffMetal;')
       // The relief is felt out from how the height changes between one dot of the screen and the next. It fades with distance.
@@ -171,9 +173,14 @@ export class Mason {
     const P = (i, j) => pts[max(0, min(rows, j)) * (cols + 1) + (wrap ? (i + cols) % cols : max(0, min(cols, i)))][0], us = []; let acc = [];
     for (let j = 0; j <= rows; j++) { let u = 0; for (let i = 0; i <= cols; i++) { if (i) u += pts[j * (cols + 1) + i][0].distanceTo(pts[j * (cols + 1) + i - 1][0]); us.push(u); } }
     const vs = Array(cols + 1).fill(0);
-    for (let j = 0; j <= rows; j++) for (let i = 0; i <= cols; i++) { const [p, s = 1] = pts[j * (cols + 1) + i]; if (j) vs[i] += p.distanceTo(pts[(j - 1) * (cols + 1) + i][0]); const n = P(i + 1, j).clone().sub(P(i - 1, j)).cross(P(i, j + 1).clone().sub(P(i, j - 1))); if (flip) n.negate(); if (n.lengthSq() < 1e-12) n.set(0, 1, 0); this.vert(p, n.normalize(), us[floor(rows / 2) * (cols + 1) + i], vs[i], s);
+    for (let j = 0; j <= rows; j++) for (let i = 0; i <= cols; i++) { const [p, s = 1, dye] = pts[j * (cols + 1) + i]; if (dye) this.tint.setRGB(...dye); if (j) vs[i] += p.distanceTo(pts[(j - 1) * (cols + 1) + i][0]); const n = P(i + 1, j).clone().sub(P(i - 1, j)).cross(P(i, j + 1).clone().sub(P(i, j - 1))); if (flip) n.negate(); if (n.lengthSq() < 1e-12) n.set(0, 1, 0); this.vert(p, n.normalize(), us[floor(rows / 2) * (cols + 1) + i], vs[i], s);
       if (j < rows && i < cols) { const a = k + j * (cols + 1) + i; if (flip) this.i.push(a, a + cols + 2, a + 1, a, a + cols + 1, a + cols + 2); else this.i.push(a, a + 1, a + cols + 2, a, a + cols + 2, a + cols + 1); } }
     return this;
+  }
+  // A body drawn from the side: sections along it, each [x, y, how deep across, how high, lean], joined in one smooth skin.
+  loft(parts, sides = 20, per = 6, { square = 2 } = {}) {
+    const at = (k, i) => parts[max(0, min(parts.length - 1, k))][i] ?? 0, n = (parts.length - 1) * per, cr = (u, i) => { const k = min(parts.length - 2, floor(u)), t = u - k, a = at(k - 1, i), b = at(k, i), c = at(k + 1, i), d = at(k + 2, i); return b + .5 * t * (c - a + t * (2 * a - 5 * b + 4 * c - d + t * (3 * (b - c) + d - a))); };
+    return this.sheet(sides, n + 2, (i, j) => { const e = j === 0 || j === n + 2, u = max(0, min(n, j - 1)) / per, t = i / sides * 2 * PI, c = cos(t), s = sin(t), p = 2 / square, X = sign(c) * abs(c) ** p * (e ? .001 : 1), Y = sign(s) * abs(s) ** p * (e ? .001 : 1), w = max(.001, cr(u, 2)), h = max(.001, cr(u, 3)), a = cr(u, 4); return [V(cr(u, 0) - sin(a) * Y * h, cr(u, 1) + cos(a) * Y * h, X * w), .80 + .24 * s]; }, { wrap: true, flip: true });
   }
   // A boulder: a ball pushed about by noise and split along flat planes, as rock breaks.
   rock(x, y, z, rx, ry, rz, seed, { detail = 5, rough = .34, planes = 7, sink = .25 } = {}) {
