@@ -35,7 +35,7 @@
     if (!tag.test(page)) throw new Error('Vassalia has changed: js/' + after + '.js is not where it was');
     page = page.replace(tag, t => t + '\n<script src="' + new URL(file, here).href + '"><\/script>');
   };
-  try { put('roster', 'map.js'); put('easy-rules', 'look.js'); }
+  try { put('roster', 'map.js'); put('easy-rules', 'look.js'); put('flourish', '../../link/tiles.js'); }
   catch (e) { say.textContent = e.message; return; }
   page = page.replace(/<head[^>]*>/i, h => h + '\n<base href="' + game.href + '">').replace(/<title>[^<]*<\/title>/i, '<title>Iran · Vassalia</title>');
   document.open(); document.write(page); document.close();

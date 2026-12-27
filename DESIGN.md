@@ -261,7 +261,7 @@ One Vassalia map for each match in the Middle East. The reasons are in STORY.md.
 | Match | Vassalia | You are | Yew |
 |---|---|---|---|
 | 1 The Sundering | Iraq | Sumerians of Ur, Dhi Qar | none tonight |
-| 2 The Drowned Shrine | Turkey, 10 rounds | Artuqids, Diyarbakır | none tonight |
+| 2 The Drowned Shrine | The headwaters, 8 rounds | Artuqids, Diyarbakır | none tonight |
 | 3 The Buried Treasury | Saudi Arabia (new) | a caravan house of the north-west | none tonight |
 | 4 The Sun Court | Iran (new) | a house of Fars or Khuzestan | none tonight |
 | 5 The Ishtar Gate | Iraq | Babylonians, Babil | **the full battle** |
