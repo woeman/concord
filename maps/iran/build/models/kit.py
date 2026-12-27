@@ -127,6 +127,7 @@ class Model:
         for i in range(nu):
             for j in range(nv):
                 c = [(i / nu, j / nv), ((i + 1) / nu, j / nv), ((i + 1) / nu, (j + 1) / nv), (i / nu, (j + 1) / nv)]; p = [fn(*q) for q in c]; m = mat(*[sum(q[a] for q in p) / 4 for a in range(3)], fn) if callable(mat) else mat
+                if max(abs(q[2]) for q in p) < 5e-4: continue  # lies flat in the ground: nothing to see, and it would bake black
                 s.face(p, m, k=k, uv=[(q[0] * uv[0], q[1] * uv[1]) for q in c] if uv else None)
 
 def arch(w, spring, top, n=8, base=0, x=0):

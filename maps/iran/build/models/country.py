@@ -32,10 +32,14 @@ def wall(m, pts, h=.09, t=.03, mat='mud'):
     for (a, b), (c, d) in zip(pts, pts[1:]):
         with m.at((a + c) / 2, (b + d) / 2, 0, math.atan2(d - b, c - a)): m.box(0, 0, 0, math.hypot(c - a, d - b) + t, t, h, mat, k=.35, taper=.9, bev=.005)
 
+def river(m, half, wide, seed=0, mat='water', y=0, z=.012):
+    """a reach of water, or a strip of turf, with soft uneven banks"""
+    n = 26; edge = lambda i, q: (-half + 2 * half * i / n, y + q * wide * (1 - abs(2 * i / n - 1) ** 6 * .75) * (1 + .22 * noise3(i * .33, q * 3, seed))); m.water([edge(i, -1) for i in range(n + 1)] + [edge(i, 1) for i in range(n, -1, -1)], z, mat)
+
 # ---------- landmarks ----------
 def siosepol():
     """Si-o-se-pol: the bridge of thirty-three arches at Isfahan, two storeys of brick on stone piers over the Zayandeh Rud"""
-    m = Model('siosepol'); m.water([(-1.35, -.48), (1.35, -.52), (1.35, .46), (-1.35, .5)], .012, 'water'); n = 17; L = 2.3; w = L / n
+    m = Model('siosepol'); river(m, 1.38, .5, 1); n = 17; L = 2.3; w = L / n
     for q in (-1, 1):
         with m.at(0, q * .13, .012, 0 if q < 0 else pi):
             H = [arch(w * .68, .1, .17, 6, .0, -L / 2 + w * (i + .5)) for i in range(n)]; U = [arch(w * .32, .27, .305, 5, .225, -L / 2 + w * (i / 2 + .25)) for i in range(n * 2)]
@@ -48,11 +52,42 @@ def siosepol():
         m.box(q * 1.24, 0, 0, .2, .34, .2, 'brick', 'stone', k=.25)
         for i in range(7): x = q * (.25 + i * .15); m.tree(x, .68 + .06 * rnd(i, q), 0, .27 + .05 * rnd(i), 'leaf', i); m.tree(x + .05, -.7 - .06 * rnd(i, q + 3), 0, .24 + .05 * rnd(i, 2), 'leaf', i + 9) if i % 2 else None
     for i in range(9): person(m, -.95 + i * .24, -.02 + .1 * (rnd(i) - .5), .215, i, .07, i)
-    m.box(0, .72, 0, 2.6, .34, .01, 'grass', k=.4); m.box(0, -.74, 0, 2.6, .36, .01, 'grass', k=.4); return m, 1024
+    river(m, 1.3, .2, 7, 'grass', .7, .008); river(m, 1.3, .2, 9, 'grass', -.72, .008); return m, 1024
+
+def susa():
+    """Susa of the Elamites: the walled mound above the river, and the high temple with bronze horns that an Assyrian carved before he burned it"""
+    m = Model('susa'); m.hill(0, .16, .92, .2, 'tan', 9, 44, 6, .8, .09, .74); river(m, 1.1, .13, 3, 'water', -.86); P = [(cos(a) * .66, .16 + sin(a) * .6) for a in [i * 2 * pi / 14 + .22 for i in range(14)]]
+    for i, (a, b) in enumerate(P):
+        c, d = P[(i + 1) % 14]; L = math.hypot(c - a, d - b)
+        with m.at((a + c) / 2, (b + d) / 2, .19, math.atan2(d - b, c - a)): m.box(0, 0, 0, L, .055, .12, 'brickred', k=.28, taper=.97); crenels(m, -L / 2, L / 2, -.012, .118, 5, .03, .024, .022, 'brickred')
+        with m.at(a, b, .18, math.atan2(b - .16, a)): m.box(0, 0, 0, .1, .1, .19, 'brickred', k=.28, taper=.95); m.box(0, 0, .15, .1, .1, .014, 'glaze', k=.08); [m.box(p * .035, q * .035, .188, .028, .028, .026, 'brickred') for p in (-1, 1) for q in (-1, 1)]
+    with m.at(0, .3, .2):  # the high temple
+        z = 0
+        for w, h in ((.56, .13), (.42, .13), (.3, .12)):
+            m.box(0, 0, z, w, w * .86, h, 'brickred', 'mudred', k=.22, taper=.97, bev=.006)
+            for i in range(7): m.box((i - 3) * w * .135, -w * .428, z, w * .05, .014, h * .92, 'brickred', k=.2) if abs(i - 3) > .5 else None
+            z += h
+        m.box(0, 0, z, .2, .17, .15, 'cobalt', 'mudred', k=.14); m.box(0, 0, z + .14, .22, .19, .016, 'glaze', k=.08)
+        with m.at(0, -.087, z): m.slab(rect(-.035, 0, .035, .11), [arch(.036, .05, .085, 5)], .012, 'yellow', k=.15, back='#2a1c12')
+        for p in (-1, 1):
+            for q in (-1, 1): m.tube([(p * .09, q * .075, z + .15), (p * .125, q * .09, z + .2), (p * .12, q * .088, z + .25), (p * .1, q * .08, z + .28)], .013, '#c98f3a', 7, r1=.003)
+        n = 14
+        for j in range(n): t = j / n; m.box(0, -.52 + .28 * t + .01, 0, .1, .28 / n, .02 + .24 * t, 'brickpale', k=.18)
+    k = 0
+    for i in range(7):
+        for j in range(3):
+            x, y = -.45 + i * .15, -.27 + j * .15; k += 1
+            if abs(x) < .1 or math.hypot(x / .56, (y - .16) / .5) > .95 or (y > -.02 and abs(x) < .32): continue
+            w, h = .11 + .02 * rnd(k), .06 + .06 * rnd(k, 1); m.box(x, y, .2, w, .12, h, 'mud' if k % 2 else 'mudpale', k=.25, bev=.005); m.box(x, y, .2 + h, w * .9, .108, .01, 'mudpale', '#c9a877', k=.2); m.box(x, y - .061, .2, .025, .005, .05, '#33241a')
+    with m.at(0, -.44, .17):
+        for q in (-1, 1): m.box(q * .085, 0, 0, .09, .13, .24, 'brickred', k=.25, taper=.95); m.box(q * .085, 0, .2, .092, .132, .016, 'glaze', k=.08); crenels(m, q * .085 - .04, q * .085 + .04, -.054, .238, 3, .026, .024, .022, 'brickred')
+        m.box(0, .02, .13, .1, .08, .07, 'brickred', k=.2); m.box(0, -.06, 0, .08, .1, .02, 'stone', k=.2)
+    for i in range(13): a = 3.3 + i * .47; m.palm(cos(a) * .95, .1 + sin(a) * .84, 0, .27 + .08 * rnd(i), i, 8) if abs(cos(a)) > .16 else None
+    return m, 1024
 
 def oldbridge():
     """Pol-e Dokhtar country: a Sasanian bridge of tall pointed arches on boat-shaped piers, one span long fallen"""
-    m = Model('oldbridge'); m.water([(-1.1, -.4), (1.1, -.55), (1.1, .4), (-1.1, .52)], .012, 'lake'); X = [-.86, -.44, .02, .5, .92]; P = [.34, .5, .56, .46, .3]
+    m = Model('oldbridge'); river(m, 1.12, .44, 4, 'lake'); X = [-.86, -.44, .02, .5, .92]; P = [.34, .5, .56, .46, .3]
     for i, (a, b) in enumerate(zip(X, X[1:])):
         w = b - a; h = min(P[i], P[i + 1]); t = max(P[i], P[i + 1]); c = (a + b) / 2
         if i == 2:  # the fallen span: two broken springers
@@ -107,10 +142,11 @@ def kandovan():
     m = Model('kandovan'); m.hill(0, .35, 1.0, .3, 'tan', 6, 30, 7, 1.1, .1, .3); g = lambda x, y: .3 * max(0, 1 - max(0, math.hypot(x, y - .35) - .3) / .72) ** 1.1
     for i in range(17):
         a = i * 2.4; r = .16 + .19 * i ** .52; x, y = cos(a) * r * .95, .16 + sin(a) * r * .72; h = .42 + .22 * rnd(i, 4) - .12 * (y < -.2); w = .15 + .035 * rnd(i, 5); z = g(x, y) - .04
-        m.mesh(lambda u, v, x=x, y=y, h=h, w=w, z=z, i=i: (x + cos(u * 2 * pi) * w * (1 - v ** 1.5 * .97) * (1 + .16 * fbm(cos(u * 2 * pi) + i, sin(u * 2 * pi), v * 2, i)), y + sin(u * 2 * pi) * w * (1 - v ** 1.5 * .97) * (1 + .16 * fbm(cos(u * 2 * pi) + i, sin(u * 2 * pi), v * 2, i)), z + h * v), 14, 9, 'tan', uv=(1.4, 1), k=.5)
+        def cone(u, v, x=x, y=y, h=h, w=w, z=z, i=i): a = u * 2 * pi; q = w * (1 - v ** 1.5 * .97) * (1 + .16 * fbm(cos(a) + i, sin(a), v * 2, i)); return (x + cos(a) * q, y + sin(a) * q, z + h * v)
+        m.mesh(cone, 18, 10, 'tan', uv=(1.4, 1), k=.5)
         for j in range(3):
-            q = -pi / 2 + (j - 1) * .75 + .2 * rnd(i, j); v = (.36, .1, .56)[j]; R = w * (1 - v ** 1.5 * .97) * 1.0
-            with m.at(x + cos(q) * R, y + sin(q) * R, z + .04 + h * v, q + pi / 2): m.box(0, -.0, 0, .042, .03, .06 if j != 1 else .075, 'white'); m.box(0, -.014, .006, .028, .012, .046 if j != 1 else .062, ['#1f62a8', 'wood', '#2f7f74'][i % 3])
+            q = -pi / 2 + (j - 1) * .75 + .2 * rnd(i, j); v = (.36, .1, .56)[j]; wh = .06 if j != 1 else .075; p, t = cone(q / (2 * pi), v), cone(q / (2 * pi), v + wh / h)
+            with m.at(p[0], p[1], p[2], q + pi / 2, tilt=-math.atan2(math.hypot(p[0] - t[0], p[1] - t[1]), wh)): m.box(0, .004, 0, .042, .02, wh, 'white'); m.box(0, -.005, .006, .028, .012, wh - .014, ['#1f62a8', 'wood', '#2f7f74'][i % 3])
     for i in range(9): x, y = -.85 + i * .21, -.62 - .06 * rnd(i); m.tree(x, y, 0, .2 + .07 * rnd(i, 1), 'leaf', i)
     for i in range(6): person(m, -.4 + i * .16, -.5, .02, i, .075, i)
     return m, 1024
@@ -154,7 +190,7 @@ def garden():
 
 def saffron():
     """The saffron harvest of Khorasan: rows of purple crocus picked before sunrise, and the red threads drying on trays"""
-    m = Model('saffron'); field(m, -.12, .06, 1.5, 1.24, 'soil', 'crocus', 13, .024, 2, 0, .75, 1.7)
+    m = Model('saffron'); field(m, -.12, .06, 1.5, 1.24, 'soil', 'crocus', 11, .03, 2, 0, .75, 1.9)
     for i in range(9): person(m, -.75 + (i % 5) * .32 + .05 * rnd(i), -.42 + (i // 5) * .55 + .12 * rnd(i, 1), .02, i, .1, i); m.lathe(-.7 + (i % 5) * .32, -.45 + (i // 5) * .55, .012, [(.026, 0), (.034, .028), (.03, .028), (.0, .02)], 9, 'wood', k=.1); m.bush(-.7 + (i % 5) * .32, -.45 + (i // 5) * .55, .02, .02, 'crocus', i, seg=6)
     for i in range(3): x, y = .84, -.42 + i * .38; m.box(x, y, 0, .28, .26, .16, 'mud', 'mudpale', k=.3, bev=.008); m.lathe(x, y, .16, [(.11, 0), (.1, .03), (.06, .07), (0, .085)], 14, 'mudpale', k=.2); m.box(x - .144, y, 0, .008, .05, .09, 'wood', k=.1); m.box(x - .142, y + .08, .06, .006, .03, .035, DARK)
     for i in range(8): x, y = -.72 + i * .2, -.74; m.box(x, y, 0, .15, .1, .012, 'wood', k=.1); m.bush(x - .03, y, .01, .032, '#b3201e' if i % 2 else 'crocus', i, sq=.3, seg=7); m.bush(x + .035, y, .01, .026, '#d9581e' if i % 2 else 'crocus', i + 1, sq=.3, seg=7)
@@ -362,8 +398,8 @@ def village():
 
 def farm():
     """walled wheat and orchard plots fed by a qanat, the line of wells running back to the hills"""
-    m = Model('farm'); field(m, -.24, .16, .42, .42, 'yellow', 'goldthatch', 8, .02, 1, 0, 1.1, 1.5); field(m, .23, -.18, .4, .32, 'grass', 'rice', 6, .02, 4, 0, .9, 1.7)
-    for i in range(9): m.tree(.12 + (i % 3) * .12, .12 + (i // 3) * .11, 0, .15 + .03 * rnd(i), 'leaf', i)
+    m = Model('farm'); field(m, -.24, .16, .42, .42, 'yellow', 'goldthatch', 7, .03, 1, 0, 1.0, 1.9); field(m, .23, -.18, .4, .32, 'grass', 'rice', 5, .03, 4, 0, .9, 2.1)
+    for i in range(6): m.tree(.12 + (i % 3) * .13, .14 + (i // 3) * .15, 0, .17 + .03 * rnd(i), 'leaf', i)
     wall(m, [(-.48, .4), (-.48, -.38), (.0, -.38)], .06, .022); wall(m, [(.0, -.38), (.47, -.38), (.47, .4), (-.48, .4)], .06, .022); m.box(0, .0, 0, .035, .74, .008, 'mud', k=.2); m.box(0, .0, .008, .018, .74, .002, 'water', k=.3)
     m.box(-.26, -.2, 0, .2, .16, .12, 'mudpale', k=.25, bev=.006); m.lathe(-.26, -.2, .118, [(.075, 0), (.068, .025), (.03, .06), (0, .065)], 13, 'mudpale', k=.2); m.box(-.26, -.283, 0, .04, .006, .08, 'wood', k=.1); m.box(-.41, -.2, 0, .08, .13, .07, 'mud', k=.2)
     for i in range(3): person(m, [-.1, .1, .3][i], [-.1, -.3, .02][i], 0, i, .07, i)
@@ -372,8 +408,8 @@ def farm():
 def mine():
     """an old turquoise mine, as at Neyshabur: timbered mouths in the rock, spoil heaps and sorted blue stone"""
     m = Model('mine'); m.hill(0, .2, .5, .42, 'redcrag', 7, 30, 9, .9, .2, .16)
-    for x, y, s in ((-.16, -.2, 1), (.2, -.1, .8)):
-        with m.at(x, y, 0, 0, s): m.box(0, .06, 0, .2, .14, .19, 'rubble', k=.2); m.slab(rect(-.1, 0, .1, .19), [rect(-.055, 0, .055, .13)], .03, 'rubble', k=.2, back='#120c08'); [m.box(q * .062, -.008, 0, .02, .025, .14, 'wood', k=.1) for q in (-1, 1)]; m.box(0, -.008, .135, .17, .028, .024, 'wood', k=.1)
+    for x, y, s in ((-.16, -.27, 1), (.24, -.17, .85)):
+        with m.at(x, y, 0, 0, s): m.box(0, .13, 0, .2, .2, .19, 'rubble', k=.2); m.slab(rect(-.1, 0, .1, .19), [rect(-.055, 0, .055, .13)], .03, 'rubble', k=.2, back='#120c08'); [m.box(q * .062, -.008, 0, .02, .025, .14, 'wood', k=.1) for q in (-1, 1)]; m.box(0, -.008, .135, .17, .028, .024, 'wood', k=.1)
     for x, y, r, c in ((-.38, -.28, .1, 'tan'), (.4, -.3, .09, 'plainturq'), (.24, -.4, .07, 'plainturq'), (-.2, -.42, .07, 'tan')): m.lathe(x, y, 0, [(r, 0), (r * .7, r * .45), (r * .25, r * .8), (0, r * .85)], 10, c, k=.2, plan=lambda a: 1 + .12 * sin(a * 3)); [m.lathe(x + cos(i * 1.1) * r, y + sin(i * 1.1) * r, 0, [(.016, 0), (.013, .014), (0, .02)], 5, c) for i in range(6)]
     m.box(.02, -.34, 0, .12, .07, .045, 'wood', k=.1); m.bush(.02, -.34, .035, .035, 'plainturq', 3, sq=.5); [m.lathe(.02 + a * .045, -.38, .0, [(.018, 0), (.018, .008), (0, .008)], 8, 'wood') for a in (-1, 1)]; [m.tube([(-.16 + q * .025, -.2, .004), (-.02 + q * .025, -.46, .004)], .004, '#5a4a3a', 4) for q in (-1, 1)]
     for i in range(4): person(m, [-.05, .12, .32, -.28][i], [-.42, -.3, -.42, -.34][i], 0, i, .075, i)

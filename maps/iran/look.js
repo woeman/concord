@@ -118,139 +118,75 @@
     };
   }
 
-  // ---------- sights: one or two real places in every province ----------
-  if (typeof SIGHTS !== 'undefined') {
-    const AT = {
-      'West Azerbaijan': ['takht'], 'East Azerbaijan': ['fairychimneys', 'bricks'], 'Ardabil': ['bluetomb'], 'Zanjan': ['soltaniyeh'],
-      'Gilan': ['ricefields', 'hillvillage'], 'Mazandaran': ['damavand'], 'Golestan': ['qabus'],
-      'North Khorasan': ['mudfort'], 'Razavi Khorasan': ['saffron', 'asbad'], 'South Khorasan': ['barberry', 'mudfort'],
-      'Semnan': ['saltdesert', 'khan'], 'Tehran': ['azadi'], 'Alborz': ['dam'], 'Qazvin': ['alamut'], 'Qom': ['rugs'], 'Markazi': ['karez'],
-      'Kurdistan': ['howraman'], 'Kermanshah': ['bisotun'], 'Hamadan': ['ecbatana'], 'Ilam': ['oldbridge'], 'Lorestan': ['falak'],
-      'Chaharmahal and Bakhtiari': ['blacktents'], 'Kohgiluyeh and Boyer-Ahmad': ['blacktents'],
-      'Khuzestan': ['ziggurat', 'oilfire'], 'Bushehr': ['dates'], 'Hormozgan': ['lenj', 'dates'],
-      'Isfahan': ['isfahan'], 'Yazd': ['yazd'], 'Fars': ['persepolis'], 'Kerman': ['bam', 'karez'], 'Sistan and Baluchestan': ['asbad', 'mound'],
+  // ---------- the models: Iran's own landmarks, houses, forts and farms (models/, made by build/models) ----------
+  // Sight models are drawn at the size they were made. Town pieces are sized by how wide a patch of ground they cover.
+  const TOWN = { 'castle': ['castle1', 1.5], 'castle~2': ['castle2', 1.35], 'house': ['house1', 0.86], 'house~2': ['house2', 0.86], 'town': ['town', 1.7], 'village': ['village', 1.45], 'farm': ['farm', 1.35], 'mine': ['mine', 1.35], 'stall': ['stall', 0.62], 'sign': ['pigeons', 1.25] };
+  const AT = {
+    'West Azerbaijan': ['takht'], 'East Azerbaijan': ['kandovan', 'bazaar'], 'Ardabil': ['sabalan'], 'Zanjan': ['soltaniyeh'],
+    'Gilan': ['rice', 'masuleh'], 'Mazandaran': ['damavand'], 'Golestan': ['qabus'],
+    'North Khorasan': ['mudfort'], 'Razavi Khorasan': ['saffron', 'khan'], 'South Khorasan': ['barberry', 'mudfort'],
+    'Semnan': ['salt', 'khan'], 'Tehran': ['azadi'], 'Alborz': ['dam'], 'Qazvin': ['alamut'], 'Qom': ['rugs'], 'Markazi': ['garden'],
+    'Kurdistan': ['howraman'], 'Kermanshah': ['bisotun'], 'Hamadan': ['ecbatana'], 'Ilam': ['oldbridge'], 'Lorestan': ['falak'],
+    'Chaharmahal and Bakhtiari': ['camp'], 'Kohgiluyeh and Boyer-Ahmad': ['camp'],
+    'Khuzestan': ['ziggurat', 'susa', 'derrick'], 'Bushehr': ['dates'], 'Hormozgan': ['lenj', 'dates'],
+    'Isfahan': ['isfahan', 'siosepol'], 'Yazd': ['yazd'], 'Fars': ['persepolis'], 'Kerman': ['bam', 'garden'], 'Sistan and Baluchestan': ['asbad', 'camp'],
+  };
+  // r: the ground a sight needs, h: its height, k: drawn larger or smaller, y: raised or sunk, turn: how far it may be swung round
+  const META = {
+    isfahan: { r: 1.15, h: 1.3, k: 1.15 }, persepolis: { r: 1.2, h: 1.0, k: 1.1 }, azadi: { r: 0.9, h: 1.3, k: 1.1 }, soltaniyeh: { r: 0.8, h: 1.4 }, qabus: { r: 0.8, h: 1.9 }, yazd: { r: 1.15, h: 1.2 }, bam: { r: 1.15, h: 1.0 }, ziggurat: { r: 1.0, h: 1.0 },
+    susa: { r: 1.0, h: 0.9 }, falak: { r: 0.95, h: 0.9 }, alamut: { r: 0.9, h: 1.3 }, takht: { r: 1.05, h: 0.7 }, bisotun: { r: 1.1, h: 1.4 }, ecbatana: { r: 1.0, h: 0.9 }, howraman: { r: 1.0, h: 1.0 }, masuleh: { r: 1.0, h: 1.0 }, asbad: { r: 1.0, h: 0.8 }, khan: { r: 1.0, h: 0.6 },
+    damavand: { r: 1.2, h: 1.6 }, sabalan: { r: 1.05, h: 1.0 }, siosepol: { r: 1.15, h: 0.5 }, oldbridge: { r: 1.0, h: 0.7 }, dam: { r: 1.05, h: 0.9 }, bazaar: { r: 1.0, h: 0.5 }, kandovan: { r: 1.0, h: 1.0 }, derrick: { r: 0.9, h: 1.1 }, garden: { r: 1.1, h: 0.7 },
+    saffron: { r: 1.0, h: 0.3 }, barberry: { r: 0.95, h: 0.4 }, rice: { r: 1.0, h: 0.6 }, salt: { r: 1.2, h: 0.3 }, rugs: { r: 1.0, h: 0.4 }, camp: { r: 1.05, h: 0.4 }, lenj: { r: 0.6, h: 1.1, where: 'sea' }, dates: { r: 0.95, h: 0.9 }, mudfort: { r: 1.05, h: 0.9 },
+  };
+  if (typeof MODELS3D !== 'undefined' && MODELS3D.need && typeof SIGHTS !== 'undefined' && document.currentScript) {
+    const M = MODELS3D, at = new URL('models/', document.currentScript.src).href, KEY = f => `${ID}-m-${f}`, wide = {};
+    const TYPE = { 5120: Int8Array, 5121: Uint8Array, 5122: Int16Array, 5123: Uint16Array, 5125: Uint32Array, 5126: Float32Array }, PARTS = { SCALAR: 1, VEC2: 2, VEC3: 3 };
+    // the one kind of file build/models writes: a mesh of small whole numbers with its picture beside it
+    const readModel = async buf => {
+      const v = new DataView(buf), jl = v.getUint32(12, true), j = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 20, jl))), bin = 28 + jl, node = j.nodes.find(n => n.mesh !== undefined), pr = j.meshes[node.mesh].primitives[0], sc = node.scale || [1, 1, 1], mv = node.translation || [0, 0, 0];
+      const read = i => { const a = j.accessors[i], b = j.bufferViews[a.bufferView], A = TYPE[a.componentType], n = PARTS[a.type], z = A.BYTES_PER_ELEMENT, w = (b.byteStride || n * z) / z, src = new A(buf.slice(bin + (b.byteOffset || 0) + (a.byteOffset || 0), bin + (b.byteOffset || 0) + (a.byteOffset || 0) + ((a.count - 1) * w + n) * z)), d = a.normalized ? { 1: A === Int8Array ? 127 : 255, 2: A === Int16Array ? 32767 : 65535 }[z] : 1, out = new Float32Array(a.count * n); for (let q = 0; q < a.count; q++) for (let c = 0; c < n; c++) out[q * n + c] = src[q * w + c] / d; return out; };
+      const p = read(pr.attributes.POSITION), g = new THREE.BufferGeometry(), ix = j.accessors[pr.indices], ib = j.bufferViews[ix.bufferView], I = TYPE[ix.componentType], from = bin + (ib.byteOffset || 0) + (ix.byteOffset || 0); for (let i = 0; i < p.length; i++) p[i] = p[i] * sc[i % 3] + mv[i % 3];
+      g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(read(pr.attributes.NORMAL), 3)); g.setAttribute('uv', new THREE.BufferAttribute(read(pr.attributes.TEXCOORD_0), 2)); g.setIndex(new THREE.BufferAttribute(new I(buf.slice(from, from + ix.count * I.BYTES_PER_ELEMENT)), 1)); g.computeBoundingBox(); g.computeBoundingSphere();
+      const im = j.images[0], iv = j.bufferViews[im.bufferView], url = URL.createObjectURL(new Blob([buf.slice(bin + (iv.byteOffset || 0), bin + (iv.byteOffset || 0) + iv.byteLength)], { type: im.mimeType })), img = new Image(), t = new THREE.Texture(); img.src = url; await img.decode(); URL.revokeObjectURL(url);
+      t.image = img; t.flipY = false; t.encoding = THREE.sRGBEncoding; t.anisotropy = 8; t.needsUpdate = true; return { g, t };
     };
-    const META = {
-      persepolis: { r: 1.25, h: 1.0 }, isfahan: { r: 1.3, h: 1.2 }, yazd: { r: 1.1, h: 1.2 }, soltaniyeh: { r: 1.0, h: 1.4 }, qabus: { r: 0.8, h: 1.8 }, azadi: { r: 0.9, h: 1.3 }, damavand: { r: 1.4, h: 1.9 },
-      takht: { r: 1.2, h: 0.6 }, bisotun: { r: 1.2, h: 1.4 }, howraman: { r: 1.1, h: 1.0 }, falak: { r: 1.0, h: 0.8 }, ecbatana: { r: 1.1, h: 1.0 }, alamut: { r: 1.1, h: 1.5 }, bam: { r: 1.2, h: 1.0 }, saffron: { r: 1.0, h: 0.4 }, barberry: { r: 1.0, h: 0.5 },
-      saltdesert: { r: 1.3, h: 0.3 }, rugs: { r: 1.0, h: 0.4 }, blacktents: { r: 1.0, h: 0.5 }, lenj: { r: 0.8, h: 0.9, where: 'sea' }, asbad: { r: 1.0, h: 0.8 }, bricks: { r: 1.0, h: 0.6 },
+    const load = f => fetch(`${at}${f}.glb`).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then(readModel).then(m => { const k = KEY(f), b = m.g.boundingBox; M.geo[k] = m.g; M.pic[k] = m.t; wide[k] = Math.max(b.max.x - b.min.x, b.max.z - b.min.z); }).catch(() => M.failed.push(KEY(f)));
+
+    // the country's own colours of earth. The names keep their behaviour (dunes, salt, woods); only the paint changes, and only while Iran is on the table
+    const EARTH = {
+      lush: { a: '#5d8a3e', b: '#86a94c' }, forest: { a: '#35643a', b: '#578045', dens: 0.95 }, paddy: { a: '#6ea548', b: '#9cc25a' }, olive: { a: '#b08f58', b: '#cfae6c' }, grassland: { a: '#8f9c50', b: '#b5b264' },
+      steppe: { a: '#c49a58', b: '#dcb871' }, highland: { a: '#a5806a', b: '#c59c74' }, alpine: { a: '#8d7a70', b: '#a99a78' }, arid: { a: '#cb915e', b: '#dfb27a' }, desert: { a: '#dcae78', b: '#ecca98' }, gobi: { a: '#cf8f60', b: '#e2b17c' }, alluvial: { a: '#8f9a56', b: '#b7aa6a' },
     };
-    const SAND = '#cdb083', SAND2 = '#b8976a', STONE = '#c9bda4', STONE2 = '#a99c84', TURQ = '#2fa3a0', LAPIS = '#2a5a9a', GOLD = '#d4b15a', DARK = '#3b332a', CREAM = '#eadfc6', BRICK = '#c09468', SNOW = '#f3f3ef', WATER = '#3f8f9a';
-    // k: helpers bound to one sight. p places a primitive in scenery units, turned with the sight
-    const DRAW = {
-      persepolis: k => { // the terrace, the double stair, the standing columns of the Apadana and the Gate of All Nations
-        k.box(0, 0, 0, 2.0, 0.16, 1.3, STONE2); k.box(0, 0.16, 0, 1.94, 0.02, 1.24, STONE); for (const q of [-1, 1]) for (let i = 0; i < 6; i++) k.box(q * (0.12 + i * 0.09), 0, 0.72, 0.1, 0.16 - i * 0.026, 0.12, STONE);
-        for (let i = 0; i < 5; i++) for (let j = 0; j < 4; j++) { const h = (i * 7 + j * 3) % 5 === 0 ? 0.16 : 0.62, x = -0.72 + i * 0.2, z = -0.4 + j * 0.2; k.p('cyl', x, 0.18, z, 0.035, 0.05, 0.035, STONE2); k.p('cyl', x, 0.2, z, 0.022, h, 0.022, CREAM); if (h > 0.3) { k.box(x, 0.2 + h, z, 0.11, 0.05, 0.035, STONE); } }
-        for (const q of [-1, 1]) { k.box(0.62 + q * 0.12, 0.18, 0.3, 0.07, 0.42, 0.24, STONE); k.p('ball', 0.62 + q * 0.12, 0.42, 0.45, 0.045, 0.06, 0.05, STONE2); } k.box(0.62, 0.6, 0.3, 0.32, 0.05, 0.24, STONE2);
-        for (let i = 0; i < 3; i++) { const z = -0.45 + i * 0.22; k.box(0.45, 0.18, z, 0.04, 0.3, 0.06, STONE2); k.box(0.62, 0.18, z, 0.04, 0.3, 0.06, STONE2); k.box(0.535, 0.48, z, 0.23, 0.05, 0.08, STONE2); }
-        for (let i = 0; i < 6; i++) k.tree('cypress', -0.9 + i * 0.36, 0.95, 0.65);
-      },
-      isfahan: k => { // the bridge of thirty-three arches over the Zayandeh Rud, and the Shah's tiled dome
-        k.water(0, 0.42, 2.5, 0.62, 0, WATER); for (let i = 0; i < 11; i++) { const x = -1.0 + i * 0.2; k.box(x, 0, 0.42, 0.06, 0.16, 0.2, BRICK); k.arch(x + 0.1, 0.12, 0.42, 0.075, 0.03, 0.18, BRICK, 5); } k.box(0, 0.2, 0.42, 2.2, 0.035, 0.22, SAND);
-        for (let i = 0; i < 16; i++) for (const q of [-1, 1]) k.box(-1.0 + i * 0.133, 0.235, 0.42 + q * 0.095, 0.05, 0.07, 0.02, BRICK);
-        k.box(0, 0, -0.45, 0.9, 0.2, 0.5, SAND); k.box(0, 0, -0.18, 0.3, 0.36, 0.08, LAPIS); k.box(0, 0.04, -0.135, 0.17, 0.24, 0.01, '#123a5a'); k.p('cyl', 0, 0.2, -0.5, 0.2, 0.16, 0.2, TURQ); k.p('cyl', 0, 0.3, -0.5, 0.205, 0.03, 0.205, CREAM); k.p('ball', 0, 0.48, -0.5, 0.225, 0.2, 0.225, TURQ); k.p('cone', 0, 0.62, -0.5, 0.09, 0.17, 0.09, TURQ); k.p('cone', 0, 0.76, -0.5, 0.015, 0.12, 0.015, GOLD);
-        for (const q of [-1, 1]) k.minaret(q * 0.17, -0.18, 0.72); for (let i = 0; i < 5; i++) for (const q of [-1, 1]) k.tree('poplar', q * (0.65 + i * 0.1), -0.7 + i * 0.14, 0.7);
-      },
-      yazd: k => { // tall windcatchers over mud-brick roofs, a domed cistern, and the slim twin minarets of the Jameh Mosque
-        for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) { const x = -0.66 + i * 0.42 + (j % 2) * 0.08, z = -0.35 + j * 0.42, h = 0.16 + k.R() * 0.1; k.box(x, 0, z, 0.34, h, 0.32, j % 2 ? SAND : '#d8c199'); k.p('dome', x - 0.06, h, z, 0.09, 0.07, 0.09, SAND2); if ((i + j) % 2 === 0) k.wind(x + 0.09, h, z - 0.05, 0.3 + k.R() * 0.18); }
-        k.p('dome', 0.95, 0, 0.45, 0.24, 0.26, 0.24, SAND2); for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) k.wind(0.95 + a * 0.25, 0, 0.45 + b * 0.25, 0.5);
-        k.box(0.1, 0, -0.8, 0.26, 0.52, 0.12, TURQ); k.box(0.1, 0.02, -0.735, 0.14, 0.36, 0.01, '#184a5a'); for (const q of [-1, 1]) k.minaret(0.1 + q * 0.1, -0.8, 1.1);
-      },
-      soltaniyeh: k => { // Oljaytu's tomb: eight sides, eight small towers and a great turquoise dome
-        k.p('cyl', 0, 0, 0, 0.52, 0.5, 0.52, BRICK); k.p('cyl', 0, 0.36, 0, 0.535, 0.05, 0.535, TURQ); k.p('cyl', 0, 0.5, 0, 0.55, 0.05, 0.55, SAND); for (let i = 0; i < 8; i++) { const a = (i + 0.5) * Math.PI / 4, x = Math.cos(a), z = Math.sin(a); k.p('cyl', x * 0.47, 0.5, z * 0.47, 0.045, 0.3, 0.045, TURQ); k.p('cone', x * 0.47, 0.8, z * 0.47, 0.05, 0.09, 0.05, BRICK); const b = i * Math.PI / 4; k.box(Math.cos(b) * 0.5, 0.05, Math.sin(b) * 0.5, 0.02, 0.26, 0.2, DARK, -b); }
-        k.p('cyl', 0, 0.55, 0, 0.4, 0.1, 0.4, SAND); k.p('dome', 0, 0.64, 0, 0.41, 0.46, 0.41, TURQ); k.p('cone', 0, 1.06, 0, 0.07, 0.14, 0.07, TURQ); for (let i = 0; i < 9; i++) k.hut(Math.cos(i * 0.7) * 0.95, Math.sin(i * 0.7) * 0.85, 0.18, i);
-      },
-      qabus: k => { // the brick tower of Qabus: ten flanges, straight up, and a cone
-        k.p('dome', 0, -0.02, 0, 0.75, 0.16, 0.75, '#7f9a4c'); k.p('taper', 0, 0.12, 0, 0.19, 1.05, 0.19, BRICK); for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5; k.box(Math.cos(a) * 0.165, 0.12, Math.sin(a) * 0.165, 0.1, 1.05, 0.05, '#b08458', -a); } k.p('cyl', 0, 1.16, 0, 0.2, 0.04, 0.2, SAND2); k.p('cone8', 0, 1.2, 0, 0.21, 0.44, 0.21, '#a98a6a');
-        for (let i = 0; i < 10; i++) k.tree('broad', Math.cos(i * 0.63) * 0.85, Math.sin(i * 0.63) * 0.8, 0.6);
-      },
-      azadi: k => { // the Azadi Tower in its oval garden, with the city behind
-        k.p('cyl', 0, 0, 0, 0.8, 0.02, 0.6, '#7d9a55'); k.p('cyl', 0, 0.01, 0, 0.5, 0.02, 0.36, '#d9d2c2'); for (const q of [-1, 1]) for (const z of [-0.07, 0.07]) { k.p('box', q * 0.37, 0, z * 1.5, 0.1, 0.3, 0.13, CREAM, 0, 0, q * 0.62); k.p('box', q * 0.2, 0.22, z * 1.2, 0.1, 0.26, 0.12, CREAM, 0, 0, q * 0.36); k.p('box', q * 0.115, 0.44, z, 0.09, 0.24, 0.11, CREAM, 0, 0, q * 0.12); } k.box(0, 0.58, 0, 0.29, 0.36, 0.22, CREAM); k.arch(0, 0.44, 0, 0.1, 0.05, 0.23, TURQ, 7); for (const q of [-1, 1]) k.box(q * 0.06, 0.66, 0.112, 0.025, 0.2, 0.005, TURQ); k.box(0, 0.94, 0, 0.28, 0.05, 0.18, STONE);
-        for (const [x, z, h] of [[-0.75, -0.7, 0.5], [-0.5, -0.8, 0.75], [-0.2, -0.75, 0.55], [0.1, -0.85, 0.9], [0.4, -0.75, 0.6], [0.7, -0.7, 0.45]]) k.box(x, 0, z, 0.17, h, 0.15, k.R() < 0.5 ? '#c9c2b4' : '#b3b0a6'); for (let i = 0; i < 8; i++) k.tree('poplar', Math.cos(i * 0.785) * 0.7, Math.sin(i * 0.785) * 0.5, 0.55);
-      },
-      damavand: k => { // Iran's highest mountain, a sleeping volcano, over the Caspian forest
-        k.p('cone8', 0, -0.05, 0, 1.2, 1.7, 1.1, '#6d6459'); k.p('cone8', 0.1, -0.05, 0.1, 1.3, 0.75, 1.2, '#5e7a44'); k.p('cone8', 0, 0.86, 0, 0.56, 0.8, 0.52, SNOW); for (let i = 0; i < 6; i++) k.p('cone', Math.cos(i * 1.05) * 0.36, 0.72, Math.sin(i * 1.05) * 0.33, 0.13, 0.42, 0.12, SNOW); k.p('ball', 0.05, 1.72, 0, 0.12, 0.05, 0.1, '#dcdad4');
-        for (let i = 0; i < 16; i++) k.tree(i % 3 ? 'broad' : 'conifer', Math.cos(i * 0.4) * 1.15, Math.sin(i * 0.4) * 1.05, 0.7);
-      },
-      takht: k => { // Takht-e Soleyman: a ring of walls round a deep blue lake
-        k.p('taper', 0, -0.02, 0, 1.05, 0.24, 0.85, '#9a9468'); k.p('cyl', 0.1, 0.215, 0.1, 0.3, 0.02, 0.26, '#1f7fa0'); k.p('cyl', 0.1, 0.21, 0.1, 0.33, 0.015, 0.29, CREAM); for (let i = 0; i < 18; i++) { const a = i / 18 * 6.283, x = Math.cos(a) * 0.7, z = Math.sin(a) * 0.56; k.box(x, 0.2, z, 0.24, 0.13, 0.06, STONE, -a + Math.PI / 2); if (i % 3 === 0) k.p('cyl', x, 0.18, z, 0.055, 0.22, 0.055, STONE2); }
-        for (const [x, z, h] of [[0, -0.28, 0.3], [-0.24, -0.26, 0.2], [0.24, -0.27, 0.24], [-0.38, 0.02, 0.16]]) k.box(x, 0.2, z, 0.16, h, 0.12, BRICK);
-      },
-      bisotun: k => { // Darius's words, cut high in the cliff above the road
-        k.p('cone8', 0, -0.05, -0.35, 1.1, 1.4, 0.6, '#8d8272'); k.p('cone8', -0.55, -0.05, -0.25, 0.7, 0.95, 0.5, '#9a8f7e'); k.p('cone8', 0.6, -0.05, -0.3, 0.65, 0.8, 0.5, '#80776a'); k.box(0, 0, 0.0, 0.8, 0.66, 0.16, '#a0947f'); k.box(0, 0.34, 0.082, 0.46, 0.2, 0.01, CREAM); for (let i = 0; i < 7; i++) k.box(-0.18 + i * 0.06, 0.37, 0.09, 0.025, 0.11, 0.012, STONE2); for (let i = 0; i < 4; i++) k.box(0, 0.12 + i * 0.045, 0.083, 0.44, 0.018, 0.006, STONE2);
-        k.water(0, 0.5, 0.8, 0.32, 0, WATER); for (let i = 0; i < 6; i++) k.tree('poplar', -0.75 + i * 0.3, 0.8, 0.8);
-      },
-      ecbatana: k => { // the Medes' capital as Herodotus told it: seven walls, each a different colour, the last two silver and gold
-        const cols = ['#eee9dc', '#34302c', '#a8323a', '#2f5f9a', '#d0773a', '#c3c7cc', '#d9b24a']; k.p('dome', 0, -0.05, 0, 1.05, 0.5, 0.9, SAND2);
-        cols.forEach((c, i) => { const r = 0.98 - i * 0.125, y = 0.03 + i * 0.068, n = 20 - i * 2; for (let j = 0; j < n; j++) { const a = j / n * 6.283; k.box(Math.cos(a) * r, y, Math.sin(a) * r * 0.86, 6.4 * r / n, 0.13, 0.045, j % 2 ? SAND : '#d8c199', -a + Math.PI / 2); k.box(Math.cos(a) * r, y + 0.13, Math.sin(a) * r * 0.86, 3.6 * r / n, 0.045, 0.05, c, -a + Math.PI / 2); } }); k.box(0, 0.46, 0, 0.2, 0.2, 0.17, CREAM); k.p('pyr', 0, 0.66, 0, 0.13, 0.08, 0.12, GOLD);
-      },
-      howraman: k => { // stone houses stepped up a mountainside, where one family's roof is the next family's yard
-        k.p('cone8', 0, -0.05, -0.55, 1.05, 1.15, 0.6, '#7c7a5c'); k.p('cone8', -0.5, -0.05, -0.5, 0.7, 0.8, 0.5, '#8a8468'); for (let i = 0; i < 6; i++) for (let j = 0; j < 8 - i; j++) { const x = -0.7 + j * 0.2 + i * 0.1, y = i * 0.105, z = 0.42 - i * 0.13; k.box(x, 0, z, 0.19, y + 0.13, 0.14, ['#b7a88c', '#a99a7e', '#c4b69a'][(i * 3 + j) % 3]); k.box(x, y + 0.13, z, 0.2, 0.014, 0.15, '#8a6f4e'); k.box(x, y + 0.03, z + 0.072, 0.05, 0.07, 0.005, (i + j) % 3 ? '#2f5f8a' : DARK); } for (let i = 0; i < 9; i++) k.tree('poplar', -0.85 + i * 0.21, 0.72, 0.55); k.people(0, 0.6, 5, 0.5);
-      },
-      falak: k => { // Falak-ol-Aflak, the old brick fortress on its hill above Khorramabad
-        k.p('ball', 0, -0.25, 0, 0.85, 0.72, 0.65, '#8d8468'); k.box(0, 0.36, 0, 0.78, 0.26, 0.52, BRICK); k.box(0, 0.5, 0, 0.5, 0.2, 0.3, SAND); for (const [x, z] of [[-0.4, -0.26], [0, -0.28], [0.4, -0.26], [-0.4, 0.26], [0.4, 0.26], [0, 0.28], [-0.42, 0], [0.42, 0]]) { k.p('taper', x, 0.26, z, 0.1, 0.44, 0.1, BRICK); for (let i = 0; i < 6; i++) k.box(x + Math.cos(i * 1.047) * 0.065, 0.7, z + Math.sin(i * 1.047) * 0.065, 0.03, 0.04, 0.03, SAND); } for (let i = 0; i < 7; i++) k.hut(-0.8 + i * 0.27, 0.78, 0.17); for (let i = 0; i < 6; i++) k.tree('broad', -0.9 + i * 0.36, -0.7, 0.6);
-      },
-      alamut: k => { // a castle on a spine of rock, with one way up
-        k.p('taper', 0, -0.05, 0, 0.75, 0.85, 0.42, '#8f7d68'); k.p('cone8', -0.5, -0.05, 0.1, 0.5, 0.7, 0.4, '#9a8872'); k.p('cone8', 0.55, -0.05, -0.05, 0.5, 0.6, 0.4, '#857460'); k.box(0, 0.78, 0, 0.84, 0.16, 0.4, SAND2); k.box(-0.18, 0.92, 0, 0.3, 0.2, 0.26, SAND); for (const [x, z] of [[-0.42, -0.18], [0.42, -0.18], [-0.42, 0.18], [0.42, 0.18]]) { k.p('cyl', x, 0.7, z, 0.075, 0.36, 0.075, SAND); k.p('cyl', x, 1.06, z, 0.085, 0.03, 0.085, SAND2); } for (let i = 0; i < 6; i++) k.box(0.62 - i * 0.05, 0.05 + i * 0.12, 0.36 - i * 0.02, 0.14, 0.03, 0.05, SAND);
-        for (let i = 0; i < 8; i++) k.tree('broad', -0.8 + i * 0.22, 0.75, 0.6);
-      },
-      bam: k => { // the citadel of Bam: a mud-brick town climbing to its keep, and date groves
-        k.p('ball', -0.1, -0.2, -0.3, 0.75, 0.7, 0.5, SAND2); for (let i = 0; i < 12; i++) { const t = i / 12 * 6.283, x = Math.cos(t) * 0.92, z = Math.sin(t) * 0.74; k.box(x, 0, z, 0.5, 0.2, 0.08, SAND, -t + Math.PI / 2); k.p('taper', x, 0, z, 0.09, 0.3, 0.09, '#d3b88c'); } for (let i = 0; i < 14; i++) k.box(-0.6 + (i % 5) * 0.28, 0, 0.0 + Math.floor(i / 5) * 0.2, 0.2, 0.1 + k.R() * 0.1, 0.15, i % 2 ? SAND : '#d8c199'); k.box(-0.1, 0.4, -0.3, 0.5, 0.2, 0.34, SAND); k.box(-0.05, 0.58, -0.34, 0.2, 0.28, 0.18, '#d8c199'); for (const q of [-1, 1]) k.p('taper', -0.1 + q * 0.26, 0.3, -0.12, 0.09, 0.36, 0.09, '#d3b88c'); for (let i = 0; i < 9; i++) k.tree('palm', -1.05 + i * 0.26, 1.0, 0.75);
-      },
-      saffron: k => { // purple crocus rows at dawn, and the people who pick them before the sun is high
-        for (let i = 0; i < 6; i++) { k.box(-0.75 + i * 0.3, 0, 0, 0.24, 0.015, 1.3, '#8a7a4c'); for (let j = 0; j < 15; j++) k.p('cone', -0.75 + i * 0.3 + (j % 2 - 0.5) * 0.1, 0.015, -0.6 + j * 0.086, 0.045, 0.06, 0.045, j % 4 ? '#8a5fb8' : '#a985d0'); } k.people(0, 0.1, 7, 0.8); for (let i = 0; i < 3; i++) k.hut(0.98, -0.4 + i * 0.35, 0.22);
-      },
-      barberry: k => { // hedges of barberry, red with fruit in autumn
-        for (let i = 0; i < 5; i++) { k.box(-0.7 + i * 0.35, 0, 0, 0.2, 0.012, 1.4, '#a08a58'); for (let j = 0; j < 13; j++) { const x = -0.7 + i * 0.35 + (k.R() - 0.5) * 0.06, z = -0.62 + j * 0.103, q = 0.05 + k.R() * 0.03; k.p('ico', x, 0.045 + q * 0.4, z, q, q * 1.15, q, ['#8c3b34', '#a8323a', '#6f7a3e', '#b8423c'][Math.floor(k.R() * 4)]); } }
-        for (let i = 0; i < 3; i++) k.hut(1.02, -0.4 + i * 0.36, 0.24); k.people(0, 0.85, 5, 0.5);
-      },
-      saltdesert: k => { // the great salt desert: white plates with raised edges, and a camel train crossing
-        for (let i = 0; i < 26; i++) { const x = (k.R() - 0.5) * 2.3, z = (k.R() - 0.5) * 1.7, r = 0.13 + k.R() * 0.09; k.p('cyl6', x, -0.004, z, r, 0.012, r, '#f2eee4', i); k.p('cyl6', x, -0.002, z, r * 0.86, 0.012, r * 0.86, '#d9d0bd', i); } for (let i = 0; i < 6; i++) k.camel(-0.75 + i * 0.28, Math.sin(i * 0.8) * 0.12);
-      },
-      rugs: k => { // carpets washed and spread in the sun
-        const c = ['#a3242e', '#1f4f7a', '#c9973a', '#1f6f68', '#7a2f4a']; k.water(0, -0.75, 2.2, 0.26, 0, WATER); for (let i = 0; i < 5; i++) for (let j = 0; j < 3; j++) { const x = -0.8 + i * 0.4, z = -0.38 + j * 0.42, a = c[(i + j * 2) % 5], b = c[(i + j * 2 + 2) % 5]; k.box(x, 0, z, 0.34, 0.012, 0.36, a); k.box(x, 0.008, z, 0.27, 0.012, 0.29, CREAM); k.box(x, 0.016, z, 0.23, 0.012, 0.25, b); k.p('cyl6', x, 0.026, z, 0.06, 0.008, 0.08, GOLD); } k.people(0, 0.1, 6, 0.8);
-      },
-      blacktents: k => { // the summer camp of the Bakhtiari and Qashqai herders: black goat-hair tents and their flocks
-        for (let i = 0; i < 4; i++) { const x = -0.6 + i * 0.42, z = (i % 2) * 0.35 - 0.2; k.p('wedge', x, 0.05, z, 0.3, 0.2, 0.32, '#2b2622', i * 0.3); k.box(x, 0, z, 0.3, 0.06, 0.28, '#3a332d', i * 0.3); k.box(x, 0, z + 0.25, 0.2, 0.012, 0.14, ['#a3242e', '#c9973a', '#1f4f7a'][i % 3], i * 0.3); } k.p('cone8', -0.6, -0.05, -0.85, 0.5, 0.8, 0.4, '#8a8274'); k.p('cone8', -0.6, 0.45, -0.85, 0.2, 0.31, 0.16, SNOW); k.p('cone8', 0.3, -0.05, -0.95, 0.6, 1.0, 0.4, '#7f786b'); k.p('cone8', 0.3, 0.58, -0.95, 0.22, 0.38, 0.15, SNOW);
-        for (let i = 0; i < 18; i++) k.p('ball', (k.R() - 0.5) * 1.7, 0.045, 0.45 + k.R() * 0.45, 0.045, 0.032, 0.03, i % 4 ? '#efe9dc' : '#4a3a2e'); k.p('cone', 0.05, 0, 0.35, 0.03, 0.07, 0.03, '#ff9a3a'); k.people(0, 0.35, 5, 0.6);
-      },
-      lenj: k => { // wooden lenj sailing boats, still built by hand on the Gulf shore
-        const lenj = (x, z, l, r) => { k.box(x, 0.02, z, l, 0.1, l * 0.3, '#6a4a30', r); k.p('wedge', x + Math.cos(r) * l * 0.55, 0.04, z - Math.sin(r) * l * 0.55, l * 0.26, 0.2, l * 0.22, '#5a3d27', r); k.box(x - Math.cos(r) * l * 0.36, 0.1, z + Math.sin(r) * l * 0.36, l * 0.22, 0.13, l * 0.24, '#8a6a46', r); k.p('cyl6', x, 0.1, z, 0.012, l * 1.05, 0.012, '#5a3d27'); k.p('pyr', x + 0.02, 0.18, z + 0.02, l * 0.36, l * 0.85, 0.02, '#f1e6cc', r); }; lenj(-0.45, 0.1, 0.6, 0.2); lenj(0.35, 0.35, 0.7, -0.15); lenj(0.4, -0.4, 0.5, 0.4);
-      },
-      asbad: k => { // the oldest windmills known, turning flat on their shafts inside mud-brick walls
-        for (let i = 0; i < 6; i++) { const x = -0.75 + i * 0.3; k.box(x, 0, 0, 0.05, 0.62, 0.34, SAND2); if (i < 5) { k.box(x + 0.15, 0, 0, 0.26, 0.2, 0.32, SAND); k.p('cyl6', x + 0.15, 0.2, 0, 0.014, 0.42, 0.014, '#5a3d27'); for (let j = 0; j < 4; j++) { const a = j * 0.785 + i * 0.4; k.box(x + 0.15, 0.24, 0, 0.21, 0.32, 0.012, '#9a7a52', a); } } } k.box(0, 0.6, 0, 1.56, 0.04, 0.06, '#7a5a3a'); for (let i = 0; i < 5; i++) k.hut(-0.7 + i * 0.36, 0.58, 0.2); k.people(0, 0.35, 4, 0.6);
-      },
-      bricks: k => { // the brick domes of the bazaar of Tabriz
-        for (let i = 0; i < 6; i++) for (let j = 0; j < 4; j++) { const x = -0.75 + i * 0.3, z = -0.45 + j * 0.3; k.box(x, 0, z, 0.3, 0.14, 0.3, BRICK); k.p('dome', x, 0.14, z, 0.13, 0.1, 0.13, (i + j) % 2 ? '#b08458' : BRICK); k.p('cyl6', x, 0.23, z, 0.025, 0.03, 0.025, DARK); } k.box(0, 0, 0.62, 0.3, 0.34, 0.08, BRICK); k.box(0, 0, 0.665, 0.16, 0.24, 0.01, DARK); k.arch(0, 0.22, 0.66, 0.09, 0.03, 0.03, TURQ, 5); k.people(0, 0.85, 6, 0.3);
-      },
+    let worn = null; // the colours put aside while Iran's are in use
+    const paint = on => {
+      if (typeof BIOMES === 'undefined' || !on === !worn) return;
+      if (on) { worn = { tone: { ...LAND_TONE } }; for (const k in EARTH) if (BIOMES[k]) { worn[k] = { ...BIOMES[k] }; Object.assign(BIOMES[k], EARTH[k]); } Object.assign(LAND_TONE, { sat: 1.0, dim: 0.94 }); }
+      else { for (const k in EARTH) if (worn[k]) Object.assign(BIOMES[k], worn[k]); Object.assign(LAND_TONE, worn.tone); worn = null; }
     };
-    const base = { at: SIGHTS.at, meta: SIGHTS.meta, build: SIGHTS.build };
+
+    const own = { need: M.need, versions: M.versions, get: M.get }, pieces = {}; let asked = null;
+    for (const k in TOWN) { const p = k.split('~')[0]; (pieces[p] || (pieces[p] = [])).push(KEY(TOWN[k][0])); wide[KEY(TOWN[k][0]) + '*'] = TOWN[k][1]; }
+    M.versions = (id, piece) => id === ID ? pieces[piece] || [] : own.versions(id, piece);
+    M.get = (key, s) => key.startsWith(ID + '-m-') ? M.geo[key] ? { g: M.geo[key], k: wide[key + '*'] * s / wide[key] } : null : own.get(key, s);
+    M.need = id => {
+      paint(id === ID); if (id !== ID) return own.need(id); if (!window.THREE) return Promise.resolve();
+      return asked || (asked = Promise.all([...new Set(Object.values(AT).flat().concat(Object.values(TOWN).map(t => t[0])))].map(load)).then(() => { M.geo[`${ID}-sign`] = M.geo[KEY('pigeons')]; M.done[ID] = true; if (M.onReady) M.onReady(ID); }));
+    };
+
+    // ---------- sights: one or two real places in every province ----------
+    const base = { at: SIGHTS.at, meta: SIGHTS.meta, build: SIGHTS.build }, stuff = {};
     SIGHTS.at = (map, name, biome) => map === ID ? AT[name] || null : base.at(map, name, biome);
     SIGHTS.meta = kind => META[kind] || base.meta(kind);
+    const material = k => stuff[k] || (stuff[k] = new THREE.MeshStandardMaterial({ map: M.pic[k], roughness: 0.8, metalness: 0, color: new THREE.Color(1.04, 1.03, 1.0), envMapIntensity: 1.25 }));
     SIGHTS.build = (kind, api, x, y, z, s, ry, R, seed) => {
-      if (!DRAW[kind]) return base.build(kind, api, x, y, z, s, ry, R, seed);
-      const { gb, geo } = api, c = Math.cos(ry), sn = Math.sin(ry), at = (dx, dz) => [x + (dx * c + dz * sn) * s, z + (-dx * sn + dz * c) * s];
-      const p = (g, dx, dy, dz, w, h, d, col, r = 0, rx = 0, rz = 0) => { const [px, pz] = at(dx, dz); gb.add(geo[g], px, y + dy * s, pz, w * s, h * s, d * s, col, ry + r, 0, rx, rz, 0.05, seed); };
-      const box = (dx, dy, dz, w, h, d, col, r) => p('box', dx, dy, dz, w, h, d, col, r);
-      DRAW[kind]({ p, box, R,
-        water: (dx, dz, w, d, r, col) => box(dx, 0.004, dz, w, 0.018, d, col, r),
-        tree: (k, dx, dz, sc) => { const [px, pz] = at(dx, dz); api.tree(k, px, y, pz, s * sc, seed); },
-        arch: (dx, dy, dz, rad, th, dep, col, n) => { const da = Math.PI / n, L = 2 * rad * Math.sin(da / 2) * 1.12; for (let i = 0; i < n; i++) { const a = (i + 0.5) * da; p('box', dx + Math.cos(a) * rad, dy + Math.sin(a) * rad, dz, L, th, dep, col, 0, 0, a - Math.PI / 2); } },
-        minaret: (dx, dz, h) => { p('cyl', dx, 0, dz, 0.032, h, 0.032, BRICK); p('cyl', dx, h * 0.45, dz, 0.035, h * 0.3, 0.035, TURQ); p('cyl', dx, h * 0.86, dz, 0.05, 0.03, 0.05, CREAM); p('dome', dx, h, dz, 0.034, 0.05, 0.034, TURQ); },
-        wind: (dx, dy, dz, h) => { box(dx, dy, dz, 0.1, h, 0.1, SAND); for (const q of [-1, 0, 1]) { box(dx + q * 0.03, dy + h * 0.55, dz + 0.051, 0.014, h * 0.36, 0.006, DARK); box(dx + q * 0.03, dy + h * 0.55, dz - 0.051, 0.014, h * 0.36, 0.006, DARK); } box(dx, dy + h, dz, 0.12, 0.025, 0.12, CREAM); },
-        hut: (dx, dz, w, r = 0) => { box(dx, 0, dz, w, w * 0.62, w * 0.9, R() < 0.5 ? SAND : '#d8c199', r); p('dome', dx, w * 0.62, dz, w * 0.4, w * 0.3, w * 0.36, SAND2); box(dx + Math.sin(r) * w * 0.455, 0, dz + Math.cos(r) * w * 0.455, w * 0.22, w * 0.4, 0.006, DARK, r); },
-        people: (dx, dz, n, rad) => { for (let i = 0; i < n; i++) { const a = R() * 6.28, q = R() * rad, px = dx + Math.cos(a) * q, pz = dz + Math.sin(a) * q; p('taper', px, 0, pz, 0.018, 0.07, 0.018, ['#a3242e', '#1f6f78', '#e9dcc0', '#7a5a3a'][i % 4]); p('ico', px, 0.085, pz, 0.016, 0.018, 0.016, '#c99a72'); } },
-        camel: (dx, dz) => { for (const [a, b] of [[-0.04, -0.018], [0.04, -0.018], [-0.04, 0.018], [0.04, 0.018]]) p('cyl6', dx + a, 0, dz + b, 0.008, 0.08, 0.008, '#a07a4a'); p('ball', dx, 0.1, dz, 0.075, 0.045, 0.035, '#b8925a'); p('ico', dx, 0.145, dz, 0.035, 0.035, 0.03, '#a3242e'); p('box', dx + 0.08, 0.1, dz, 0.018, 0.09, 0.018, '#b8925a', 0, 0, -0.35); p('ico', dx + 0.115, 0.19, dz, 0.03, 0.018, 0.016, '#b8925a'); },
+      if (api.map !== ID) return base.build(kind, api, x, y, z, s, ry, R, seed);
+      const key = KEY(kind); if (!M.geo[key]) return; // still loading: the board is laid again when the models arrive
+      // the board hangs its scenery on each province, so a sight joins its province once the board is up, and rises with it
+      queueMicrotask(() => {
+        const v = window.__v3 && window.__v3(), i = MAPD.p.findIndex(p => p.n === api.name), tile = v && v.tiles[i]; if (!tile || !M.geo[key]) return;
+        const m = new THREE.Mesh(M.geo[key], material(key)), k = s * (META[kind].k || 1); m.position.set(x, y, z); m.rotation.y = ry; m.scale.setScalar(k); m.castShadow = m.receiveShadow = true; m.userData.p = i; m.userData.sight = kind; tile.mesh.add(m);
       });
     };
-  }
-
-  // ---------- 3D towns: Iraq's mud brick and Pakistan's brick, which suit the plateau. Each file loads once ----------
-  if (typeof MODELS3D !== 'undefined' && MODELS3D.need) {
-    const need = MODELS3D.need, versions = MODELS3D.versions, MIX = { house: ['irq', 'pak'], castle: ['irq'], town: ['irq'], village: ['irq'], farm: ['irq'], mine: ['irq'], stall: ['irq'] };
-    let asked = null;
-    MODELS3D.versions = (id, piece) => id === ID ? [...new Set((MIX[piece] || []).flatMap(c => versions(c, piece)))] : versions(id, piece);
-    MODELS3D.need = id => id !== ID ? need(id) : asked || (asked = Promise.all([need('irq'), need('pak')]).then(() => { MODELS3D.done[ID] = true; if (MODELS3D.onReady) MODELS3D.onReady(ID); }));
   }
 
   // ---------- moments from history, for the full game ----------
