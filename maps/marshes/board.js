@@ -56,7 +56,7 @@
   SIGHTS.build = (kind, api, x, y, z, k, ry, R, seed) => {
     if (!kind.startsWith('ahw-')) return build(kind, api, x, y, z, k, ry, R, seed);
     const m = kind.slice(4), i = P.findIndex(p => p.n === api.name);
-    if (m === 'palms') { for (let r = 0; r < 4; r++) for (let c = 0; c < 5; c++) { const a = (c - 2) * 0.38 + (R() - 0.5) * 0.14, b = (r - 1.5) * 0.4 + (R() - 0.5) * 0.14; api.tree('palm', x + (a * Math.cos(ry) + b * Math.sin(ry)) * k, y, z + (b * Math.cos(ry) - a * Math.sin(ry)) * k, k * (0.95 + R() * 0.3), seed + r * 5 + c); } return; } // a planted grove, in rows
+    if (m === 'palms') { for (let r = 0; r < 6; r++) for (let c = 0; c < 7; c++) { if (R() < 0.12) continue; const a = (c - 3) * 0.29 + (R() - 0.5) * 0.12, b = (r - 2.5) * 0.3 + (R() - 0.5) * 0.12; api.tree('palm', x + (a * Math.cos(ry) + b * Math.sin(ry)) * k, y, z + (b * Math.cos(ry) - a * Math.sin(ry)) * k, k * (0.56 + R() * 0.2), seed + r * 7 + c); } return; } // a planted grove, in rows
     if (m === 'mound') return laid.push({ i, m: 'charax', x, y: y - 0.02, z, k: k * 1.15, ry });
     laid.push({ i, m, x, y: y - (m === 'mudhif' || m === 'homestead' ? 0.02 : 0), z, k: k * SIZE[m][0], ry });
   };
@@ -92,6 +92,30 @@
     }
     group(list, root); return ends;
   }
+  // the country round the board: desert to the west and south, the marsh running on into Iran, and the sea only where the Gulf is
+  const FAR = typeof AHWAR_BEYOND === 'undefined' ? null : (() => { const b = AHWAR_BEYOND, a = new Uint8Array(b.w * b.h), r = atob(b.runs); let i = 0; for (let j = 0; j < r.length; j++) { const c = r.charCodeAt(j), n = c % 85 + 1; a.fill(c / 85 | 0, i, i + n); i += n; } return { ...b, a, at: (x, y) => { x += b.pad; y += b.pad; return x < 0 || y < 0 || x >= b.w || y >= b.h ? 1 : a[y * b.w + x]; } }; })();
+  function beyond() {
+    const { pad, w, h, a } = FAR, px = new Uint8Array(w * h * 4), run = (src, n) => { let A = Float32Array.from(src), B = new Float32Array(A.length); for (let k = 0; k < 2; k++) { for (const [step, len, cnt, hop] of [[1, w, h, w], [w, h, w, 1]]) { for (let l = 0; l < cnt; l++) { let sum = 0; const o = l * hop; for (let i = -n; i < len; i++) { if (i + n < len) sum += A[o + (i + n) * step]; if (i - n - 1 >= 0) sum -= A[o + (i - n - 1) * step]; if (i >= 0) B[o + i * step] = sum / (2 * n + 1); } } [A, B] = [B, A]; } } return A; };
+    const damp = run(a.map(v => v === 2 ? 1 : 0), 7), sea = run(a.map(v => v === 0 ? 1 : 0), 6);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const k = y * w + x, bx = x - pad, by = y - pad, on = bx >= 0 && by >= 0 && bx < W && by < H; let v = a[k] === 1 ? 1 : 0;
+      if (on && G[by * W + bx] === 0) v = 0; else if (on && G[by * W + bx] > 0) { v = 1; for (let i = -1; i <= 1 && v; i++) for (let j = -1; j <= 1; j++) if (wet(bx + i, by + j)) { v = 0; break; } } // tucked in under the board, and clear of its rivers
+      const hor = Math.exp(-(((bx - W * 0.86) / 34) ** 2 + ((by - H * 0.36) / 42) ** 2)); // Hawizeh runs on over the border
+      px.set([v * 255, Math.min(255, damp[k] * 620), Math.min(255, sea[k] * 420), hor * 255], k * 4); }
+    const tex = new T.DataTexture(px, w, h, T.RGBAFormat); tex.magFilter = tex.minFilter = T.LinearFilter; tex.needsUpdate = true;
+    const m = new T.MeshStandardMaterial({ roughness: 1, transparent: true, envMapIntensity: 0.7 }), g = new T.PlaneGeometry(w, h).rotateX(-Math.PI / 2);
+    m.onBeforeCompile = sh => { Object.assign(sh.uniforms, { uFar: { value: tex }, uNoise: BOARDFX.U.uNoise, uSandA: { value: lin('#8f8465') }, uSandB: { value: lin('#a89d7b') }, uGreen: { value: lin('#73794f') }, uReed: { value: lin('#59694a') }, uSalt: { value: lin('#b7b39d') } });
+      sh.vertexShader = 'varying vec2 vF; varying vec2 vB;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vF = vec2(uv.x, 1.0 - uv.y); vB = position.xz;');
+      sh.fragmentShader = 'uniform sampler2D uFar, uNoise; uniform vec3 uSandA, uSandB, uGreen, uReed, uSalt; varying vec2 vF, vB; float dune(vec2 p){ float w = texture2D(uNoise, p * 0.004).b * 7.0; return sin((p.x * 0.55 + p.y * 0.24) * 0.9 + w) * 0.5 + texture2D(uNoise, p * 0.021).b * 1.6; }\n' + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+        { vec4 f = texture2D(uFar, vF); float n = texture2D(uNoise, vB * 0.011).b, n2 = texture2D(uNoise, vB * 0.047).b, n3 = texture2D(uNoise, vB * 0.21).b;
+          float land = f.r + (n3 - 0.5) * 0.22 * step(0.02, f.r) * step(f.r, 0.98); if (land < 0.5) discard;
+          vec3 c = mix(uSandA, uSandB, smoothstep(0.35, 0.65, n * 0.6 + n2 * 0.4)); c *= 0.95 + 0.16 * (n3 - 0.5);
+          c = mix(c, uSalt, f.b * 0.55 * smoothstep(0.38, 0.6, n2)); c = mix(c, uGreen, smoothstep(0.16, 0.55, f.g * (0.55 + n2 * 0.9)) * 0.85); c *= 1.0 + 0.13 * clamp(dune(vB) - 0.8, -0.8, 0.8) * (1.0 - f.a); { float w = texture2D(uNoise, vB * 0.028 + 0.3).b; c = mix(c, uReed * (0.8 + 0.5 * n3), smoothstep(0.12, 0.75, f.a * (0.3 + n2 * 1.2)) * 0.85); c = mix(c, vec3(0.30, 0.38, 0.37), smoothstep(0.56, 0.62, w) * smoothstep(0.45, 0.8, f.a) * 0.8); }
+          c *= mix(0.68, 1.0, smoothstep(0.5, 0.72, land));
+          diffuseColor.rgb = c; vec2 q = abs(vF - 0.5) * 2.0; float far = length(q); diffuseColor.a = smoothstep(0.98, 0.52, far + (n - 0.5) * 0.25); }`)
+        .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+        { vec4 f = texture2D(uFar, vF); float dry = 1.0 - clamp(f.g * 1.6 + f.a * 1.4, 0.0, 1.0), e = 0.6, h0 = dune(vB); vec3 b = vec3(dune(vB + vec2(e, 0.0)) - h0, 0.0, dune(vB + vec2(0.0, e)) - h0); normal = normalize(normal - (viewMatrix * vec4(b, 0.0)).xyz * 0.34 * dry); }`); };
+    const o = new T.Mesh(g, m); o.position.set(W / 2, WATER + 0.06, H / 2); o.receiveShadow = true; o.renderOrder = 1; o.userData.p = -1; o.raycast = () => {}; return o;
+  }
   const HOR = { HOR: 1, EUP: 0.55, TIG: 0.5, QUR: 0.5, GHA: 0.45, GUL: 0.16 };
   function shores(D, q) { // reeds along every bank, thick in the marshes and thin towards the Gulf
     const R = rnd(77), green = [], dry = [], c = h => lin(h), G3 = ['#6f8f3c', '#83a046', '#5d7f3a', '#94a552'].map(c), D3 = ['#b7a562', '#c4b274', '#a3995a'].map(c);
@@ -112,7 +136,7 @@
   }
   function mist(D) { // low banks of mist lying on the marsh, drifting slowly
     const R = rnd(9), s = []; for (let t = 0; t < 4000 && s.length < 26 * 4; t++) { const x = R() * W, y = R() * H, g = landAt(x | 0, y | 0); if (g > 0 && P[g - 1].r !== 'HOR' || g < 0 || g === 0 && y > H * 0.78) continue; if (g === 0 && D[(y | 0) * W + (x | 0)] < 2 && R() < 0.6) continue; s.push(x, y, 5 + R() * 8, R()); }
-    for (let k = 0; k < 40; k++) { const a = k / 40 * TAU; s.push(W / 2 + Math.cos(a) * W * (0.64 + R() * 0.12), H / 2 + Math.sin(a) * H * (0.62 + R() * 0.12), 16 + R() * 14, R()); } // and all round the edge of the board
+    for (let k = 0; k < 40; k++) { const a = k / 40 * TAU; if (FAR && Math.cos(a) < 0.35) continue; s.push(W / 2 + Math.cos(a) * W * (0.64 + R() * 0.12), H / 2 + Math.sin(a) * H * (0.62 + R() * 0.12), 16 + R() * 14, R()); } // and all round the edge of the board
     const g = new T.InstancedBufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute([-1, 0, 1, 1, 0, 1, 1, 0, -1, -1, 0, -1], 3)); g.setIndex([0, 1, 2, 0, 2, 3]); g.setAttribute('seed', new T.InstancedBufferAttribute(new Float32Array(s), 4)); g.instanceCount = s.length / 4;
     const m = new T.Mesh(g, new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { uNoise: BOARDFX.U.uNoise, uTime: BOARDFX.U.uTime, uLit: { value: lin('#eef4ef') }, uK: { value: 1 } },
       vertexShader: 'uniform float uTime; attribute vec4 seed; varying vec2 vQ; varying float vS, vF; void main(){ vQ = position.xz; vS = seed.w; vec3 c = vec3(seed.x + sin(uTime * 0.03 + seed.w * 6.28) * 2.2, 1.55 + seed.w * 0.7, seed.y + cos(uTime * 0.022 + seed.w * 9.0) * 1.4); gl_Position = projectionMatrix * viewMatrix * vec4(c + position * seed.z * vec3(1.5, 1.0, 0.85), 1.0); vF = seed.z > 15.0 ? 1.0 : smoothstep(45.0, 120.0, distance(cameraPosition, c)); }',
@@ -135,11 +159,11 @@
     if (seen !== v.tiles) {
       seen = v.tiles; tileBits = []; const root = v.tiles[0].mesh.parent, q = v.q.deco >= 1 ? 1 : v.q.deco >= 0.6 ? 0.7 : 0.35;
       for (const o of root.children) { // lift the water and the lands beyond, so the country lies low in it
-        if (o.material && o.material.uniforms && o.material.uniforms.uDist) o.position.y = WATER; else if (o.isMesh && Array.isArray(o.material) && o.userData.p === -1 && o.geometry.boundingBox === null) { o.geometry.computeBoundingBox(); if (o.geometry.boundingBox.max.y < 0.8) o.position.y = WATER - 0.12; }
+        if (o.material && o.material.uniforms && o.material.uniforms.uDist) o.position.y = WATER; else if (o.isMesh && Array.isArray(o.material) && o.userData.p === -1 && o.geometry.boundingBox === null) { o.geometry.computeBoundingBox(); if (o.geometry.boundingBox.max.y < 0.8) { if (FAR) o.visible = false; else o.position.y = WATER - 0.12; } }
         else if (o.isGroup && o.children.length && o.children.every(l => l.isLine)) o.visible = false; // the dashed arcs: the bridges show the crossings
       }
       for (const t of v.tiles) if (t.deco) { t.mesh.remove(t.deco); t.deco.raycast = () => {}; t.deco = null; } // the game's stock pieces of countryside give way to this map's sculpted ones
-      const D = depth(), solid = new T.Group(); root.add(solid); const ends = bridges(solid, v.tiles);
+      const D = depth(), solid = new T.Group(); root.add(solid); if (FAR) solid.add(beyond()); const ends = bridges(solid, v.tiles);
       scenery = new T.Group(); root.add(scenery); group(afloat(D, q, ends), scenery);
       const [g, d] = shores(D, q); if (g.length) scenery.add(many('', g, tinted('bank'), plantMat())); if (d.length) scenery.add(many('', d, tinted('bankdry'), plantMat())); scenery.add(mist(D));
       reeds(v.tiles, laid); const by = {}; for (const o of laid) (by[o.i] || (by[o.i] = [])).push(o); for (const i in by) { const t = new T.Group(); group(by[i], t); v.tiles[i].mesh.add(t); tileBits.push(t); } laid = [];
