@@ -21,10 +21,19 @@ function bench(a) {
   return a.over.place === 2 && a.foe?.hp > 0 && a.foe.hp <= 15 ? `${up(a.foe.name)} won the last fight at court with only ${a.foe.hp} health left.` : '';
 }
 
+// match 6 only: how the first match came back
+function again(v) {
+  const o = v?.over && v.you; if (!o?.known) return '';
+  const kept = o.lost.filter(g => !o.back.includes(g));
+  if (o.back.length) return `The first time you let ${list(o.lost)} go. This time you took ${kept.length ? list(o.back) : o.lost.length > 1 ? o.lost.length > 2 ? 'them all' : 'both' : 'it'} back.`;
+  return o.place === 1 ? 'The Other You held the most land. They never let go of anything.' : o.lost.length ? `You let ${list(o.lost)} go again. The Other You looked after ${o.lost.length > 1 ? 'them' : 'it'}.` : '';
+}
+
 export function telling(C, games) {
   const v = games.includes('vassalia') ? C.letters('vassalia') : [], a = games.includes('agora') ? C.letters('agora') : [], y = games.includes('yew') ? C.letters('yew') : [], out = [];
   const of = (all, t) => all.filter(e => e.type === t), places = t => once(of(v, t).map(e => e.place)), stood = g => games.includes(g) ? C.standing(g) : null;
   out.push(land(stood('vassalia'), a.length, y.length), bench(stood('agora')));
+  out.push(again(stood('vassalia')));
   // the land: what was fought over matters more than what was settled
   const took = places('stormed'), fell = places('fell'), both = took.filter(p => fell.includes(p)), map = C.standing('vassalia')?.map;
   if (both.length) { // the place that changed hands most

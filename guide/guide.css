@@ -19,6 +19,7 @@
 .art{flex:none;width:28px;height:28px;fill:none;stroke:var(--gilt);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 #scene .land{font:500 18px/1.2 var(--text);color:var(--accent);margin:0 0 4px}[data-scene=brief] #scene h2{font-size:clamp(50px,6vw,96px);line-height:1;letter-spacing:.05em;margin:0 0 16px -.05em}
 #scene .lines span{display:block}
+#scene .first{display:grid;grid-template-columns:auto 1fr;gap:3px 16px;margin:0 0 20px;padding:10px 0 10px 16px;border-left:2px solid var(--accent);max-width:34em;font-size:18px;line-height:1.35}#scene .first dt{color:var(--accent)}#scene .first dd{margin:0}@media (max-width:560px){#scene .first{grid-template-columns:1fr}}
 .aims{list-style:none;margin:0 0 20px;padding:0;border-top:1px solid var(--rule)}.aims li{display:grid;grid-template-columns:128px 1fr;column-gap:14px;align-items:baseline;padding:11px 0;border-bottom:1px solid var(--rule)}
 .aims b{font:400 18px/1.1 var(--show);letter-spacing:.07em;grid-row:span 2}.aims em{font:italic 500 19px/1.2 var(--quiet);color:#cfc7b6}.aims span{font-size:18px}
 #scene .idea{font:italic 500 27px/1.16 var(--quiet);color:var(--accent);margin-bottom:24px;max-width:15em;text-wrap:balance}

@@ -267,7 +267,7 @@ One Vassalia map for each match in the Middle East. The reasons are in STORY.md.
 | 5 The Ishtar Gate | Iraq | Babylonians, Babil | **the full battle** |
 | 6 The Confluence | Iraq | see below | none tonight |
 
-**Iraq three times is a strength if the third game remembers the first.** In match 6 the last rival, the Other You, starts holding the provinces you did not hold at the end of match 1. If you have no record of match 1, it holds Basra and Maysan. You play whichever of Ur or Babylon did better for you.
+**Iraq three times is a strength if the third game remembers the first.** In match 6 the last rival, the Other You, starts holding the provinces you did not hold at the end of match 1. If you have no record of match 1, it holds Basra and Maysan. If you held the south, it starts with more men and a stretch of open marsh instead, so it is a real rival either way. You play whichever of Ur or Babylon did better for you.
 
 **Does one map to a match hold up?** It fits Iraq: 7 turns against about 19 rounds. Turkey's quick game is 10 rounds, so match 2 runs near an hour. Try it before cutting anything; if it drags, 8 rounds would be my first trim.
 
