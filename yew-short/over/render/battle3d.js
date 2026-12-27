@@ -28,7 +28,7 @@ import { AT, Kit } from '../../../../yew/render/plants.js';
 import { cart } from '../../../../yew/render/camp.js';
 import { makeMood } from './mood.js';
 import { lift, setHill, slope } from '../../../../yew/render/ridge.js';
-import { LANDS } from '../../render/lands.js';
+import { LAND } from '../../render/land.js';
 import { heavens } from '../../render/heavens.js';
 import { makeFinish } from '../../render/finish.js';
 import { SUN } from './ground.js';
@@ -135,7 +135,7 @@ export async function makeBattlefield(canvas, b) {
   grain.generateMipmaps = false; grain.minFilter = T.LinearFilter;
   const clock = { value: 0 }, noise = noiseMap();
   // No eclipse over the battle: the black sun is a painted mood, not an event of the day.
-  const land_ = LANDS[look.name], over = heavens(scene, renderer, clock, noise.tex, mood.live, SUN, land_.weather); over.tick(1);
+  const over = heavens(scene, renderer, clock, noise.tex, mood.live, SUN, LAND.weather); over.tick(1);
   const rain = storm(scene, glow, sampler(1326), 0), shower = makeRain(scene, clock, mood.live);      // the crows, and the rain
   const terrain = makeGround(scene, renderer, b, clock, noise.n, look, grain);
   const stakes = b.data.pits ? makePits(scene, 500) : makeStakes(scene, 400, await stakeModel);
@@ -719,7 +719,7 @@ export async function makeBattlefield(canvas, b) {
     fp: null, shot: null, hideSlot: null, beforeCamera: null, between: 1, turn: 1, shake: 0, quake: { ground: 0, still: 1 }, settled: true };
   size();
   api.pacer = pacer;
-  stage_ = makeFinish(renderer, scene, camera, mood.live, SUN, land_.finish); stage_.begin(); await warm(renderer, scene, camera); stage_.end();
+  stage_ = makeFinish(renderer, scene, camera, mood.live, SUN, LAND.finish); stage_.begin(); await warm(renderer, scene, camera); stage_.end();
   loadNear().catch(() => { /* the distant models serve */ });
   return api;
 }

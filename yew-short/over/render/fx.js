@@ -1,5 +1,5 @@
 // COPY, made by yew-short/tools/copies.mjs. Do not edit it: change tools/changes.mjs and run that again.
-// From woeman/yew, branch gh-pages, commit e8e0bb3, file render/fx.js, with 2 changes for the short battles.
+// From woeman/yew, branch gh-pages, commit e8e0bb3, file render/fx.js, with 3 changes for the short battles.
 // Yew • everything the fighting throws up: mud, dust, smoke, sparks, spray and flame, the marks it leaves on
 // the ground, and the shadows that seat men and horses there. One draw call for each of the three.
 import * as T from '../../../../yew/three.module.min.js';
@@ -227,7 +227,7 @@ export function makeFx(scene, renderer, { live = null, ground = () => 0, dry = 0
     vertexShader: `attribute vec4 at; attribute vec3 shape; varying vec2 v; varying float how; uniform float dark,reach,fogNear,fogFar;${bend()}${LIE}
       void main(){ vec2 q=vec2(position.x,-position.z), o; bool down=shape.x>1.5;
         if(down) o=lie(vec2(q.x,q.y*2.-1.)*vec2(.62,1.15),shape.y);
-        else { vec2 size=shape.x>.5?vec2(1.15,2.5*reach+1.6):vec2(.82,1.8*reach+.3); vec2 u=normalize(vec2(.25,1.)); o=vec2(u.y,-u.x)*q.x*size.x+u*(q.y-.11)*size.y; if(shape.x>.5) o-=u*.9; }
+        else { vec2 size=shape.x>.5?vec2(1.15,2.5*reach+1.6):vec2(.82,1.8*reach+.3); vec2 u=vec2(${(-SUN.x / Math.hypot(SUN.x, SUN.z)).toFixed(4)},${(-SUN.z / Math.hypot(SUN.x, SUN.z)).toFixed(4)}); o=vec2(u.y,-u.x)*q.x*size.x+u*(q.y-.11)*size.y; if(shape.x>.5) o-=u*.9; }
         o*=at.w; vec3 p=vec3(at.x+o.x,at.y+.05,at.z+o.y); p.y+=ridge(p.z);
         v=(vec2(shape.x,0.)+vec2(q.x*.49+.5,q.y))*vec2(1./3.,1.); how=shape.z*(down?1.:dark)*(1.-smoothstep(fogNear,fogFar,distance(cameraPosition,p)));
         gl_Position=projectionMatrix*viewMatrix*vec4(p,1.); }`,

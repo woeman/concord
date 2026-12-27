@@ -16,6 +16,7 @@ import { SLUICE } from '../data/ishtar.js';
 import { face } from './relief.js';
 import { Site, palms } from '../../yew-short/render/build.js';
 import { basket, house as mudHouse } from '../../yew-short/render/things.js';
+import { SKY, SKY_GLSL } from '../../yew-short/render/heavens.js';
 import { reeds } from '../../yew-short/render/reeds.js';
 import { ourHeads, wearing } from '../../yew-short/render/heads.js';
 import { skin as dress } from '../../yew-short/render/skin.js';
@@ -25,19 +26,19 @@ const V = (x, y, z) => new T.Vector3(x, y, z), C = (r, g, b) => new T.Color(r, g
 
 // ---------------------------------------------------------------- the light of the day, and the ground
 export const LOOK = { fog: [210, 980], season: 'september',
-  ground: { green1: [.335, .250, .150], green2: [.225, .175, .095], straw: [.440, .335, .200], soil1: [.235, .165, .100], soil2: [.365, .270, .172], leaf: [.12, .08, .04], mud: [.150, .104, .066], paved: 1, damp: .06, woods: .60 } };
+  ground: { green1: [.400, .300, .185], green2: [.300, .225, .130], straw: [.490, .375, .235], soil1: [.310, .220, .138], soil2: [.425, .318, .208], leaf: [.12, .08, .04], mud: [.150, .104, .066], paved: 1, damp: .06, woods: .60 } };
 const FAR = { green1: [.150, .175, .055], green2: [.085, .125, .038], straw: [.36, .28, .14], soil1: [.24, .175, .105], wood: [.045, .075, .025], woods: .60 };
 const M = (sky, mist, hemi, sun, fill, ground) => ({ sky, mist, hemi, sun, fill, ground });
 MOODS.gate = [
-  // The hour before the sun: lapis overhead, a line of copper on the sea, and the lamps still lit.
-  M({ low: [.46, .34, .33], high: [.045, .080, .22], dark: [.035, .045, .11], horizon: [.36, .27, .29], glow: [.80, .36, .13], blush: [.12, .045, .05] },
-    [.235, .205, .265], [0xa9b8e6, 0x5b4a48, 1.75], [0xffb98a, 2.2], [0xb9c6f2, 2.1], { key: [.98, .70, .56], shade: [.44, .50, .76] }),
-  // Midday: white heat, dust, hardly a shadow of blue anywhere but the wall.
-  M({ low: [.92, .80, .58], high: [.20, .36, .58], dark: [.42, .40, .38], horizon: [.72, .62, .46], glow: [.60, .48, .28], blush: [.04, .03, .02] },
-    [.62, .53, .40], [0xe9eef6, 0x8c7552, 1.85], [0xfff0d2, 3.2], [0xfff2dc, 2.9], { key: [1.42, 1.18, .86], shade: [.66, .70, .80] }),
-  // Evening: amber on the sea, violet behind the ziggurat, the kiln the brightest thing in the yard.
-  M({ low: [.95, .42, .16], high: [.095, .085, .20], dark: [.10, .055, .10], horizon: [.52, .27, .20], glow: [1.0, .42, .10], blush: [.20, .05, .06] },
-    [.36, .215, .190], [0xc3b4da, 0x6b4a3e, 1.6], [0xffa765, 3.2], [0xe8cfe0, 2.0], { key: [1.50, .82, .46], shade: [.48, .46, .72] }),
+  // Morning: a clear lapis sky, the glaze wet with light, long blue shadows across the yard.
+  M({ low: [.80, .66, .52], high: [.030, .120, .33], dark: [.14, .20, .34], horizon: [.62, .54, .46], glow: [1.0, .62, .28], blush: [.13, .060, .045] },
+    [.42, .41, .42], [0xaec6f0, 0x6e5a48, 1.45], [0xffcf9a, 3.1], [0xd0d6f2, 2.0], { key: [1.75, 1.24, .82], shade: [.42, .52, .78] }),
+  // Midday: white heat and dust, and the wall the only cool thing in the yard.
+  M({ low: [.90, .80, .60], high: [.040, .165, .38], dark: [.27, .32, .40], horizon: [.80, .70, .52], glow: [.95, .72, .38], blush: [.05, .035, .02] },
+    [.58, .53, .43], [0xc4daf4, 0x8c7552, 1.55], [0xffe6b8, 3.6], [0xfff2dc, 2.5], { key: [2.05, 1.58, 1.02], shade: [.46, .56, .76] }),
+  // Evening: amber along the wall, violet over the sea, the kiln the brightest thing in the yard.
+  M({ low: [1.05, .47, .20], high: [.045, .060, .20], dark: [.070, .060, .135], horizon: [.62, .30, .22], glow: [1.20, .46, .12], blush: [.28, .070, .075] },
+    [.33, .205, .215], [0xa4a4e0, 0x6b4a3e, 1.5], [0xff9c58, 3.6], [0xdcc4e4, 1.8], { key: [2.05, .98, .48], shade: [.38, .39, .70] }),
 ];
 
 // ---------------------------------------------------------------- brick
@@ -76,19 +77,48 @@ class Bricks {
   }
 }
 
+// What years do to a mud brick wall: whole stretches of another making, plaster still on in places, rain run down from the
+// top, salt and damp at the foot, and each brick standing a little proud or a little back. Used in world metres.
+const AGED = `
+  float ah(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
+  float an(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(ah(i),ah(i+vec2(1,0)),f.x),mix(ah(i+vec2(0,1)),ah(i+vec2(1,1)),f.x),f.y); }
+  float af(vec2 p){ return an(p)*.5+an(p*2.1+7.)*.27+an(p*4.3+3.)*.15+an(p*9.1)*.08; }
+  float proud(vec2 w){ vec2 g=vec2(w.x/.34,w.y/.1133); g.x+=.5*mod(floor(g.y),2.); vec2 id=floor(g), e=abs(fract(g)-.5); return smoothstep(.5,.40,e.x)*smoothstep(.5,.34,e.y)*(.5+.5*ah(id))+.35*an(w*19.); }
+  vec3 aged(vec3 c,vec2 w,float y,float far){
+    float big=af(w*vec2(.045,.09)+3.), mid=af(w*vec2(.21,.34)+20.), run=an(vec2(w.x*1.9,y*.10))*.6+an(vec2(w.x*5.3,y*.22+4.))*.4;
+    c*=mix(vec3(.74,.70,.68),vec3(1.16,1.10,1.02),smoothstep(.30,.68,big)); float lime=smoothstep(.55,.60,mid+.10*(an(w*3.1)-.5)); float grey=dot(c,vec3(.33)); c=mix(c,vec3(.80,.68,.50)*(.30+.95*grey)*(.88+.24*an(w*2.3)),lime*.62);
+    c*=1.-.34*smoothstep(.50,.80,run)*smoothstep(0.,3.,y); c*=mix(.52,1.,smoothstep(-.2,2.6,y+1.4*(an(w*.5)-.5))); c=mix(c,vec3(.74,.68,.58),smoothstep(1.5,2.0,y+.9*(an(w*.7+9.)-.5))*smoothstep(3.1,2.2,y)*.20*an(w*6.));
+    float k=proud(w); c*=mix(1.,.66+.50*k,smoothstep(70.,14.,far)*(1.-lime*.7)); return c; }
+  vec3 pushed(vec3 n,vec3 view,vec2 w,float far,float how){ float s=smoothstep(60.,10.,far)*how; if(s<.01) return n; float h=proud(w)*.016; vec3 X=dFdx(view),Y=dFdy(view),A=cross(Y,n),B=cross(n,X); float det=dot(X,A); vec3 t=sign(det)*(dFdx(h)*A+dFdy(h)*B); return normalize(mix(n,normalize(abs(det)*n-t),s)); }`;
+const ALONG = 'vec2 along=vec2(abs(vTurn.x)>abs(vTurn.z)?vAt.z:vAt.x,vAt.y); if(vTurn.y>.7) along=vAt.xz; float away_=distance(cameraPosition,vAt);';
+export function weathered(m) {
+  m.customProgramCacheKey = () => 'mud-weathered';
+  m.onBeforeCompile = s => {
+    s.vertexShader = 'varying vec3 vAt,vTurn;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vAt=(modelMatrix*vec4(position,1.)).xyz; vTurn=normalize(mat3(modelMatrix)*normal);');
+    s.fragmentShader = `varying vec3 vAt,vTurn;${AGED}\n` + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>\n ${ALONG} diffuseColor.rgb=aged(diffuseColor.rgb,along,vTurn.y>.7?4.:vAt.y,away_);`)
+      .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n normal=pushed(normal,-vViewPosition,along,away_,1.);');
+  };
+  return m;
+}
 // Blue glaze up to the height the masons have reached; bare burnt brick above. rise is that height in metres.
 function glazed(map, rise, bare) {
   const m = new T.MeshPhongMaterial({ map, shininess: 90, specular: 0x33415c });
   m.customProgramCacheKey = () => 'gate-glaze';
   m.onBeforeCompile = s => {
-    s.uniforms.rise = rise; s.uniforms.bare = { value: bare };
-    s.vertexShader = 'varying vec3 vAt;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vAt=(modelMatrix*vec4(position,1.)).xyz;');
-    s.fragmentShader = 'varying vec3 vAt; uniform float rise; uniform sampler2D bare; float laid;\n' + s.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+    Object.assign(s.uniforms, SKY); s.uniforms.rise = rise; s.uniforms.bare = { value: bare };
+    s.vertexShader = 'varying vec3 vAt,vTurn;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vAt=(modelMatrix*vec4(position,1.)).xyz; vTurn=normalize(mat3(modelMatrix)*normal);');
+    s.fragmentShader = `varying vec3 vAt,vTurn; uniform float rise; uniform sampler2D bare; float laid;${AGED}${SKY_GLSL}\n` + s.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+      ${ALONG}
       { float run=vAt.x+vAt.z, brick=floor(run/.68), step_=fract(sin(brick*91.7)*4375.5)*.55+.30*sin(run*.7)+.16*sin(run*2.1);
       laid=step(floor(vAt.y/.115)*.115,rise+step_*min(1.,rise*.4));
       vec3 raw=texture2D(bare,vec2(run,vAt.y)/${TILE}).rgb*vec3(.86,.62,.46); raw*=.80+.20*smoothstep(0.,3.,vAt.y);
-      float wet=smoothstep(.9,.0,vAt.y-rise-step_)*(1.-laid); raw*=1.-.45*wet;       // fresh bitumen over the last course
-      diffuseColor.rgb=mix(raw,diffuseColor.rgb*1.12,laid); }`)
+      float wet=smoothstep(.9,.0,vAt.y-rise-step_)*(1.-laid); raw=mix(raw,aged(raw,along,vAt.y,away_),.55); raw*=1.-.45*wet;       // fresh bitumen over the last course
+      vec3 gl=diffuseColor.rgb; float tone=ah(floor(vec2(run/.34+.5*mod(floor(vAt.y/.115),2.),vAt.y/.115))+3.), blue_=smoothstep(.02,.12,gl.b-gl.r);
+      gl=mix(gl,mix(vec3(.010,.040,.150),vec3(.030,.120,.270),tone*.7+.3*an(along*.6)),blue_*.80); gl*=.80+.34*an(along*1.3+5.);       // no two firings came out the same blue
+      diffuseColor.rgb=mix(raw,gl,laid); }`)
+      .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n normal=pushed(normal,-vViewPosition,along,away_,1.-.55*laid);')
+      .replace('#include <opaque_fragment>', `{ vec3 look_=normalize(vAt-cameraPosition), up_=normalize(vTurn+vec3(ah(floor(along/vec2(.34,.115)))-.5,ah(floor(along/vec2(.34,.115))+9.)-.5,ah(floor(along/vec2(.34,.115))+4.)-.5)*.10), R_=reflect(look_,up_); R_.y=abs(R_.y); float f_=.045+.75*pow(1.-max(0.,dot(-look_,up_)),4.); outgoingLight+=skyAt(R_,2.)*f_*laid*.9; }
+      #include <opaque_fragment>`)
       .replace('#include <specularmap_fragment>', 'float specularStrength=laid*(.55+.45*fract(sin(floor((vAt.x+vAt.z)/.34)*17.3+floor(vAt.y/.115)*7.7)*933.1));')
       .replace('#include <fog_fragment>', '#ifdef USE_FOG\n gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,min(.55,smoothstep(fogNear,fogFar,vFogDepth)));\n#endif');
   };
@@ -154,7 +184,7 @@ export async function babylon({ scene, b, look, r, ground, fx, clock, noise, mak
   const land = makeLand(b, look, ground.bank, noise), sheet = plantSheet(r), mat = kitMaterial(sheet, clock, ground.air.uniforms), kit = new Kit(), site = new Site(scene, ground.air.uniforms), live = look.live, y = land.at, f = b.field;
   makeFarLand(scene, land, { ...look, ground: { ...look.ground, ...FAR } }, ground);
   const routes = Object.values(b.routes), clear = (x, z) => routes.reduce((m, rt) => min(m, rt.project(x, z).d - rt.half), 99), off = (x, z) => min(clear(x, z), abs(x) - 10);
-  const brick = new T.MeshLambertMaterial({ map: mudBrick(r), vertexColors: true }), tan = C(.90, .87, .78), pale = C(1.04, 1.01, .92), city = new Bricks();
+  const brick = weathered(new T.MeshPhongMaterial({ map: mudBrick(r), vertexColors: true, shininess: 4, specular: 0x000000 })), tan = C(.90, .87, .78), pale = C(1.04, 1.01, .92), city = new Bricks();
   const gate = makeGate(scene, r, brick, tan);
 
   // ---- the city wall, running from the gate to both sides
@@ -209,14 +239,14 @@ export async function babylon({ scene, b, look, r, ground, fx, clock, noise, mak
   // ---- the kiln, and its bricks
   const K = b.data.standard, prof = [[4.1, 0], [4.1, 1.3], ...Array.from({ length: 12 }, (_, i) => [.95 + 3.15 * cos((i + 1) / 12 * PI / 2) ** .92, 1.3 + 3.9 * sin((i + 1) / 12 * PI / 2)]), [.95, 5.9], [.7, 5.9], [.7, 5.2]].map(([a, h]) => new T.Vector2(a, h));
   const dome = new T.LatheGeometry(prof, 48), du = dome.attributes.uv, dp = dome.attributes.position; for (let i = 0; i < du.count; i++) du.setXY(i, du.getX(i) * 8, dp.getY(i) / TILE);
-  const kiln = new T.Mesh(dome, new T.MeshLambertMaterial({ color: 0xc09064, map: brick.map, side: T.DoubleSide })); kiln.position.set(K.x, 0, K.z + 1.2); kiln.userData.casts = true; kiln.name = 'The kiln'; scene.add(kiln);
+  const kiln = new T.Mesh(dome, weathered(new T.MeshPhongMaterial({ color: 0xc09064, map: brick.map, side: T.DoubleSide, shininess: 4, specular: 0x000000 }))); kiln.position.set(K.x, 0, K.z + 1.2); kiln.userData.casts = true; kiln.name = 'The kiln'; scene.add(kiln);
   const glare = picture(128, 192, x => { x.fillStyle = '#b8300a'; x.fillRect(0, 0, 128, 192); const g = x.createRadialGradient(64, 150, 6, 64, 128, 104); g.addColorStop(0, '#fff6c8'); g.addColorStop(.3, '#ffc04a'); g.addColorStop(.62, '#f06a16'); g.addColorStop(1, '#5c1204'); x.fillStyle = g; x.fillRect(0, 0, 128, 192); x.fillStyle = '#2a0c06'; for (let j = 0; j < 4; j++) for (let i = 0; i < 5; i++) { x.globalAlpha = .62 - j * .12; x.fillRect(8 + i * 24 + (j % 2) * 9, 168 - j * 21, 17, 13); } x.globalAlpha = 1; });      // bricks stacked in the fire
   const heat = new T.MeshBasicMaterial({ map: glare, fog: false }), hole = new T.Shape(); hole.moveTo(-.85, 0); hole.lineTo(-.85, 1); hole.absarc(0, 1, .85, PI, 0, true); hole.lineTo(.85, 0); hole.closePath();
   const mouth = new T.ShapeGeometry(hole, 14); { const u = mouth.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, u.getX(i) / 1.7 + .5, u.getY(i) / 1.85); }
   for (let i = 0; i < 6; i++) { const a = i / 6 * 2 * PI, m = new T.Mesh(mouth, heat); m.position.set(K.x + sin(a) * 4.16, .12, K.z + 1.2 + cos(a) * 4.16); m.rotation.y = a; scene.add(m); const c = cos(a), s = sin(a); for (const e of [-1, 1]) city.box(K.x + s * 4.3 + c * e * 1.15, 0, K.z + 1.2 + c * 4.3 - s * e * 1.15, .55, 2.2, .9, tan, a); city.box(K.x + s * 4.3, 2.0, K.z + 1.2 + c * 4.3, 2.9, .45, .9, tan, a); }
   const throat = new T.Mesh(new T.CircleGeometry(.72, 16).rotateX(-PI / 2), heat); throat.position.set(K.x, 5.72, K.z + 1.2); scene.add(throat);
   const fire = new T.PointLight(0xff8a3a, 0, 34, 1.5); fire.position.set(K.x, 3.2, K.z - 4.5); scene.add(fire);
-  const blue = [C(.030, .070, .34), C(.040, .105, .44), C(.022, .050, .26), C(.045, .14, .42)], burnt = [C(.46, .25, .13), C(.55, .32, .18), C(.38, .20, .10)], raw = [C(.47, .36, .24), C(.40, .30, .195)];
+  const blue = [C(.026, .085, .25), C(.045, .135, .34), C(.019, .058, .18), C(.050, .180, .35)], burnt = [C(.46, .25, .13), C(.55, .32, .18), C(.38, .20, .10)], raw = [C(.47, .36, .24), C(.40, .30, .195)];
   // A stack is laid brick by brick, but only the bricks that can be seen.
   const lay = [];       // [x, y, z, turn, wide, high, colour]
   const stack = (x, z, w, h, d, tones, yaw = 0) => {

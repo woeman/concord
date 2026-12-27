@@ -59,7 +59,7 @@ export const HEGRA = {
     // It touches the rock.
     M({ low: [1.10, .54, .27], high: [.075, .150, .31], dark: [.15, .13, .22], horizon: [.78, .39, .26], glow: [1.25, .52, .17], blush: [.32, .100, .070] }, [.46, .29, .26], [0xaab6e4, 0x8a4c3a, 1.5], [0xff9c58, 3.5], [0xff9f66, 2.0], { key: [2.15, 1.04, .50], shade: [.42, .43, .68] }),
     // It has gone, and the sky has not noticed yet.
-    M({ low: [.80, .30, .24], high: [.030, .060, .16], dark: [.055, .060, .12], horizon: [.44, .20, .22], glow: [1.0, .34, .15], blush: [.24, .062, .090] }, [.215, .135, .185], [0x8894d0, 0x5a3a40, 1.4], [0xff9474, 1.9], [0xcfa09c, 1.4], { key: [1.10, .56, .46], shade: [.28, .30, .54] }),
+    M({ low: [.80, .30, .24], high: [.030, .060, .16], dark: [.055, .060, .12], horizon: [.44, .20, .22], glow: [1.0, .34, .15], blush: [.24, .062, .090] }, [.215, .135, .185], [0xa0a8dc, 0x7a5450, 1.95], [0xffa080, 2.6], [0xcfa09c, 1.4], { key: [1.65, .86, .66], shade: [.44, .44, .72] }),
   ],
   async build({ scene, b, look, r, ground, clock, noise, makeLand, makeFarLand }) {
     const land = makeLand(b, look, ground.bank, noise), y = land.at, f = b.field, site = new Site(scene, ground.air.uniforms), sheet = plantSheet(r);

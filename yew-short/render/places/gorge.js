@@ -63,7 +63,7 @@ export const GORGE = {
     // Blue hour.
     M({ low: [.23, .29, .36], high: [.018, .050, .110], dark: [.024, .044, .076], horizon: [.150, .195, .250], glow: [.40, .27, .22], blush: [.07, .035, .035] }, [.070, .105, .150], [0x7fa0c8, 0x2c323a, 1.30], [0xa4c0ea, 1.35], [0x88a8d6, 1.05], { key: [.46, .56, .72], shade: [.20, .31, .46] }),
     // Night, clear, with a moon on the snow.
-    M({ low: [.070, .120, .175], high: [.006, .018, .044], dark: [.010, .021, .038], horizon: [.052, .086, .125], glow: [.26, .34, .42], blush: [.008, .016, .026] }, [.032, .056, .086], [0x7ba0cc, 0x2a3038, 1.6], [0xb8d2f4, 1.9], [0x7fa4d2, 1.3], { key: [.50, .62, .80], shade: [.165, .255, .40] }),
+    M({ low: [.070, .120, .175], high: [.006, .018, .044], dark: [.010, .021, .038], horizon: [.052, .086, .125], glow: [.26, .34, .42], blush: [.008, .016, .026] }, [.032, .056, .086], [0x8fb2da, 0x343c46, 1.95], [0xb8d2f4, 1.9], [0x7fa4d2, 1.3], { key: [.50, .62, .80], shade: [.20, .30, .46] }),
   ],
   async build({ scene, b, look, r, ground, clock, noise, makeLand, makeFarLand, makeWater }) {
     const land = makeLand(b, look, ground.bank, noise), y = land.at, f = b.field, site = new Site(scene, ground.air.uniforms, { snow: SNOW }), sheet = plantSheet(r);

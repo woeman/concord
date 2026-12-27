@@ -1,5 +1,5 @@
 // COPY, made by yew-short/tools/copies.mjs. Do not edit it: change tools/changes.mjs and run that again.
-// From woeman/yew, branch gh-pages, commit e8e0bb3, file render/ground.js, with 20 changes for the short battles.
+// From woeman/yew, branch gh-pages, commit e8e0bb3, file render/ground.js, with 21 changes for the short battles.
 // Yew • the ground itself. Each field is painted once, while the loading screen is up, into two pictures of the
 // whole field seen from above: its colours, and its relief with the shadows of everything that stands on it.
 // From then on the ground costs little to draw, however much there is on it: worn roads and cart ruts,
@@ -9,16 +9,15 @@ import * as T from '../../../../yew/three.module.min.js';
 import { bend } from '../../../../yew/render/ridge.js';
 import { AIR, makeAir } from '../../../../yew/render/wind.js';
 import { MOAT } from '../../../../yew/render/harfleur.js';
-import { LANDS, PAINTS } from '../../render/lands.js';
-import { HERE } from '../../data/index.js';
+import { LAND } from '../../render/land.js';
 import { SKY, SKY_GLSL } from '../../render/heavens.js';
 import { WATER_GLSL } from '../../render/water.js';
+import { LANDS, PAINTS } from '../../render/lands.js';
 
 const { abs, max, min } = Math;
 const sat = x => max(0, min(1, x));
 const smooth = x => x * x * (3 - 2 * x);
 const v3 = a => new T.Vector3(...a);
-const LAND = LANDS[HERE.look];
 export const SUN = v3(LAND?.sun || [-.25, .54, -1]).normalize();      // where the light in battle3d.js comes from
 export const RIVER = { from: 29, to: 58, way: 2.6 };     // the Somme and its marsh lie behind the English at Béthencourt
 
