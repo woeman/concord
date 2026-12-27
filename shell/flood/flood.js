@@ -56,7 +56,7 @@ export function makeFlood(canvas, { lit = {}, calm = false, order = ['vassalia',
   gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
   const grey = new Uint8Array([128, 128, 128, 128]), blank3 = texture(gl.TEXTURE_3D, () => gl.texImage3D(gl.TEXTURE_3D, 0, gl.R8, 1, 1, 1, 0, gl.RED, gl.UNSIGNED_BYTE, new Uint8Array([255])));
   let grain = texture(gl.TEXTURE_2D, () => gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, grey)), beasts = texture(gl.TEXTURE_2D, () => gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)));
-  const image = async f => { const i = new Image(); i.src = new URL(f, HERE); await i.decode(); return i; };
+  const image = async f => createImageBitmap(await (await fetch(new URL(f, HERE))).blob(), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }) /* not decode(): a page out of sight waits for ever on that */;
   const flat = (i) => { const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(i, 0, 0); return x.getImageData(0, 0, c.width, c.height).data; };
   const mips = (n, data, fmt, inner, w) => texture(gl.TEXTURE_2D, () => { gl.texImage2D(gl.TEXTURE_2D, 0, inner, w, w, 0, fmt, gl.UNSIGNED_BYTE, data); gl.generateMipmap(gl.TEXTURE_2D); const a = gl.getExtension('EXT_texture_filter_anisotropic'); if (a) gl.texParameteri(gl.TEXTURE_2D, a.TEXTURE_MAX_ANISOTROPY_EXT, 4); }, gl.LINEAR_MIPMAP_LINEAR, gl.REPEAT);
   const painted = Promise.all([
@@ -232,7 +232,10 @@ export function makeFlood(canvas, { lit = {}, calm = false, order = ['vassalia',
   }
   // A machine that can't keep up is given a smaller picture. It is asked only while the page is in view and has settled.
   function pace(ms) { sum += ms; if (++busy < 45) return; const m = sum / busy; busy = sum = 0; if (m > 27 && quality > .45) { quality = Math.max(.45, quality * (m > 45 ? .68 : .82)); build(); } }
+  // One that can't manage four pictures a second is given a still, painted again only when something is chosen.
+  let slow = 0, later = 0; function settle() { cancelAnimationFrame(raf); raf = 0; still = true; st.open = 1; quality = .7; build(); once(); onlamp?.(...project(lamp)); }
   function loop(t) { raf = requestAnimationFrame(loop); const ms = last ? t - last : 16; const rest = now - lastAim > 25 && now - st.t0 > 25; if (ms < (rest ? 30 : 15)) return; last = t; // half the pictures once nobody has moved for a while
+    if (ms > 250 && !document.hidden && document.hasFocus()) { if (++slow > 5) return settle(); } else slow = 0;
     const dt = Math.min(.05, ms / 1000); now += dt; move(dt); draw(); if (onlamp && (odd = !odd)) onlamp(...project(lamp)); if (!rest && ms < 250 && now > 4 && !document.hidden) pace(ms); }
   const once = () => { if (!W) return; for (const k of Object.keys(progs)) ready(k, true); move(0); draw(); };
   canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); lost = true; cancelAnimationFrame(raf); });
@@ -246,13 +249,14 @@ export function makeFlood(canvas, { lit = {}, calm = false, order = ['vassalia',
     size() { const r = canvas.getBoundingClientRect(); if (!r.width) return; W = r.width; H = r.height; st.w ??= 1; build(); if (still) once(); else { move(0); draw(); } },
     go(n) { const i = n - 1; if (!fetchThing || i === ((st.to % 6) + 6) % 6) return; let d = (i - st.turn) % 6; if (d > 3) d -= 6; if (d < -3) d += 6; st.from = st.turn; st.to = Math.round(st.turn + d); if (st.to < 0) { st.to += 6; st.from += 6; st.turn += 6; } st.t0 = now; lastAim = -1e9; fetchThing(WEATHER[i].file, WEATHER[i].kind); if (still) once(); },
     light(o) { Object.assign(want, o); if (still) once(); },
-    aim(x, y) { if (!Number.isFinite(x)) return; aimed = [x, y]; lastAim = now; if (still && cam) once(); },
+    aim(x, y) { if (!Number.isFinite(x)) return; aimed = [x, y]; lastAim = now; if (still && cam) { clearTimeout(later); later = setTimeout(() => { once(); onlamp?.(...project(lamp)); }, slow ? 250 : 16); } },
     close(o) { st.nearTo = o ? 1 : 0; if (o?.at) api.go(idx(o.at) + 1); if (still) once(); },
     // where a place, or a game's own bowl, is on the page just now
     spot(at) { if (!cam) return [innerWidth / 2, innerHeight / 2]; if (typeof at === 'string') { const p = cam.bw[order.indexOf(at)]; return project([p[0], .9, p[2]]); } const i = idx(at); return project(world(i, [0, WEATHER[i].mid[1], 0])); },
     start() { cancelAnimationFrame(raf); last = 0; if (!B) api.size(); if (still) once(); else raf = requestAnimationFrame(loop); }, stop() { cancelAnimationFrame(raf); raf = 0; if (B) { for (const t of Object.values(B)) t.free(); B = null; canvas.width = canvas.height = 1; } }, // the match gets the whole graphics card
     // for tests and for taking pictures: set the clock, then paint one picture
     async still(t, { flashAt = null, big = false } = {}) { cancelAnimationFrame(raf); await begin; for (const k of Object.keys(progs)) ready(k, true); st.open = 1; for (const x of Object.values(things)) x.seen = 1; const dt = t - now; now = t; move(Math.max(.001, dt)); if (flashAt !== null) { strike(big); flash.start = now - flashAt; } flash.at = now + 99; draw(); },
+    time(n = 30, q = quality) { if (q !== quality) { quality = q; build(); } const px = new Uint8Array(4), t0 = performance.now(); for (let i = 0; i < n; i++) { now += .016; move(.016); draw(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); } return (performance.now() - t0) / n; }, // the cost of one picture, waiting for the card each time
     get info() { return { quality, w, h, turn: st.turn, things: Object.keys(things).filter(k => things[k].vao) }; }, begin,
   };
   return api;

@@ -15,7 +15,7 @@ export function chart() {
     <defs><pattern id="sea" width="4" height="3.2" patternUnits="userSpaceOnUse"><path d="M0 1.6h4" stroke="currentColor" stroke-width=".45" opacity=".55"/></pattern></defs>
     ${COASTS.map(c => `<path class="sea" d="${curve([...c, c[0]])}z"/>`).join('')}${LAKES.map(([lo, la, a, b]) => { const [x, y] = at([lo, la]); return `<ellipse class="sea" cx="${x}" cy="${y}" rx="${a}" ry="${b}"/>`; }).join('')}
     ${['vassalia', 'agora', 'yew', 'one'].map(k => `<path class="river" data-r="${k}" d="${curve(RIVERS[k])}"/>`).join('')}
-    ${PLACES.map(p => { const [x, y] = at(p.at); return `<circle class="town" data-n="${p.n}" cx="${x}" cy="${y}" r="2.1"/>`; }).join('')}<circle class="here" r="5.2"/></svg>`;
+    ${PLACES.map(p => { const [x, y] = at(p.at); return `<circle class="town" data-town="${p.n}" cx="${x}" cy="${y}" r="2.1"/>`; }).join('')}<circle class="here" r="5.2"/></svg>`;
 }
 export const where = n => at(PLACES[n - 1].at);
 // Small signs, cut with one line, for the places and for the lamp of each game.
