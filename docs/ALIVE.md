@@ -5,7 +5,7 @@
 | Map | From the first round to the last | What moves |
 | --- | --- | --- |
 | Babylon (`bab`) | Late sun to dusk, with mist rising on the river | Round reed boats, storks turning over the city, doves at Borsippa, hearth smoke |
-| The marshes (`ahw`) | Dawn mist burning off to clear morning | Canoes, a line of egrets, flocks of small birds, smoke from the reed houses |
+| The marshes (`ahw`) | Dawn mist burning off to clear morning | Canoes in the open water by the Gulf, a line of egrets, flocks of small birds, smoke from the reed houses |
 | Turkey's headwaters (`tig`) | Cold morning to rose light on the snow | Snow blowing off the peaks, eagles, choughs, goats, chimney smoke |
 | Iran (`irn`) | Sundown to the last of the sun | Camels, pigeons at Isfahan, eagles, dust whirls in the deserts, smoke |
 | Saudi Arabia (`sau`) | Hot light to dusk, the towns lighting their lamps | Camel caravans, flamingos up the Red Sea coast, kites over AlUla, dust whirls, smoke |
@@ -15,10 +15,10 @@ The first round is always the map's own entry in `light.js`. `DAY` at the top of
 
 ## Rules it keeps
 
-- **Reduced motion.** Nothing moves, and nothing that moves is drawn. The light still changes, in one step at the start of a round. The game's own slow pulse on a chosen territory stays.
+- **Reduced motion.** Nothing moves, and nothing that moves is drawn. The light still changes, in one step at the start of a round. The game's own borders still ease to their resting colour, as they do without this file.
 - **Political view and the flat atlas.** All of it is hidden.
 - **Low quality.** None of it is added, because it is drawn with the game's lens, which Low does without.
-- **Boats** never pass under a bridge or over land. **Animals** stay inside one territory, clear of houses, hills and trees. Both work out their paths once for each board.
+- **Boats** keep clear of bridges, banks and moored boats. **Animals** stay inside one territory, clear of houses, hills, dunes, lakes and streams. Both work out their paths once for each board.
 - Everything moves by the clock, not by the picture, so it keeps its pace when a window is drawing less.
 
 ## What it costs
