@@ -32,6 +32,7 @@ html[data-look][data-campaign] .mapctl button.icon{background:none;color:var(--l
 html[data-look][data-campaign] :is(.endturn,.endturn:disabled){width:236px;height:76px;min-height:76px;padding:0 44px 3px;font-weight:600;font-size:17.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--l-ink);text-shadow:0 1px 3px #000,0 0 12px rgba(226,158,72,.5);animation:none;filter:drop-shadow(0 3px 5px #000a)}
 html[data-look][data-campaign] .endturn:hover:not(:disabled){filter:brightness(1.14) drop-shadow(0 3px 5px #000a)}
 html[data-look][data-campaign] .endturn:disabled{background-image:var(--l-plain);filter:brightness(.8);color:#b9b3a5;text-shadow:0 1px 2px #000}
+html[data-look][data-campaign] .endturn>span{white-space:nowrap}html[data-look][data-campaign] .endturn:disabled{font-size:14.5px;letter-spacing:.05em;padding:0 34px 3px}
 html[data-look][data-campaign] .die{border-radius:0;background:var(--l-die) center/100% 100% no-repeat;box-shadow:none;filter:drop-shadow(0 3px 4px #000b)}
 html[data-look][data-campaign] .die .on{background:radial-gradient(circle at 40% 30%,#3a4660,#141a28);box-shadow:inset 0 1px 1px #000,0 1px 0 #fff8}
 html[data-look][data-campaign] #diceTotal{color:var(--l-letter);font-weight:600}
