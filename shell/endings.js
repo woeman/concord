@@ -1,0 +1,58 @@
+// The last page of each place: what is said when both windows are finished, who you carried, and what is true.
+// The Under-Scribe speaks: short, dry, kind. `vassalia`, `agora` and `yew` are for when only that one was won.
+export const ENDINGS = {
+  1: {
+    both: ['Concord', 'The water is gone and the land is still there. Nobody down here can agree on why.'],
+    vassalia: ['The land held', 'Dry ground, from the hills to the Gulf. It is very quiet without the philosophers.'],
+    agora: ['The court held', 'The land is under water. The argument is not. You can build again from an argument.'],
+    yew: ['The wall held', 'Nobody got through. Nobody is quite sure what was behind it.'],
+    neither: ['The water', 'Remaining: whatever that is in your hands. Bring it. We go again at low tide.'],
+    said: { grain: 'You carried the grain.', tablets: 'You carried the tablets.', people: 'You carried the people.' },
+    truth: 'Ur is real. So is the water: the Gulf once reached much further inland. The man writing this down is invented.',
+  },
+  2: {
+    both: ['Paid in full', 'The river has gone back into its cave. It left the lamp on, which we are taking as a compliment.'],
+    vassalia: ['The hills held', 'Every valley is ours, down to the last orchard. The cave has asked who is going to say thank you.'],
+    agora: ['The bargain held', 'We lost the valleys and kept our word. The river says that is the right way round.'],
+    yew: ['The bridge held', 'Nobody crossed. The river watched, and has made a note of it.'],
+    neither: ['Still owing', 'The river has sent the bill. It is mostly snow. We have until spring.'],
+    said: { harvest: 'You gave it a harvest.', name: 'Your name is on the wall now.', nothing: 'You told the river nothing. It respected that.' },
+    truth: 'The cave is real. At Birkleyn a branch of the Tigris runs right through a mountain, and Assyrian kings carved their names at its mouth about three thousand years ago. The river’s side of the bargain is invented.',
+  },
+  3: {
+    both: ['Nothing missing', 'The door is shut and everything is behind it. We counted twice, from the outside.'],
+    vassalia: ['The road held', 'Every well from here to the sea is ours. Nobody can remember what we were guarding.'],
+    agora: ['The door held', 'We lost the road and kept the warning. It is still very well written.'],
+    yew: ['The pass held', 'Nobody got to the tombs. The dead have not said thank you, but they rarely do.'],
+    neither: ['An empty room', 'Someone got there first. They left a lamp burning, and a very good question.'],
+    said: { take: 'You took one thing. It is heavier than it looks.', leave: 'You took nothing, and slept well.', read: 'You read the warning again. It had been about you.' },
+    truth: 'Hegra is real, with more than a hundred tombs cut into the red rock. Many still carry a carved curse on anyone who sells or opens them. The treasury underneath is invented.',
+  },
+  4: {
+    both: ['The law came home', 'The stone is back in its place. Several people have asked to see where it says that.'],
+    vassalia: ['The plateau held', 'We hold every pass and the whole of the road. Now we need something fair to say to it.'],
+    agora: ['The court held', 'No land, no stone and a full bench. It turns out the law was in the room all along.'],
+    yew: ['The gate held', 'Nobody came in. The court thanked the archers, in writing, at length.'],
+    neither: ['Adjourned', 'The stone is gone and so is the bench. We remember most of it. We have begun to write it down.'],
+    said: { same: 'You said the law had not changed.', vote: 'You asked everyone. They are still answering.', mine: 'You said the law was yours. The stone said that too, once.' },
+    truth: 'It happened. A king of Elam carried off the stone of Hammurabi’s laws from Mesopotamia more than three thousand years ago, and it was dug up at Susa in 1901. It is in Paris now. The hearing is invented.',
+  },
+  5: {
+    both: ['The gate is shut', 'Lions, bulls and dragons, all facing the right way. The people behind them have started to sing.'],
+    vassalia: ['The city held', 'The fields are ours to the horizon. There is a hole in the wall, and we have put a chair in it.'],
+    agora: ['The gate held', 'The fields are gone and the city is full. Somebody has asked what we are going to eat. It is a good question.'],
+    yew: ['They stood in the hole', 'There was no gate, so they stood where it should have been. That was enough.'],
+    neither: ['Blue bricks', 'We saved some of the bricks. They are numbered. It only wants patience.'],
+    said: { all: 'You let everyone in.', useful: 'You let the builders in. They built.', own: 'You let your own in. The others are still outside, in a way.' },
+    truth: 'The gate is real, built for Nebuchadnezzar about 2,600 years ago, blue glaze, bulls, dragons and all. The brickwork was dug up in pieces, and a rebuilt gate stands in Berlin. The archers are invented.',
+  },
+  6: {
+    both: ['Concord', 'Two rivers, one sea. The other one waved. I have closed the book, and left the pen where you can find it.'],
+    vassalia: ['Every inch of it', 'All the land there is, and nobody across the water to show it to.'],
+    agora: ['Still you', 'No land, no army, and here you are. Ibn Sina says he told us.'],
+    yew: ['The last line held', 'Twenty archers, one bird. All present. I checked the bird twice.'],
+    neither: ['The sea', 'Both rivers got there. They were always going to. So did we, and we came by different roads.'],
+    said: { yes: 'You said you would still be you.', no: 'You said you were what you held.', later: 'It is gone now. I am asking.' },
+    truth: 'The Tigris and the Euphrates do meet at Qurna, and go on to the sea as one river. Ibn Sina did ask what would be left of you in empty air with nothing to touch, about a thousand years ago. The one across the water is invented. Probably.',
+  },
+};
