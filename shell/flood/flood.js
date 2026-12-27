@@ -234,7 +234,7 @@ export function makeFlood(canvas, { lit = {}, calm = false, order = ['vassalia',
   function pace(ms) { sum += ms; if (++busy < 45) return; const m = sum / busy; busy = sum = 0; if (m > 27 && quality > .45) { quality = Math.max(.45, quality * (m > 45 ? .68 : .82)); build(); } }
   // One that can't manage four pictures a second is given a still, painted again only when something is chosen.
   let slow = 0, later = 0; function settle() { cancelAnimationFrame(raf); raf = 0; still = true; st.open = 1; quality = .7; build(); once(); onlamp?.(...project(lamp)); }
-  function loop(t) { raf = requestAnimationFrame(loop); const ms = last ? t - last : 16; const rest = now - lastAim > 25 && now - st.t0 > 25; if (ms < (rest ? 30 : 15)) return; last = t; // half the pictures once nobody has moved for a while
+  function loop(t) { raf = requestAnimationFrame(loop); const ms = last ? t - last : 33; const rest = now - lastAim > 25 && now - st.t0 > 25; if (ms < (rest ? 30 : 15)) return; last = t; // half the pictures once nobody has moved for a while
     if (ms > 250 && !document.hidden && document.hasFocus()) { if (++slow > 5) return settle(); } else slow = 0;
     const dt = Math.min(.05, ms / 1000); now += dt; move(dt); draw(); if (onlamp && (odd = !odd)) onlamp(...project(lamp)); if (!rest && ms < 250 && now > 4 && !document.hidden) pace(ms); }
   const once = () => { if (!W) return; for (const k of Object.keys(progs)) ready(k, true); move(0); draw(); };

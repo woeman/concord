@@ -12,7 +12,7 @@ const court = async p => { for (let i = 0; i < 90; i++) { const A = p.frames().f
 const begin = async p => { await p.goto(B + '/concord/'); await p.click('#set'); await p.click('#scene [data-begin]'); return court(p); };
 const how = A => A.evaluate(() => { const G = CONCORD.match(); return { saga: !!G.setup.saga, map: G.setup.sagaMap || 1, hp: G.players[0].hp, water: !!G.on.water, round: G.round }; });
 const kept = p => p.evaluate(() => ({ open: localStorage.getItem('agora-saga-open') || sessionStorage.getItem('agora-saga-open'), saga: JSON.parse(localStorage.getItem('agora-saga') || '{}') }));
-const goes = async (p, url) => { const q = await p.context().newPage(); await q.goto(B + url); await q.waitForTimeout(5000); const u = q.url() + (await q.evaluate(() => !!document.querySelector('#sagaDoor[open]')) ? ' locked' : ''); await q.close(); return u; };
+const goes = async (p, url) => { const q = await p.context().newPage(); await q.goto(B + url); await q.waitForTimeout(3000); await q.waitForSelector('#sagaDoor[open]', { timeout: 15000 }).catch(() => {}); /* a slow machine puts the lock up late */ const u = q.url() + (await q.evaluate(() => !!document.querySelector('#sagaDoor[open]')) ? ' locked' : ''); await q.close(); return u; };
 // press what a player would until `until` is true of the match
 const play = (A, until) => A.evaluate(async until => {
   const R = await import(new URL('js/agora/rules.js', document.baseURI)), see = e => e && e.getClientRects().length && !e.disabled, stop = new Function('G', 'return ' + until), nap = ms => new Promise(r => setTimeout(r, ms));
