@@ -11,7 +11,7 @@ const [a1, a0] = process.argv.slice(2);
 if (!a1 || !a0) throw new Error('usage: node build.mjs <admin_1.geojson> <admin_0.geojson>');
 const read = f => JSON.parse(fs.readFileSync(f, 'utf8')).features;
 
-const W = 200, MARGIN = 5, HOLY = 3.1; // cells across, cells of margin, radius of a sanctuary in cells
+const W = 214, MARGIN = 12, HOLY = 3.1; // cells across, cells of margin, radius of a sanctuary in cells
 const BOX = { w: 34.45, e: 55.75, s: 16.25, n: 32.2 }, K = Math.cos((BOX.s + BOX.n) / 2 * Math.PI / 180);
 const cell = (BOX.e - BOX.w) * K / (W - 2 * MARGIN), H = Math.ceil((BOX.n - BOX.s) / cell) + 2 * MARGIN;
 const toXY = ([lon, lat]) => [(lon - BOX.w) * K / cell + MARGIN, (BOX.n - lat) / cell + MARGIN];
