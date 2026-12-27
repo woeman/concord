@@ -14,7 +14,7 @@
   const own = f => P.own === true || P.own.includes(f), colours = ['dark', 'deep', 'mid', 'soft', 'pale', 'light', 'metal', 'shine', 'worn', 'accent', 'glaze', 'glaze2', 'press', 'ink', 'muted'];
   const names = C.game === 'vassalia'
     ? `html[data-look][data-campaign]{${Object.entries(VASSALIA).filter(([, f]) => own(f)).map(([k, f]) => `--${k}:${at(f)}`).join(';')}${P.own === true ? `;--c0:${P.dark};--c1:${P.deep};--c2:${P.mid};--c2b:${P.mid};--c3:${P.soft};--c4:${P.pale};--c5:${P.light};--k0:${rgb(P.dark)};--k1:${rgb(P.deep)};--kg:${rgb(P.metal)};--gold:${P.metal};--gold2:${P.shine};--gold-d:${P.worn};--acc:${P.accent};--mut:${P.muted};--en:${P.glaze};--en2:${P.glaze2}` : ''}}`
-    : `html[data-look]{${Object.entries(FRAMES).map(([k, f]) => `--l-${k}:${at(f)}`).join(';')};--l-parchment:url("${vass}assets/ui/common/parchment.webp");${colours.map(k => `--l-${k}:${P[k]}`).join(';')};--l-shade:${rgb(P.dark)};--l-gold:${rgb(P.metal)};--l-title:"${P.face}",Cinzel,Georgia,serif;--l-size:${P.size};--l-cap:Cinzel,Georgia,serif;--l-text:"Alegreya Sans","Gill Sans",sans-serif}`;
+    : `html[data-look]{${Object.entries(FRAMES).map(([k, f]) => `--l-${k}:${at(f)}`).join(';')};--l-parchment:url("${vass}assets/ui/common/parchment.webp");${colours.map(k => `--l-${k}:${P[k]}`).join(';')};--l-shade:${rgb(P.dark)};--l-gold:${rgb(P.metal)};--l-title:"${P.face}",Cinzel,Georgia,serif;--l-size:${P.size};${P.drop ? `--l-drop:${P.drop};` : ''}--l-cap:Cinzel,Georgia,serif;--l-text:"Alegreya Sans","Gill Sans",sans-serif}`;
 
   // ---------- lettering ----------
   // The games name their typefaces in hundreds of places. Giving those names the shared faces changes them all at once.

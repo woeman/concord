@@ -27,3 +27,4 @@ Choices made without asking, newest last. Any of them can be changed.
 23. **A finished game stays finished.** If you leave after one game has ended and before the other, coming back shows how it ended instead of starting it again.
 24. **No "Play again" inside a linked window.** Vassalia's and Agora's own restart buttons would have led out of the session, so they are hidden there. Concord's "Back to the map" does that job. The games' own pages still have them.
 25. **On half a laptop screen Vassalia's bar leaves out the map's name,** because it was pushing your points off the edge.
+26. **One look for all three games in a session.** The place you are playing in dresses every window, in its own colours. It is a trial: the battlement button in the strip turns it off. See `docs/LOOK.md`.

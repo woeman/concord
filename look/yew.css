@@ -7,7 +7,7 @@ html[data-look] #concordWall{display:block;position:absolute;inset:0;pointer-eve
 html[data-look] .shade{background:none}
 #concordWall .head{top:0;height:110px;background:var(--l-top) 50% 0/160px 110px repeat-x;filter:drop-shadow(0 6px 8px #0008)}
 #concordWall .foot{bottom:0;height:44px;background:var(--l-ledge) 50% 0/160px 132px repeat-x}
-html[data-look] body:has(#td[hidden]) #concordWall :is(.head,.foot),html[data-look] body.cine #concordWall .foot,html[data-look] body.fp #concordWall .foot,html[data-look] body:has(#deploy:not([hidden])) #concordWall .foot{display:none}
+html[data-look] body:has(#td[hidden]) #concordWall :is(.head,.foot),html[data-look] body.cine.sight #concordWall .head,html[data-look] body.cine #concordWall .foot,html[data-look] body.fp #concordWall .foot,html[data-look] body:has(#deploy:not([hidden])) #concordWall .foot{display:none}
 
 html[data-look]{--display:Cinzel,Georgia,serif;--blue:var(--l-tile) 40 fill;--red:var(--l-end) 60 100 fill;--ink:#2c1d0f;--ink2:#69492a;--rubric:var(--l-glaze2);--gold:var(--l-shine);--edge:var(--l-worn);--dark:var(--l-dark)}
 html[data-look] button{letter-spacing:.01em}
@@ -39,7 +39,11 @@ html[data-look] #orders-btn{background:radial-gradient(circle at 50% 30%,var(--l
 html[data-look] #bow-btn{background:radial-gradient(circle,var(--l-press) 0 50%,transparent 63%),var(--l-ring) 50%/100% no-repeat;box-shadow:0 4px 14px #0009}
 
 /* the parapet under the army */
-html[data-look] #deploy,html[data-look] body[data-screen=council] #deploy{padding-top:78px;background:linear-gradient(transparent 48px,rgba(var(--l-shade),.1) 48px,rgba(var(--l-shade),.75)),var(--l-ledge) 50% 0/160px 132px repeat-x,var(--l-ledge) 50% 60px/160px 132px repeat-x,var(--l-ledge) 50% 120px/160px 132px repeat-x,var(--l-ledge) 50% 180px/160px 132px repeat-x}
+html[data-look] #deploy{padding-top:78px;background:linear-gradient(transparent 48px,rgba(var(--l-shade),.1) 48px,rgba(var(--l-shade),.75)),var(--l-ledge) 50% 0/160px 132px repeat-x,var(--l-ledge) 50% 60px/160px 132px repeat-x,var(--l-ledge) 50% 120px/160px 132px repeat-x,var(--l-ledge) 50% 180px/160px 132px repeat-x}
+/* between waves: the sheet stands on the parapet */
+html[data-look] body[data-screen=council] #deploy{padding-top:62px;background:linear-gradient(transparent 48px,rgba(var(--l-shade),.1) 48px,rgba(var(--l-shade),.75)),var(--l-ledge) 50% 0/160px 132px repeat-x,var(--l-ledge) 50% 60px/160px 132px repeat-x}
+html[data-look] #council{z-index:1;bottom:calc(var(--bottom) + 70px)}
+html[data-look] body[data-screen=council] #deploy #ready:not(#_){border:0;border-image:none;background:var(--l-end) 50%/100% 100% no-repeat;color:var(--l-ink);font-family:var(--l-title);font-size:calc(20px*var(--l-size));text-shadow:0 2px 3px #0009;min-height:54px}
 html[data-look] #deploy-hint{font-style:normal;color:#fdf1d8;text-shadow:0 1px 3px #000,0 0 8px #000}
 
 /* things to read: parchment in the place's frame */
