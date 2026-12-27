@@ -57,7 +57,7 @@ const GAMES = {
     tidy: () => { document.getElementById('herald').innerHTML = ''; race.hidden = true; CONCORD.meet.hide(); document.getElementById('toast').classList.remove('show'); },
   },
   agora: {
-    open: 'agora&mode=sundering', ready: () => !!CONCORD.match?.() && !!document.querySelector('.sages [data-later]'),
+    open: 'agora&mode=sundering', ready: () => !!window.CONCORD?.match?.() && !!document.querySelector('.sages [data-later]'),
     first: async p => { await p.locator('[data-later]').click(); await p.waitForTimeout(700); },
     states: { counsel: () => {}, planning: async () => { const G = CONCORD.match(), R = await import(new URL('js/agora/rules.js', document.baseURI)); if (G.pending.length) { document.querySelector('#council [data-invite]').click(); await new Promise(r => setTimeout(r, 500)); if (G.pending.length) [...document.querySelectorAll('.sage .btn')].at(-1).click(); } await new Promise(r => setTimeout(r, 700)); R.autoTurn(G); const me = G.players[0]; while (me.bench.length < 5) me.bench.push({ ...me.board[0], uid: G.uid++, items: [] }); me.tray.push('sword', 'rod', 'belt'); dispatchEvent(new Event('resize')); } },
     fire: { plaque: () => { document.getElementById('counsel3')?.remove(); document.body.insertAdjacentHTML('beforeend', '<div id="counsel3" class="over"><div class="deed ours"><img src="/Agora/art/h/avicenna.webp" style="aspect-ratio:2/3" alt=""><ul><li><span>Ibn Sina</span><b>1,204</b><small>damage absorbed</small><em></em></li><li><span>Al-Farabi</span><b>318</b><small>more power</small><em></em></li></ul><p>You’d have lost anyway. Ibn Sina blames the premises.</p></div><div class="deed theirs"><ul><li><span>Al-Ghazali</span><b>12</b><small>blows missed</small></li></ul></div></div>'); },
