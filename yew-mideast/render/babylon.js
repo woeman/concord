@@ -15,7 +15,7 @@ import { height as built } from '../sim/rules.js';
 import { SLUICE } from '../data/ishtar.js';
 import { face } from './relief.js';
 import { Site, palms } from '../../yew-short/render/build.js';
-import { basket, house as mudHouse } from '../../yew-short/render/things.js';
+import { basket, beam, house as mudHouse } from '../../yew-short/render/things.js';
 import { SKY, SKY_GLSL } from '../../yew-short/render/heavens.js';
 import { reeds } from '../../yew-short/render/reeds.js';
 import { ourHeads, wearing } from '../../yew-short/render/heads.js';
@@ -270,7 +270,12 @@ export async function babylon({ scene, b, look, r, ground, fx, clock, noise, mak
   const one = new T.InstancedMesh(new T.BoxGeometry(.425, .13, .425).translate(0, .065, 0), new T.MeshLambertMaterial({ map: skin }), lay.length), m4 = new T.Matrix4(), q4 = new T.Quaternion(), up = V(0, 1, 0);
   lay.forEach(([x, h, z, a, wide, high, t], i) => { one.setMatrixAt(i, m4.compose(V(x, h, z), q4.setFromAxisAngle(up, a), V(1, high, wide))); one.setColorAt(i, t); }); one.userData.casts = true; one.name = 'Bricks'; one.frustumCulled = false; scene.add(one);
   // Wrack the sea has already left inside the wall
-  for (let i = 0; i < 18; i++) { const x = r(-16, 16), z = r(-157, -140); kit.rod(V(x, .03, z), V(x + r(-1.4, 1.4), .06, z + r(-.8, .8)), .06, .04, AT.bark, C(.10, .13, .09), 4); }
+  // grey driftwood with thickness to it, each piece in a tangle of torn reeds.
+  for (let i = 0; i < 18; i++) {
+    const x = r(-16, 16), z = r(-157, -140), dx = r(-1.4, 1.4), dz = r(-.8, .8), L = hypot(dx, dz) || 1, ux = dx / L, uz = dz / L, h = k => { const v = sin(i * 12.99 + k * 78.23) * 43758.5; return v - Math.floor(v); };
+    if (i % 3 === 0) { const R = .07 + .05 * h(1); beam(site, [x, R * .75, z], [x + dx * 1.3, R * .6, z + dz * 1.3], R, R * .55, 10, C(2.0, 1.85, 1.65)); if (h(2) < .6) beam(site, [x + dx * .6, R, z + dz * .6], [x + dx * .6 - uz * .45 + ux * .2, .24, z + dz * .6 + ux * .45 + uz * .2], R * .5, .014, 7, C(2.0, 1.85, 1.65)); }
+    for (let k = 0; k < 9; k++) { const a = h(k + 9) * 1.1 - .55, l = .5 + .9 * h(k + 20), ox = (h(k + 31) - .5) * .8, oz = (h(k + 42) - .5) * .5, cx = ux * cos(a) - uz * sin(a), cz = uz * cos(a) + ux * sin(a), at = (t, y) => V(x + ox + cx * l * t - cz * .07 * sin(t * PI), y, z + oz + cz * l * t + cx * .07 * sin(t * PI)); site.of('reed').dye(.75 + .35 * h(k + 53)).tube([at(0, .02), at(.5, .03 + .05 * h(k + 64)), at(1, .02)], .013, 5); }
+  }
 
   // ---- lamps down the road and along the palace, each with a pool of light under it
   const lamps = [];

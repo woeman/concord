@@ -137,7 +137,7 @@ export const HEGRA = {
     return { mat, thin, tick() {
       const w = max(0, b.wave); if (w !== day) { day = w; fires.forEach((_, i) => fire.set(i, w < 1 ? .55 : w < 2 ? .8 : 1)); lit.value = [1.1, .85, .45][min(2, w)]; }
       // A chest sits in its place, rides off on a thief's shoulder, or is gone.
-      b.chests?.forEach((c, i) => { const a = c.who, now = a ? 'on' : c.gone ? 'gone' : 'home'; if (now === was[i] && !a) return; was[i] = now; const h = home[i]; if (a) mm.compose(V(a.x + .05, 1.50 + .05 * sin(clock.value * 9 + i), a.z), q.setFromAxisAngle(up, .3), V(.72, .72, .72)); else mm.compose(V(h[0], h[1], h[2]), q.setFromAxisAngle(up, h[3]), c.gone ? V(0, 0, 0) : V(1, 1, 1)); meshes.forEach(m => { m.setMatrixAt(i, mm); m.instanceMatrix.needsUpdate = true; }); });
+      b.chests?.forEach((c, i) => { const a = c.who, now = a ? 'on' : c.gone ? 'gone' : 'home'; if (now === was[i] && !a) return; was[i] = now; const h = home[i]; if (a) mm.compose(V(a.x + (a.ox || 0) + .05, 1.50 + .05 * sin(clock.value * 9 + i), a.z + (a.oz || 0)), q.setFromAxisAngle(up, .3), V(.72, .72, .72)); else mm.compose(V(h[0], h[1], h[2]), q.setFromAxisAngle(up, h[3]), c.gone ? V(0, 0, 0) : V(1, 1, 1)); meshes.forEach(m => { m.setMatrixAt(i, mm); m.instanceMatrix.needsUpdate = true; }); });
     } };
   },
 };

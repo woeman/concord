@@ -8,13 +8,13 @@
 
 | Province | Territories and what they pay |
 |---|---|
-| Tabuk | Tabuk (roses and wheat), Al Wajh (fishing), Tayma (dates) |
+| Tabuk | Tabuk (wheat and fruit), Al Wajh (fishing), Tayma (dates) |
 | Al Jawf | Sakaka (olives), Al Qurayyat (salt) |
 | Northern Borders | Arar (phosphate), Rafha (livestock) |
 | Hail | Hail (wheat) |
 | Qassim | Buraydah (date trade) |
 | Madinah | AlUla (tourism), Yanbu (oil refining), Al Mahd (gold mining) |
-| Makkah | Jeddah (port trade), Taif (rose oil), Al Qunfudhah (fish and grain) |
+| Makkah | Jeddah (port trade), Taif (attar and pomegranates), Al Qunfudhah (fish and grain) |
 | Al Bahah | Al Bahah (honey) |
 | Asir | Abha (mountain tourism), Bisha (dates) |
 | Jazan | Jazan (coffee) |
@@ -48,6 +48,17 @@
 - **Najran** was held by different people at different times. "Najranites" is our name for the house.
 
 ## Pictures and models
-- `art/` and `ui/w-statue.webp` are drawn by code in `build/art/`. No paid tool and no outside picture was used. The tomb is modelled on Qasr al-Farid at Hegra.
+No paid tool and no credits were used for anything here.
+- **Board models, `models/*.glb`:** shaped and painted by our own scripts in `build/models/`, run in Blender 5.3 on an ordinary processor. The shapes follow real places, such as Qasr al-Farid and Elephant Rock near AlUla, the Haddaj well at Tayma, the coral houses of old Jeddah, Rijal Almaa's stone towers, Najran's mud towers and Gulf dhows. They are simplified, not surveys. No one else's model was copied.
+- **Two camels are free models from Meshy's community page.** Both are CC0, which asks for no credit. We give it anyway:
+
+| File | Made by | Page |
+|---|---|---|
+| `sau-camel.glb` | Drift Lab 60 | https://www.meshy.ai/posts/01a1f9f1-b31a-7507-9aee-9827f07387b8 |
+| `sau-camel2.glb` | luka.artist75 | https://www.meshy.ai/posts/01a217c4-223d-73c7-a955-c76b7a11832c |
+
+- **A free goat** by aromo1606 (CC0, https://www.meshy.ai/posts/01a0917a-ad83-71c8-8ed1-aaf5a111a739) stands in some of the house scenes. The goats on the board are ours.
+- **House scenes, `art/house-*.webp`, and leader pictures, `art/who-*.webp`:** rendered from the same models by `build/models/scenes.py` and `leaders.py`. No faces are invented: each leader is shown by a few objects from the written record. Nabonidus did leave carved reliefs of himself; his picture borrows only their moon, sun and star. The marks on stones, pages and the map are made up and say nothing.
+- The other pictures in `art/`, and `ui/w-statue.webp`, are drawn by code in `build/art/`.
 - The other files in `ui/` are Vassalia's own Iraq frames, recoloured by `build/frames.py`.
-- Board models and music are Vassalia's Iraq set, loaded from Vassalia, not copied. Its domed shrine and spiral minaret are left out.
+- A few small board pieces and the music are Vassalia's, loaded from Vassalia, not copied. Its domed shrine, spiral minaret, windmill and barn are left out.

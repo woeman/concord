@@ -23,10 +23,7 @@ def saddle(z=0, a='cloth:#a5331f:#e9c069:14', load=True, tassel=True):
     if load:
         for s in (-1, 1): box('cloth:#8a5a34:#c79a5c:22', (-.02, s * .20, .50 + z), (.24, .10, .20), 0, .03, .06, seg=2); rod('plain:#4a3020', (-.02 - .09, s * .254, .49 + z), (-.02 - .09, s * .2, .72 + z), .006, 4); rod('plain:#4a3020', (.07, s * .254, .49 + z), (.07, s * .2, .72 + z), .006, 4)
         tube('cloth:#2b6a72:#d9b45e:16', [(-.17, -.10, .80 + z), (.09, -.10, .80 + z)], .045, 8); tube('cloth:#a5331f:#e9c069:16', [(-.17, .10, .80 + z), (.09, .10, .80 + z)], .045, 8)
-@K.model(512, 48)
-def camel(): beast(); saddle()
-@K.model(512, 48)
-def camel2(): beast(False, 'hide:#a8733f'); saddle(0, 'cloth:#1f5f6b:#e3c98c:14')
+# the two standing camels, sau-camel and sau-camel2, come from meshy.py
 @K.model(512, 48)
 def camel3(): beast(True, 'hide:#cda371'); saddle(-.33, 'cloth:#a5331f:#e9c069:14', False)
 
