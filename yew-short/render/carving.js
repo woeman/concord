@@ -2,6 +2,7 @@
 // light finds every fold and every wedge of the writing. The figures are ours, after the way Assyrian kings are shown
 // on such panels: cap, beard, fringed robe, one hand raised to the signs of the gods. None is a copy of a real one.
 import { V } from './build.js';
+import * as T from '../../../yew/three.module.min.js';
 
 const { PI, sin, cos, floor, max, min, abs } = Math, W = 300, H = 500, kept = new Map();
 // Any picture in greys, pressed into stone. draw(g, w, h, grey) paints it; the numbers are how high each part stands.
@@ -9,6 +10,15 @@ export function press(mason, name, px, draw, w, h, deep, { cols = 60, rows = 60,
   if (!kept.has(name)) { const [a, b] = px, c = document.createElement('canvas'); c.width = a; c.height = b; const g = c.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, a, b); draw(g, a, b, v => { g.fillStyle = g.strokeStyle = `rgb(${v},${v},${v})`; }); const e = document.createElement('canvas'); e.width = a; e.height = b; const q = e.getContext('2d', { willReadFrequently: true }); q.filter = `blur(${soft}px)`; q.drawImage(c, 0, 0); kept.set(name, [q.getImageData(0, 0, a, b).data, a, b]); }
   const [d, a, b] = kept.get(name), at = (u, v) => d[(min(b - 1, floor((1 - v) * b)) * a + min(a - 1, floor(u * a))) * 4] / 255;
   return mason.sheet(cols, rows, (i, j) => { const u = i / cols, v = j / rows, y = at(u, v), rim = i && j && i < cols && j < rows ? 1 : 0; return [V((u - .5) * w, v * h, rim * y * deep - .02), .62 + .42 * y]; });
+}
+// The same for glazed brick, where the picture has its own colours. draw paints on nothing; what it covers stands out.
+// Hands back the picture itself, for stuff's pic, so that close up it is as sharp as it was painted.
+export function glazed(mason, name, px, draw, w, h, deep, { cols = 40, rows = 60, fine = 4 } = {}) {
+  if (!kept.has(name)) { const [a, b] = px, c = document.createElement('canvas'); c.width = a; c.height = b; const g = c.getContext('2d', { willReadFrequently: true }); draw(g, a, b); const e = document.createElement('canvas'); e.width = a; e.height = b; const q = e.getContext('2d', { willReadFrequently: true }); q.filter = 'blur(1.6px)'; q.drawImage(c, 0, 0); kept.set(name, [g.getImageData(0, 0, a, b).data, q.getImageData(0, 0, a, b).data, a, b]); }
+  const [, f, a, b] = kept.get(name);
+  mason.sheet(cols, rows, (i, j) => { const u = i / cols, v = j / rows, k = (min(b - 1, floor((1 - v) * b)) * a + min(a - 1, floor(u * a))) * 4, on = f[k + 3] / 255, l = (f[k] + f[k + 1] + f[k + 2]) / 765; return [V((u - .5) * w, v * h, (i && j && i < cols && j < rows ? on * (.75 + .4 * l) : 0) * deep), 1]; });
+  const s = document.createElement('canvas'); s.width = a * fine; s.height = b * fine; const g = s.getContext('2d'); g.fillStyle = 'rgb(43,134,141)'; g.fillRect(0, 0, s.width, s.height); g.scale(fine, fine); draw(g, a, b);
+  const map = new T.CanvasTexture(s); map.colorSpace = T.SRGBColorSpace; map.anisotropy = 8; return { name, map, w, h };
 }
 export function kingHeights(kind = 0) {
   if (kept.has(kind)) return kept.get(kind);

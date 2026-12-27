@@ -16,8 +16,8 @@ export const PLACES = [
   { n: 1, at: [46.0, 30.88], place: 'Ur', land: 'Iraq', map: 'irq', house: 'Sumerians of Ur', head: 0, battle: 'sundering', mode: 'saga', free: 'sundering', name: 'The Sundering', line: 'The sea is at Ur again.' },
   { n: 2, at: [40.55, 38.53], place: 'Birkleyn', land: 'Turkey', map: 'tig', house: 'Artuqids', battle: 'shrine', mode: 'saga2', name: 'The Drowned Shrine', line: 'The river has started to answer.' },
   { n: 3, at: [37.95, 26.8], place: 'Hegra', land: 'Saudi Arabia', map: 'sau', house: 'Nabataeans', battle: 'treasury', mode: 'saga3', name: 'The Buried Treasury', line: 'The tombs carry a warning to thieves. It is very well written.' },
-  { n: 4, at: [48.26, 32.19], place: 'Susa', land: 'Iran', map: 'irn', house: 'Elamites', mode: 'saga4', name: 'The Sun Court', line: 'Somebody has carried off the law.' },
-  { n: 5, at: [44.42, 32.54], place: 'Babylon', land: 'Iraq', map: 'bab', house: 'Babylonians', battle: 'ishtar', mode: 'saga5', name: 'The Ishtar Gate', line: 'The wall has a hole in it the shape of a gate.' },
+  { n: 4, at: [48.26, 32.19], place: 'Susa', land: 'Iran', map: 'irn', house: 'Elamites', battle: 'court', mode: 'saga4', name: 'The Sun Court', line: 'Somebody has carried off the law.' },
+  { n: 5, at: [44.42, 32.54], place: 'Babylon', land: 'Iraq', map: 'bab', house: 'Babylonians', head: -1, battle: 'ishtar', mode: 'saga5', name: 'The Ishtar Gate', line: 'The wall has a hole in it the shape of a gate.' },
   { n: 6, at: [47.43, 31.0], place: 'Qurna', land: 'Iraq', map: 'ahw', house: 'Sumerians of Ur', mode: 'saga6', name: 'The Confluence', line: 'Two rivers meet here and neither of them stops.' },
 ];
 // Maps that Concord adds are listed here once they are in the repo.
