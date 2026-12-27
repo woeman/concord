@@ -105,7 +105,7 @@
 
   wait();
   // starting another match from the last page would leave the session: Concord's own way back is the only one
-  document.head.appendChild(Object.assign(document.createElement('style'), { textContent: '.chron-actions:has([data-a=again]){display:none}' }));
+  document.head.appendChild(Object.assign(document.createElement('style'), { textContent: '.chron-actions:has([data-a=again]){display:none!important}' }));
   C.match = () => G;
   C.ready = true; C.ring('here');
   setInterval(() => { if (G && !G.over) stand(); }, 4000);

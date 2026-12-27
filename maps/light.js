@@ -51,6 +51,13 @@ const MAPLIGHT = window.THREE && typeof LOOK3D !== 'undefined' && typeof BOARDFX
       land: [[0.74, 0.70, 0.52], [1.02, 0.94, 0.78], 0.80, 0.75], sat: 1.12, bank: ['#94744a', '#33241a'], leaf: '#d6cc6c', wind: ['#e8cf9a', '#d9b77a', '#f1dfb8'], trees: ['palm', 'broad', 'oak', 'poplar', 'scrub'],
     },
   };
+  // The player can choose a material for the whole table (look/places.js), and the sea leans towards it: the same light and dark,
+  // less blue. sea: the colour it leans to, how far, and how much it is lifted towards that colour's own lightness.
+  const steep = hex => {
+    const sea = document.documentElement.dataset.look && window.CONCORD_WEAR?.(1).sea; if (!sea) return hex;
+    const at = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), lum = c => c[0] * .3 + c[1] * .59 + c[2] * .11, c = at(hex), s = at(sea[0]), k = lum(c) / lum(s);
+    return '#' + c.map((v, i) => { const x = v + (s[i] * k - v) * sea[1]; return Math.round(Math.max(0, Math.min(255, x + (s[i] - x) * (sea[2] || 0)))).toString(16).padStart(2, '0'); }).join('');
+  };
   const now = () => typeof MAPD !== 'undefined' ? LOOKS[MAPD.id] : null;
   const swap = (s, from, to) => { if (!s.includes(from)) { console.warn('Map light: not found', from.slice(0, 60)); return s; } return s.replace(from, () => to); };
   const after = (mat, key, f) => { const was = mat.onBeforeCompile, old = mat.customProgramCacheKey; mat.onBeforeCompile = (sh, r) => { was.call(mat, sh, r); f(sh); }; mat.customProgramCacheKey = () => 'light-' + key + (old ? old.call(mat) : ''); mat.needsUpdate = true; return mat; };
@@ -147,8 +154,9 @@ const MAPLIGHT = window.THREE && typeof LOOK3D !== 'undefined' && typeof BOARDFX
   BOARDFX.seaMaterial = o => {
     const L = now(), m = sea(o); if (!L) return m;
     LOOK3D.SUN_DIR.set(...L.sun).normalize(); // the game stands its sun here once the board is built
-    const u = m.uniforms; u.uSun.value.copy(LOOK3D.SUN_DIR); u.uDeep.value = lin(L.water[0]); u.uShallow.value = lin(L.water[1]); u.uCoast.value = lin(L.water[2]);
-    u.uZen = V(L.shine[0]); u.uHor = V(L.shine[1]); u.uShine = N(L.shine[2]); u.uFoamK = N(L.foam); u.uBankC = V(L.bank[0]); const R = L.rim; if (R) { u.uRim = N(new T.Vector4(R.at[0], R.at[1], L.stars || 1e6, 0)); u.uNight = V(R.col); }
+    const u = m.uniforms; u.uSun.value.copy(LOOK3D.SUN_DIR); u.uZen = N(0); u.uHor = N(0);
+    const dye = () => { [u.uDeep.value, u.uShallow.value, u.uCoast.value, u.uZen.value, u.uHor.value] = [...L.water, L.shine[0], L.shine[1]].map(c => lin(steep(c))); }; dye(); addEventListener('concord-look', dye);
+    u.uShine = N(L.shine[2]); u.uFoamK = N(L.foam); u.uBankC = V(L.bank[0]); const R = L.rim; if (R) { u.uRim = N(new T.Vector4(R.at[0], R.at[1], L.stars || 1e6, 0)); u.uNight = V(R.col); }
     let s = 'uniform vec3 uZen, uHor, uBankC; uniform float uShine, uFoamK;\n' + (R ? 'uniform vec4 uRim; uniform vec3 uNight;\n' : '') + m.fragmentShader; s = swap(s, 'void main(){', SKYSHINE + 'void main(){');
     s = swap(s, 'col = mix(col, uFog * 1.15, fr * 0.42);', `{ float calmer = INLAND; float g1 = 1.0 - max(dot(N, V), 0.0); vec3 R = reflect(-V, normalize(vec3(-slope.x * calmer, 1.0, -slope.y * calmer))); R.y = abs(R.y);
             col = mix(col, skyShine(R, uSun, uZen, uHor), clamp(0.05 + g1 * g1 * 1.25, 0.0, 0.85) * uShine * (1.0 - 0.5 * cl));

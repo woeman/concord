@@ -1,6 +1,6 @@
 // Does anything ever stand on something you need? Each game is opened at every size it is played at, every notice is fired at
 // once in every state worth trying, and the screen is asked what is really on top of each button, card and number.
-// STATE=card picks a state and PART=1/2 every second size, so parts can run side by side.
+// THEME=limestone tries another stone (look/places.js). STATE=card picks a state and PART=1/2 every second size, so parts can run side by side.
 //   node tools/serve.mjs &  then  node tests/clear.mjs [vassalia|agora|yew] [folder for pictures]     about a minute a game
 import { chromium } from '/opt/node22/lib/node_modules/playwright/index.mjs';
 import fs from 'node:fs';
@@ -76,7 +76,7 @@ const GAMES = {
 const b = await chromium.launch({ args: ['--mute-audio', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }); let bad = 0, looked = 0;
 await Promise.all(Object.entries(GAMES).filter(([k]) => !only || k === only).map(async ([game, g]) => {
   const p = await (await b.newContext({ viewport: { width: SIZES[game][0][0], height: SIZES[game][0][1] } })).newPage(), errs = []; p.on('pageerror', e => errs.push(e.message)); p.setDefaultTimeout(60000);
-  await p.goto(B + '/concord/README.md'); await p.evaluate(() => { localStorage.setItem('anatolia81.view', 'flat'); localStorage.setItem('concord.cleartest1', JSON.stringify({ id: 'cleartest1', n: 1, games: ['vassalia', 'agora', 'yew'], map: 'irq', house: 'Sumerians of Ur', battle: 'sundering', mode: 'sundering', made: Date.now() })); });
+  await p.goto(B + '/concord/README.md'); await p.evaluate(theme => { if (theme) localStorage.setItem('concord.theme', theme); localStorage.setItem('anatolia81.view', 'flat'); localStorage.setItem('concord.cleartest1', JSON.stringify({ id: 'cleartest1', n: 1, games: ['vassalia', 'agora', 'yew'], map: 'irq', house: 'Sumerians of Ur', battle: 'sundering', mode: 'sundering', made: Date.now() })); }, process.env.THEME);
   await p.goto(D + g.open); await p.waitForFunction(g.ready, null, { timeout: 60000 }); await g.first?.(p); await p.waitForTimeout(800);
   for (const [state, enter] of Object.entries(g.states)) {
     if (process.env.STATE && !process.env.STATE.split(',').includes(state)) { if (game === 'agora' || game === 'yew') await p.evaluate(enter); continue; }
