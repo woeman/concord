@@ -1,0 +1,9 @@
+/* The ribbon over each window (ribbon.js). Its colours come from the look of the place (look/table.js). */
+.ribbon{position:absolute;left:0;top:0;right:0;height:30px;box-sizing:border-box;display:flex;align-items:center;gap:12px;padding:0 12px;border:0;border-radius:0;text-align:left;white-space:nowrap;overflow:hidden;cursor:pointer;font:400 16.5px/1 var(--text);color:var(--l-muted,#bdb5a5);background:linear-gradient(rgba(var(--l-shade,18,22,27),.5),rgba(var(--l-shade,18,22,27),.72)),var(--l-dark,#12161b);box-shadow:inset 0 -1px 0 var(--l-worn,#c9c0ae5c)}
+.ribbon b{font:400 17px/1 var(--show);letter-spacing:.09em;color:var(--l-shine,#f0eadc)}.ribbon .how{color:var(--l-shine,#f0eadc);font-weight:500;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis}.ribbon .far{margin-left:auto}.ribbon .far:empty{margin-left:auto}
+.ribbon .tick{display:flex;align-items:flex-end;gap:4px;flex:none}.ribbon i{display:block;opacity:.55;background:var(--l-muted,#bdb5a5)}.ribbon i.me{opacity:1;background:var(--l-metal,#c8a066)}
+.ribbon .bar{width:5px}.ribbon .pip{width:16px;height:5px}
+.ribbon .lamp{width:8px;height:12px;border-radius:50% 50% 50% 50%/70% 70% 34% 34%;opacity:.8}.ribbon .lamp.out{background:none;box-shadow:inset 0 0 0 1px var(--l-muted,#bdb5a5);opacity:.5}
+.ribbon.new .how{animation:ribbon 1.1s both}@keyframes ribbon{from{color:var(--l-metal,#c8a066);transform:translateY(-5px);opacity:.3}}
+.seat .ribbon:focus-visible{outline:2px solid var(--l-metal,#c8a066);outline-offset:-2px}
+@media (prefers-reduced-motion:reduce){.ribbon.new .how{animation:none}}

@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Concord</title>
+<link rel="stylesheet" href="../shell/shell.css"><link rel="stylesheet" href="../look/table.css"><link rel="stylesheet" href="../shell/ribbon.css">
+<style>#table{grid-template-rows:30px 1fr}iframe{width:100%;height:100%;border:0;background:#07090c}.ribbon{position:relative}#views,#lookBtn{display:none!important}</style>
+</head>
+<body>
+<!-- A game in a window of its own: the ribbon that says what you are here to do and how you are doing, and the game under it. -->
+<main id="table"><div id="views"></div></main>
+<script src="../look/places.js"></script><script src="../link/words.js"></script>
+<script type="module" src="../look/table.js"></script>
+<script type="module">
+import { makeRibbon } from '../shell/ribbon.js'; import { GAMES } from '../shell/places.js';
+window.CONCORD_ALONE = true; // link/meet.js: no other game sits beside this one
+const q = new URLSearchParams(location.search), g = q.get('game'), base = `concord.${(q.get('s') || '').replace(/[^\w-]/g, '')}`, read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
+if (GAMES[g]) {
+  const f = Object.assign(document.createElement('iframe'), { title: GAMES[g].name, allow: 'autoplay; fullscreen; gamepad', src: './?' + q }), r = makeRibbon(g, () => f.contentWindow.focus()), show = () => r.show(read(`${base}.st.${g}`));
+  document.title = GAMES[g].name; document.getElementById('views').before(r.el, f); show(); addEventListener('storage', e => { if (!e.key || e.key === `${base}.st.${g}`) show(); }); addEventListener('focus', () => f.contentWindow?.focus());
+  dispatchEvent(new CustomEvent('concord-sit', { detail: { n: read(base)?.n || 1 } }));
+}
+</script>
+</body>
+</html>

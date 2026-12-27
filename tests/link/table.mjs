@@ -42,7 +42,7 @@ while (Date.now() - t0 < (+process.env.LIMIT || 540000) && !(v === 'over' && a =
   if (v !== 'over' && (a === 'over' || turns * pace <= rounds)) {
     v = await land().catch(e => 'error ' + e.message.slice(0, 120));
     if (v === 'ask') { await p.waitForTimeout(700); await shot('question'); asked = true; await V.locator('#concordAsk button').nth(+process.env.SAID || 0).click(); await p.waitForTimeout(600); }
-    if (/^turn|over|error/.test(v)) { log('land', v, await p.evaluate(() => document.getElementById('stands').innerText.replace(/\s+/g, ' '))); last = Date.now(); if (/^turn/.test(v)) turns++; }
+    if (/^turn|over|error/.test(v)) { log('land', v, await p.evaluate(() => [...document.querySelectorAll('.ribbon')].map(r => r.innerText).join(' | ').replace(/\s+/g, ' '))); last = Date.now(); if (/^turn/.test(v)) turns++; }
   }
   if (Date.now() - last > 60000) { log('stuck', v, a); await shot('stuck'); stuck = 1; break; }
   await p.waitForTimeout(300);

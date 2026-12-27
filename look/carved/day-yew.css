@@ -1,0 +1,15 @@
+/* Yew in light stone: limestone and the manuscript. */
+html[data-day] #stats span,html[data-day] #top button,html[data-day] #wave b{text-shadow:0 1px 0 #fff6}
+html[data-day] :is(#deploy button,#council .shop button,#council #upgrades button,#council #ask button,#tray button,.act,#hand button,.levels button){text-shadow:0 1px 0 #fff6}
+html[data-day] :is(#deploy button.on,#tray button.on,.act.hot,#hand button.on,.levels button.on){color:var(--l-ink);text-shadow:0 1px 2px #000}
+html[data-day] .skip{color:#ecd6a8}
+html[data-day] #stats span,html[data-day] #stats b{color:var(--l-letter)}
+html[data-day] #wave span{text-shadow:none}
+html[data-day] #deploy .tools button[data-left]:after{color:var(--l-ink);background:linear-gradient(var(--l-glaze),var(--l-glaze2));box-shadow:0 1px 4px #0008,inset 0 0 0 1px var(--l-metal)}
+html[data-day] #loading{color:#ecd6a8}
+/* prices, notes and small lines on the stone buttons: the game writes them pale, for dark ones */
+html[data-day] :is(#council button,#council #ask button,.act:not(.hot),#hand button:not(.on),.levels button:not(.on)) :is(b,small):not(#_){color:var(--l-letter);text-shadow:0 1px 0 #fff6}
+html[data-day] #council button em:not(#_){color:var(--l-shine);text-shadow:0 1px 0 #fff6}
+html[data-day] #hand button:not(.on) svg{color:var(--l-metal)}
+/* titles that stand on the scene itself, not on stone, stay pale */
+html[data-day] :is(#film,#banner,#load){--gold:#ecd6a8;--l-shine:#f4e3bd;--l-muted:#e2cfa9;--l-letter:#f4e3bd}

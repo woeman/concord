@@ -3,9 +3,11 @@ import { GAMES, PLACES, MADE } from './places.js';
 import { makeFlood } from './flood/flood.js';
 import { chart, where, SIGNS, LAMP } from './chart.js';
 import { ENDINGS } from './endings.js';
+import { makeGuide, FALCON } from '../guide/guide.js';
+import { makeGoals } from '../guide/goals/goals.js';
+import { makeRibbon } from './ribbon.js';
 import { tideline } from './tideline.js';
 import { telling } from './telling.js';
-import { makeGuide } from '../guide/guide.js';
 import { LOOKS } from '../guide/words.js';
 
 const $ = id => document.getElementById(id), esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -28,7 +30,7 @@ const root = $('title').style, lampAt = (x, y) => { root.setProperty('--lx', Mat
 const relief = makeFlood($('relief'), { calm, places: PLACES, first: pick.n, onlamp: lampAt, lit: Object.fromEntries(ORDER.map(g => [g, pick.games.includes(g)])) }) || flatPicture();
 // A browser that can't draw the scene is shown a photograph of it, and everything else still works.
 function flatPicture() { document.body.classList.add('flat'); const no = () => {}, mid = () => [innerWidth * .68, innerHeight * .6]; return { fit: no, size: no, go: no, light: no, aim: lampAt, close: no, start: no, stop: no, spot: at => typeof at === 'string' ? [innerWidth * (.55 + .13 * ORDER.indexOf(at)), innerHeight * .74] : mid() }; }
-$('rivers').innerHTML = ORDER.map(g => `<button data-g="${g}"><i>${LAMP}</i><b>${GAMES[g].name}</b><span>${GAMES[g].does}</span></button>`).join('');
+$('rivers').innerHTML = ORDER.map(g => `<button data-g="${g}"><i>${LAMP}</i><b>${GAMES[g].name}</b><span>${(w => `${w.verb} ${w.what}${w.short ? `, ${w.short}` : ''}`)(window.CONCORD_PLAIN.goals[g])}</span></button>`).join('');
 $('marks').innerHTML = PLACES.map(p => `<button data-n="${p.n}"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="${SIGNS[p.n]}"/></svg><span></span></button>`).join('');
 $('chart').innerHTML = chart();
 function drawTitle() {
@@ -59,11 +61,11 @@ const guide = makeGuide({ relief, refit: () => fit(), GAMES, PLACES, get, put, e
 $('ask').onclick = $('guideBtn').onclick = () => guide.open();
 guide.shut(() => { if (S) face(front); });
 guide.replay(() => { relief.close(null); guide.opening(() => { place(); drawTitle(); }); });
-$('set').onclick = () => guide.brief(PLACES[pick.n - 1], [...pick.games], begin); // the place first, then the table
+$('set').onclick = () => { goals.prepare([...pick.games], pick.n); guide.brief(PLACES[pick.n - 1], [...pick.games], begin); }; // the place first, then the table
 function begin() {
   const p = PLACES[pick.n - 1], id = Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
   put('concord.' + id, { id, n: p.n, games: pick.games, map: p.map, house: p.house, head: p.head, battle: p.battle || 'ishtar', mode: p.mode, made: Date.now() });
-  put('concord.last', id); tidy(id); sit(id);
+  put('concord.last', id); tidy(id); sit(id).then(() => aims());
 }
 $('back').onclick = () => sit(get('concord.last'));
 if (new URLSearchParams(location.search).get('watch')) { // the table plays itself
@@ -87,9 +89,16 @@ async function sit(id) {
   relief.stop(); $('title').hidden = true; $('table').hidden = false; $('ending').hidden = true;
   front = S.games.includes(front) ? front : S.games[0]; $('news').innerHTML = ''; $('views').innerHTML = VIEWS.map(([k, t, d]) => `<button data-v="${k}" title="${t}" aria-label="${t}"><svg viewBox="0 0 26 18" aria-hidden="true">${d}</svg></button>`).join('');
   $('frames').innerHTML = S.games.map(g => `<div class="seat" data-g="${g}"><iframe title="${GAMES[g].name}" allow="autoplay; fullscreen; gamepad"></iframe></div>`).join('');
+  ribbons = Object.fromEntries(S.games.map(g => { const r = makeRibbon(g, () => face(g)); document.querySelector(`.seat[data-g="${g}"]`).append(r.el); return [g, r]; }));
   off = C.on(heard); history.replaceState(null, '', '#' + id); setView(view === 'apart' ? 'beside' : view); stands();
 }
 const VIEWS = [['beside', 'Side by side', '<path d="M1 1h24v16H1zM13 1v16"/>'], ['big', 'One large', '<path d="M1 1h24v16H1zM18 1v16"/>'], ['apart', 'Separate windows', '<path d="M1 3h11v13H1zM15 1h10v13H15z"/>']];
+const goals = makeGoals({ GAMES, get, put, esc, calm, falcon: FALCON, row: (games, n) => guide.crossing(games, n), frames: $('frames') });
+// What each game asks of you, played over the windows while the games load beneath (guide/goals/goals.js).
+const aims = again => { if (S && view !== 'apart') return goals.play({ games: S.games, n: S.n, again, box: g => boxes[g] }).then(() => { if (S) face(front); }); };
+guide.regoal(() => aims(true));
+let boxes = {}, ribbons = {};
+const TOP = 30; // the ribbon over each window
 function setView(v) {
   const was = view; view = v; put('concord.view', v); for (const b of $('views').children) b.setAttribute('aria-pressed', b.dataset.v === v);
   const seats = [...document.querySelectorAll('.seat')];
@@ -113,21 +122,22 @@ function seat() {
   else if (view === 'big') { const side = Math.round(Math.max(300, w * .3)); box[front] = [0, 0, w - side - gap, h]; rest.forEach((g, i) => { const k = (h - gap * (rest.length - 1)) / rest.length; box[g] = [w - side, i * (k + gap), side, k]; }); }
   else if (n === 3 && w < 1700) { const a = Math.round(w * .5); box[S.games[0]] = [0, 0, a - gap, h]; [S.games[1], S.games[2]].forEach((g, i) => { const k = (h - gap) / 2; box[g] = [a, i * (k + gap), w - a, k]; }); }
   else S.games.forEach((g, i) => { const k = (w - gap * (n - 1)) / n; box[g] = [i * (k + gap), 0, k, h]; });
+  boxes = box;
   for (const s of document.querySelectorAll('.seat')) {
     const b = box[s.dataset.g], f = s.firstChild; s.hidden = !b; s.classList.toggle('on', s.dataset.g === front && n > 1 && !tall); if (!b) continue;
     Object.assign(s.style, { left: b[0] + 'px', top: b[1] + 'px', width: b[2] + 'px', height: b[3] + 'px' });
-    const need = GAMES[s.dataset.g], k = tall ? 1 : Math.max(.3, Math.min(1, b[2] / need.least, b[3] / need.tall)); f.style.width = b[2] / k + 'px'; f.style.height = b[3] / k + 'px'; f.style.transform = `scale(${k})`;
+    const need = GAMES[s.dataset.g], k = tall ? 1 : Math.max(.3, Math.min(1, b[2] / need.least, (b[3] - TOP) / need.tall)); f.style.top = TOP + 'px'; f.style.width = b[2] / k + 'px'; f.style.height = (b[3] - TOP) / k + 'px'; f.style.transform = `scale(${k})`;
   }
 }
 function face(g) { if (!S?.games.includes(g)) return; front = g; if (view === 'apart') return windows[g]?.focus?.(); seat(); document.querySelector(`.seat[data-g="${g}"] iframe`)?.contentWindow?.focus(); }
 $('views').onclick = e => { const v = e.target.closest('button')?.dataset.v; if (v) setView(v); };
 $('frames').onclick = e => {
   const o = e.target.closest('[data-open]')?.dataset.open, r = e.target.closest('[data-again]')?.dataset.again;
-  if (o) { const i = S.games.indexOf(o), n = S.games.length, w = Math.floor(screen.availWidth / n); windows[o] = window.open(src(o), 'concord-' + o, `popup,left=${(screen.availLeft || 0) + i * w},top=${screen.availTop || 0},width=${w},height=${screen.availHeight}`); if (!windows[o]) say('seal', 'Your browser held that window back. Allow pop-ups here, then try again.'); }
+  if (o) { const i = S.games.indexOf(o), n = S.games.length, w = Math.floor(screen.availWidth / n); windows[o] = window.open(src(o).replace('play/?', 'play/window.html?'), 'concord-' + o, `popup,left=${(screen.availLeft || 0) + i * w},top=${screen.availTop || 0},width=${w},height=${screen.availHeight}`); if (!windows[o]) say('seal', 'Your browser held that window back. Allow pop-ups here, then try again.'); }
   if (r) { const s = document.querySelector(`.seat[data-g="${r}"]`); s.querySelector('.gone').remove(); s.firstChild.src = src(r); }
 };
 $('home').onclick = () => {
-  off?.(); $('frames').innerHTML = ''; $('table').hidden = true; $('title').hidden = false; history.replaceState(null, '', location.pathname); S = null; guide.sit(null); place(); drawTitle(); relief.start();
+  goals.stop();  off?.(); $('frames').innerHTML = ''; $('table').hidden = true; $('title').hidden = false; history.replaceState(null, '', location.pathname); S = null; guide.sit(null); place(); drawTitle(); relief.start();
 };
 // Alt and a number brings a game forward; ` moves to the next. The games pass these keys on (link/early.js).
 function key(code) { if (!S) return; if (code === 'Digit0') return guide.open(); if (code === 'Backquote') face(S.games[(S.games.indexOf(front) + 1) % S.games.length]); else { const g = S.games[+code.slice(5) - 1]; if (g) face(g); } }
@@ -145,12 +155,8 @@ function heard(m) {
 }
 const river = tideline($('strip'));
 function stands() {
-  if (!S) return; const v = C.standing('vassalia'), a = C.standing('agora'), y = C.standing('yew'), out = [];
-  if (v && S.games.includes('vassalia')) out.push(`Round <b>${v.round} of ${v.of}</b>`, `<b>${v.score}</b> points, ${['first', 'second', 'third', 'fourth'][v.place - 1] || 'last'}`);
-  if (a && S.games.includes('agora')) out.push(a.over ? `Court <b>${['won', 'second', 'third'][a.over.place - 1] || 'lost'}</b>` : `Court <b>${a.hp}</b> health, <b>${a.left}</b> left`);
-  if (y && S.games.includes('yew')) out.push(`Wave <b>${y.wave} of ${y.of}</b>`);
-  river(S.games.includes('vassalia') && v, S.games.includes('agora') && a);
-  $('stands').innerHTML = out.map(x => `<span>${x}</span>`).join('');
+  if (!S) return; for (const g of S.games) ribbons[g]?.show(C.standing(g));
+  river(S.games.includes('vassalia') && C.standing('vassalia'), S.games.includes('agora') && C.standing('agora'));
   if (!S.done && S.games.every(g => C.standing(g)?.over)) { S.done = true; put('concord.' + S.id, S); setTimeout(ending, 5200); }
 }
 // A game's own menus can lead away from the match. The seat notices, and offers the way back.
