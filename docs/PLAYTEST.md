@@ -101,7 +101,7 @@ One careful player winning five courts of six says the matches are not too hard.
 
 ## The last match remembers the first
 
-Not live. It waits for Will. If you did well in match 1 the Other You had nothing, and won 4 games in 100. It now has more men and a stretch of marsh, and wins 16. If you did badly it has the land you let go, and wins 18 to 25. The player wins 53 to 60 either way.
+Will said yes on 28 December. If you did well in match 1 the Other You had nothing, and won 4 games in 100. It now has more men and a stretch of marsh, and wins 16. If you did badly it has the land you let go, and wins 18 to 25. The player wins 53 to 60 either way.
 
 ![Before the match](playtest/remember-before.jpg)
 
