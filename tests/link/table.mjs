@@ -1,0 +1,52 @@
+// One whole match at Concord's own table, by the screens a player sees: the map, the brief, both games, the question, the
+// ending. The land follows its own Hint; the court buys by Agora's own simple player and presses the real Fight button.
+//   node tools/serve.mjs &  then  node tests/link/table.mjs 2 /tmp/out      (place, folder for pictures)
+// Agora's Saga stays locked here as it does for everyone: places 2 to 6 need an unlocked profile's storage in CONCORD_STATE.
+import { chromium } from '/opt/node22/lib/node_modules/playwright/index.mjs';
+import fs from 'node:fs';
+const n = +process.argv[2] || 1, out = process.argv[3] || '/tmp/table', B = process.env.BASE || 'http://127.0.0.1:8100', t0 = Date.now(), errs = [], pace = +process.env.PACE || 2.2;
+fs.mkdirSync(out, { recursive: true });
+const b = await chromium.launch({ args: ['--mute-audio'] }), p = await (await b.newContext({ viewport: { width: 1440, height: 860 }, storageState: process.env.CONCORD_STATE || undefined })).newPage();
+const log = (...a) => console.log(((Date.now() - t0) / 1000).toFixed(0).padStart(4) + 's', ...a), shot = k => p.screenshot({ path: `${out}/${n}-${k}.png`, timeout: 60000 }).catch(() => log('no picture of', k));
+p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') errs.push(m.text().slice(0, 200)); });
+await p.goto(B + '/concord/README.md');
+await p.evaluate(n => { localStorage.setItem('concord.first', '"none"'); localStorage.setItem('concord.pick', JSON.stringify({ games: ['vassalia', 'agora'], n })); localStorage.setItem('concord.view', '"beside"'); localStorage.setItem('anatolia81.view', 'flat'); }, n);
+await p.goto(B + '/concord/'); await p.click('#set'); await p.waitForTimeout(2500); await shot('brief'); await p.click('#scene [data-begin]');
+const frame = re => p.frames().find(f => re.test(f.url())); let V, A;
+for (let i = 0; i < 60 && !(V && A); i++) { await p.waitForTimeout(1000); V = frame(/Anatolia/); A = frame(/Agora/); }
+await V.waitForFunction(() => typeof S !== 'undefined' && S?.easy && S.hi >= 0, null, { timeout: 90000 }); await p.waitForTimeout(4000); await shot('start');
+const land = () => V.evaluate(() => {
+  if (S.over) return 'over'; if (!myTurn()) return 'wait'; if (document.querySelector('#concordAsk button')) return 'ask'; const me = S.hi, r = S.round;
+  for (let n = 0; n < 30 && !S.over; n++) {
+    const h = HINT.pick(me); if (h.end || h.p < 0) break; const q = h.p, v = S.pv[q], kind = v.o === -1 ? 'claim' : v.o !== me ? 'attack' : /market/.test(h.t) ? 'market' : 'army', cost = { claim: claimCost(me), market: marketCost(me), army: recruitCost(me) }[kind];
+    if (cost && !has(me, cost) && !tryAfford(me, cost)) break;
+    if (kind === 'claim') doClaim(me, q); else if (kind === 'market') doMarket(me, q); else if (kind === 'army') doRecruit(me, q); else { const a = P[q].adj.filter(k => S.pv[k].o === me).sort((x, y) => ready(y) - ready(x))[0]; doAttack(me, a, q); }
+  }
+  renderAll(); return document.querySelector('#concordAsk button') ? 'ask' : (endTurnNow(), 'turn ' + r);
+});
+const court = () => A.evaluate(async () => {
+  const see = e => e && e.getClientRects().length && !e.disabled, click = s => { const e = [...document.querySelectorAll(s)].find(see); e?.click(); return !!e; };
+  if (window.__g?.over) return 'over'; if (click('#tale.on .begin')) return 'story';
+  const R = await import(new URL('js/agora/rules.js', document.baseURI)), G = CONCORD.match?.(); if (!G) return 'wait'; window.__g = G; if (G.over) return 'over';
+  if (document.querySelector('#arena3d.on')) { click('#b3skip, [data-skip]'); return 'fight'; } if (G.fight) return 'fight';
+  if (G.pending.length) { // a god, a law, a thinker: press the first choice on offer, as shown
+    const box = document.querySelector('#modal.show') || document.body, e = [...box.querySelectorAll('button, [role=button], [data-id], [tabindex], .pick, .choice')].filter(see).find(x => box === document.body ? /^Invite/i.test(x.textContent.trim()) : x.textContent.trim().length > 12 && getComputedStyle(x).cursor === 'pointer');
+    if (e) { e.click(); return 'chose ' + e.textContent.trim().replace(/\s+/g, ' ').slice(0, 28); } return 'choosing';
+  }
+  click('#modal.show [data-done], #modal.show .btn');
+  R.autoTurn(G); dispatchEvent(new Event('resize')); return click('[data-a="fight"]') ? 'round ' + G.round : 'no button';
+});
+let v = '', a = '', turns = 0, rounds = 0, stuck = 0, asked = false, last = Date.now();
+while (Date.now() - t0 < (+process.env.LIMIT || 540000) && !(v === 'over' && a === 'over')) {
+  if (a !== 'over') { const k = await court().catch(e => 'error ' + e.message.slice(0, 120)); if (k !== a && k !== 'fight') { log('court', k); last = Date.now(); } a = k; if (/^round/.test(k)) { rounds++; if (rounds === 6) await shot('middle'); } }
+  if (v !== 'over' && (a === 'over' || turns * pace <= rounds)) {
+    v = await land().catch(e => 'error ' + e.message.slice(0, 120));
+    if (v === 'ask') { await p.waitForTimeout(700); await shot('question'); asked = true; await V.locator('#concordAsk button').nth(+process.env.SAID || 0).click(); await p.waitForTimeout(600); }
+    if (/^turn|over|error/.test(v)) { log('land', v, await p.evaluate(() => document.getElementById('stands').innerText.replace(/\s+/g, ' '))); last = Date.now(); if (/^turn/.test(v)) turns++; }
+  }
+  if (Date.now() - last > 60000) { log('stuck', v, a); await shot('stuck'); stuck = 1; break; }
+  await p.waitForTimeout(300);
+}
+await p.waitForSelector('#ending:not([hidden])', { timeout: 40000 }).then(() => p.waitForTimeout(2500)).catch(() => log('no ending came')); await shot('ending');
+log('ending:', (await p.evaluate(() => document.getElementById('ending').innerText)).replace(/\s+/g, ' ')); log('question asked:', asked, ' stuck:', !!stuck, ' errors:', errs.length, [...new Set(errs)].slice(0, 6));
+log('Agora’s own record:', await p.evaluate(() => localStorage.getItem('agora-saga')?.slice(0, 300))); await b.close(); process.exit(errs.length || stuck ? 1 : 0);

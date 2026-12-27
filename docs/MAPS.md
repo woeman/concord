@@ -18,7 +18,7 @@ Why the order matters:
 - `js/ui.js` reads the last used map as it loads, so `MAPS` must be complete by then.
 - `js/easy.js` handles `?easy=<id>` and `?watch=<id>` 300 ms after it loads. A map added later than that is missed, and the game opens Iraq instead.
 
-Map ids in use: `tur irq chn usa jpn irl gbr pak`. Concord adds `irn` (Iran) and `sau` (Saudi Arabia).
+Map ids in use: `tur irq chn usa jpn irl gbr pak`. Concord adds `irn` (Iran), `sau` (Saudi Arabia) and `tig` (the headwaters of the Tigris).
 
 **Saves.** A page that adds a map must keep its saves apart from the real game's. The quick game has one save slot (`vassalia.easy.v1`) and so does the full game (`anatolia81.v1`), so a game in Iran would replace a saved game in Iraq. The live game ignores a save for a map it doesn't know, so nothing breaks, but the player's old game is gone. `maps/iran/index.html` shows one way: it gives the page its own key names under `concord.`.
 
