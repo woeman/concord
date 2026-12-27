@@ -28,7 +28,7 @@ if (part(1)) {
   await V.evaluate(() => CONCORD.flood(2)); await nap(1300); ok('one flood is in both windows at once', await water(V) && await water(A)); if (out) await p.screenshot({ path: out + '/shared-flood.png' });
   await nap(4500); ok('and has gone again', !await water(V) && !await water(A));
   // the counsel panel over the board
-  await A.waitForFunction(() => CONCORD.match?.()?.players, null, { timeout: 60000 });
+  await A.waitForFunction(() => window.CONCORD?.match?.()?.players, null, { timeout: 60000 });
   for (let i = 0; i < 80 && !await A.evaluate(() => CONCORD.match().pending[0]?.kind === 'counsel' && !!document.querySelector('.sage')); i++) { await A.evaluate(() => { const t = document.querySelector('#tale.on .begin'); if (t?.getClientRects().length) t.click(); }); await nap(400); }
   await A.evaluate(() => [...document.querySelectorAll('#modal button, #box button')].find(b => /board first/i.test(b.textContent))?.click()); await nap(900);
   const small = await A.evaluate(() => { const i = document.querySelector('#council [data-invite]'), l = document.querySelector('#council .sage-land'); return { there: !!i?.getClientRects().length, land: l?.textContent || '' }; });
@@ -36,7 +36,7 @@ if (part(1)) {
   await A.locator('#council [data-invite]').click({ timeout: 5000 }).catch(() => {}); await nap(900); const sat = await A.evaluate(() => ({ n: CONCORD.match().players[0].counsel.length, look: document.documentElement.dataset.look || '' })); ok('Invite invites, and the look is untouched', sat.n === 1 && !!sat.look, JSON.stringify(sat));
 }
 if (part(2)) {
-  const { vassalia: V, agora: A } = await table(1, ['vassalia', 'agora']); await land(V); await A.waitForFunction(() => CONCORD.match?.()?.players, null, { timeout: 60000 });
+  const { vassalia: V, agora: A } = await table(1, ['vassalia', 'agora']); await land(V); await A.waitForFunction(() => window.CONCORD?.match?.()?.players, null, { timeout: 60000 });
   // slips wait for the question
   const slip = await V.evaluate(async () => { const q = document.body.appendChild(Object.assign(document.createElement('div'), { id: 'concordAsk' })); CONCORD.slip?.('A slip'); await new Promise(r => setTimeout(r, 900)); const e = document.getElementById('concordSlip'), up = !!e && +getComputedStyle(e).opacity > .1; q.remove(); return { can: !!CONCORD.slip, up }; });
   ok('a slip stays away from the question', slip.can && !slip.up, JSON.stringify(slip));

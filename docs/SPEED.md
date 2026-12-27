@@ -35,9 +35,30 @@ Will ran `lab/speed.html` on the same Mac later that evening. A few rows came ba
 | All three at once, same window | 60 for the map, 20 each for the others | 2.7, 5.7 and 8.5 seconds |
 | All three in a tall, narrow window, where the map's picture is twice as large | 40 for the map, 20 each for the others | 2.7, 5.4 and 7.2 seconds |
 
-The games that rest at 20 are held there on purpose by `link/calm.js`. The times to the first picture depend on what the browser had already kept.
+The games that rest at 20 were held there on purpose by `link/calm.js`. Since 28 December they rest at 30. The times to the first picture depend on what the browser had already kept.
 
 Not settled: the Mac's own sharp screen with all three open. In that run everything sat at 30, with one game or three, with or without `calm.js`, and with work to spare. That looks like a limit set by the Mac or the browser, which was on battery, but it was not tracked down. One picture took 21 milliseconds for Turkey full screen there, and 15 for the map when all three were open.
+
+## On a busy machine (28 December 2026)
+
+Will found the game laggy in general and the Mac froze once, with a lot of other programs open. What was measured, in cloud Chromium with no graphics card:
+
+- **Memory does not run away.** With two games open the whole browser takes about 2.1 to 2.4 GB (more than a real card would need, because the drawing is done in software too). After leaving a match, script memory falls to 4 MB and no game is left behind. The browser holds on to freed memory, about 190 MB more after each match, and gives it back when the machine asks. The version from before the shared flood behaves the same. `tests/speed/again.mjs` repeats this.
+- **It is heavy, and it never eased off enough.** Vassalia's own watcher does not count a picture that takes over a quarter of a second, so on a choking machine it did nothing. And a game you only watched was held to 20 pictures a second, which looks like lag.
+- **The long pauses were at the opening.** Vassalia built a board for its menu, a harbour behind the menu, and then the match's board twice, while Agora loaded beside it. The one loading picture (`link/straight.js`, `link/ready.js`) builds each thing once, one game after another.
+- One pause is left: just before Agora's court falls it prepares the lower floor, 2.5 seconds here. It is in Agora's own code, and it was put there so that the fall itself runs smoothly.
+
+`link/calm.js` now watches how often pictures really come, and does this by itself:
+
+| What it sees | What it does |
+| --- | --- |
+| Under 46 a second for three seconds | paints the board with fewer dots, one step at a time, never under 1 |
+| A step that did not help | undoes it (a battery saver that holds pages to 30, for one) |
+| Room again | puts the dots back, and waits longer each time before it tries |
+| Under 14 a second | 30 at most, fewest dots, and the other games all but stop |
+| Your turn, and nobody has touched anything for 12 seconds | 30 a second |
+
+The light on the maps is never taken away. `tests/speed/pressed.mjs` checks all of this with a made-up clock, in a second. None of it has been tried on a real busy Mac.
 
 ## What was done
 

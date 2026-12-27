@@ -14,7 +14,7 @@ if (process.env.ONLY !== 'cards') {
   check('no game can take the keys yet', await p.evaluate(() => [...document.querySelectorAll('.seat')].every(s => s.inert)));
   for (const g of games) { await p.waitForSelector(`#goals[data-now=${g}] article.on[data-g=${g}]`); await p.waitForTimeout(3000); await shot(g); const d = await p.evaluate(g => { const v = document.querySelector(`#goals [data-g=${g}] video`); return v.currentTime; }, g); check(`${g}'s film is playing`, d > .3, d.toFixed(1) + 's'); await p.keyboard.press('ArrowRight'); }
   await p.waitForSelector('#goals.crossing'); await p.waitForTimeout(1800); await shot('flight'); await p.waitForTimeout(1900); await shot('landed');
-  await p.keyboard.press('Escape'); await p.waitForFunction(() => !document.getElementById('goals')); check('Escape goes straight to the match', true);
+  await p.keyboard.press('Escape'); await p.waitForFunction(() => !document.getElementById('goals')); check('Escape goes straight to the match, or to the loading picture', true); await p.waitForFunction(() => !document.querySelector('#cover'));
   check('the games have the keys back', await p.evaluate(() => [...document.querySelectorAll('.seat')].every(s => !s.inert)));
   await p.waitForFunction(n => [...document.querySelectorAll('.ribbon .how')].length === n, games.length);
   await p.waitForFunction(gs => gs.every(g => !!CONCORD.standing(g)), games).catch(() => {}); await p.waitForTimeout(1500); await shot('table');

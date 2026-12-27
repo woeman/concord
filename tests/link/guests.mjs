@@ -8,7 +8,7 @@ async function pair(name) {
   for (const p of [V, A]) p.on('pageerror', e => errs.push(name + ': ' + e.message));
   await V.goto(base + '/concord/README.md'); await V.evaluate(id => { localStorage.setItem('anatolia81.view', 'flat'); localStorage.setItem('concord.' + id, JSON.stringify({ id, n: 1, games: ['vassalia', 'agora'], map: 'irq', house: 'Sumerians of Ur', head: 0, mode: 'sundering' })); }, id);
   await Promise.all([V.goto(`${base}/concord/play/?game=vassalia&map=irq&s=${id}`), A.goto(`${base}/concord/play/?game=agora&mode=sundering&s=${id}&seed=11&tut=0&flat=1&story=0`)]);
-  await V.waitForFunction(() => typeof S !== 'undefined' && S?.easy && myTurn(), null, { timeout: 60000 }); await A.waitForFunction(() => CONCORD.match?.() && CONCORD.held, null, { timeout: 60000 }); await A.waitForTimeout(1500);
+  await V.waitForFunction(() => typeof S !== 'undefined' && S?.easy && myTurn(), null, { timeout: 60000 }); await A.waitForFunction(() => window.CONCORD?.match?.() && CONCORD.held, null, { timeout: 60000 }); await A.waitForTimeout(1500);
   return { V, A };
 }
 const turn = V => V.evaluate(async () => { document.querySelector('#concordAsk button')?.click(); const r = S.round; endTurnNow(); for (let n = 0; n < 400 && !(S.round > r && myTurn()) && !CONCORD.waits; n++) await new Promise(r => setTimeout(r, 50)); });
