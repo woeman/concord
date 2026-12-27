@@ -6,7 +6,7 @@
   const game = q.get('game'), session = (q.get('s') || '').replace(/[^\w-]/g, ''), pass = new URLSearchParams();
   const own = f => new URL(f, here).href;
   // scripts Concord adds to a Vassalia map of its own, and where they go
-  const MAPS = { irn: ['iran'], sau: ['saudi'], tig: ['tigris', 'sights'], ahw: ['marshes', 'other-you'], bab: ['babylon'] }; // the folder, then any scripts it has besides map.js and look.js
+  const MAPS = { irn: ['iran'], sau: ['saudi'], tig: ['tigris', 'sights', 'houses'], ahw: ['marshes', 'other-you'], bab: ['babylon'] }; // the folder, then any scripts it has besides map.js and look.js
   const GAMES = {
     vassalia: () => {
       const map = q.get('map') || 'irq', [dir, ...more] = MAPS[map] || [];
@@ -14,8 +14,8 @@
       else if (left(map)) resume = true;
       else pass.set('easy', map);
       return { url: 'Anatolia/play/index.html', show: 'Anatolia/play/', put: [
-        ...dir ? [['js/roster.js', [`maps/${dir}/map.js`]], ['js/easy-rules.js', ['look', ...more].map(f => `maps/${dir}/${f}.js`)]] : map === 'irq' ? [['js/world3d.js', ['maps/iraq/look.js']], ['js/easy-rules.js', ['maps/marshes/other-you.js']]] : [], // Iraq is Vassalia's own map in Concord's dress, and its first match is remembered for the last one
-        ['js/look3d.js', ['maps/light.js', 'maps/footing.js', 'maps/alive.js']], // the light on the board, the check that nothing hangs over an edge, then what moves; light and movement leave a map alone unless they have an entry for it
+        ...dir ? [['js/roster.js', [`maps/${dir}/map.js`]], ['js/easy-rules.js', ['look', ...more].map(f => `maps/${dir}/${f}.js`)]] : map === 'irq' ? [['js/world3d.js', ['maps/iraq/look.js']], ['js/easy-rules.js', ['maps/marshes/other-you.js']]] : [], // Iraq is Vassalia's own map in Concord's dress, which must be on before the first board is built. Its first match is remembered for the last one
+        ['js/look3d.js', ['maps/light.js', 'maps/glb.js', 'maps/footing.js', 'maps/alive.js']], // the light on the board, a reader for Concord's own models, the check that nothing hangs over an edge, then what moves; light and movement leave a map alone unless they have an entry for it
         ['js/flourish.js', ['link/tiles.js', 'link/asks.js', 'link/vassalia.js', 'link/watch.js']],
       ] };
     },
