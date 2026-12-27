@@ -20,7 +20,7 @@ index 25bf5d9..d01ea2f 100644
 +  html[data-campaign] #stabs { justify-content: center; gap: 14px; padding: 0 } html[data-campaign] #stabs button { flex: none; width: 54px; min-height: 52px; padding: 6px 0 2px }
 +  html[data-campaign] .mapctl { bottom: 74px } body:is(.inspecting, .drawer-open) .mapctl { display: none }
 +  html[data-campaign] .drawer { top: calc(var(--top) + 84px); bottom: 62px }
-+  #race, .herald { top: calc(var(--top) + 96px) } body.racing .herald { top: calc(var(--top) + 232px) } body.inspecting .toast { bottom: calc(46vh + 70px) }
++  #race, .herald { top: calc(var(--top) + 84px) } body.racing .herald { top: calc(var(--top) + 232px) } body.inspecting .toast { bottom: calc(46vh + 70px) }
 +}
 +
  /* ---------- lettering: the display faces differ in width, so --ts evens them out. Small labels stay in Cinzel ---------- */

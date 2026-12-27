@@ -54,9 +54,10 @@
     }
     return free;
   }
+  // (Vassalia's top bar has battlements hanging below it, painted over anything that stands there)
   const kept = (but, more) => {
     const out = [];
-    for (const e of document.querySelectorAll(more ? G.keep + ',' + more : G.keep)) { if (!e.offsetWidth || !there(e) || but && e.matches(but)) continue; const r = e.getBoundingClientRect(); if (r.width > 4 && r.height > 4 && r.right > 0 && r.bottom > 0 && r.left < innerWidth && r.top < innerHeight) out.push([r.left - GAP / 2, r.top - GAP / 2, r.width + GAP, r.height + GAP]); }
+    for (const e of document.querySelectorAll(more ? G.keep + ',' + more : G.keep)) { if (!e.offsetWidth || !there(e) || but && e.matches(but)) continue; const b = e.getBoundingClientRect(), hang = e.matches('.topbar') ? Math.max(0, -parseFloat(getComputedStyle(e, '::before').bottom) || 0) * .8 : 0, r = { left: b.left, top: b.top, right: b.right, bottom: b.bottom + hang, width: b.width, height: b.height + hang }; if (r.width > 4 && r.height > 4 && r.right > 0 && r.bottom > 0 && r.left < innerWidth && r.top < innerHeight) out.push([r.left - GAP / 2, r.top - GAP / 2, r.width + GAP, r.height + GAP]); }
     // neighbours in a row or column count as one, which keeps the sums small
     for (let i = 0; i < out.length; i++) for (let j = i + 1; j < out.length; j++) {
       const a = out[i], b = out[j], row = Math.abs(a[1] - b[1]) < 3 && Math.abs(a[3] - b[3]) < 3 && a[0] <= b[0] + b[2] + 14 && b[0] <= a[0] + a[2] + 14, col = Math.abs(a[0] - b[0]) < 3 && Math.abs(a[2] - b[2]) < 3 && a[1] <= b[1] + b[3] + 14 && b[1] <= a[1] + a[3] + 14;
@@ -81,7 +82,7 @@
     const old = was.get(e), full = Math.min(innerWidth - 2 * EDGE, 640);
     if (old && old.want === want && old.size === innerWidth + 'x' + innerHeight && e.dataset.clear === 'on') {
       const w = e.offsetWidth, h = e.offsetHeight, now = [old.x, old.y, w, h];
-      if (Math.abs(w - old.w) < 3 && h <= old.h + 3 && !taken.some(t => hit(now, t))) return put(old.x, old.y, w, h);
+      if (Math.abs(w - old.w) < 3 && h <= old.h + 3 && !taken.some(t => hit(now, t)) && !(soft && hit(now, soft))) return put(old.x, old.y, w, h);
     }
     mark(e, 'clear', 'on'); set(e, '--cx', '0px'); set(e, '--cy', '0px'); set(e, '--cw', full + 'px');
     const W = e.offsetWidth, free = ground(taken); let best = null;

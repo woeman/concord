@@ -1,5 +1,6 @@
 // Does anything ever stand on something you need? Each game is opened at every size it is played at, every notice is fired at
 // once in every state worth trying, and the screen is asked what is really on top of each button, card and number.
+// STATE=card picks a state and PART=1/2 every second size, so parts can run side by side.
 //   node tools/serve.mjs &  then  node tests/clear.mjs [vassalia|agora|yew] [folder for pictures]     about a minute a game
 import { chromium } from '/opt/node22/lib/node_modules/playwright/index.mjs';
 import fs from 'node:fs';
@@ -7,6 +8,8 @@ const only = process.argv[2], out = process.argv[3], B = process.env.BASE || 'ht
 if (out) fs.mkdirSync(out, { recursive: true });
 // the sizes a seat gives each game at 1280 x 800, 1440 x 900 and larger, and half a laptop screen as a window of its own
 const SIZES = { vassalia: [[900, 1064], [900, 1067], [1008, 854], [1280, 754], [1440, 854], [720, 875], [640, 775]], agora: [[720, 854], [700, 824], [889, 754], [1008, 854], [1280, 800], [640, 775]], yew: [[760, 900], [760, 520], [889, 754], [1440, 854], [720, 875]] };
+
+const [part, parts] = (process.env.PART || '1/1').split('/').map(Number); for (const k in SIZES) SIZES[k] = SIZES[k].filter((_, i) => i % parts === part - 1);
 
 // ---------------------------------------------------------------- what is on top of each thing you need
 const NEED = {
@@ -32,6 +35,16 @@ const covered = need => {
   all.remove(); return [...new Set(found)];
 };
 
+// and the other way round: a notice that is up must be readable, not half behind something
+const NOTES = '#concordSlip.in,#concordMeet,#race:not([hidden]),.hd:not(.out),#toast,.at-tip,.deed,#banner #banT';
+const hidden = q => {
+  const paints = s => (/rgba?\(([^)]+)/.exec(s.backgroundColor)?.[1].split(/[ ,/]+/)[3] ?? 1) > .3 || s.backgroundImage !== 'none' || s.borderImageSource !== 'none';
+  const solid = e => e.matches('img,svg,canvas') || paints(getComputedStyle(e)) || ['::before', '::after'].some(k => { const s = getComputedStyle(e, k); return s.content !== 'none' && paints(s); }) || [...e.childNodes].some(n => n.nodeType === 3 && n.nodeValue.trim());
+  const st = document.head.appendChild(Object.assign(document.createElement('style'), { textContent: '*,*::before,*::after{pointer-events:auto!important}' })), out = [];
+  for (const e of document.querySelectorAll(q)) { let o = 1; for (let x = e; x; x = x.parentElement) o *= +getComputedStyle(x).opacity; const r = e.getBoundingClientRect(); if (o < .6 || r.width < 8 || !e.checkVisibility({ visibilityProperty: true })) continue;
+    for (const [fx, fy] of [[.5, .5], [.08, .12], [.92, .12], [.08, .88], [.92, .88], [.5, .1]]) { const x = r.left + r.width * fx, y = r.top + r.height * fy, h = document.elementsFromPoint(x, y).find(h => h === e || e.contains(h) || h.contains(e) || solid(h)); if (h && (h === e || e.contains(h) || h.contains(e) || h.matches('#flourish,.glint'))) continue; out.push(`${e.id ? '#' + e.id : '.' + e.className} is behind ${h ? h.id || h.className : 'the edge of the window'}`); break; } }
+  st.remove(); return [...new Set(out)]; };
+
 // ---------------------------------------------------------------- every notice, in every state
 const LONG = 'You rolled 8 · Dhi Qar paid Dates, Basra paid Oil, Maysan paid Fish, Muthanna paid Salt. Your capital still pays tribute.';
 const GAMES = {
@@ -46,8 +59,9 @@ const GAMES = {
     open: 'agora&mode=sundering', ready: () => !!CONCORD.match?.() && !!document.querySelector('.sages [data-later]'),
     first: async p => { await p.locator('[data-later]').click(); await p.waitForTimeout(700); },
     states: { counsel: () => {}, planning: async () => { const G = CONCORD.match(), R = await import(new URL('js/agora/rules.js', document.baseURI)); if (G.pending.length) { document.querySelector('#council [data-invite]').click(); await new Promise(r => setTimeout(r, 500)); if (G.pending.length) [...document.querySelectorAll('.sage .btn')].at(-1).click(); } await new Promise(r => setTimeout(r, 700)); R.autoTurn(G); const me = G.players[0]; while (me.bench.length < 5) me.bench.push({ ...me.board[0], uid: G.uid++, items: [] }); me.tray.push('sword', 'rod', 'belt'); dispatchEvent(new Event('resize')); } },
-    fire: { plaque: () => { document.getElementById('counsel3')?.remove(); document.body.insertAdjacentHTML('beforeend', '<div id="counsel3" class="over"><div class="deed ours"><img src="/Agora/art/h/ibnsina.webp" style="aspect-ratio:2/3" alt=""><ul><li><span>Ibn Sina</span><b>1,204</b><small>damage absorbed</small><em></em></li><li><span>Al-Farabi</span><b>318</b><small>more power</small><em></em></li></ul><p>You’d have lost anyway. Ibn Sina blames the premises.</p></div><div class="deed theirs"><ul><li><span>Al-Ghazali</span><b>12</b><small>blows missed</small></li></ul></div></div>'); },
-      lesson: () => { document.querySelector('.at-tip')?.remove(); document.body.insertAdjacentHTML('beforeend', '<div class="at-tip up show"><div class="at-ic">♥</div><div><div class="at-n">New</div><b>A loss</b><p>You lose health for each enemy still standing. Losses in a row pay streak gold, so a bad start can pay for a big turn later.</p></div><button class="at-b pri at-ok">Got it</button></div>'); }, title: () => { document.getElementById('banT').textContent = 'The Sundering'; document.getElementById('banP').textContent = 'The sea is at Ur again'; const b = document.getElementById('banner'); b.classList.remove('show'); void b.offsetWidth; b.classList.add('show'); }, notice: () => { const t = document.getElementById('toast'); t.textContent = 'Defeat · −4 health · Recurve Bow · +5 gold'; t.classList.add('show'); }, slip: () => CONCORD.slip('Somebody flees to you from Dhi Qar', 'Nasnas joins your bench', 'boat'), wait: () => CONCORD.meet.show('The tide is in', 'Vassalia is on turn 2. You go on together from turn 3.', 'Fight now') },
+    fire: { plaque: () => { document.getElementById('counsel3')?.remove(); document.body.insertAdjacentHTML('beforeend', '<div id="counsel3" class="over"><div class="deed ours"><img src="/Agora/art/h/avicenna.webp" style="aspect-ratio:2/3" alt=""><ul><li><span>Ibn Sina</span><b>1,204</b><small>damage absorbed</small><em></em></li><li><span>Al-Farabi</span><b>318</b><small>more power</small><em></em></li></ul><p>You’d have lost anyway. Ibn Sina blames the premises.</p></div><div class="deed theirs"><ul><li><span>Al-Ghazali</span><b>12</b><small>blows missed</small></li></ul></div></div>'); },
+      lesson: async () => { if (!window.lessonLook) { window.lessonLook = 1; const t = await (await fetch(new URL('js/agora/tutorial.js', document.baseURI))).text(); document.head.appendChild(Object.assign(document.createElement('style'), { textContent: t.split('\n').filter(l => /^\.at-tip/.test(l)).join('\n') })); } // the game only adds this with its tutorial
+        document.querySelector('.at-tip')?.remove(); document.body.insertAdjacentHTML('beforeend', '<div class="at-tip up show"><div class="at-ic">♥</div><div><div class="at-n">New</div><b>A loss</b><p>You lose health for each enemy still standing. Losses in a row pay streak gold, so a bad start can pay for a big turn later.</p></div><button class="at-b pri at-ok">Got it</button></div>'); }, title: () => { document.getElementById('banT').textContent = 'The Sundering'; document.getElementById('banP').textContent = 'The sea is at Ur again'; const b = document.getElementById('banner'); b.classList.remove('show'); void b.offsetWidth; b.classList.add('show'); }, notice: () => { const t = document.getElementById('toast'); t.textContent = 'Defeat · −4 health · Recurve Bow · +5 gold'; t.classList.add('show'); }, slip: () => CONCORD.slip('Somebody flees to you from Dhi Qar', 'Nasnas joins your bench', 'boat'), wait: () => CONCORD.meet.show('The tide is in', 'Vassalia is on turn 2. You go on together from turn 3.', 'Fight now') },
     tidy: () => { document.getElementById('counsel3')?.remove(); document.querySelector('.at-tip')?.remove(); document.getElementById('toast').classList.remove('show'); CONCORD.meet.hide(); },
   },
   yew: {
@@ -72,6 +86,7 @@ await Promise.all(Object.entries(GAMES).filter(([k]) => !only || k === only).map
       for (const [what, fire] of Object.entries(g.fire)) {
         await p.evaluate(fire, LONG); await p.waitForTimeout(what === 'slip' ? 700 : 350); looked++;
         const now = (await p.evaluate(covered, NEED[game])).filter(x => !before.has(x)); for (const x of now) { bad++; before.add(x); console.log(`${game} ${w}x${h} ${state}, ${what}: ${x}`); }
+        for (const x of await p.evaluate(hidden, NOTES)) if (!before.has(x)) { bad++; before.add(x); console.log(`${game} ${w}x${h} ${state}, ${what}: ${x}`); }
       }
       if (out) await p.screenshot({ timeout: 90000, path: `${out}/${game}-${w}x${h}-${state.replaceAll(' ', '-')}.png` });
     }

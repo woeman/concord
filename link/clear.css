@@ -17,7 +17,7 @@
 
 /* Vassalia in a window of its own on half a laptop screen (860 px or less). The game means the province card to be a sheet at the
    bottom, the turn buttons to sit at the top and the four doors to lie in a row. Its later stylesheets, written for wide
-   windows, undo all three, and the card then covers End turn. patches/vassalia-narrow-window.patch is the same fix for the game. */
+   windows, undo all three, and the card then covers End turn. patches/vassalia-notices.patch is the same fix for the game. */
 @media (max-width:860px){
   html[data-campaign] .turnctl{bottom:auto}
   html[data-campaign] .inspector,html[data-campaign] body.dock-lift .inspector{top:auto!important;bottom:62px;max-height:min(46vh,calc(100vh - var(--top) - 160px))}
