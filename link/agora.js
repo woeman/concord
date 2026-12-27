@@ -82,7 +82,7 @@
   }
   function stand() {
     if (!playing()) return;
-    C.stand({ round: R ? R.label(G) : '', stage: stage(), hp: Math.max(0, me().hp), full: G.startHp, left: G.players.filter(p => p.hp > 0).length, rank: 1 + G.players.filter(p => p !== me() && p.hp > 0 && p.hp >= me().hp).length, counsel: me().counsel.slice(), over: G.over ? { won: !!G.over.won, place: G.over.place } : null });
+    C.stand({ round: R ? R.label(G) : '', stage: stage(), hp: Math.max(0, me().hp), full: G.startHp, left: G.players.filter(p => p.hp > 0).length, of: G.players.length, rank: 1 + G.players.filter(p => p !== me() && p.hp > 0 && p.hp >= me().hp).length, counsel: me().counsel.slice(), over: G.over ? { won: !!G.over.won, place: G.over.place } : null });
   }
   // ---------- meeting the land when the tide rises (link/meet.js) ----------
   // Held at the first fight of a stage until Vassalia's turn for it has begun. Everything but the fight stays open.
@@ -101,18 +101,7 @@
   setInterval(() => { if (!C.meet?.shown()) return; const h = held(); if (h) return plate(h); C.meet.hide(); if (playing() && !G.over && !G.fight) C.slip('Vassalia has caught up', 'Fight when you are ready', 'wave'); }, 500);
   C.held = held;
 
-  // ---------- what a philosopher would do for the land, on the card you choose from ----------
-  setInterval(() => {
-    const cards = document.querySelectorAll('.sage:not([data-land])'), small = document.querySelector('#council .teaching:not([data-land])'); if (!cards.length && !small || !playing()) return;
-    if (small) { // the same words on the small panel over the board
-      small.dataset.land = ''; const g = C.GUESTS[document.querySelector('#council [aria-pressed=true]')?.dataset.preview];
-      if (g && !me().counsel.length && C.others().includes('vassalia') && !C.standing('vassalia')?.over) { const p = document.createElement('p'); p.className = 'sage-land'; p.innerHTML = '<b>In Vassalia:</b> '; p.append(g.does); small.append(p); }
-    }
-    for (const c of cards) {
-      c.dataset.land = ''; const g = C.GUESTS[c.querySelector('[data-i]')?.dataset.i]; if (!g || me().counsel.length || !C.others().includes('vassalia') || C.standing('vassalia')?.over) continue;
-      const p = document.createElement('p'); p.className = 'sage-land'; p.innerHTML = '<b>In Vassalia:</b> '; p.append(g.does); c.querySelector('.sage-words')?.append(p);
-    }
-  }, 250);
+  C.kinds = k => L && playing() ? L.kindCount(me().board, k) : 0; // how many of a kind stand on your board, for the philosophers' cards (link/sages.js)
 
   // On the board, the small panel's Invite looks for the nearest thing marked data-look to tell it from Full picture, and the
   // shared look marks the whole page with that word: the button only opened the cards again. The mark is lifted for that one click.
@@ -122,7 +111,7 @@
 
   wait();
   // starting another match from the last page would leave the session: Concord's own way back is the only one
-  document.head.appendChild(Object.assign(document.createElement('style'), { textContent: '.chron-actions:has([data-a=again]){display:none!important}.sage .sage-land,#council .sage-land{margin-top:8px;padding-top:8px;border-top:1px solid #7fd0e666;color:#a9e3f0}.sage .sage-land b,#council .sage-land b{color:#d6f4fb}' }));
+  document.head.appendChild(Object.assign(document.createElement('style'), { textContent: '.chron-actions:has([data-a=again]){display:none!important}' }));
   C.match = () => G;
   C.ready = true; C.ring('here');
   setInterval(() => { if (G && !G.over) stand(); }, 4000);

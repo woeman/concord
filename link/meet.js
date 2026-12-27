@@ -41,7 +41,7 @@
     if (!el) {
       if (!document.getElementById('concordMeetCss')) document.head.appendChild(Object.assign(document.createElement('style'), { id: 'concordMeetCss', textContent: css }));
       el = document.body.appendChild(Object.assign(document.createElement('section'), { id: 'concordMeet' })); el.setAttribute('role', 'status');
-      const framed = window.parent !== window; // in windows of their own a page may not bring another forward, so it does not offer to
+      const framed = window.parent !== window && !window.parent.CONCORD_ALONE; // in windows of their own a page may not bring another forward, so it does not offer to
       el.innerHTML = `${STAFF}<b></b><p></p><div><button class="skip"></button>${framed ? `<button class="go">Go to ${NAMES[OTHER]}</button>` : ''}</div>`;
       el.querySelector('.go')?.addEventListener('click', face);
       el.querySelector('.skip').addEventListener('click', () => { const f = shown?.leave; hide(); f?.(); });

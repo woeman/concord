@@ -4,7 +4,7 @@
 import { VOICES, TRY, ALSO, LOOKS, FIRST, HOUSES, UNLESS, limit, gives, when } from './words.js';
 import { stones } from '../look/pick.js';
 
-const FALCON = '<svg viewBox="-60 -44 120 88" aria-hidden="true"><defs><linearGradient id="fw" x1="0" y1="0" x2="1" y2=".5"><stop stop-color="#fffdf8"/><stop offset=".6" stop-color="#efe9df"/><stop offset="1" stop-color="#b9b0a6"/></linearGradient><linearGradient id="fb" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#d9d1c6"/><stop offset=".45" stop-color="#fffdf8"/><stop offset="1" stop-color="#cfc6ba"/></linearGradient></defs><path d="M-3 10C-5 20-6 27-6.500 35-2 37 2 37 6.500 35 6 27 5 20 3 10Z" fill="url(#fw)" stroke="#54493f" stroke-width=".7"/><path d="M-5.500 23Q0 25 5.500 23M-6 28Q0 30 6 28M-6.300 32.500Q0 34.500 6.300 32.500" fill="none" stroke="#8b8178" stroke-width="1.100"/><g class="wing r"><path d="M3-13C9-19 17-23 26-22 38-20 49-10 58 8 50 3 45 0 40-1 42 2 43 4 43 7 38 2 33 0 29 0 30 3 31 5 30 8 25 3 18 3 4 6Z" fill="url(#fw)" stroke="#54493f" stroke-width=".7" stroke-linejoin="round"/><path d="M8-15C15-18 24-18 31-14M7-10C15-13 25-12 33-7M6-5C14-8 22-7 29-3M44-6C48-3 51 1 54 5M38-9C42-6 46-2 48 1M33-3C36-2 38 0 40 3" fill="none" stroke="#8b8178" stroke-width=".8" stroke-linecap="round"/><path d="M49-3C53 1 56 5 58 8 54 6 50 3 47 2Z" fill="#6f665e"/></g><g transform="scale(-1 1)"><g class="wing r"><path d="M3-13C9-19 17-23 26-22 38-20 49-10 58 8 50 3 45 0 40-1 42 2 43 4 43 7 38 2 33 0 29 0 30 3 31 5 30 8 25 3 18 3 4 6Z" fill="url(#fw)" stroke="#54493f" stroke-width=".7" stroke-linejoin="round"/><path d="M8-15C15-18 24-18 31-14M7-10C15-13 25-12 33-7M6-5C14-8 22-7 29-3M44-6C48-3 51 1 54 5M38-9C42-6 46-2 48 1M33-3C36-2 38 0 40 3" fill="none" stroke="#8b8178" stroke-width=".8" stroke-linecap="round"/><path d="M49-3C53 1 56 5 58 8 54 6 50 3 47 2Z" fill="#6f665e"/></g></g><path d="M0-28C4-28 5.500-24 5.500-20 7.500-12 7-1 3.500 13 1.500 17-1.500 17-3.500 13-7-1-7.500-12-5.500-20-5.500-24-4-28 0-28Z" fill="url(#fb)" stroke="#54493f" stroke-width=".7"/><path d="M-1.500-27.500Q0-32.500 1.500-27.500Z" fill="#3a3029"/><path d="M-3-6v3M3-6v3M0-1v3M-2.500 4v2.500M2.500 4v2.500M0-11v2.500" stroke="#8b8178" stroke-width="1" stroke-linecap="round"/><path d="M-3.600-24.500l1.200 2M3.600-24.500l-1.200 2" stroke="#3a3029" stroke-width="1" stroke-linecap="round"/></svg>';
+export const FALCON = '<svg viewBox="-60 -44 120 88" aria-hidden="true"><defs><linearGradient id="fw" x1="0" y1="0" x2="1" y2=".5"><stop stop-color="#fffdf8"/><stop offset=".6" stop-color="#efe9df"/><stop offset="1" stop-color="#b9b0a6"/></linearGradient><linearGradient id="fb" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#d9d1c6"/><stop offset=".45" stop-color="#fffdf8"/><stop offset="1" stop-color="#cfc6ba"/></linearGradient></defs><path d="M-3 10C-5 20-6 27-6.500 35-2 37 2 37 6.500 35 6 27 5 20 3 10Z" fill="url(#fw)" stroke="#54493f" stroke-width=".7"/><path d="M-5.500 23Q0 25 5.500 23M-6 28Q0 30 6 28M-6.300 32.500Q0 34.500 6.300 32.500" fill="none" stroke="#8b8178" stroke-width="1.100"/><g class="wing r"><path d="M3-13C9-19 17-23 26-22 38-20 49-10 58 8 50 3 45 0 40-1 42 2 43 4 43 7 38 2 33 0 29 0 30 3 31 5 30 8 25 3 18 3 4 6Z" fill="url(#fw)" stroke="#54493f" stroke-width=".7" stroke-linejoin="round"/><path d="M8-15C15-18 24-18 31-14M7-10C15-13 25-12 33-7M6-5C14-8 22-7 29-3M44-6C48-3 51 1 54 5M38-9C42-6 46-2 48 1M33-3C36-2 38 0 40 3" fill="none" stroke="#8b8178" stroke-width=".8" stroke-linecap="round"/><path d="M49-3C53 1 56 5 58 8 54 6 50 3 47 2Z" fill="#6f665e"/></g><g transform="scale(-1 1)"><g class="wing r"><path d="M3-13C9-19 17-23 26-22 38-20 49-10 58 8 50 3 45 0 40-1 42 2 43 4 43 7 38 2 33 0 29 0 30 3 31 5 30 8 25 3 18 3 4 6Z" fill="url(#fw)" stroke="#54493f" stroke-width=".7" stroke-linejoin="round"/><path d="M8-15C15-18 24-18 31-14M7-10C15-13 25-12 33-7M6-5C14-8 22-7 29-3M44-6C48-3 51 1 54 5M38-9C42-6 46-2 48 1M33-3C36-2 38 0 40 3" fill="none" stroke="#8b8178" stroke-width=".8" stroke-linecap="round"/><path d="M49-3C53 1 56 5 58 8 54 6 50 3 47 2Z" fill="#6f665e"/></g></g><path d="M0-28C4-28 5.500-24 5.500-20 7.500-12 7-1 3.500 13 1.500 17-1.500 17-3.500 13-7-1-7.500-12-5.500-20-5.500-24-4-28 0-28Z" fill="url(#fb)" stroke="#54493f" stroke-width=".7"/><path d="M-1.500-27.500Q0-32.500 1.500-27.500Z" fill="#3a3029"/><path d="M-3-6v3M3-6v3M0-1v3M-2.500 4v2.500M2.500 4v2.500M0-11v2.500" stroke="#8b8178" stroke-width="1" stroke-linecap="round"/><path d="M-3.600-24.500l1.200 2M3.600-24.500l-1.200 2" stroke="#3a3029" stroke-width="1" stroke-linecap="round"/></svg>';
 
 export function makeGuide({ relief, refit, GAMES, PLACES, get, put, esc, order, pick, calm }) {
   const $ = id => document.getElementById(id), title = $('title'), low = s => s[0].toLowerCase() + s.slice(1);
@@ -68,6 +68,12 @@ export function makeGuide({ relief, refit, GAMES, PLACES, get, put, esc, order, 
     const w = slip.offsetWidth, h = slip.offsetHeight; slip.style.left = Math.max(12, Math.min(innerWidth - w - 12, b[0] - w / 2)) + 'px'; slip.style.top = Math.max(12, Math.min(innerHeight - h - 12, b[1] - h - 22)) + 'px';
   }
 
+  // One true thing that crosses between these games, for the scenes at the start of a match (guide/goals/goals.js).
+  async function crossing(games, n) {
+    const C = await link(), near = window.CONCORD_PLAIN.near[n], t = [...TRY, { in: 'vassalia', link: 'timber', e: {} }].map(t => ({ ...t, row: C.LINKS.find(r => r.id === t.link) })).find(t => t.row && games.includes(t.in) && games.includes(t.row.to)); if (!t) return null;
+    return { from: t.in, to: t.row.to, art: art(t.row.art), on: when(t.row), say: t.row.say({ wave: 1, ...t.e, place: near }), give: gives(t.row) };
+  }
+
   // ================================================================ the brief for one place
   let story = null;
   async function brief(p, games, begin) {
@@ -96,7 +102,7 @@ export function makeGuide({ relief, refit, GAMES, PLACES, get, put, esc, order, 
   const PAGES = {
     about: ['What it is about', () => `<h2>What do you carry when the water takes everything else?</h2>
       <div class="voices">${order.map(g => { const v = VOICES[g]; return `<section${playing().includes(g) ? '' : ' class="off"'}><i></i><h3>${GAMES[g].name}</h3><p class="says">${v.say}</p><p>${v.text}</p><dl><dt>You</dt><dd>${v.do}</dd><dt>To win</dt><dd>${v.wins}</dd><dt>It waits</dt><dd>${v.waits.replace(/^Waits /, '').replace(/^./, c => c.toUpperCase())}</dd></dl></section>`; }).join('')}</div>
-      <p class="foot">None of them is wrong. None of them is enough. When every game you play is won, that is Concord.</p>${at ? '' : '<button class="quiet" data-replay>See the opening again</button>'}`],
+      <p class="foot">None of them is wrong. None of them is enough. When every game you play is won, that is Concord.</p><button class="quiet" data-goals${at ? '' : ' hidden'}>See the goals again</button>${at ? '' : '<button class="quiet" data-replay>See the opening again</button>'}`],
     crosses: ['What crosses', () => {
       const games = playing(), g = games.includes(from) ? from : from = games[0], n = at?.n || pick.n;
       const rows = [...window.CONCORD.LINKS.filter(r => r.from === g && games.includes(r.to) && (r.on !== 'course' || n === 5)).map(r => ({ to: r.to, art: r.art, on: when(r), give: gives(r), who: r.give.guest && Object.values(window.CONCORD.GUESTS), limit: [limit(r), UNLESS[r.id]].filter(Boolean).join(', ') })), ...ALSO.filter(r => r.from === g && games.includes(r.to))];
@@ -123,18 +129,18 @@ export function makeGuide({ relief, refit, GAMES, PLACES, get, put, esc, order, 
   box.onclick = e => {
     if (e.target === box) return box.close(); // the dark around it
     const b = e.target.closest('button'); if (!b) return;
-    if ('shut' in b.dataset) box.close(); else if (b.dataset.tab) { tab = b.dataset.tab; draw(`#tab-${tab}`); } else if (b.dataset.from) { from = b.dataset.from; draw(`[data-from=${from}]`); } else if ('replay' in b.dataset) { box.close(); again(); }
+    if ('shut' in b.dataset) box.close(); else if (b.dataset.tab) { tab = b.dataset.tab; draw(`#tab-${tab}`); } else if (b.dataset.from) { from = b.dataset.from; draw(`[data-from=${from}]`); } else if ('replay' in b.dataset) { box.close(); again(); } else if ('goals' in b.dataset) { box.close(); goals(); }
   };
   box.onkeydown = e => {
     if (e.altKey && e.code === 'Digit0') { e.preventDefault(); e.stopPropagation(); return box.close(); }
     if (e.target.role !== 'tab' && e.target.getAttribute('role') !== 'tab' || !/^Arrow(Left|Right)$/.test(e.key)) return;
     const l = [...box.querySelectorAll('[role=tab]')], i = l.indexOf(e.target); tab = l[(i + (e.key === 'ArrowRight' ? 1 : -1) + l.length) % l.length].dataset.tab; draw(`#tab-${tab}`);
   };
-  let again = () => {}; const shut = f => box.addEventListener('close', f);
+  let again = () => {}, goals = () => {}; const shut = f => box.addEventListener('close', f);
 
   // ---------------------------------------------------------------- what has crossed in this session, as it is heard
   const log = () => at ? get(`concord.${at.id}.log`, []) : [];
   function note(game, slip) { if (!at) return; const l = log(); l.push({ in: game, say: slip.say, gain: slip.gain, art: slip.art, r: window.CONCORD.standing?.('vassalia')?.round }); put(`concord.${at.id}.log`, l.slice(-60)); if (box.open && tab === 'sofar') draw(); }
 
-  return { opening, brief, open, note, shut, first: () => FIRST[get('concord.first', '')] || '', fresh: () => !get('concord.first'), sit(s) { at = s; }, replay(f) { again = f; } };
+  return { opening, brief, crossing, open, note, shut, first: () => FIRST[get('concord.first', '')] || '', fresh: () => !get('concord.first'), sit(s) { at = s; }, replay(f) { again = f; }, regoal(f) { goals = f; } };
 }
