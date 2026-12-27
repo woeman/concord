@@ -101,6 +101,17 @@ Going the other way, 1 gold every third round and two item parts lifted a sensib
 
 That is 7 to 10 wins in 100, a little under what was wanted. With this many sessions each number could be out by about 14 either way, so treat them as a guide. About half of them ended within 3 points, and the court's last points changed the winner in 11 of 144.
 
+**With the guest, the meetings and the longer crown.** Measured again on the evening of 27 December, 144 fast sessions a row, half following the Hint and half only building. "Strong" and "weak" are how well a script played Agora.
+
+| | Vassalia won |
+|---|---|
+| No link | 51% |
+| Linked, all sessions | 50% |
+| Linked, strong Agora | 58% |
+| Linked, weak Agora | 42% |
+
+The links no longer hand you the land: they pass on how Agora is going. The whole-row figures could be out by about 8 either way and the halves by about 12. The guest's first version (up to 2 Gold a turn, or +1 for all your land) took wins from 46% to 60% against the old links over 96 sessions a side, so it was cut.
+
 **For the build:**
 - Start Ur with a **head start of 0**, not Iraq's usual 3. That 3 was tuned for the Babylonians; with it Ur wins 67% with no links at all.
 - Free armies before round 5 are risky. In my runs one extra army in the capital on rounds 2, 4 and 6 dropped a Babylonian builder's wins from 27% to 9%. I did not find out why.
