@@ -235,7 +235,7 @@ def dress(s, m):
         return np.where((np.abs(x) < 9.5 + np.maximum(0, 6 - y) * 9) & (y < 14.5), -6, z)
     X, Y = np.meshgrid(np.arange(-60, 60, .16 * DRAFT), np.arange(2, 78, .16 * DRAFT)); Z = far(X, Y); f = np.zeros_like(Z, F32); sheet('far', X, Y, Z, m['wall'], {'varn': f, 'lam': f, 'fresh': f, 'crev': f, 'tone': f})
     # a dome of rock over the right-hand cliff, where its top would show how thin it is
-    X, Y = np.meshgrid(np.arange(11.6, 30, .06 * DRAFT), np.arange(-5.5, 12, .06 * DRAFT)); d = np.hypot((X - 20.5) / 7.6, (Y - 3.2) / 7.4) + .10 * fbm(X * .4, Y * .4, octaves=5, seed=95); f = np.zeros_like(X, F32)
+    X, Y = np.meshgrid(np.arange(11.6, 30, .06 * DRAFT), np.arange(-5.5, 12, .06 * DRAFT)); d = np.hypot((X - 20.5) / 7.6, (Y - 3.2) / 7.4) + .10 * fbm(X * .4, Y * .4, octaves=5, seed=95); d = np.maximum(d, 0); f = np.zeros_like(X, F32)
     Z = 4.6 + 5.6 * np.sqrt(np.clip(1 - d ** 2.4, 0, 1)); q = Z + .5 * fbm(X * .25, Y * .25, octaves=3, seed=96); Z = Z + .16 * (np.floor(q * 1.3) + smooth(((q * 1.3) % 1) / .30) - q * 1.3) + .22 * fbm(X * .8, Y * .8, octaves=6, seed=97)
     camp.sheet('dome', X, Y, Z, m['wall'], keep=d < 1.02, attrs={'varn': f + .1, 'lam': f, 'fresh': f, 'crev': f, 'tone': f})
     # ---- the cistern the Nabataeans were known for: cut in the rock, filled by a channel
