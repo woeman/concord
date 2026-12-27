@@ -1,0 +1,68 @@
+// From the whole-map view a house is twenty dots wide, and the card was still drawing all of its three thousand faces, for
+// every house. This gives each kind of thing on the board a few plainer copies and draws the plainest one whose edges stay
+// within about a dot of the real shape. Move in and the full shape is back. Nothing is taken off the board and nothing moves.
+// A plain script for Vassalia's page, straight after js/look3d.js. docs/SPEED.md has the measurements.
+const MAPFAR = window.THREE && (() => {
+  const T = THREE, STEPS = [56, 36, 24, 15, 9], LEAF = [0.5, 0.28, 0.16], LEAST = 120; // cells along a thing's longest side; share of leaves kept; fewest faces worth the trouble
+  const off = /[?&]far=0/.test(location.search), kept = new WeakMap(), _m = new T.Matrix4(), _v = new T.Vector3(), _d = new T.Vector3();
+  const faces = g => (g.index ? g.index.count : g.attributes.position.count) / 3;
+  // The same shape on a coarser grid: corners that fall in one cell become one corner, and faces that close up are dropped.
+  function coarse(g, n) {
+    const P = g.attributes.position, I = g.index, B = g.boundingBox, c = Math.max(B.max.x - B.min.x, B.max.y - B.min.y, B.max.z - B.min.z) / n, cell = new Map(), at = new Int32Array(P.count), to = new Float32Array(P.count * 3);
+    for (let i = 0; i < P.count; i++) {
+      const k = Math.floor((P.getX(i) - B.min.x) / c + 0.5) + ',' + Math.floor((P.getY(i) - B.min.y) / c + 0.5) + ',' + Math.floor((P.getZ(i) - B.min.z) / c + 0.5); let j = cell.get(k); if (j === undefined) cell.set(k, j = i);
+      at[i] = j; to[i * 3] = P.getX(j); to[i * 3 + 1] = P.getY(j); to[i * 3 + 2] = P.getZ(j);
+    }
+    const out = [], had = new Set(), N = I ? I.count : P.count;
+    for (let i = 0; i < N; i += 3) {
+      const a = I ? I.getX(i) : i, b = I ? I.getX(i + 1) : i + 1, d = I ? I.getX(i + 2) : i + 2, x = at[a], y = at[b], z = at[d]; if (x === y || y === z || x === z) continue;
+      const lo = Math.min(x, y, z), key = lo === x ? x + ',' + y + ',' + z : lo === y ? y + ',' + z + ',' + x : z + ',' + x + ',' + y; if (had.has(key)) continue; had.add(key); out.push(a, b, d);
+    }
+    return made(g, to, out);
+  }
+  // Leaves are too thin for a grid. A share of them is kept, and each one kept grows to cover for those left out.
+  function sparse(g, share) {
+    const P = g.attributes.position, N = P.count, to = new Float32Array(P.array), out = [], grow = Math.min(2.2, 1 / Math.sqrt(share)); let e = 0;
+    for (let i = 0; i < N; i += 3) {
+      e += share; if (e < 1) continue; e -= 1; const t = [i, i + 1, i + 2];
+      for (const k of [0, 1, 2]) { const m = (to[t[0] * 3 + k] + to[t[1] * 3 + k] + to[t[2] * 3 + k]) / 3; for (const q of t) to[q * 3 + k] = m + (to[q * 3 + k] - m) * grow; }
+      out.push(...t);
+    }
+    return made(g, to, out);
+  }
+  function made(g, to, out) {
+    const f = new T.BufferGeometry(); for (const k in g.attributes) if (k !== 'position') f.setAttribute(k, g.attributes[k]);
+    f.setAttribute('position', new T.BufferAttribute(to, 3)); f.setIndex(new T.BufferAttribute(g.attributes.position.count > 65535 ? new Uint32Array(out) : new Uint16Array(out), 1));
+    f.boundingBox = g.boundingBox; f.boundingSphere = g.boundingSphere; f.userData.far = true; return f;
+  }
+  function plan(o) { // what this thing can be drawn as, from full to plain
+    const g = o.geometry; let k = kept.get(g); if (k) return k; if (!g.boundingBox) g.computeBoundingBox(); if (!g.boundingSphere) g.computeBoundingSphere();
+    const B = g.boundingBox, long = Math.max(B.max.x - B.min.x, B.max.y - B.min.y, B.max.z - B.min.z), leaf = !g.index && /^tree-/.test(o.userData.key || ''), n = faces(g);
+    k = { g, n, leaf, long, made: [] }; kept.set(g, k); g.addEventListener('dispose', () => { for (const f of k.made) if (f) f.dispose(); k.made = []; kept.delete(g); });
+    return k;
+  }
+  let list = [], count = 0, seen = null, spare = 0;
+  function gather(scene) {
+    list = []; scene.traverse(o => {
+      if (!o.isInstancedMesh || !o.geometry.attributes.position || !o.material.isMeshStandardMaterial) return; if (o.geometry.userData.far) { const f = o.userData.near; if (!f) return; list.push(o); return; }
+      if (o.geometry.groups.length || o.geometry.morphAttributes.position || faces(o.geometry) < LEAST || o.geometry.drawRange.start) return; list.push(o);
+    });
+    for (const o of list) { let s = 0; for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, _m); s = Math.max(s, _m.getMaxScaleOnAxis()); } o.updateWorldMatrix(true, false); o.userData.farS = s * o.matrixWorld.getMaxScaleOnAxis(); }
+  }
+  // How many dots one board unit covers at the nearest ground in the picture
+  function dots(camera, high) { const half = camera.fov * Math.PI / 360, down = Math.asin(Math.min(1, Math.max(0.05, -camera.getWorldDirection(_d).y))), a = Math.min(Math.PI / 2, down + half); camera.getWorldPosition(_v); return high / (2 * Math.tan(half) * Math.max(1, (_v.y - 2) / Math.sin(a))); }
+  function choose(scene, camera, high) {
+    if (seen !== scene || count++ % 90 === 0) { gather(scene); seen = scene; } const per = dots(camera, high); spare = 1; // at most one new shape a frame, so making them is never felt
+    for (const o of list) {
+      const now = o.geometry, k = plan(now.userData.far ? { geometry: o.userData.near, userData: o.userData } : o), size = k.long * o.userData.farS * per; let want = -1; // -1 is the full shape
+      if (k.leaf) { const each = size * size * 0.8 / k.n; LEAF.forEach((s, i) => { if (each / s < 2.2) want = i; }); } else STEPS.forEach((n, i) => { if (size / n < 1.3) want = i; });
+      while (want >= 0 && !k.made[want]) { if (spare > 0) { spare--; const f = k.leaf ? sparse(k.g, LEAF[want]) : coarse(k.g, STEPS[want]); k.made[want] = f; } else want--; }
+      const g = want < 0 ? k.g : k.made[want]; if (g !== now) { if (want >= 0) o.userData.near = k.g; o.geometry = g; }
+    }
+  }
+  if (!off) T.Scene.prototype.onBeforeRender = function (renderer, scene, camera) {
+    if (!camera.isPerspectiveCamera || camera.layers.mask === 2 || typeof V3 === 'undefined' || window.__v3?.().scene !== scene) return;
+    try { choose(scene, camera, renderer.domElement.height); } catch (e) { console.warn('Far shapes', e); T.Scene.prototype.onBeforeRender = () => {}; }
+  };
+  return { coarse, sparse, info: () => list.map(o => [o.userData.key || '', o.count, Math.round(faces(plan(o.geometry.userData.far ? { geometry: o.userData.near, userData: o.userData } : o).g)), Math.round(faces(o.geometry))]) };
+})();
