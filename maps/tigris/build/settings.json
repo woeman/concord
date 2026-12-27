@@ -8,8 +8,8 @@
     "Keban Baraji",
     "Ataturk Barajt"
   ],
-  "size": 190,
-  "margin": 5,
+  "size": 204,
+  "margin": 12,
   "smallest": 7,
   "cities": {
     "Diyarbakır": [40.23, 37.91],
