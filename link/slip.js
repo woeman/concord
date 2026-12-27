@@ -32,7 +32,8 @@
     el.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${ART[s.art] || ART.seal}</svg><span><span></span><b></b></span>`;
     el.querySelector('span span').textContent = s.say; el.querySelector('b').textContent = s.gain || '';
     void el.offsetWidth; el.classList.add('in');
-    setTimeout(() => { el.classList.remove('in'); setTimeout(next, 420); }, queue.length ? 1900 : 3300);
+    // with no open ground to stand on (link/clear.js) it waits, up to half a minute, and is read once there is
+    let left = queue.length ? 1900 : 3300, held = 30000; const go = () => { if (el.dataset.clear === 'wait' && held > 0) { held -= 300; return void setTimeout(go, 300); } if (left > 0) { left -= 300; return void setTimeout(go, 300); } el.classList.remove('in'); setTimeout(next, 420); }; go();
   };
   window.CONCORD.slip = (say, gain = '', art = 'seal') => { window.CONCORD.ring?.({ slip: 1, say, gain, art }); queue.push({ say, gain, art }); if (queue.length > 4) queue.splice(0, queue.length - 4); if (!busy) next(); };
   window.CONCORD.ART = ART;

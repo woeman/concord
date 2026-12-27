@@ -1,0 +1,13 @@
+diff --git a/bestiary/modes/css/counsel.css b/bestiary/modes/css/counsel.css
+index e1ca6b5..f4c3406 100644
+--- a/bestiary/modes/css/counsel.css
++++ b/bestiary/modes/css/counsel.css
+@@ -89,6 +89,8 @@ body:has(#counsel3>.entrance) #restoreHud.cue::after{display:none}
+ @keyframes deedUp{0%{transform:scale(1.35)}100%{transform:none}}
+ .deed p{position:absolute;left:0;bottom:calc(100% + 8px);width:max-content;max-width:min(400px,86vw);margin:0;padding:9px 14px;border:1px solid #ffd98a;border-radius:9px;
+   background:#0a1122f2;font:600 19px/1.2 'Cormorant Garamond',Georgia,serif;color:#ffe2a9;animation:deedIn .4s both}
++/* once the shop is back the plaque steps aside: it stood on the first cards. The Recap keeps the same account */
++body:not(:has(#arena3d.on)) #counsel3.over{visibility:hidden}
+ #counsel3.leaving{opacity:0;transition:opacity .45s}
+ #counsel3.still *{animation-name:none!important}
+ #counsel3.still .entrance{display:none}
