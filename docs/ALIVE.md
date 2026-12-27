@@ -8,7 +8,7 @@
 | The marshes (`ahw`) | Dawn mist burning off to clear morning | Canoes in the open water by the Gulf, a line of egrets, flocks of small birds, smoke from the reed houses |
 | Turkey's headwaters (`tig`) | Cold morning to rose light on the snow | Snow blowing off the peaks, eagles, choughs, goats, chimney smoke |
 | Iran (`irn`) | Sundown to the last of the sun | Camels, pigeons at Isfahan, eagles, dust whirls in the deserts, smoke |
-| Saudi Arabia (`sau`) | Hot light to dusk, the towns lighting their lamps | Camel caravans, flamingos up the Red Sea coast, kites over AlUla, dust whirls, smoke |
+| Saudi Arabia (`sau`) | Hot light to dusk, the towns lighting their lamps | A camel caravan, flamingos up the Red Sea coast, kites over AlUla, dust whirls, smoke |
 | Iraq (`irq`) | Mid-morning to late afternoon | Camels in the west, storks over Baghdad, starlings over Babil, dust whirls, smoke |
 
 The first round is always the map's own entry in `light.js`. `DAY` at the top of `alive.js` holds the last round, and everything between is worked out. `LIFE` holds what moves where. Take a map's entry out of either to turn that part off.

@@ -131,10 +131,10 @@ const MAPALIVE = typeof MAPLIGHT === 'object' && MAPLIGHT && MAPLIGHT.air && (()
   // ---------- by land: a long loop over open ground inside one territory ----------
   function trails(want, busy, long) {
     const R = rng(9203), best = {}, roomy = P.map((p, i) => i).filter(i => V.info[i].n > 260);
-    for (let t = 0; t < 5200 && roomy.length; t++) { const i = roomy[R() * roomy.length | 0], I = V.info[i], k = I.cells[R() * I.cells.length | 0], cx = k % W + 0.5, cz = (k / W | 0) + 0.5, a = long * (0.5 + R() * 0.9), b = a * (0.20 + R() * 0.3), w = R() * TAU, s = R() * TAU, len = a * 4.2; if (best[i] && best[i].len >= len) continue;
-      const pts = []; let ok = true; for (let j = 0; j < 36 && ok; j++) { const u = j / 36 * TAU, x = Math.cos(u) * a, z = Math.sin(u) * b + Math.sin(u * 2 + s) * b * 0.45, X = cx + x * Math.cos(w) - z * Math.sin(w), Z = cz + x * Math.sin(w) + z * Math.cos(w); for (const [m, n] of [[0, 0], [0.9, 0], [-0.9, 0], [0, 0.9], [0, -0.9]]) if (cell(X + m, Z + n) !== i + 1) ok = false; if (ok && busy(X, Z)) ok = false; pts.push([X, Z]); }
+    for (const short of [1, 0.7, 0.5]) { if (Object.keys(best).length >= want) break; /* crowded ground gets shorter loops */ for (let t = 0; t < 5200 && roomy.length; t++) { const i = roomy[R() * roomy.length | 0], I = V.info[i], k = I.cells[R() * I.cells.length | 0], cx = k % W + 0.5, cz = (k / W | 0) + 0.5, a = long * short * (0.5 + R() * 0.9), b = a * (0.30 + R() * 0.25), w = R() * TAU, s = R() * TAU, len = a * 4.2; if (best[i] && best[i].len >= len) continue;
+      const pts = []; let ok = true; for (let j = 0; j < 36 && ok; j++) { const u = j / 36 * TAU, x = Math.cos(u) * a, z = Math.sin(u) * b + Math.sin(u * 2 + s) * b * 0.25, X = cx + x * Math.cos(w) - z * Math.sin(w), Z = cz + x * Math.sin(w) + z * Math.cos(w); for (const [m, n] of [[0, 0], [0.9, 0], [-0.9, 0], [0, 0.9], [0, -0.9]]) if (cell(X + m, Z + n) !== i + 1) ok = false; if (ok && busy(X, Z)) ok = false; pts.push([X, Z]); }
       for (let j = 0; j < 36 && ok; j++) { const [x, z] = pts[j], [u, v] = pts[(j + 1) % 36], n = Math.ceil(Math.hypot(u - x, v - z) * 3); for (let s = 0; s < n && ok; s++) for (const [m, w] of [[0, 0], [0.45, 0], [-0.45, 0], [0, 0.45], [0, -0.45]]) if (busy(mix(x, u, s / n) + m, mix(z, v, s / n) + w)) ok = false; } // nothing thin between the points either
-      if (ok) best[i] = { i, len, pts }; }
+      if (ok) best[i] = { i, len, pts }; } }
     return Object.values(best).sort((a, b) => b.len - a.len).slice(0, want).map(o => ({ i: o.i, road: track(round(o.pts, 1)) }));
   }
 
