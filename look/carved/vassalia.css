@@ -1,0 +1,66 @@
+/* Vassalia in the carved look: weathered limestone round dark slate, bronze lines, a little worn glaze. The pieces come from
+   look/build/regalia.py and look.js names them. Nothing here moves a notice: link/clear.css sees to where those stand. */
+html[data-look][data-campaign]{--blue:var(--l-glaze);--blue2:var(--l-accent);--parch:var(--l-letter);--parch2:var(--l-letter);--ink:var(--l-letter)}
+
+/* the lintel: slate, with one line of rosettes under it */
+html[data-look][data-campaign] .topbar::before{inset:0 0 -22px;background:var(--l-frieze) center bottom/160px 30px repeat-x,linear-gradient(#0000,#0006) 0 0/100% calc(100% - 24px) no-repeat,var(--w-top) 0 0/300px;clip-path:inset(0 0 1px 0);filter:drop-shadow(0 5px 7px #000a)}
+html[data-look][data-campaign] .scenery :is(.spl,.spr,.crest){display:none}
+html[data-look][data-campaign] .brand h1{color:var(--gold2);text-shadow:0 1px 2px #000}
+/* counts are read, not pressed, so they stand on the slate with no plate of their own */
+html[data-look][data-campaign] .hud .res{border:0;border-image:none;background:none;padding:2px 10px 2px 8px;border-right:1px solid rgba(var(--kg),.32);border-radius:0;filter:none}
+html[data-look][data-campaign] .hud .res:last-of-type{border-right:0}
+html[data-look][data-campaign] .hud .score{background:none}
+html[data-look][data-campaign] .hud .res .ic{filter:saturate(.55) contrast(1.05) drop-shadow(0 1px 1px #000)}
+html[data-look][data-campaign] .hud .res b{color:var(--l-letter);font-weight:600}
+html[data-look][data-campaign] .hud small.up{background:none;color:#a9c39a;box-shadow:none;border:0}html[data-look][data-campaign] .hud small.dn{background:none;color:#d99c86;border:0}
+html[data-look][data-campaign] #turn{border:0;border-image:none;background:none;box-shadow:none;color:var(--gold2)}
+html[data-look][data-campaign] .crestimg{filter:saturate(.6) brightness(.92)}
+
+/* the wall of doors: slate, a stone edge, stelae for tabs, and the founder's stone at its foot */
+html[data-look][data-campaign] .rail{background:var(--l-edge) right 0 top 0/12px 128px repeat-y,linear-gradient(90deg,#0005,#0000 50%,#0006),var(--w-wall) 0 0/300px}
+html[data-look][data-campaign] #stabs{padding-right:10px;gap:5px}
+html[data-look][data-campaign] #stabs button{color:var(--l-letter);font-weight:500}html[data-look][data-campaign] #stabs button .uic{color:var(--l-letter)}
+html[data-look][data-campaign] #stabs button:hover{filter:brightness(1.18)}html[data-look][data-campaign] #stabs button[aria-selected=true]{filter:none;color:#fff3da}
+@media (min-height:760px){html[data-look][data-campaign] .rail::after{left:calc(50% - 32px);bottom:10px;width:52px;height:252px;background:var(--l-stele) center/100% 100% no-repeat}}
+
+/* the foot of the board: a low wall of winged bulls and dragons, and the controls stand on it with no box round them */
+html[data-look][data-campaign] .scenery .ledge{height:92px;clip-path:none;background:linear-gradient(#0000 24%,#0004),var(--l-parapet) center 0/753px 92px repeat-x;filter:drop-shadow(0 -4px 7px #0009)}
+html[data-look][data-campaign] :is(.turnctl,.mapctl,.council-strip){border:0;border-image:none;background:none;box-shadow:none;bottom:4px}
+html[data-look][data-campaign] .mapctl{bottom:15px}
+html[data-look][data-campaign] .mapctl button.icon{background:none;color:var(--l-letter);filter:drop-shadow(0 1px 2px #000)}html[data-look][data-campaign] .mapctl button.icon[aria-pressed=true]{background:none;box-shadow:none;color:var(--gold2);filter:drop-shadow(0 0 6px rgba(226,158,72,.75))}
+@media (min-width:1300px) and (min-height:740px){html[data-look][data-campaign] body:not(.dock-lift):not(.watching) .turnctl::after{display:none}}
+html[data-look][data-campaign] :is(.endturn,.endturn:disabled){width:236px;height:76px;min-height:76px;padding:0 44px 3px;font-weight:600;font-size:17.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--l-ink);text-shadow:0 1px 3px #000,0 0 12px rgba(226,158,72,.5);animation:none;filter:drop-shadow(0 3px 5px #000a)}
+html[data-look][data-campaign] .endturn:hover:not(:disabled){filter:brightness(1.14) drop-shadow(0 3px 5px #000a)}
+html[data-look][data-campaign] .endturn:disabled{background-image:var(--l-plain);filter:brightness(.8);color:#b9b3a5;text-shadow:0 1px 2px #000}
+html[data-look][data-campaign] .die{border-radius:0;background:var(--l-die) center/100% 100% no-repeat;box-shadow:none;filter:drop-shadow(0 3px 4px #000b)}
+html[data-look][data-campaign] .die .on{background:radial-gradient(circle at 40% 30%,#3a4660,#141a28);box-shadow:inset 0 1px 1px #000,0 1px 0 #fff8}
+html[data-look][data-campaign] #diceTotal{color:var(--l-letter);font-weight:600}
+
+/* plates and panels, thinner than the game's own */
+html[data-look][data-campaign] button:not(.ghost):not(.chip):not(.opt):not(.cm):not(.pl):not(.musicbtn):not(.emap):not(.endturn):not(.fr-seatm):not(.fr-add):not(.copt):not(.atk):not(.danger):not([role=tab]):not(.icon):not(#title *){border:4px solid transparent;border-image:var(--l-tile) 40 fill/19px;background:none;box-shadow:none;color:var(--l-letter);text-shadow:0 1px 2px #000;font-weight:600}
+html[data-look][data-campaign] button.big:not(.ghost):not(#title *):not(:disabled){border-image:var(--l-tile-on) 40 fill/21px;color:var(--l-ink)}
+html[data-look][data-campaign] :is(.minimap,.quiz,.guide .gbody,.watchbar,#race,.toast,.tip){border-width:6px;border-image:var(--u-panel) 84/24px stretch;background:linear-gradient(rgba(var(--k0),.1),rgba(var(--k0),.4)) padding-box,var(--u-cloth) 0 0/300px padding-box,var(--c0) padding-box}
+html[data-look][data-campaign] :is(.toast,.tip){border-width:5px;border-image-width:19px;color:var(--l-letter)}
+html[data-look][data-campaign] .minimap::before{display:none}html[data-look][data-campaign] .minimap canvas{filter:saturate(.5) contrast(1.04)}
+html[data-look][data-campaign] .drawer{background:var(--l-edge) right 0 top 0/14px 150px repeat-y,linear-gradient(90deg,rgba(var(--k0),.5),rgba(var(--k0),.2) 40%,rgba(var(--k0),.5)),var(--u-cloth) 0 0/340px}
+
+/* names on the land: cut in slate, not printed on cards */
+html[data-look][data-campaign] .lb{color:var(--l-letter);background:linear-gradient(rgba(var(--k1),.92),rgba(var(--k0),.9));box-shadow:0 0 0 1px rgba(var(--kg),.55),0 2px 5px #0008;border-radius:1px}
+html[data-look][data-campaign] .lb.own{box-shadow:inset 0 -2px 0 var(--c),0 0 0 1px rgba(var(--kg),.55),0 2px 5px #0008}
+html[data-look][data-campaign] .lb.cap{font-weight:600;font-size:12.5px;letter-spacing:.09em;padding:5px 10px}
+html[data-look][data-campaign] .lb.key span{color:#d8c79c}html[data-look][data-campaign] .lb .sh{filter:saturate(.7);box-shadow:inset 0 0 0 1.5px var(--gold)}
+html[data-look][data-campaign] .lb.sel{background:var(--l-soft);box-shadow:0 0 0 2px var(--gold)}
+
+/* rooms: slate walls, and two founder's stones standing by */
+html[data-look][data-campaign] .modal:not(.handover)::after{background:var(--l-frieze) center 0/160px 30px repeat-x;clip-path:none;height:30px}
+html[data-look][data-campaign] .modal:not(.handover)::before{background:var(--l-stele) 30px 100%/116px 560px no-repeat,var(--l-stele) right 30px bottom 0/116px 560px no-repeat,linear-gradient(rgba(var(--k0),.45),rgba(0,0,0,.72)),var(--u-cloth) 0 0/420px}
+@media (max-width:1100px){html[data-look][data-campaign] .modal:not(.handover)::before{background:linear-gradient(rgba(var(--k0),.45),rgba(0,0,0,.72)),var(--u-cloth) 0 0/420px}}
+/* house arms: ivory and stone, as if carved, with only a breath of their colour */
+html[data-look][data-campaign] :is(.crestimg,.crest img,img.crest,.art.crest img,.houseshow .crest,[class*=crest] img){filter:saturate(.42) contrast(1.05)}
+html[data-look][data-campaign] .mapctl{background:radial-gradient(closest-side,rgba(var(--k0),.85) 45%,transparent) center/115% 150% no-repeat}
+html[data-look][data-campaign] .turnctl{background:radial-gradient(closest-side,rgba(var(--k0),.75) 40%,transparent) 0 50%/62% 130% no-repeat}
+html[data-look][data-campaign] .mapctl select{background:rgba(var(--k0),.85);color:var(--l-letter);border:1px solid rgba(var(--kg),.5);border-radius:1px}
+html[data-look][data-campaign] body.drawer-open .turnctl{background:linear-gradient(#0000,#0005),var(--u-cloth) 0 0/300px}
+html[data-look][data-campaign] .box::before{inset:-10px;border-image:var(--u-panel) 84/36px stretch;filter:drop-shadow(0 14px 18px #000a)}
+html[data-look][data-campaign] canvas:not(.minimap canvas){filter:var(--l-land)}
+html[data-look][data-campaign] svg.crest{filter:saturate(.36) contrast(1.04) brightness(.86)}

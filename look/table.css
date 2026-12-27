@@ -3,9 +3,22 @@
 #lookBtn{width:42px;height:40px;display:grid;place-items:center;border-radius:3px;margin-right:-14px}#lookBtn:hover{background:#0004}
 #lookBtn svg{width:26px;height:18px;fill:none;stroke:#cdb48f;stroke-width:1.5;stroke-linejoin:round}#lookBtn[aria-pressed=true]{background:#0005}#lookBtn[aria-pressed=true] svg{stroke:var(--glaze2)}
 @media (max-width:980px){#strip{grid-template-columns:auto 1fr auto auto auto}}
-#table[data-look]{background:var(--l-dark);--gilt:var(--l-metal);--glaze2:var(--l-accent);--pale:var(--l-shine)}
-#table[data-look] #strip{background:linear-gradient(rgba(var(--l-shade),.25),rgba(var(--l-shade),.25)),var(--l-top) 50% 0/160px 110px repeat-x;box-shadow:inset 0 -1px 0 var(--l-worn)}
-#table[data-look] #news{color:#fbeed6}#table[data-look] #stands{color:var(--l-muted)}
-#table[data-look] :is(#views,#lookBtn) svg{stroke:var(--l-muted)}#table[data-look] #views [aria-pressed=true] svg,#table[data-look] #lookBtn[aria-pressed=true] svg{stroke:var(--l-accent)}
-#table[data-look] :is(.away,.seat .gone){background:linear-gradient(rgba(var(--l-shade),.45),rgba(var(--l-shade),.86)),var(--l-cloth) 50% 0/150px auto}
-#table[data-look] .big{background:var(--l-end) 50%/100% 100% no-repeat;box-shadow:none;border-radius:0;color:var(--l-ink);padding:0 46px;min-height:62px;text-shadow:0 2px 3px #0009}#table[data-look] .big:hover{filter:brightness(1.12)}
+#table[data-look]{background:var(--l-dark);--gilt:var(--l-metal);--glaze2:var(--l-accent);--pale:var(--l-shine);--clay:var(--l-muted)}
+#table[data-look] #strip{color:var(--l-letter);background:linear-gradient(#ffffff06,#0003),var(--l-slab) 0 0/420px;box-shadow:inset 0 -1px 0 var(--l-worn)}
+#table[data-look] #news{color:var(--l-letter)}#table[data-look] #news b{color:var(--l-shine)}#table[data-look] #stands{color:var(--l-muted)}#table[data-look] #stands b{color:var(--l-letter)}
+#table[data-look] :is(#views,#lookBtn) svg{stroke:var(--l-muted)}#table[data-look] #views [aria-pressed=true] svg,#table[data-look] #lookBtn[aria-expanded=true] svg{stroke:var(--l-shine)}
+#table[data-day] #views [aria-pressed=true],#table[data-day] #lookBtn[aria-expanded=true]{background:#0002}
+#table[data-look] :is(.away,.seat .gone){color:var(--l-letter);background:linear-gradient(rgba(var(--l-shade),.45),rgba(var(--l-shade),.86)),var(--l-slab) 0 0/420px}#table[data-look] .away p{color:var(--l-letter)}
+#table[data-look] .big{background:var(--l-end) 50%/100% 100% no-repeat;box-shadow:none;border-radius:0;color:var(--l-ink);padding:0 52px 2px;min-height:76px;min-width:236px;text-shadow:0 2px 3px #0009}#table[data-look] .big:hover{filter:brightness(1.12)}
+#table[data-look] .seat.on::after{box-shadow:inset 0 0 0 2px var(--l-metal)}
+/* the row of stones (pick.js) */
+.stones{display:grid;grid-template-columns:repeat(5,1fr);gap:2px}
+.stones button{position:relative;display:grid;justify-items:center;align-content:start;gap:5px;min-height:84px;padding:6px 2px 8px;font:400 13px/1.15 var(--show);letter-spacing:.03em;color:#bdb5a5;transition:color .25s}
+.stones i{position:relative;z-index:0;width:88px;height:62px;border:0 solid transparent;border-image:none 40 fill/20px;display:grid;place-items:center;transition:filter .25s;filter:brightness(.8) drop-shadow(0 3px 5px #000a)}
+.stones i::before{content:"";width:38px;height:38px;background:var(--sign) 50%/contain no-repeat}
+.stones button:hover,.stones [aria-checked=true]{color:#fff3da}.stones button:hover i,.stones [aria-checked=true] i{filter:brightness(1.08) drop-shadow(0 3px 5px #000a)}
+.stones [aria-checked=true]::after{content:"";position:absolute;left:16%;right:16%;bottom:0;height:2px;background:linear-gradient(90deg,#ffbd7300,#ffcf94,#ffbd7300);box-shadow:0 0 12px #ff9d3a}
+#scene .stones{width:min(480px,calc(100vw - 48px));margin:0 0 20px -8px}
+#lookBox{position:absolute;top:52px;z-index:6;width:min(470px,calc(100vw - 16px));padding:12px 12px 10px;background:linear-gradient(#0c0f14e6,#0c0f14f5),url(../shell/stone/slate.webp) 0 0/420px;box-shadow:inset 0 0 0 1px #c9c0ae66,0 18px 44px #000c;animation:come .2s both}
+#lookBox .own{grid-column:1/-1;min-height:44px;align-content:center;margin-top:6px;border-top:1px solid #c9c0ae30;font-size:15px}#lookBox .own[aria-checked=true]::after{left:32%;right:32%}
+@media (max-height:760px) and (min-width:761px){#scene .stones{margin-bottom:10px}#scene .stones button{min-height:66px}#scene .stones i{width:80px;height:46px}#scene .stones i::before{width:28px;height:28px}}
