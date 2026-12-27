@@ -6,7 +6,7 @@
   const game = q.get('game'), session = (q.get('s') || '').replace(/[^\w-]/g, ''), pass = new URLSearchParams();
   const own = f => new URL(f, here).href;
   // scripts Concord adds to a Vassalia map of its own, and where they go
-  const MAPS = { irn: ['iran'], sau: ['saudi'], tig: ['tigris', 'sights'] }; // the folder, then any scripts it has besides map.js and look.js
+  const MAPS = { irn: ['iran'], sau: ['saudi'], tig: ['tigris', 'sights'], ahw: ['marshes', 'other-you'] }; // the folder, then any scripts it has besides map.js and look.js
   const GAMES = {
     vassalia: () => {
       const map = q.get('map') || 'irq', [dir, ...more] = MAPS[map] || [];
@@ -14,7 +14,7 @@
       else if (left(map)) resume = true;
       else pass.set('easy', map);
       return { url: 'Anatolia/play/index.html', show: 'Anatolia/play/', put: [
-        ...dir ? [['js/roster.js', [`maps/${dir}/map.js`]], ['js/easy-rules.js', ['look', ...more].map(f => `maps/${dir}/${f}.js`)]] : [],
+        ...dir ? [['js/roster.js', [`maps/${dir}/map.js`]], ['js/easy-rules.js', ['look', ...more].map(f => `maps/${dir}/${f}.js`)]] : map === 'irq' ? [['js/easy-rules.js', ['maps/marshes/other-you.js']]] : [], // Iraq's first match is remembered for the last one
         ['js/flourish.js', ['link/tiles.js', 'link/asks.js', 'link/vassalia.js', 'link/watch.js']],
       ] };
     },

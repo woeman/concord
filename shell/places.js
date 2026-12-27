@@ -18,7 +18,7 @@ export const PLACES = [
   { n: 3, at: [37.95, 26.8], place: 'Hegra', land: 'Saudi Arabia', map: 'sau', house: 'Nabataeans', mode: 'saga3', name: 'The Buried Treasury', line: 'The tombs carry a warning to thieves. It is very well written.' },
   { n: 4, at: [48.26, 32.19], place: 'Susa', land: 'Iran', map: 'irn', house: 'Elamites', mode: 'saga4', name: 'The Sun Court', line: 'Somebody has carried off the law.' },
   { n: 5, at: [44.42, 32.54], place: 'Babylon', land: 'Iraq', map: 'irq', house: 'Babylonians', battle: 'ishtar', mode: 'saga5', name: 'The Ishtar Gate', line: 'The wall has a hole in it the shape of a gate.' },
-  { n: 6, at: [47.43, 31.0], place: 'Qurna', land: 'Iraq', map: 'irq', house: 'Sumerians of Ur', head: 0, mode: 'saga6', name: 'The Confluence', line: 'Two rivers meet here and neither of them stops.' },
+  { n: 6, at: [47.43, 31.0], place: 'Qurna', land: 'Iraq', map: 'ahw', house: 'Sumerians of Ur', mode: 'saga6', name: 'The Confluence', line: 'Two rivers meet here and neither of them stops.' },
 ];
 // Maps that Concord adds are listed here once they are in the repo.
-export const MADE = new Set(['irq', 'tur', 'tig', 'irn', 'sau']);
+export const MADE = new Set(['irq', 'tur', 'tig', 'irn', 'sau', 'ahw']);
