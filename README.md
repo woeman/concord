@@ -27,6 +27,8 @@ Each folder has one owner, so that two people never edit the same file.
 | `tools/`, `tests/link/` | The local server and the link's tests | Link and shell |
 | `DESIGN.md`, `STORY.md`, `story/` | The design and the story | Design and story |
 | `maps/iran/`, `docs/MAPS.md`, `tests/iran/` | Iran for Vassalia, and the map format | Iran |
+| `maps/tigris/` | The headwaters of the Tigris for Vassalia | Link and shell |
+| `guide/`, `docs/UI-BRIEF.md`, `tests/guide/` | The opening, the briefs and the guide | Guide |
 | `maps/saudi/`, `tests/saudi/` | Saudi Arabia for Vassalia | Saudi Arabia |
 | `yew-mideast/`, `docs/YEW-MIDEAST.md`, `tests/yew/` | The Ishtar Gate battle for Yew | Yew |
 | `STATUS.md`, `DECISIONS.md`, `README.md`, `ART-WANTED.md`, `docs/LINK.md`, `docs/OFFLINE.md` | Shared pages | Link and shell only |
@@ -35,6 +37,7 @@ Work on a branch and leave notes for the shared pages in a `NOTES.md` inside you
 
 ## Credits
 
+- The headwaters: provinces, borders, lakes and rivers from [Natural Earth](https://www.naturalearthdata.com/), public domain.
 - Iran: province borders © OpenStreetMap contributors, by way of [geoBoundaries](https://www.geoboundaries.org/), under the Open Database License 1.0. The grid in `maps/iran/map.js` is offered under the same licence. Coasts and neighbours: Natural Earth, public domain.
 - Lettering: Forum and Alegreya Sans, SIL Open Font License (`shell/fonts/`).
 - The river map on the title page is drawn by hand from the courses of the real rivers, and is simplified.

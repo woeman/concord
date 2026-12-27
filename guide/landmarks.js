@@ -21,11 +21,28 @@ export function landmark(kind) {
     },
     // Birkleyn: the river comes out of the rock
     cave() {
-      let s = 5; const r = () => (s = s * 16807 % 2147483647) / 2147483647;
-      for (const [rad, v, b] of [[330, .26, 26], [250, .46, 16], [170, .66, 9]]) { soft(b); x.fillStyle = g(v); x.beginPath(); for (let i = 0; i <= 40; i++) { const a = i / 40 * 2 * PI, q = rad * (.82 + .3 * r()); x[i ? 'lineTo' : 'moveTo'](cos(a) * q * 1.15, sin(a) * q * .8 - 60); } x.fill(); }
-      const run = pts => { for (const [w, col, b] of [[70, '#000', 6], [34, '#0f0', 5], [22, '#0f0', 1.5]]) { soft(b); x.strokeStyle = col; x.lineCap = 'round'; x.lineWidth = w; x.beginPath(); x.moveTo(pts[0], pts[1]); x.bezierCurveTo(...pts.slice(2)); x.stroke(); } };
-      run([150, -330, 110, -280, 160, -250, 105, -205]); run([-6, -20, 40, 70, -110, 150, -118, 318]); // in at the back of the rock, and out at the front
-      soft(2); x.fillStyle = '#000'; x.beginPath(); x.ellipse(-6, -34, 40, 30, 0, 0, 7); x.fill();
+      let s = 5; const r = () => (s = s * 16807 % 2147483647) / 2147483647, rgb = (h, b) => `rgb(${Math.round(h * 255)},0,${Math.round(b * 255)})`;
+      const crag = (cx, cy, a, b, n, rough) => { x.beginPath(); for (let i = 0; i < n; i++) { const t = i / n * 2 * PI, q = 1 - rough + 2 * rough * r(); x[i ? 'lineTo' : 'moveTo'](cx + cos(t) * a * q, cy + sin(t) * b * q); } x.closePath(); };
+      // the hill, in steps, with bare rock showing where it is steep
+      for (const [a, b, v, bare, soften] of [[370, 262, .16, .04, 20], [300, 208, .34, .12, 9], [226, 150, .54, .07, 5], [150, 92, .7, .06, 6]]) { soft(soften); x.fillStyle = rgb(v, bare); crag(-4, -96, a, b, 34, .11); x.fill(); }
+      // the gorge below the cave, its two walls standing over the water
+      const course = [-4, 6, 34, 96, -104, 168, -118, 318];
+      const line = (pts, w, col, b) => { soft(b); x.strokeStyle = col; x.lineWidth = w; x.beginPath(); x.moveTo(pts[0], pts[1]); x.bezierCurveTo(...pts.slice(2)); x.stroke(); };
+      const inlet = [156, -352, 118, -310, 170, -276, 112, -226];
+x.lineCap = 'butt';
+      // broken rock along each bank, thinning out as the ground opens
+      const on = ([a, b, c, d, e, f, g2, h], t) => [[a, c, e, g2], [b, d, f, h]].map(([p, q, u, v]) => (1 - t) ** 3 * p + 3 * (1 - t) ** 2 * t * q + 3 * (1 - t) * t * t * u + t ** 3 * v);
+      for (const [p, n, end] of [[course, 44, .8], [inlet, 22, .75]]) for (let i = 0; i < n; i++) { const t = i / n * end, [px, py] = on(p, t), k = 1 - t / end * .75; for (const q of [-1, 1]) { soft(3); x.fillStyle = rgb((.3 + r() * .4) * k, .3 * k); crag(px + q * (46 + r() * 16), py + r() * 10, (14 + r() * 20) * k + 4, (12 + r() * 14) * k + 4, 9, .25); x.fill(); } }
+      soft(6); line(course, 50, rgb(.02, .2), 7); line(inlet, 40, rgb(.02, .2), 6);
+      // the brow of rock over the mouth, and the dark under it. The river goes in at the back and comes out here
+      const mouth = (px, py, k, turn) => {
+        x.save(); x.translate(px, py); x.rotate(turn); x.scale(k, k);
+        soft(4); x.fillStyle = rgb(.86, .3); crag(0, -26, 128, 74, 22, .1); x.fill(); soft(2); x.fillStyle = rgb(.98, .22); crag(0, -44, 100, 42, 18, .14); x.fill();
+        soft(4); x.fillStyle = rgb(0, 1); x.beginPath(); x.moveTo(-62, 40); x.bezierCurveTo(-70, -22, -34, -52, 2, -50); x.bezierCurveTo(40, -50, 72, -20, 60, 40); x.quadraticCurveTo(0, 22, -62, 40); x.fill();
+        x.restore();
+      };
+      mouth(112, -226, .62, PI + .5); mouth(-2, -10, 1, .04);
+      x.globalCompositeOperation = 'lighter'; x.lineCap = 'round'; for (const p of [[-2, -14, ...course.slice(2)], [...inlet.slice(0, 6), 114, -214]]) { line(p, 36, '#0f0', 5); line(p, 24, '#0f0', 1.5); }
     },
     // Hegra: the rocks the tombs are cut in, standing apart on the sand
     rocks() {

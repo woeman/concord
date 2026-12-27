@@ -19,7 +19,7 @@ export const TRY = [
 // here fails tests/guide/words.mjs.
 export const ON = {
   vassalia: { settled: 'You settle a province', market: 'You build a market', stormed: 'You take a province by force', key: 'You hold a key land for the first time', fell: 'A rival takes a province from you', region: 'You hold a whole region' },
-  agora: { won: 'You win more fights than you lose', lost: 'You lose two fights and win none', tide: 'The tide rises', fallen: 'A rival keeper is knocked out', over: 'The match ends', course: 'You finish a part of the gate' },
+  agora: { won: 'You win more fights than you lose', lost: 'You lose two fights and win none', tide: 'The tide rises', fallen: 'A rival keeper is knocked out', over: 'The match ends', course: 'You finish a part of the gate', guest: 'You invite your first philosopher' },
   yew: { held: 'You beat a wave', whole: 'You beat a wave and no company is lost', over: 'You win the battle' },
 };
 // A row that counts single events where another row counts the balance of a turn.
@@ -30,13 +30,14 @@ export const GIVE = {
   gold: n => `${n} gold`, xp: n => `${n} experience`, heal: n => `${n} health`, look: some('A free look at the shop', '# free looks at the shop'), part: some('An item part', '# item parts'),
   friend: some('A creature joins your bench', '# creatures join your bench'), goods: some('1 of whatever you are shortest of', '# of whatever you are shortest of'), theirs: some('Your strongest rival gets a good', 'Your strongest rival gets # goods'),
   flood: () => 'Low land pays nothing for a round. Then the silt leaves 2 Food', chair: some('One rival attack does not come', '# rival attacks do not come'), renown: some('1 point at the end', 'Up to # points at the end'),
+  guest: () => 'The same philosopher takes a chair at your council',
   crowns: n => `${n} crowns, or bricks at Babylon`, stakes: n => `${n} stakes, or bricks at Babylon`, course: () => 'The same part rises on the wall', heart: () => 'Your most tired company recovers',
 };
 // What crosses without being a row of its own. `art` is a drawing in link/slip.js.
 export const ALSO = [
   { from: 'agora', to: 'vassalia', art: 'lamp', on: 'You win a fight', give: 'Your lamp brightens. The Hint button tells you more' },
   { from: 'agora', to: 'vassalia', art: 'lamp', on: 'You lose two fights in a row', give: 'Your lamp dims. Hints are vaguer, never wrong' },
-  { from: 'vassalia', to: 'agora', art: 'crown', on: 'You hold the crown', give: 'A free look at the shop, every round' },
+  { from: 'vassalia', to: 'agora', art: 'crown', on: 'You hold the crown', give: 'A free look at the shop, every round. Still yours if you hold it when Vassalia ends' },
 ];
 // Rows that stop for a reason the row itself keeps in code (`if` in link/links.js).
 export const UNLESS = { lamp: 'not while you lead by 3 or more', theirs: 'not while you are 5 or more behind' };

@@ -10,7 +10,7 @@ export function makeGuide({ relief, refit, GAMES, PLACES, get, put, esc, order, 
   const wait = ms => new Promise(ok => setTimeout(ok, ms)), load = f => new Promise((ok, no) => { const s = document.createElement('script'); s.src = f; s.onload = ok; s.onerror = no; document.head.append(s); });
   let at = null; // the session at the table, if there is one
   // The rows and the drawings belong to the link. On the title page nothing has loaded them yet.
-  async function link() { if (!window.CONCORD?.LINKS) { window.CONCORD ||= {}; await load('link/links.js'); } if (!window.CONCORD.ART) await load('link/slip.js'); return window.CONCORD; }
+  async function link() { if (!window.CONCORD?.LINKS) { window.CONCORD ||= {}; await load('link/links.js'); } if (!window.CONCORD.GUESTS) await load('link/guests.js'); if (!window.CONCORD.ART) await load('link/slip.js'); return window.CONCORD; }
   const art = k => `<svg class="art" viewBox="0 0 24 24" aria-hidden="true">${window.CONCORD.ART[k] || window.CONCORD.ART.seal}</svg>`;
   const lit = list => relief.light(Object.fromEntries(order.map(g => [g, list.includes(g)])));
 
@@ -98,14 +98,15 @@ export function makeGuide({ relief, refit, GAMES, PLACES, get, put, esc, order, 
       <p class="foot">None of them is wrong. None of them is enough. When every game you play is won, that is Concord.</p>${at ? '' : '<button class="quiet" data-replay>See the opening again</button>'}`],
     crosses: ['What crosses', () => {
       const games = playing(), g = games.includes(from) ? from : from = games[0], n = at?.n || pick.n;
-      const rows = [...window.CONCORD.LINKS.filter(r => r.from === g && games.includes(r.to) && (r.on !== 'course' || n === 5)).map(r => ({ to: r.to, art: r.art, on: when(r), give: gives(r), limit: [limit(r), UNLESS[r.id]].filter(Boolean).join(', ') })), ...ALSO.filter(r => r.from === g && games.includes(r.to))];
+      const rows = [...window.CONCORD.LINKS.filter(r => r.from === g && games.includes(r.to) && (r.on !== 'course' || n === 5)).map(r => ({ to: r.to, art: r.art, on: when(r), give: gives(r), who: r.give.guest && Object.values(window.CONCORD.GUESTS), limit: [limit(r), UNLESS[r.id]].filter(Boolean).join(', ') })), ...ALSO.filter(r => r.from === g && games.includes(r.to))];
       const several = new Set(rows.map(r => r.to)).size > 1;
       return `<div class="pickers" role="group" aria-label="When something happens in">${games.map(x => `<button data-from="${x}" aria-pressed="${x === g}">In ${GAMES[x].name}</button>`).join('')}${several || !rows.length ? '' : `<span>and in ${GAMES[rows[0].to].name}</span>`}</div>
-        <ul class="rows">${rows.map(r => `<li>${art(r.art)}<b>${r.on}</b><i aria-hidden="true"></i><span>${several ? `<em>${GAMES[r.to].name}</em>` : ''}${esc(r.give)}${r.limit ? `<small>${r.limit}</small>` : ''}</span></li>`).join('')}</ul>`;
+        <ul class="rows">${rows.map(r => `<li>${art(r.art)}<b>${r.on}</b><i aria-hidden="true"></i><span>${several ? `<em>${GAMES[r.to].name}</em>` : ''}${esc(r.give)}${r.limit ? `<small>${r.limit}</small>` : ''}</span>${r.who ? `<dl>${r.who.map(w => `<dt>${esc(w.name)}</dt><dd>${esc(w.does)}</dd>`).join('')}</dl>` : ''}</li>`).join('')}</ul>`;
     }],
     sofar: ['So far', () => { const l = log(); return l.length ? `<ul class="rows far">${l.slice().reverse().map(x => `<li>${art(x.art)}<b>${esc(x.say)}</b><i aria-hidden="true"></i><span><em>${GAMES[x.in]?.name || ''}${x.r && x.in === 'vassalia' ? `, round ${x.r}` : ''}</em>${esc(x.gain || '')}</span></li>`).join('')}</ul>` : '<p class="none">Nothing has crossed yet.</p>'; }],
     ways: ['Playing it', () => { const alt = /Mac|iPhone|iPad/.test(navigator.platform) ? 'Option' : 'Alt'; return `<ul class="ways">
       <li><b>Take your time.</b> The games wait for you. Look at the other one whenever you like.</li>
+      ${['vassalia', 'agora'].every(g => playing().includes(g)) ? '<li><b>The two games meet when the tide rises.</b> Whichever gets there first waits. You can carry on alone.</li>' : ''}
       <li><b>Leave the links alone if you want to.</b> Each game is still a whole game without them.</li>
       <li><b>The hint never lies.</b> When the court goes badly, it says less.</li>
       <li><b>You will be asked one question.</b> No answer is right or wrong. It changes the rest of the game.</li>

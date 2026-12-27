@@ -12,7 +12,7 @@
     { id: 'market', from: 'vassalia', on: 'market', to: 'agora', cap: 1, all: 5, give: { look: 1 }, art: 'scales', say: e => `Traders from ${e.place}` },
     { id: 'veterans', from: 'vassalia', on: 'stormed', to: 'agora', cap: 1, all: 4, give: { xp: 2 }, low: { xp: 2 }, art: 'spear', say: e => `Veterans of ${e.place}` },
     { id: 'key', from: 'vassalia', on: 'key', to: 'agora', cap: 1, all: 2, give: { part: 1 }, art: 'bundle', say: e => `From the storehouses of ${e.place}` },
-    { id: 'boats', from: 'vassalia', on: 'fell', to: 'agora', cap: 1, all: 2, give: { friend: 1 }, art: 'boat', say: e => `Boats from ${e.place}. Make room` },
+    { id: 'boats', from: 'vassalia', on: 'fell', to: 'agora', cap: 1, all: 2, give: { friend: 1 }, art: 'boat', say: e => `Boats from ${e.place}` },
     { id: 'whole', from: 'vassalia', on: 'region', to: 'agora', cap: 1, all: 2, give: { heal: 4 }, low: { heal: 2 }, art: 'map', say: e => `${e.region} stands as one` },
     // the court helps the land
     { id: 'lamp', from: 'agora', on: 'won', to: 'vassalia', cap: 1, if: x => x.won > x.lost && x.lead < 3, give: { goods: 1 }, art: 'lamp', say: () => 'A lamp is lit' },
@@ -20,6 +20,8 @@
     { id: 'tide', from: 'agora', on: 'tide', to: 'vassalia', cap: 1, all: 3, give: { flood: e => e.stage }, art: 'wave', say: () => 'The river is rising' },
     { id: 'chair', from: 'agora', on: 'fallen', to: 'vassalia', cap: 1, all: 2, give: { chair: 1 }, art: 'chair', say: e => `${e.name} leaves the court` },
     { id: 'laurels', from: 'agora', on: 'over', to: 'vassalia', all: 1, give: { renown: e => [2, 1, 1, 0][e.place - 1] || 0 }, art: 'laurel', say: e => e.place === 1 ? 'You are the last keeper standing' : 'The court has fallen silent' },
+    { id: 'guest', from: 'agora', on: 'guest', to: 'vassalia', all: 1, give: { guest: e => e.id }, art: 'chair', say: e => `${e.name} sits at your council` },
+    // the crown is not a letter: while you hold it, every shop in Agora opens with a free look (link/agora.js)
     // the wall and the court
     { id: 'pay', from: 'agora', on: 'won', to: 'yew', cap: 4, give: { crowns: 10 }, art: 'laurel', say: () => 'The court pays its archers' },
     { id: 'course', from: 'agora', on: 'course', to: 'yew', all: 3, give: { course: e => e.id }, art: 'bundle', say: e => `${e.name}, laid at court` },

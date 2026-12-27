@@ -5,3 +5,5 @@
   if (!window.THREE) return;
   THREE.Sprite.prototype.onBeforeRender = (r, s, c, g, m) => { if (m.sizeAttenuation === false) m.depthTest = false; };
 })();
+// On half a screen the flat board kept a wide space free for a panel that is usually shut, and drew the land at half the size it could.
+document.head.appendChild(Object.assign(document.createElement('style'), { textContent: '@media (max-width:1000px){body:not(.three) .mapscroll{padding-right:24px}}' }));
