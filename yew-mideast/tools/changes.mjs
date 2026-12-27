@@ -3,8 +3,8 @@
 
 const play = [
   // On a laptop there is no second finger.
-  [`null: 'Choose what to place, or drag a company to move it. Two fingers move the camera.',`, `null: 'Choose what to place, or drag a company to move it. ' + (matchMedia('(pointer: fine)').matches ? 'I, J, K and L move the camera. The wheel zooms.' : 'Two fingers move the camera.'),`],
-  [`<p>Two fingers move the camera: drag, pinch and twist.</p>`, `<p>\${matchMedia('(pointer: fine)').matches ? 'I, J, K and L move the camera, Q and E turn it, and the wheel zooms.' : 'Two fingers move the camera: drag, pinch and twist.'}</p>`],
+  [`null: 'Choose what to place, or drag a company to move it. Two fingers move the camera.',`, `null: 'Choose what to place, or drag a company to move it. ' + (matchMedia('(pointer: fine)').matches ? 'W, A, S and D move the camera. The arrows change the view.' : 'Two fingers move the camera.'),`],
+  [`<p>Two fingers move the camera: drag, pinch and twist.</p>`, `<p>\${matchMedia('(pointer: fine)').matches ? 'W, A, S and D move the camera. I, J, K and L turn and tilt it. Z and X zoom. The arrows step through the best views.' : 'Two fingers move the camera: drag, pinch and twist.'}</p>`],
   // ---- where the parts come from
   [`import * as S from './sim/battle.js';`, `import * as S from '@/sim/rules.js';`],
   [`import { LOADING_FACTS, pick } from './data/loading.js';`, `import { FACTS as LOADING_FACTS } from '@/data/facts.js';\nimport { gateLink } from '@/link.js';\nconst pick = list => list[Math.floor(Math.random() * list.length)];`],
@@ -114,7 +114,7 @@ function refreshCouncil() {`],
   [`'Broadheads skate off plate. Switch to bodkins, or loose on the gold ring.'`, `'Broadheads skate off fired clay. Switch to bodkins, or loose on the gold ring.'`],
   [`'The archers drop their bows and go in with mallets and swords.'`, `'The archers drop their bows and go in by hand.'`], [`'Your company has gone in with mallets and swords.'`, `'Your company has gone in by hand.'`],
   [`The archers run out to meet them, and the French still have breath to fight.`, `The archers run out to meet them.`],
-  [`<p>The battle waits for you.</p>`, `<p class="keys">I, J, K and L move the camera. G opens the sluice. B takes a bow. Space waits.</p>`],
+  [`<p>The battle waits for you.</p>`, `<p class="keys">W, A, S and D move the camera. I, J, K and L turn it. G opens the sluice. B takes a bow. Space waits.</p>`],
   [`won ? 'The French army is broken' : 'The line is broken',
     \`\${won ? '' : why()}<p>\${won ? \`All \${WAVES} waves beaten.\` : \`You held through \${b.wave} of \${WAVES} waves.\`}
      \${s.frenchLost} of \${s.frenchStart} French killed, routed or captured, \${s.captured} of them held for ransom.

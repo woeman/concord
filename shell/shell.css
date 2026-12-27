@@ -103,5 +103,7 @@ h1,#scene h2,#ending h2{font:400 clamp(58px,6.6vw,112px)/1 var(--show);letter-sp
 #tideline b{position:absolute;bottom:2px;width:18px;height:14px;margin-left:-9px;transition:left 1.4s cubic-bezier(.3,0,.2,1),transform .6s;filter:drop-shadow(0 1px 1px #000)}#tideline svg{display:block;width:100%;height:100%}
 #tideline .land{color:#efc48c;fill:#efc48c}#tideline .court{fill:#bfe9f2}#tideline .land{margin-left:-2px}#tideline .court{margin-left:-16px}
 #tideline.close .land{transform:translateX(3px)}#tideline.close .court{transform:translateX(-3px)}
+/* the river rises past the word Concord, so the boats never set out from under it */
+@media (min-width:900px){#tideline{left:160px}}
 #ending .told{color:var(--clay)}
 @media (prefers-reduced-motion:reduce){#tideline *{transition:none}}

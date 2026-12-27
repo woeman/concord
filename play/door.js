@@ -10,12 +10,12 @@
   const GAMES = {
     vassalia: () => {
       const map = q.get('map') || 'irq', [dir, ...more] = MAPS[map] || [];
-      if (q.get('watch')) pass.set('watch', map);
-      else if (left(map)) resume = true;
-      else pass.set('easy', map);
+      if (!q.get('watch') && left(map)) resume = true; // link/vassalia.js opens the match itself, whichever it is
+      play = { map, watch: !!q.get('watch') };
       return { url: 'Anatolia/play/index.html', show: 'Anatolia/play/', put: [
         ...dir ? [['js/roster.js', [`maps/${dir}/map.js`]], ['js/easy-rules.js', ['look', ...more].map(f => `maps/${dir}/${f}.js`)]] : map === 'irq' ? [['js/world3d.js', ['maps/iraq/look.js']], ['js/easy-rules.js', ['maps/marshes/other-you.js']]] : [], // Iraq is Vassalia's own map in Concord's dress, and its first match is remembered for the last one
         ['js/boardfx.js', ['look/carved/board.js']], // number stones, army counts and arms in the look of the place
+        ['js/title3d.js', ['link/straight.js']], // no menu, and no country behind it, before the match
         ['js/look3d.js', ['maps/light.js', 'maps/glb.js', 'maps/footing.js', 'maps/alive.js', 'maps/far.js']], // the light on the board, the check that nothing hangs over an edge, what moves, and plainer shapes for things far away; each leaves a map alone unless it has something for it
         ['js/flourish.js', ['link/tiles.js', 'link/asks.js', 'link/vassalia.js', 'link/watch.js']],
       ] };
@@ -39,7 +39,7 @@
   function left(map) { try { const o = JSON.parse(localStorage.getItem(`concord.${session}.save.vassalia.easy.v1`)); return !!o?.concord && o.map === map; } catch { return false; } }
   // an Agora match this session left half way: Agora picks it up itself
   function kept() { try { return Object.keys(localStorage).some(k => k.startsWith(`concord.${session}.save.agora-court`) && !JSON.parse(localStorage.getItem(k)).game.over); } catch { return false; } }
-  let resume = false;
+  let resume = false, play = null;
   // A game this session has already finished is not started again: the window says how it went and waits for the others.
   function rest() {
     let o; try { o = JSON.parse(localStorage.getItem(`concord.${session}.st.${game}`))?.over; } catch { /* nothing kept */ } if (!o) return false;
@@ -48,9 +48,10 @@
     document.body.className = 'rest'; document.body.innerHTML = '<main><h1></h1><p></p><p>What happened here has already gone across.</p></main>';
     document.querySelector('h1').textContent = h; document.querySelector('p').textContent = t; return true;
   }
-  const say = t => { document.getElementById('note').textContent = t; };
+  const tell = how => { window.CONCORD_DOOR = how; }; // heard by the cover over this window (shell/cover.js)
+  const say = t => { tell('failed'); document.getElementById('note').textContent = t; };
   if (!GAMES[game]) return say('There is no such game.');
-  if (game !== 'vassalia' && rest()) return; // Vassalia keeps its last page itself
+  if (game !== 'vassalia' && rest()) return tell('rest'); // Vassalia keeps its last page itself
   const g = GAMES[game](), tag = f => `<script src="${own(f)}"><\/script>`;
   let html;
   try {
@@ -65,9 +66,15 @@
     const at = m.index + m[0].length;
     html = html.slice(0, at) + files.map(tag).join('') + html.slice(at);
   }
-  const early = `<script>window.CONCORD=${JSON.stringify({ game, session, resume, base: here.href })};<\/script>` + ['link/early.js', 'look/places.js', 'look/look.js', 'link/bus.js', 'link/calm.js', 'link/links.js', 'link/slip.js', 'link/words.js', 'link/clear.js', 'link/guests.js', 'link/meet.js', 'link/flood.js', ...g.early || []].map(tag).join('');
+  const early = `<script>window.CONCORD=${JSON.stringify({ game, session, resume, play, base: here.href })};<\/script>` + ['link/early.js', 'look/places.js', 'look/look.js', 'link/bus.js', 'link/ready.js', 'link/calm.js', 'link/links.js', 'link/slip.js', 'link/words.js', 'link/clear.js', 'link/guests.js', 'link/meet.js', 'link/flood.js', 'link/views.js', 'link/camera.js', ...g.early || []].map(tag).join('');
   html = html.replace(/<head[^>]*>/i, m => m + early);
 
+  // Games are built one at a time, in every window of the browser: two at once fight over the machine. link/ready.js passes the
+  // turn on when this game is up. The turn is also given up if this page closes, or takes too long, and nobody waits for ever.
+  await new Promise(go => {
+    if (!navigator.locks) return go();
+    navigator.locks.request('concord-loading', () => new Promise(done => { window.CONCORD_NEXT = done; setTimeout(done, 30000); go(); })).catch(go); setTimeout(go, 75000);
+  });
   history.replaceState(null, '', new URL(g.show || g.url, root).pathname + (String(pass) && '?' + pass) + (g.hash ? '#' + g.hash : ''));
   document.open(); document.write(html); document.close();
 })();
