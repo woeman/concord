@@ -18,9 +18,26 @@ The Iraq and Turkey figures were taken on the live site late the same evening, w
 - Close up, Iraq took about 24 at best and 35 to 38 in the middle. The ground is the dearest part, 3 to 8 of that. It is the price of ground that stays sharp close by. If a machine can't keep up, Vassalia lowers its own sharpness by itself: at 1.4 dots instead of 1.75 a close view takes about a fifth less.
 - On Iraq and Turkey the plainer far shapes made no difference that could be told from the noise. They earn their keep on the marshes and Saudi maps.
 
-The Agora figure was taken while something else was also using the card, so the true one is likely lower. The first loading times and the frame rates with several games open were taken with the browser out of sight, where it slows every page down, so they are not given here.
+The Agora figure was taken while something else was also using the card, so the true one is likely lower. Loading times and frame rates are in the next section.
 
 In cloud Chromium, whole map in view, the new Iraq map went from 1.5 million faces to 1.2, and Turkey from 1.6 million to 0.95.
+
+## The live site, with the page in view
+
+Will ran `lab/speed.html` on the same Mac later that evening. A few rows came back as zero because the page had been out of view for part of the time, so those four were run again.
+
+| | Pictures a second | First picture |
+| --- | --- | --- |
+| Each of the six maps alone, 900 x 1305 | 59 to 60 | 2.1 to 2.8 seconds; Babylon 6.8, marshes 4.7 |
+| Agora alone | 60 | 1.1 seconds |
+| Each of the six Yew battles alone | 60 | 1.7 to 6.3 seconds; The Sundering was not caught in view |
+| Two at once, side by side in a 2040 x 1200 window | 60 for the map, 20 for Agora | 2.3 and 5.4 seconds |
+| All three at once, same window | 60 for the map, 20 each for the others | 2.7, 5.7 and 8.5 seconds |
+| All three in a tall, narrow window, where the map's picture is twice as large | 40 for the map, 20 each for the others | 2.7, 5.4 and 7.2 seconds |
+
+The games that rest at 20 are held there on purpose by `link/calm.js`. The times to the first picture depend on what the browser had already kept.
+
+Not settled: the Mac's own sharp screen with all three open. In that run everything sat at 30, with one game or three, with or without `calm.js`, and with work to spare. That looks like a limit set by the Mac or the browser, which was on battery, but it was not tracked down. One picture took 21 milliseconds for Turkey full screen there, and 15 for the map when all three were open.
 
 ## What was done
 
