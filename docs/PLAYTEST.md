@@ -110,6 +110,5 @@ Not live. It waits for Will. If you did well in match 1 the Other You had nothin
 ## Seen, and left
 
 - The land ends well before the court, so its count is sealed for a long time.
-- Some carved buttons are too small for their words in half a window.
-- The number on a philosopher's plaque can overlap the words beside it.
-- The best move can sit under the small map in half a window.
+
+Fixed later the same night: carved buttons too small for their words, numbers on the philosopher plaques growing over the words beside them, and Vassalia's small map covering a corner of the flat map when all of it is already in view.
