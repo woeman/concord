@@ -7,7 +7,7 @@ import fs from 'node:fs';
 const only = process.argv[2], out = process.argv[3], B = process.env.BASE || 'http://127.0.0.1:8100', D = B + '/concord/play/?s=cleartest1&game=';
 if (out) fs.mkdirSync(out, { recursive: true });
 // the sizes a seat gives each game at 1280 x 800, 1440 x 900 and larger, and half a laptop screen as a window of its own
-const SIZES = { vassalia: [[900, 1064], [900, 1067], [1008, 854], [1280, 754], [1440, 854], [720, 875], [640, 775]], agora: [[720, 854], [700, 824], [889, 754], [1008, 854], [1280, 800], [640, 775]], yew: [[760, 900], [760, 520], [889, 754], [1440, 854], [720, 875]] };
+const SIZES = { vassalia: [[900, 1064], [900, 1018], [900, 1067], [1008, 854], [1280, 754], [1440, 854], [720, 875], [640, 775]], agora: [[720, 854], [700, 792], [700, 824], [889, 754], [1008, 854], [1280, 800], [640, 775]], yew: [[760, 900], [760, 520], [889, 754], [1440, 854], [720, 875]] };
 
 const [part, parts] = (process.env.PART || '1/1').split('/').map(Number); for (const k in SIZES) SIZES[k] = SIZES[k].filter((_, i) => i % parts === part - 1);
 

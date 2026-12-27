@@ -1,11 +1,11 @@
 /* Concord's strip in the shared look. The names --l-... are set by table.js for the place. */
-#strip{grid-template-columns:auto 1fr auto auto auto auto}
+#strip{grid-template-columns:auto 1fr auto auto auto}
 #lookBtn{width:42px;height:40px;display:grid;place-items:center;border-radius:3px;margin-right:-14px}#lookBtn:hover{background:#0004}
 #lookBtn svg{width:26px;height:18px;fill:none;stroke:#cdb48f;stroke-width:1.5;stroke-linejoin:round}#lookBtn[aria-pressed=true]{background:#0005}#lookBtn[aria-pressed=true] svg{stroke:var(--glaze2)}
 @media (max-width:980px){#strip{grid-template-columns:auto 1fr auto auto auto}}
 #table[data-look]{background:var(--l-dark);--gilt:var(--l-metal);--glaze2:var(--l-accent);--pale:var(--l-shine);--clay:var(--l-muted)}
 #table[data-look] #strip{color:var(--l-letter);background:linear-gradient(#ffffff06,#0003),var(--l-slab) 0 0/420px;box-shadow:inset 0 -1px 0 var(--l-worn)}
-#table[data-look] #news{color:var(--l-letter)}#table[data-look] #news b{color:var(--l-shine)}#table[data-look] #stands{color:var(--l-muted)}#table[data-look] #stands b{color:var(--l-letter)}
+#table[data-look] #news{color:var(--l-letter)}#table[data-look] #news b{color:var(--l-shine)}
 #table[data-look] :is(#views,#lookBtn) svg{stroke:var(--l-muted)}#table[data-look] #views [aria-pressed=true] svg,#table[data-look] #lookBtn[aria-expanded=true] svg{stroke:var(--l-shine)}
 #table[data-day] #views [aria-pressed=true],#table[data-day] #lookBtn[aria-expanded=true]{background:#0002}
 #table[data-look] :is(.away,.seat .gone){color:var(--l-letter);background:linear-gradient(rgba(var(--l-shade),.45),rgba(var(--l-shade),.86)),var(--l-slab) 0 0/420px}#table[data-look] .away p{color:var(--l-letter)}

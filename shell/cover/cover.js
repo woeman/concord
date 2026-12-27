@@ -36,7 +36,7 @@ export function makeCover(box, { GAMES, again, calm = false }) {
     // the picture is on the page before a game is started, because starting one holds everything else up
     await Promise.race([own.querySelector('img').decode().catch(() => {}), wait(1500)]); await Promise.race([new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))), wait(300)]); if (mine !== at) return false; open?.();
     const far = own.querySelector('.far'), go = own.querySelector('button'), heard = own.querySelector('.heard'); let enough = false, played = !until; go.onclick = () => { enough = true; }; until?.then(() => { played = true; }, () => { played = true; });
-    let was = '', failedAt = 0;
+    let was = '', failedAt = 0, left0 = 1; // left0: how many were still coming when the scene ended
     for (;;) {
       if (mine !== at) return false;
       const t = performance.now() - t0, all = list.map(s => [s, ...state(s.frame, t)]), done = all.filter(a => a[1] === 'ready'), left = all.filter(a => a[1] !== 'ready');
@@ -46,9 +46,9 @@ export function makeCover(box, { GAMES, again, calm = false }) {
       const failed = left.some(a => a[1] === 'failed'); if (failed) failedAt ||= t;
       if (go.hidden && left.length && (failed || done.length && t > OFFER || t > SLOW)) go.hidden = false;
       if (enough || t > MOST || !left.length && t > LEAST && played || failed && left.every(a => a[1] === 'failed') && t - failedAt > 12000) break;
-      await wait(150);
+      if (!played) left0 = left.length; await wait(150);
     }
-    if (!enough) await wait(calm ? 100 : 650); if (mine !== at) return false; // the last lamp is seen to catch
+    if (!enough && !(until && !left0)) await wait(calm ? 100 : 650); if (mine !== at) return false; // the last lamp is seen to catch
     for (const s of list) { if (state(s.frame, 0)[0] === 'ready') { show(s.frame); s.el.inert = false; } else veil(s); }
     own.classList.add('out'); el = null; await wait(calm ? 0 : 60); setTimeout(() => own.remove(), calm ? 0 : 1000); return true;
   }

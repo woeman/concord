@@ -17,7 +17,7 @@ for (const [name, r] of Object.entries(RUNS)) {
     if (!localStorage['concord.first']) { localStorage['concord.first'] = '"none"'; localStorage['concord.view'] = '"beside"'; localStorage['concord.pick'] = JSON.stringify({ games: g, n: 1 }); if (th) localStorage['concord.theme'] = th; }
     if (window === top) { // looks many times a second for a game that can be seen and is not ready
       window.SEEN = []; let was = ''; setInterval(() => {
-        const c = document.querySelector('#cover'); if (c && !c.classList.contains('out')) return;
+        if (document.querySelector(':is(#cover, #goals):not(.out)')) return;
         for (const s of document.querySelectorAll('.seat')) { const v = s.querySelector('.veil,.gone'), f = s.querySelector('iframe'); if (s.hidden || v && !v.classList.contains('out') || !f?.getAttribute('src')) continue; const w = f.contentWindow; if (!w?.CONCORD?.dressed && w?.CONCORD_DOOR !== 'rest') { const t = `${s.dataset.g || 'game'} ${w?.CONCORD?.far ?? 'not begun'}`; if (t !== was) SEEN.push(was = t); } }
       }, 40);
     }
@@ -27,7 +27,7 @@ for (const [name, r] of Object.entries(RUNS)) {
   const up = (q = p) => q.waitForSelector('#cover'), gone = (q = p) => q.waitForFunction(() => !document.querySelector('#cover:not(.out)')), secs = t => ((Date.now() - t) / 1000).toFixed(1) + 's';
   const early = async (q = p) => ok(name, 'no game is seen before it is dressed', !(await q.evaluate(() => SEEN)).length, (await q.evaluate(() => SEEN)).join(', '));
   const lifted = (q = p) => q.evaluate(() => [...document.querySelectorAll('.seat iframe')].filter(f => f.offsetParent).every(f => f.contentWindow.CONCORD?.dressed && !f.contentWindow.CONCORD.covered() && !f.closest('.seat').inert));
-  const begin = async () => { await p.waitForSelector('#set:not([disabled])'); await p.click('#set'); await p.click('[data-begin]'); await up(); };
+  const begin = async () => { await p.waitForSelector('#set:not([disabled])'); await p.click('#set'); await p.click('[data-begin]'); await up(); await p.waitForSelector('#goals'); if (name !== 'three') await p.click('#goals .skip'); };
   await p.goto(B); await begin(); let t = Date.now();
   if (r.block) {
     await p.waitForSelector('#cover button:not([hidden])'); ok(name, 'a way on is offered', true, secs(t)); if (name === 'failed') ok(name, 'and it says which game', /Agora/.test(await p.evaluate(() => document.querySelector('#cover [data-how=failed]')?.innerText || '')));
