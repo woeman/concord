@@ -21,7 +21,7 @@ const MAPLIGHT = window.THREE && typeof LOOK3D !== 'undefined' && typeof BOARDFX
       rim: { at: [78.5, 78.5], from: 63, to: 112, col: '#0b1533', k: 0.92 }, stars: 104, trees: ['palm', 'broad', 'oak', 'scrub'],
     },
     ahw: { // the marshes just after dawn: the sun low behind the reeds, silver water, mist lying in the channels
-      sun: [0.60, 0.46, -0.46], sunCol: '#ffe3b8', sunK: 4.1, sky: ['#7fa3b8', '#d5d8cc', '#4c5240'], skyK: 1.0,
+      sun: [0.60, 0.46, -0.46], sunCol: '#ffe3b8', sunK: 3.7, sky: ['#7fa3b8', '#d5d8cc', '#4c5240'], skyK: 1.0,
       haze: ['#b9c8c4', '#f2e3bd', 0.42], mist: ['#e4ebe4', 0.46], shade: [0.88, 1.00, 1.10], glow: [1.03, 1.01, 0.92],
       water: ['#1d3f42', '#47706c', '#8aa58c'], foam: 0.30, shine: ['#7f9fae', '#eef0df', 0.95],
       land: [[0.52, 0.74, 0.58], [1.06, 1.04, 0.80], 0.75, 0.55], cloud: 0.4, sat: 0.92, bank: ['#6f6040', '#231f14'], leaf: '#d3d27a', wind: ['#dfe3c0', '#c3cc98', '#e9e2c0'], trees: ['broad', 'oak'],
