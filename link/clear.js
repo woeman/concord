@@ -124,10 +124,15 @@
   }
   C.clear = clear;
   let due = 0; const soon = () => { due ||= requestAnimationFrame(() => { due = 0; try { clear(); } catch (e) { console.error('Concord:', e); } }); };
+  // Vassalia's small map shows which part of the big one you are looking at. With the flat map all in view it only covers a corner of it.
+  function small() {
+    const m = document.getElementById('minimap'); if (!m || typeof cv === 'undefined' || typeof V3 === 'undefined') return;
+    const r = cv.getBoundingClientRect(), all = !V3.on && r.width > 0 && r.left > -2 && r.top > -2 && r.right < innerWidth + 2 && r.bottom < innerHeight + 2; if (m.classList.contains('allseen') !== all) m.classList.toggle('allseen', all);
+  }
   document.addEventListener('DOMContentLoaded', () => {
     document.head.appendChild(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: new URL('link/clear.css', C.base).href }));
     new MutationObserver(soon).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'hidden', 'open', 'data-screen'] });
-    addEventListener('resize', soon); setInterval(() => { if (any) soon(); }, 300); // panels that slide in have moved by then
+    addEventListener('resize', soon); setInterval(() => { small(); if (any) soon(); }, 300); // panels that slide in have moved by then
     soon();
   });
 })();
