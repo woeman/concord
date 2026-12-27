@@ -1,11 +1,11 @@
 """The voices of Concord's champions, drawn with Agora's own workshop (tools/audio/creatures/kit.py): no recordings, no models.
-    python3 origins/forge/sounds.py [the Agora folder]
+    python3 origins/forge/sounds.py [the Agora folder] [id ...]
 Writes sounds/<id>.mp3 and prints the line for champions/<id>.js that says where each part begins."""
 import sys, os, json, subprocess; sys.dont_write_bytecode = True     # Agora's folder is only read
-HERE = os.path.dirname(os.path.abspath(__file__)); AGORA = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, '../../../Agora'))
+HERE = os.path.dirname(os.path.abspath(__file__)); AGORA = os.path.abspath(sys.argv.pop(1) if len(sys.argv) > 1 and os.path.isdir(sys.argv[1]) else os.path.join(HERE, '../../../Agora')); WHO = sys.argv[1:]
 TOOL = os.path.join(AGORA, 'tools/audio/creatures'); sys.path.insert(0, TOOL)
 from kit import *
-from beasts import scales, hollow, gulp, draw_in
+from beasts import slips, scales, hollow, gulp, draw_in, creak, splash, slap
 text = open(os.path.join(TOOL, 'build.py')).read(); assert text.rstrip().endswith('main()')
 sys.argv = [sys.argv[0]]; exec(compile(text.rstrip()[:-len('main()')].replace('__file__', repr(os.path.join(TOOL, 'build.py'))), 'build.py', 'exec'))   # its levels, checks and file format, without running it
 
@@ -43,9 +43,133 @@ class shahmaran:
         return hall_(mix((0, .8, crack(r, 900, .05, .9)), (0, .9, note), (.1, .45, under), coils, (0, .75, gone), (0, .45, crown)), r, .3, .4)
 
 
+class karakoncolos:
+    """The midwinter stranger. A goat's throat that has learned to sound like a man asking something: it always goes up at
+    the end. Sheep bells at the belt, frost in the fur. He dies on the one question nobody answered."""
+
+    def ask(s, r, d, *f0, shake=9., vowel=(('u', 0), ('e', .45), ('a', 1))): return tremble(voice(r, d, curve(d, *f0), vowel, .92, .42, .15, .3, .15, 34, 1.25, .03), curve(d, (0, shake * .7), (1, shake * 1.3)), .5, r, .2)
+    def bell(s, r, f=900, ring=.22): return mix((0, 1, modal(r, 'bronze', f, ring, .2, .03)), (.004, .35, modal(r, 'coin', f * 1.31, ring * .5, .1)))
+    def bells(s, r, d, n, shape=lambda u: 1 - u): return norm(scatter(r, d, n, lambda q: s.bell(q, q.choice([690, 820, 905, 1080]), q.uniform(.10, .24)), shape))
+    def frost(s, r, d, n): return norm(scatter(r, d, n, lambda q: modal(q, 'glass', q.uniform(1500, 3600), q.uniform(.02, .05), .3), lambda u: (1 - u) ** 1.5))
+
+    def strike(s, r, v):
+        claw = scales(r, .11, curve(.11, (0, 160), (1, 330)), 900 + 200 * v, 3000) * env(.11, .002, .03, 1.6)
+        return hall_(mix((0, 1.5, crack(r, 1500 + 200 * v, .03, .6)), (0, .5, thump(r, 135, .10, 1.8, .7, 1700)), (0, 1.1, claw), (.03, .8, s.ask(r, .24, (0, 175 + 40 * v), (1, 265 + 40 * v), shake=14) * env(.24, .015, .06, 1.6)), (.02, .45, s.bells(r, .22, 4))), r, .12)
+
+    def hit(s, r, v):
+        return mix((0, 1, norm(bp(noise(r, .08), 300, 1400) * env(.08, .001, .004, 3))), (0, .4, thump(r, 125, .11, 1.8, .5, 1400)), (0, .5, s.frost(r, .22, 9)), (.02, .9, s.ask(r, .26, (0, 300 - 50 * v), (.3, 330 - 50 * v), (1, 190), shake=17, vowel=(('e', 0), ('a', 1))) * env(.26, .01, .03, 1.7)), (.03, .4, s.bells(r, .2, 3)))
+
+    def cast(s, r):
+        L = CAST['karakoncolos']
+        what = s.ask(r, L + .02, (0, 150), (.45, 165), (.75, 205), (1, 330), shake=7) * env(L + .02, .05, L * .8, 1.2)
+        snow = wind(r, 1.2, 900, 2600, 4) * swell(1.2, .42, 1.5, 1.4); knots = creak(r, .34, curve(.34, (0, 70), (1, 190)), (640, 1180, 2100), .012) * env(.34, .004, .12, 1.6)
+        jingle = mix(*[(t, g, s.bell(r, f, .3)) for t, g, f in ((L, 1., 690), (L + .11, .6, 905), (L + .22, .75, 690), (L + .40, .4, 820))])
+        return hall_(mix((0, .95, what), (.05, .55, snow), (L, 1.5, crack(r, 1700, .05, .9)), (L, .8, thump(r, 105, .2, 2, .7, 1500)), (L + .01, .9, knots), (L, .9, jingle), (L + .05, .5, s.frost(r, .6, 22)), (L + .46, .5, s.ask(r, .42, (0, 160), (.4, 150), (1, 235), shake=6) * env(.42, .05, .1, 1.5))), r, .26, .35)
+
+    def death(s, r):
+        last = s.ask(r, .95, (0, 290), (.15, 310), (.6, 190), (.8, 175), (1, 260), shake=11) * env(.95, .015, .4, 1.4)
+        return hall_(mix((0, .8, crack(r, 1300, .04, .8)), (0, 1., last), (.42, .8, thump(r, 95, .22, 2, .8, 1200)), (.42, .9, s.bells(r, .5, 9)), (.62, .5, thump(r, 82, .2, 1.8, .6, 1000)), (.6, .55, wind(r, 1.1, 700, 1700, 4) * swell(1.1, .35, 1.4, 1.5)), (.66, .5, s.frost(r, .9, 26)), (1.15, .5, s.bell(r, 690, .55))), r, .3, .4)
+
+
+class twineagle:
+    """One bird, two throats a fifth apart, never quite together. Heavy wings with silver along the edge, which rings. She dies
+    one voice at a time: the second calls after the first has gone, and nothing answers."""
+
+    def cry(s, r, d, f, *shape, size=.42, rough=.35): return voice(r, d, f * curve(d, *(shape or ((0, .82), (.18, 1.1), (.7, 1), (1, .72)))), (('i', 0), ('e', .3), ('a', 1)), size, rough, 0, .22, .12, 58, 1.15, .02)
+    def silver(s, r, d, n, hi=1.): return norm(scatter(r, d, n, lambda q: modal(q, 'blade', q.uniform(620, 1150) * hi, q.uniform(.08, .2), .25, .04), lambda u: (1 - u) ** 1.2))
+
+    def strike(s, r, v):
+        f = (930, 1390)[v]
+        return hall_(mix((0, 1.3, crack(r, 1400, .035, .8)), (0, .5, thump(r, 120, .13, 2, .6, 1500)), (0, .7, flap(r, .22, 420, .4)), (.004, .5, modal(r, 'blade', 700 + 160 * v, .2, .4)), (.02, .8, s.cry(r, .30, f) * env(.30, .01, .08, 1.7))), r, .15)
+
+    def hit(s, r, v):
+        f = (1250, 860)[v]
+        return mix((0, 1, norm(bp(noise(r, .09), 350, 1700) * env(.09, .001, .005, 3))), (0, .5, thump(r, 125, .12, 1.8, .5, 1300)), (.012, .8, s.cry(r, .22, f, (0, 1.15), (.2, 1.2), (1, .7), rough=.6) * env(.22, .008, .03, 1.8)), (.01, .45, s.silver(r, .2, 4)))
+
+    def cast(s, r):
+        L = CAST['twineagle']; rise = np.linspace(.1, 1, n_(L)) ** 1.3
+        a = s.cry(r, .82, 880, (0, .7), (.2, 1.08), (.7, 1), (1, .66)) * env(.82, .02, .3, 1.5); b = s.cry(r, .82, 1318, (0, .7), (.2, 1.08), (.7, 1), (1, .66)) * env(.82, .02, .3, 1.5)
+        return hall_(mix((0, .8, flap(r, .30, 300, .8)), (.28, .9, flap(r, .30, 330, .8)), (0, .5, whoosh(r, L, 350, 1300, 1500, 1.6, .95) * rise), (L - .05, .9, a), (L - .02, .75, b), (L, 1.6, crack(r, 1500, .05, .8)), (L, .8, thump(r, 95, .26, 2.2, .7, 1500)), (L + .02, .75, s.silver(r, .5, 13)), (L + .09, .4, modal(r, 'blade', 523, .6, 0)), (L + .10, .35, modal(r, 'blade', 784, .55, 0))), r, .28, .4)
+
+    def death(s, r):
+        a = s.cry(r, .55, 1318, (0, 1.1), (.15, 1.2), (.6, .9), (1, .5), rough=.6) * env(.55, .01, .15, 1.5); b = s.cry(r, .62, 880, (0, .85), (.25, 1.05), (.6, .95), (1, .6), rough=.3) * env(.62, .06, .15, 1.5)
+        return hall_(mix((0, .9, crack(r, 1200, .045, .8)), (0, .95, a), (.12, .7, flap(r, .26, 280, .8)), (.36, .7, flap(r, .3, 240, .9)), (.62, 1.1, thump(r, 84, .3, 2.2, .8, 1200)), (.64, .7, s.silver(r, .7, 15, .9)), (.86, .75, b), (1.35, .4, modal(r, 'blade', 523, .5, 0))), r, .32, .5)
+
+
+class vishap:
+    """The dragon asleep at the spring. You hear water before you hear her: it runs, it drips, it breathes in. Then the ground
+    lets go. Her voice is low and hollow, sung through a cave."""
+
+    def moan(s, r, d, *f0, vowel=(('m', 0), ('o', .3), ('a', .6), ('u', 1))): return hollow(voice(r, d, curve(d, *f0), vowel, 1.9, .35, .3, .3, .2, 21, 1.2, .025), (330, 610, 1150), .02, .8)
+    def drip(s, r, n, d): return norm(scatter(r, d, n, lambda q: bubble(q, q.uniform(620, 1500), .06), lambda u: 1 - .6 * u))
+
+    def strike(s, r, v):
+        return hall_(mix((0, 1.1, crack(r, 1000 + 150 * v, .04, .9)), (0, .5, thump(r, 105, .15, 2, .6, 1500)), (.006, .9, splash(r, .34, 2300 + 300 * v, 14)), (.02, .8, s.moan(r, .32, (0, 150 + 25 * v), (.3, 200 + 25 * v), (1, 110)) * env(.32, .015, .06, 1.6))), r, .16)
+
+    def hit(s, r, v):
+        return mix((0, 1, slap(r, .10, 800 + 120 * v, .6)), (0, .45, thump(r, 112, .12, 1.8, .5, 1300)), (.015, .8, s.moan(r, .28, (0, 230 - 40 * v), (.2, 250 - 40 * v), (1, 140), vowel=(('a', 0), ('o', 1))) * env(.28, .01, .04, 1.7)), (.03, .4, s.drip(r, 6, .22)))
+
+    def cast(s, r):
+        L = CAST['vishap']; suck = draw_in(wash(r, L, 500, 2400, 300, .25)); wave = wash(r, 1.15, 1500, 4200, 350, .12)
+        low = rumble(r, 1.3, 150) * swell(1.3, .5, 1.4, 1.4)
+        return hall_(mix((0, .7, suck), (0, .5, bubbles(r, L, 22, 260, 900, lambda u: .3 + .7 * u)), (.04, .6, s.moan(r, L + .5, (0, 82), (.45, 120), (.6, 165), (1, 88)) * swell(L + .5, .58, 1.4, 1.4)), (L, 1.5, thump(r, 72, .4, 2.6, .8, 1900)), (L, 1.2, splash(r, .55, 3000, 40)), (L + .02, 1.05, wave), (L - .2, .6, low), (L + .5, .5, s.drip(r, 16, .8))), r, .3, .45)
+
+    def death(s, r):
+        song = s.moan(r, 1.25, (0, 210), (.15, 235), (.5, 160), (1, 78)) * env(1.25, .02, .45, 1.5)
+        return hall_(mix((0, .8, crack(r, 900, .05, .9)), (0, .95, song), (.55, .9, thump(r, 78, .34, 2.2, .7, 1200)), (.57, .9, splash(r, .6, 2100, 30)), (.75, .6, wash(r, .95, 900, 1700, 260, .2)), (1.05, .8, s.drip(r, 9, .75)), (1.7, .6, bubble(r, 720, .1))), r, .36, .6)
+
+
+class tepegoz:
+    """A giant with a shepherd's lungs and an empty stomach. The voice comes from the belly and arrives late. He eats two a day,
+    and you hear it. Blinded, he bellows for the one who did it."""
+
+    def bull(s, r, d, *f0, vowel=(('u', 0), ('o', .2), ('a', .55), ('o', 1)), growl=.35): return voice(r, d, curve(d, *f0), vowel, 1.75, .6, .55, .22, growl, 25, 1.15, .025)
+    def fist(s, r, v=0): return mix((0, 1, thump(r, 84 - 6 * v, .22, 2.3, .9, 1700)), (0, 1.1, slap(r, .08, 620 + 90 * v, 0)), (0, .6, modal(r, 'wood', 270 + 40 * v, .07)))
+
+    def strike(s, r, v):
+        return hall_(mix((0, 1.3, s.fist(r, v)), (0, .7, crack(r, 900, .04, .8)), (.03, .75, s.bull(r, .34, (0, 120 + 18 * v), (.25, 175 + 20 * v), (1, 92), growl=.5) * env(.34, .015, .06, 1.6))), r, .14)
+
+    def hit(s, r, v):
+        return mix((0, 1, slap(r, .09, 560 + 80 * v, .1)), (0, .5, thump(r, 98, .14, 1.9, .5, 1200)), (.02, .85, s.bull(r, .30, (0, 165 - 25 * v), (.2, 180 - 25 * v), (1, 105), vowel=(('o', 0), ('a', .3), ('m', 1)), growl=.2) * env(.30, .012, .05, 1.7)))
+
+    def cast(s, r):
+        L = CAST['tepegoz']; tummy = hollow(rumble(r, L, 200), (190, 330, 470), .05, .3) * tremble(np.ones(n_(L)), curve(L, (0, 9), (1, 17)), .8)
+        chew = mix(*[(t, g, mix((0, 1, crack(r, r.uniform(700, 1300), .045, .9)), (0, .8, slap(r, .09, 520, .7)), (.01, .6, modal(r, 'bone', r.uniform(420, 640), .05)))) for t, g in ((L + .40, 1.), (L + .58, .7), (L + .74, .5))])
+        return hall_(mix((0, .6, norm(tummy)), (.05, .55, s.bull(r, L, (0, 85), (1, 130), vowel=(('m', 0), ('o', 1)), growl=.6) * np.linspace(.2, 1, n_(L))), (L, 1.7, s.fist(r)), (L, 1., crack(r, 1000, .06, .9)), (L + .04, .8, s.bull(r, .36, (0, 140), (.3, 210), (1, 120)) * env(.36, .02, .1, 1.5)), (L + .38, .95, chew), (L + .92, .8, gulp(r, .24, 480, .8)), (L + 1.08, .5, s.bull(r, .34, (0, 105), (1, 78), vowel=(('a', 0), ('m', 1)), growl=.5) * env(.34, .03, .1, 1.5))), r, .2, .3)
+
+    def death(s, r):
+        roar = s.bull(r, .98, (0, 170), (.12, 250), (.45, 215), (1, 90), growl=.45) * env(.98, .015, .42, 1.4)
+        return hall_(mix((0, 1, crack(r, 1500, .05, .7)), (0, 1.05, roar), (.32, .5, s.fist(r)), (.52, .45, s.fist(r, 1)), (1.02, 1.9, thump(r, 58, .5, 2.6, .9, 1300)), (1.02, .9, slap(r, .16, 420, 0)), (1.05, .7, scatter(r, .6, 22, lambda q: modal(q, 'stone', q.uniform(330, 900), .06), lambda u: (1 - u) ** 2)), (1.36, .6, s.bull(r, .5, (0, 92), (1, 66), vowel=(('o', 0), ('m', 1)), growl=.7) * env(.5, .06, .1, 1.6))), r, .24, .35)
+
+
+class ullikummi:
+    """Basalt that does not know it is alive. He has no voice, because he cannot hear one. He grinds, he groans as he grows, and he
+    rings like an anvil when struck. At the end the old copper blade that once cut heaven from earth goes through his feet."""
+
+    def grind(s, r, d, a, b, notes=(260, 430, 760, 1300)): return hollow(lp(slips(r, d, curve(d, (0, a), (1, b)), .5), 3800) + .02 * pink(r, d), notes, .03, .25)
+    def block(s, r, f=300, ring=.10): return mix((0, 1, modal(r, 'stone', f, ring, .5)), (0, .5, modal(r, 'stone', f * 1.48, ring * .8, .2)))
+    def chips(s, r, d, n, lo=500, hi=1900): return norm(scatter(r, d, n, lambda q: modal(q, 'stone', np.exp(q.uniform(np.log(lo), np.log(hi))), q.uniform(.03, .07), .3), lambda u: (1 - u) ** 1.6))
+
+    def strike(s, r, v):
+        return hall_(mix((0, 1.2, thump(r, 72 - 5 * v, .28, 2.5, .8, 1500)), (0, 1.3, s.block(r, 330 + 60 * v, .14)), (0, .8, crack(r, 1100, .045, .5)), (.03, .6, s.chips(r, .34, 10)), (.05, .5, s.grind(r, .32, 70, 26) * env(.32, .02, .08, 1.6))), r, .2)
+
+    def hit(s, r, v):
+        return mix((0, 1.2, s.block(r, 460 + 90 * v, .12)), (0, .6, crack(r, 1900 - 300 * v, .03, 0)), (0, .4, thump(r, 108, .12, 1.8, .4, 1200)), (.02, .7, s.chips(r, .32, 9, 800, 2600)))
+
+    def cast(s, r):
+        L = CAST['ullikummi']; up = np.linspace(.15, 1, n_(L)) ** 1.4
+        rise = mix(*[(t, g, mix((0, 1, s.block(r, f, .16)), (0, .6, thump(r, 80, .2, 2.2, .7, 1300)))) for t, g, f in ((L, 1.5, 262), (L + .17, 1., 311), (L + .33, .85, 370), (L + .50, .7, 415))])
+        return hall_(mix((0, .8, s.grind(r, L, 18, 60) * up), (0, .7, rumble(r, 1.6, 170) * swell(1.6, .4, 1.2, 1.5)), (L, 1.3, thump(r, 60, .5, 2.6, .8, 1600)), (L, 1., crack(r, 900, .06, .8)), rise, (L + .04, .7, s.grind(r, .85, 58, 20) * env(.85, .03, .4, 1.4)), (L + .05, .55, s.chips(r, .8, 24)), (L + .1, .35, choir(r, .95, (98, 147), 'u', 1.7, .3) * swell(.95, .45, 1.3, 1.5))), r, .3, .5)
+
+    def death(s, r):
+        blade = mix((0, 1, modal(r, 'blade', 392, .75, .6, .01)), (0, .7, modal(r, 'bronze', 587, .5, .2, .01)))
+        fall = mix(*[(t, g, mix((0, 1, thump(r, 64, .3, 2.4, .9, 1300)), (0, .8, s.block(r, r.uniform(230, 420), .13)))) for t, g in ((.88, 1.7), (1.0, .7), (1.13, .55), (1.31, .4))])
+        return hall_(mix((0, 1.2, blade), (0, 1, crack(r, 2200, .04, 0)), (.14, .75, s.grind(r, .72, 24, 95) * np.linspace(.2, 1, n_(.72))), (.3, .5, rumble(r, 1.4, 160) * swell(1.4, .42, 1.3, 1.5)), fall, (.9, .9, s.chips(r, .95, 34, 380, 1600))), r, .3, .55)
+
+
 def hall_(x, r, wet=.2, size=.3): return room(x, r, wet, size, 4200)
-CAST['shahmaran'] = .56
-OURS = {'shahmaran': shahmaran}
+CAST.update(shahmaran=.56, karakoncolos=.55, twineagle=.58, vishap=.60, tepegoz=.48, ullikummi=.62)     # seconds into each spell when it lands
+OURS = {c: globals()[c] for c in ('shahmaran', 'karakoncolos', 'twineagle', 'vishap', 'tepegoz', 'ullikummi') if not WHO or c in WHO}
 others = {c: {p: print_of(x) for p, x in render(c, k).items()} for c, k in books().items()}
 for cid, cls in OURS.items():
     parts = render(cid, cls); at = .05; line = [np.zeros(n_(at))]; entry = {}
