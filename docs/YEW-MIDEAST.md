@@ -76,7 +76,7 @@ Dry all day. Rain would be wrong for the place and would hide the glaze. The wat
 - The lions beside the gate, inside the wall. The real lions lined the road **outside** it, and the gate itself carried bulls and dragons.
 - The order the animals go up in, which is Agora's. The gate was also really rebuilt more than once, not in a day.
 - The sun. It stands in the north so the gate has light behind it. In Babylon it never would.
-- The crosses on the men-at-arms. That is Yew's 1415 kit, more than a hundred years too late for the lost company. The clay riders are Yew's knights under the clay, for the same reason.
+- The crosses on the men-at-arms. That is Yew's 1415 kit, more than a hundred years too late for the lost company. The clay riders sit on plain horses in caps and headbands, but still have Yew's plate on their arms and legs, under the clay.
 
 ## The other five matches
 

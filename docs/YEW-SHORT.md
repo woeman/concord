@@ -16,12 +16,30 @@ One short battle for each Saga match in the Middle East that has no full one. Th
 - `render/limbs.js`, `heads.js`, `weapons.js`, `skin.js`: the people. Yew's distant billman was rough up close, so his body, arms,
   clothes and arms are drawn new on the same bones. Only the archers, who are Yew's own lost company, keep their models.
 - `over/` and `index.html` are made by `YEW=<yew checkout> node tools/copies.mjs`. Never edit them by hand.
-- Test: `node tests/yew/short.test.mjs [runs] [battle]`.
+- Test: `node tests/yew/short.test.mjs [runs] [battle]`. Use 4 runs or more; one run can't compare win rates.
 - Saves: every key starts with `concord-`, so Yew's own saves are not touched.
 
 ## On record and invented
 Each `render/places/*.js` opens with what is on record about the place and what is ours. The enemy is never a real people: silt,
 river, sand, stone and reed.
+
+## Where the history lines come from
+Checked 27 December 2026.
+- Ur: the flood silt of 1929 and what lay under it, [Biblical Archaeology Society](https://library.biblicalarchaeology.org/sidebar/the-ur-flood-uncovering-the-deluge). The king list, line 39, [ETCSL, Oxford](https://etcsl.orinst.ox.ac.uk/section2/tr211.htm).
+- The Tigris Tunnel: [Mapping Mesopotamian Monuments, Columbia](https://mcid.mcah.columbia.edu/mapping-mesopotamian-monuments/birkleyn-reliefs).
+- Hegra: the curses, [Livius](https://www.livius.org/sources/content/nabataean-inscriptions). The largest tomb, never finished, [World History Encyclopedia](https://www.worldhistory.org/image/18501/tomb-of-the-lion-of-kuza-hegra/). Cut from the top down, [My Modern Met](https://mymodernmet.com/qasr-al-farid-the-lonely-castle-saudi-arabia).
+- Susa: columns of 21 metres with bulls, [World History Encyclopedia](https://www.worldhistory.org/image/10553/the-apadana-of-the-palace-of-darius-in-susa/). The archers, [Encyclopaedia Iranica](https://www.iranicaonline.org/?p=1214). Hammurabi's stone, carried off by Shutruk-Nahhunte, [Louvre](https://www.louvre.fr/en/the-code-of-hammurabi); it probably first stood at Sippar, not Babylon, [Münster](https://www.uni-muenster.de/Altoriental/institut/sammlung/foyer/Kodex_Hammurapi.html).
+- Marsh reed halls, at least 5,000 years, and the Uruk carving of one: [Wikipedia](https://en.wikipedia.org/wiki/Mudhif).
+
+- Also: Ur by the sea once and in the desert now, [Wikipedia](https://en.wikipedia.org/wiki/Ur). The builder's law, number 229, [Avalon Project, Yale](https://avalon.law.yale.edu/ancient/hamcode.asp). Ibn Sina's floating man, [Wikipedia](https://en.wikipedia.org/wiki/Floating_man).
+
+## Shared with the Ishtar Gate
+`yew-mideast/` now uses this folder's people, palms, reeds and mud houses (`tools/men.mjs` there says which rows). Change them here
+and look at both. After a change to either `changes.mjs`, run both `copies.mjs`. Test the gate with `node tests/yew/ishtar.test.mjs`.
+
+## Still open
+- Nobody has played these through by hand. The numbers were set with scripted play.
+- Speed is untested on a real graphics card or a phone.
 
 ## Models from other people
 From Meshy's community pages, each marked CC0 there on 27 December 2026. No credits were spent. Files in `yew-short/models/`.

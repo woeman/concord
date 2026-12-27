@@ -35,7 +35,7 @@ export const SUNDERING = {
       leaders: [{ type: 'torch', route: 'centre', name: 'First jar', why: 'The rest follow his.' }],
       groups: [{ type: 'torch', count: 38, route: 'centre', delay: 0 }, { type: 'torch', count: 32, route: 'right', delay: 7 }, { type: 'coutilier', count: 34, route: 'left', delay: 4 }] },
     { name: 'The Undertow', herald: 'Packed silt in the middle, slow and hard, with the Undertow behind it. Use bodkins. The boat leaves after this.',
-      history: 'The Sumerian list of kings stops halfway down and says: “Then the flood swept over.” Then it starts again.',
+      history: 'The Sumerian list of kings names eight of them, then says: “Then the flood swept over.” Then it starts again.',
       leaders: [{ type: 'banner', name: 'The Undertow', why: 'While it walks, the rest will not turn back.' }],
       groups: [{ type: 'footMaa', count: 42, route: 'centre', from: 18, delay: 0, aim: 'centre' }, { type: 'banner', count: 1, delay: 0, attach: 0, grit: 1.3 }, { type: 'coutilier', count: 36, route: 'left', delay: 3 }, { type: 'torch', count: 32, route: 'right', delay: 8 }] },
   ],
