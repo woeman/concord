@@ -19,6 +19,15 @@ One short battle for each Saga match in the Middle East that has no full one. Th
 - Test: `node tests/yew/short.test.mjs [runs] [battle]`. Use 4 runs or more; one run can't compare win rates.
 - Saves: every key starts with `concord-`, so Yew's own saves are not touched.
 
+## How the companies stand, and what moves
+
+- `render/ranks.js` draws each man a little away from where the rules have him. The order opens on the march and as the eye rises, because men are drawn larger from high up and a tight block closed into one lump. It closes again before the lines meet. The rules never read it, so the battles play as before, and from your own bow every enemy stands exactly where he can be hit.
+- No two men are of a height. When nothing is coming, yours stand turned a little this way and that.
+- One man leads each company, in a cloak, a few paces ahead (`cloak` in `render/life.js`). Archers have a leader out in front, without the cloak. Companies made up only of carriers have none.
+- Each of theirs has a shade of its own, and about a third of your spearmen wear whole dyed cloth (`render/skin.js`). The banners they carry stream in the wind.
+- Each place has its own birds (`BIRDS` in `render/life.js`): gulls, ravens, vultures, doves, herons. They are worked out on the graphics chip.
+- `finish.js` had a rounding fault that drew dark lines across flat water. Its half-size picture now reads from the middle of each dot.
+
 ## Light, sky and ground
 All six battles, the Ishtar Gate included, share one look. `tools/light.mjs` lists what it changes in Yew's files.
 

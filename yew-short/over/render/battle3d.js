@@ -1,5 +1,5 @@
 // COPY, made by yew-short/tools/copies.mjs. Do not edit it: change tools/changes.mjs and run that again.
-// From woeman/yew, branch gh-pages, commit e8e0bb3, file render/battle3d.js, with 41 changes for the short battles.
+// From woeman/yew, branch gh-pages, commit e8e0bb3, file render/battle3d.js, with 52 changes for the short battles.
 // Yew • the 3D battlefield for the tower defence view. It reads the simulation
 // (sim/battle.js) and never changes it. World units are metres; the English
 // face -z, the French come from far -z.
@@ -21,6 +21,8 @@ import { folk, headOf, loadHeads } from '../../../../yew/render/folk.js';
 import { weapon, bannerCloth, chargeAtlas, coatFor, woolFor, kitFor, paviseMesh, trapperSheet, ENGLISH } from './arms.js';
 import { skin, ourCloth, theirCloth, bigShield, linen, isOther } from '../../render/skin.js';
 import { HERE } from '../../data/index.js';
+import { makeRanks } from '../../render/ranks.js';
+import { makeBirds, cloak } from '../../render/life.js';
 import { ourHeads, wearing } from '../../render/heads.js';
 import { lookOf, makeScenery } from './scenery.js';
 import { makeGround } from './ground.js';
@@ -137,6 +139,7 @@ export async function makeBattlefield(canvas, b) {
   // No eclipse over the battle: the black sun is a painted mood, not an event of the day.
   const over = heavens(scene, renderer, clock, noise.tex, mood.live, SUN, LAND.weather); over.tick(1);
   const rain = storm(scene, glow, sampler(1326), 0), shower = makeRain(scene, clock, mood.live);      // the crows, and the rain
+  makeBirds(scene, clock, mood.live);
   const terrain = makeGround(scene, renderer, b, clock, noise.n, look, grain);
   const stakes = b.data.pits ? makePits(scene, 500) : makeStakes(scene, 400, await stakeModel);
   const [france, albret, royalArms] = await shields, old = b.data.arms === 'ancient';
@@ -153,11 +156,11 @@ export async function makeBattlefield(canvas, b) {
   // The plain men differ in dress, face and build. At Crécy the French foot have the helmets of 1346.
   const heads = await loadHeads(), locals = await ourHeads(heads);
   const helms = old ? await loadHelms() : null, headgear = close => (old ? helms.foot(close) : {});
-  const heavyKit = close => ({ ...locals(close ? 'near' : 'far'), lance: weapon('lance'), axe: weapon('axe'), sword: weapon('sword'), banner: weapon('banner'), flag, shield: { geometry: bigShield(HERE.foe.shield), held: 'all' } });
-  const lightKit = close => ({ ...locals(close ? 'near' : 'far'), ...Object.fromEntries(['spear', 'falchion', 'crossbow', 'bow', 'torch'].map(k => [k, weapon(k)])), ...(old ? { quiver: { geometry: weapon('quiver'), held: 'crossbow' } } : {}) });
+  const heavyKit = close => ({ ...locals(close ? 'near' : 'far'), lance: weapon('lance'), axe: weapon('axe'), sword: weapon('sword'), banner: weapon('banner'), flag, 'lead lance': { geometry: weapon('lance'), held: 'lead' }, cloak: { geometry: cloak(true), held: 'lead' }, shield: { geometry: bigShield(HERE.foe.shield), held: 'all' } });
+  const lightKit = close => ({ ...locals(close ? 'near' : 'far'), ...Object.fromEntries(['spear', 'falchion', 'crossbow', 'bow', 'torch'].map(k => [k, weapon(k)])), 'lead spear': { geometry: weapon('spear'), held: 'lead' }, cloak: { geometry: cloak(true), held: 'lead' }, ...(old ? { quiver: { geometry: weapon('quiver'), held: 'crossbow' } } : {}) });
   const [archers, english, french, frenchLight, fallen, fallenEnglish, horses] = await Promise.all([
     loadCrowd('Longbow', true, 220, { folk: folk('Longbow', false), kit: { ...heads('Longbow'), sidearm: weapon('sidearm') } }),
-    loadCrowd('Billman', false, 60, { palette: true, normal: true, bare: true, folk: folk(), kit: { ...locals(), lance: weapon('lance'), axe: weapon('axe') } }),
+    loadCrowd('Billman', false, 60, { palette: true, normal: true, bare: true, folk: folk(), kit: { ...locals(), lance: weapon('lance'), axe: weapon('axe'), 'lead lance': { geometry: weapon('lance'), held: 'lead' }, cloak: { geometry: cloak(), held: 'lead' } } }),
     loadCrowd('Billman', false, 420, { palette: true, normal: true, bare: true, folk: folk(), kit: heavyKit() }),
     loadCrowd('Billman', false, 320, { palette: true, normal: true, bare: true, folk: folk(), kit: lightKit() }),
     loadCrowd('Bill', false, 300, { still: true, folk: folk('Bill', false), kit: heads('Bill') }),
@@ -174,7 +177,7 @@ export async function makeBattlefield(canvas, b) {
     const pair = await Promise.all([
       loadCrowd('Billman', false, NEAR, { near: true, normal: true, bare: true, folk: folk(), kit: heavyKit(true) }),
       loadCrowd('Billman', false, NEAR, { near: true, normal: true, bare: true, folk: folk(), kit: lightKit(true) }),
-      loadCrowd('Billman', false, NEAR, { near: true, normal: true, bare: true, folk: folk(), kit: { ...locals('near'), lance: weapon('lance'), axe: weapon('axe') } }),
+      loadCrowd('Billman', false, NEAR, { near: true, normal: true, bare: true, folk: folk(), kit: { ...locals('near'), lance: weapon('lance'), axe: weapon('axe'), 'lead lance': { geometry: weapon('lance'), held: 'lead' }, cloak: { geometry: cloak(), held: 'lead' } } }),
     ]);
     skin(pair[0].mesh, HERE.foe.heavy); skin(pair[1].mesh, HERE.foe.light); skin(pair[2].mesh, 'guard');
     const wings = new T.Group(); for (const c of pair) wings.add(c.mesh);
@@ -220,6 +223,7 @@ export async function makeBattlefield(canvas, b) {
   const place3d = await makeScenery(scene, b, look, sampler(1066), terrain, fx, clock, noise.n);
   terrain.paint();
   const salvo = makeSalvo(scene, { origin: () => new T.Vector3() }, () => {}, { capacity: 760, ground: 900, plain: true, landed: (x, z) => fx.arrow(x, z, wetAt(x, z)) });
+  const ranks = makeRanks();
   const deadMen = [];       // [x, z, yaw, french, seconds since he fell]
   // The sim steps 20 times a second. Men and horses are drawn part-way between their last two
   // places, so they move smoothly, most of all beside a slowed arrow.
@@ -310,8 +314,8 @@ export async function makeBattlefield(canvas, b) {
     let ka = 0, ke = 0, kg = 0;
     const hide = api.hideSlot;
     for (const c of b.companies) {
-      companySlots(c, slots);
-      const shooting = c.unit === 'archers' && c.state === 'line' && b.t - c.lastShot < 3;
+      ranks.dress(c, companySlots(c, slots), dt);
+      const shooting = c.unit === 'archers' && c.state === 'line' && b.t - c.lastShot < 3, idle = !shooting && !(c.engaged > 0) && b.phase !== 'battle';
       for (let i = 0; i < slots.length; i++) {
         // The player stands in this place: the camera is his eyes, so he is not drawn.
         if (hide && hide.company === c.id && hide.slot === i) continue;
@@ -320,7 +324,7 @@ export async function makeBattlefield(canvas, b) {
         const off = hash(id, 1);
         if (c.unit === 'archers') {
           if (ka >= archers.max) continue;
-          const man = englishman(id, 'light'), size = (.96 + .08 * off) * big;
+          const man = englishman(id, 'light'), size = ranks.height(id, man, c, i) * big;
           archers.is(ka, id); archers.cap(ka, headOf(id, 'archer'));
           // Hand to hand they drop the bow's work and lay about them with sword and mallet.
           const hand = c.engaged > 0; if (hand) { man.bow = false; spar(man, t); } else rest(man, dt);
@@ -328,7 +332,7 @@ export async function makeBattlefield(canvas, b) {
           const x = s.x - sin(c.face) * man.blow * .4 + cos(c.face) * man.aside, z = s.z - cos(c.face) * man.blow * .4 - sin(c.face) * man.aside;
           shoot(man, shooting && !hand, t, dt, c.order === 'rapid' ? 4 : 6);
           doing.fight = hand ? 1 : 0; doing.tired = sat(1 - (c.stamina ?? 100) / 100) * .8; doing.ready = 0; man.slope = 0;
-          if (archers.place(ka, x, 0, z, man.yaw, size)) tread(man, x, z, c.face + PI + (off - .5) * .1, size, t, hurry, doing);
+          if (archers.place(ka, x, 0, z, man.yaw, size)) tread(man, x, z, c.face + PI + ranks.turned(id, idle), size, t, hurry, doing);
           fx.shadow(x, z, big);
           if (hand && Math.random() < dt * .5) man.flinch = .8;
           archers.walk(ka, man); archers.animate(ka, floor(off * 4), t / 5 + off, man.clip, man.shot, man.act);
@@ -336,12 +340,12 @@ export async function makeBattlefield(canvas, b) {
         } else {
           const shut = guardNear && kg < NEAR && camera.position.y < 12 && hypot(s.x - camera.position.x, s.z - camera.position.z) < 22; if (!shut && ke >= english.max) continue;
           const crowd = shut ? guardNear : english, at = shut ? kg++ : ke++;
-          crowd.is(at, id); crowd.colour(at, linen(id)); crowd.cap(at, wearing(id)); crowd.arm(at, i % 4 ? 'lance' : 'axe');
-          const man = englishman(id, 'plate'), size = (.98 + .06 * off) * big, fighting = c.engaged > 0;
+          crowd.is(at, id); crowd.colour(at, linen(id)); crowd.cap(at, wearing(id)); crowd.arm(at, ranks.captain(c, i) ? 'lead' : i % 4 ? 'lance' : 'axe');
+          const man = englishman(id, 'plate'), size = 1.01 * ranks.height(id, man, c, i) * big, fighting = c.engaged > 0;
           doing.fight = fighting ? 1 : 0; doing.tired = sat(1 - (c.stamina ?? 100) / 100); doing.ready = fighting || man.cut > .01 ? 1 : 0;
           if (fighting && man.ready > .9) { spar(man, t); if (Math.random() < dt * .5) man.flinch = .7; } else rest(man, dt);
           const x = s.x - sin(c.face) * man.blow * .45 + cos(c.face) * man.aside, z = s.z - cos(c.face) * man.blow * .45 - sin(c.face) * man.aside;
-          if (crowd.place(at, x, 0, z, man.yaw, size)) tread(man, x, z, c.face + PI + (off - .5) * .1, size, t, hurry, doing);
+          if (crowd.place(at, x, 0, z, man.yaw, size)) tread(man, x, z, c.face + PI + ranks.turned(id, idle), size, t, hurry, doing);
           fx.shadow(x, z, big);
           fight(crowd, at, man, t, off);
         }
@@ -385,7 +389,7 @@ export async function makeBattlefield(canvas, b) {
         seen.add(a.id);
         if (old) m.helm = helmOf(a);
         m.dist += a.speed * dt;
-        const w = place(a), hurt = a.hit ? max(0, 1 - (b.t - a.hit) * 2.2) : 0;
+        const w = ranks.loose(a, place(a)), hurt = a.hit ? max(0, 1 - (b.t - a.hit) * 2.2) : 0;
         m.place(w.x, w.z, a.face, 1 + (big - 1) * .8);
         m.pose(m.dist, t, a.speed, max(a.state === 'refuse' ? 1 : 0, hurt), 0, a.state === 'melee' ? 1 : 0);
         if (m.seen === UNSEEN) continue;
@@ -400,12 +404,12 @@ export async function makeBattlefield(canvas, b) {
       if (k >= crowd.max) continue;
       const off = hash(a.id, 1);
       crowd.is(k, a.id); crowd.colour(k, linen(a.id));
-      crowd.arm(k, kitFor(a)); crowd.cap(k, wearing(a.id));
-      const w = place(a), man = a.man ??= makeMan(a.id, heavy ? 'plate' : 'light'), melee = a.state === 'melee', rout = a.state === 'rout';
+      crowd.arm(k, ranks.leads(a) ? 'lead' : kitFor(a)); crowd.cap(k, wearing(a.id));
+      const w = ranks.loose(a, place(a)), man = a.man ??= makeMan(a.id, heavy ? 'plate' : 'light'), melee = a.state === 'melee', rout = a.state === 'rout';
       // A man thrown or beaten down rises again as he finds his feet.
       a.lie = (a.lie || 0) + ((a.state === 'down' ? .9 : 0) - (a.lie || 0)) * api.turn;
       // On the march they labour in the mud, stoop under the arrows, and bring their weapons down as they come close.
-      const size = (heavy ? 1.08 + .06 * off : .95 + .09 * off) * (a.type === 'banner' ? 1.5 : 1) * big, close3 = a.z > -30 - 16 * off && !a.def.shoot && !a.group.rear, soil = b.field.soil(w.x, w.z), going = sat(a.speed / 1.2);
+      const size = (heavy ? 1.10 : .99) * ranks.height(a.id) * (a.type === 'banner' ? 1.5 : 1) * big, close3 = a.z > -30 - 16 * off && !a.def.shoot && !a.group.rear, soil = b.field.soil(w.x, w.z), going = sat(a.speed / 1.2);
       doing.run = rout ? (heavy ? .35 : 1) : a.group.rear || a.def.burner ? .6 : 0; doing.flee = rout; doing.fight = melee ? 1 : 0;
       doing.tired = heavy ? sat(1 - (a.stamina ?? 100) / 85) : .15; doing.mud = wetAt(w.x, w.z) ? 1 : soil / 3; doing.duck = sat((a.supp || 0) * .8); doing.ready = melee || man.cut > .01 || (close3 && !rout) ? 1 : 0;
       if (a.type === 'banner' || a.type === 'torch' || a.type === 'pavisier' || a.def.shoot) man.slope = 0;
@@ -690,6 +694,7 @@ export async function makeBattlefield(canvas, b) {
     if (api.beforeCamera) api.beforeCamera();
     placeCamera(real);
     see(camera, canvas.height);
+    ranks.muster(b, big, api.fp, t, dt);
     drawEnglish(b, t, dt);
     drawFrench(b, t, dt);
     drawDead(dt);

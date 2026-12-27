@@ -499,7 +499,7 @@ function cineFrame(dt) {
     if (lead) {
       if (!cine.x) { cine.x = lead.x; cine.z = lead.z; cine.side = lead.x > 0 ? -1 : 1; field.fly(.9); }
       // Stand off to one side and let them come past.
-      const u = cine.t / cine.for, ahead = g.mounted ? 27 : 19, flag = g.agents.find(a => a.type === 'banner' && S.isActive(a));
+      const u = cine.t / cine.for, ahead = g.mounted ? 27 : 19, flag = b.agents.find(a => a.type === 'banner' && a.group.wave === g.wave && S.isActive(a));
       const x = cine.x + cine.side * (5.5 - u * 1.5), z = cine.z + ahead - u * 2, p = { ...field.at(lead) };
       if (flag) p.x += (field.at(flag).x - p.x) * .5;
       cine.lx = cine.lx === undefined ? p.x : cine.lx + (p.x - cine.lx) * Math.min(1, dt * 3);
