@@ -97,3 +97,12 @@ h1,#scene h2,#ending h2{font:400 clamp(58px,6.6vw,112px)/1 var(--show);letter-sp
 @media (min-width:1700px) and (min-height:920px){#plate,#marks,#scene,#ending .plate{zoom:1.22;--glint:radial-gradient(circle 330px at calc(var(--lx)/1.22) calc(var(--ly)/1.22),#ffdca6,#ffc27a59 38%,#ffb66000 74%)}}
 @supports (-webkit-touch-callout:none){#title,#ending{--glint:linear-gradient(#ffdca61f,#ffdca61f)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* the waterline along the foot of the strip (shell/tideline.js) */
+#tideline{position:absolute;left:18px;right:18px;bottom:0;height:4px;background:#0006;pointer-events:none;z-index:1}#tideline[hidden]{display:none}
+#tideline .water{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#1c5c74,#4fa9bf);box-shadow:0 0 10px #4fa9bf99;transition:width 2.4s cubic-bezier(.3,0,.2,1)}
+#tideline .mark{position:absolute;bottom:0;width:2px;height:10px;margin-left:-1px;background:var(--gilt,#c9a86a);opacity:.6;transition:opacity 1s}#tideline .mark.in{opacity:1;background:#9fdcea}
+#tideline b{position:absolute;bottom:2px;width:18px;height:14px;margin-left:-9px;transition:left 1.4s cubic-bezier(.3,0,.2,1),transform .6s;filter:drop-shadow(0 1px 1px #000)}#tideline svg{display:block;width:100%;height:100%}
+#tideline .land{color:#efc48c;fill:#efc48c}#tideline .court{fill:#bfe9f2}#tideline .land{margin-left:-2px}#tideline .court{margin-left:-16px}
+#tideline.close .land{transform:translateX(3px)}#tideline.close .court{transform:translateX(-3px)}
+#ending .told{color:var(--clay)}
+@media (prefers-reduced-motion:reduce){#tideline *{transition:none}}

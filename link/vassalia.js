@@ -94,6 +94,7 @@
   // The water. Named lands pay nothing for one round, whoever holds them. Then it goes down, and the silt pays.
   const names = ps => ps.map(p => P[p].n).join(' and ');
   function flood(stage) {
+    C.flood?.(stage); // seen in every window (link/flood.js)
     const ps = (C.TIDES[S.map]?.[stage] || []).map(n => P.findIndex(x => x.n === n)).filter(p => p >= 0); if (!ps.length) return;
     mark().wet = { ps, r: S.round };
     log(-1, `The water rose over ${names(ps)}.`); C.slip(`${names(ps)} ${ps.length > 1 ? 'are' : 'is'} under water`, 'Pays nothing for a round', 'wave');
@@ -168,10 +169,16 @@
   runTurn = async () => {
     if (live() && !S.over && S.turn === me() && stageDue()) {
       const game = S; await C.meet.look();
-      if (early()) { renderHeader(); stand({ waits: true }); C.waits = true; }
+      const waited = !!early(); if (waited) { renderHeader(); stand({ waits: true }); C.waits = true; }
       while (S === game && early()) {
         const h = early(), b = document.querySelector('.endturn span'); if (b) b.textContent = 'Waiting'; C.meet.show('Waiting for the tide', `Agora is at ${h.now || '1-1'}. The tide comes in at ${h.stage}-1.`, 'Don’t wait', () => { mark().alone = h.stage; });
         await new Promise(r => { const off = C.on(done), t = setTimeout(done, 700); function done() { off(); clearTimeout(t); r(); } });
+      }
+      // The court ended while you were over there. Its last page is playing, so this turn waits for you to come back and does
+      // not begin behind it. It begins by itself after a while, so nobody can be left waiting.
+      if (waited && S === game && C.standing('agora')?.over && !set.watch) {
+        const until = Date.now() + 25000; let go = false; C.meet.hide();
+        while (S === game && !go && !document.hasFocus() && Date.now() < until) { C.meet.show('The court has risen', `Turn ${S.round} of ${S.maxRounds} is yours.`, 'Begin', () => { go = true; }, true); await new Promise(r => setTimeout(r, 200)); }
       }
       C.waits = false; C.meet.hide(); if (S !== game) return;
     }

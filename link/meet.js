@@ -30,14 +30,14 @@
     #concordMeet svg{width:44px;height:64px;grid-row:1/3}#concordMeet .sea{animation:cmSea 3.2s ease-in-out infinite alternate}
     #concordMeet b{display:block;font-weight:500;font-size:21px;color:#fff3da}#concordMeet p{margin:0;font-size:18px}
     #concordMeet div{grid-column:1/3;display:flex;justify-content:flex-end;gap:6px;margin-top:4px}
-    #concordMeet button{all:unset;box-sizing:border-box;cursor:pointer;min-height:40px;padding:8px 14px;border-radius:3px;color:#9fe3f3;font:inherit}#concordMeet button.go{background:#d8b288;color:#24140b}
+    #concordMeet button{all:unset;box-sizing:border-box;cursor:pointer;min-height:40px;padding:8px 14px;border-radius:3px;color:#9fe3f3;font:inherit}#concordMeet button.go{background:#d8b288;color:#24140b}#concordMeet button.now{background:#d8b288;color:#24140b}#concordMeet button[hidden]{display:none}
     #concordMeet button:hover{filter:brightness(1.15);text-decoration:underline}#concordMeet button:focus-visible{outline:3px solid #7fd0e6;outline-offset:2px}
     @keyframes cmIn{from{opacity:0;transform:translate(-50%,-16px)}}@keyframes cmSea{from{transform:translateY(3px)}}
     @media (prefers-reduced-motion:reduce){#concordMeet,#concordMeet .sea{animation:none}}`;
   // a tide staff: a notched pole, the water at its foot, and the mark it is coming up to
   const STAFF = '<svg viewBox="0 0 44 64" aria-hidden="true"><path d="M19 4h6v56h-6z" fill="#d8b288"/><path d="M25 12h7M25 20h4M25 28h7M25 36h4M25 44h7" stroke="#d8b288" stroke-width="2"/><path d="M4 20h15" stroke="#e8a24a" stroke-width="3"/><g class="sea"><path d="M0 44q5.5-5 11 0t11 0 11 0 11 0v20H0z" fill="#2e93b0" fill-opacity=".85"/><path d="M0 44q5.5-5 11 0t11 0 11 0 11 0" fill="none" stroke="#c9f1ff" stroke-width="2"/></g></svg>';
   const face = () => { const i = (C.session_()?.games || []).indexOf(OTHER); if (i >= 0) C.ring({ key: 'Digit' + (i + 1) }); };
-  function show(title, line, skip, leave) {
+  function show(title, line, skip, leave, here = false) { // here: the other game has nothing left to go to
     if (!el) {
       if (!document.getElementById('concordMeetCss')) document.head.appendChild(Object.assign(document.createElement('style'), { id: 'concordMeetCss', textContent: css }));
       el = document.body.appendChild(Object.assign(document.createElement('section'), { id: 'concordMeet' })); el.setAttribute('role', 'status');
@@ -47,9 +47,11 @@
       el.querySelector('.skip').addEventListener('click', () => { const f = shown?.leave; hide(); f?.(); });
       for (const k of ['pointerdown', 'mousedown', 'touchstart', 'click', 'wheel']) el.addEventListener(k, e => e.stopPropagation(), { passive: true });
       el.addEventListener('keydown', e => { if (e.key !== 'Tab') e.stopPropagation(); });
-      C.ring({ slip: 1, say: `${NAMES[C.game]} waits for the tide`, gain: `Your move in ${NAMES[OTHER]}`, art: 'wave' });
+      if (!here) C.ring({ slip: 1, say: `${NAMES[C.game]} waits for the tide`, gain: `Your move in ${NAMES[OTHER]}`, art: 'wave' });
+      else C.ring({ slip: 1, say: title, gain: `Your turn in ${NAMES[C.game]}`, art: 'laurel' });
     }
     const put = (q, t) => { const e = el.querySelector(q); if (e.textContent !== t) e.textContent = t; };
+    const go = el.querySelector('.go'); if (go) go.hidden = here; el.querySelector('.skip').classList.toggle('now', here);
     shown = { leave }; put('b', title); put('p', line); put('.skip', skip);
   }
   function hide() { el?.remove(); el = null; shown = null; }
