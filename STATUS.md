@@ -80,3 +80,4 @@ Each release below was tested as a whole. To go back, `git revert` what came aft
 |---|---|---|
 | 28 Dec, 1:33 am | `e2a7087` | The carved look and its five stones, the goal scenes and ribbons, the plain philosopher cards |
 | 28 Dec, 2:47 am | `0011f00` | One set of camera keys, one loading picture, the speed work, and nine fixes from playing all six matches |
+| 28 Dec, 3:39 am | `6cccb48` | The games rest behind the last page; room for words on carved buttons; no small map over a map you can see whole |

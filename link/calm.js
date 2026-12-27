@@ -17,7 +17,8 @@
   let away = !first() && !document.hasFocus(), touched = performance.now(), theirs = 0, step = 0, choking = false;
   const press = () => Math.max(theirs, choking ? 3 : Math.min(2, step)); // 0 easy, 3 choking
   const calm = () => away && !alone();
-  const still = () => C.dressed && C.covered?.(); // ready, and behind the loading cover: it draws nothing, so the next game is built sooner
+  const ended = () => { try { const e = window.parent !== window && window.parent.document.getElementById('ending'); return !!e && !e.hidden; } catch { return false; } }; // the last page is over the table
+  const still = () => C.dressed && C.covered?.() || ended(); // ready and behind the loading cover, or behind the last page: it draws nothing, and leaves the machine to what you can see
   const mine = () => { touched = performance.now(); if (away) { away = false; C.ring({ here: true }); } };
   Object.defineProperty(C, 'calm', { get: calm });
   Object.defineProperty(C, 'pressed', { get: () => ({ step, choking, theirs, away }) }); // for the tests and lab/speed.html
