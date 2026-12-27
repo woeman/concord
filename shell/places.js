@@ -11,7 +11,7 @@ export const RIVERS = {
   yew: [[50.35, 32.35], [50.75, 31.95], [50.4, 31.7], [49.85, 31.95], [49.35, 32.05], [48.88, 32.03], [48.88, 31.65], [48.68, 31.32], [48.45, 30.9], [48.25, 30.55], [48.17, 30.43]],
   one: [[47.43, 31.0], [47.75, 30.65], [47.95, 30.5], [48.17, 30.43], [48.45, 30.1], [48.6, 29.9], [48.75, 29.6]],
 };
-// `mode` is the match in Agora. The first is open to everyone; the rest open in Agora itself as they always have.
+// `mode` is the match in Agora. The first is open to everyone (link/first.js); the rest open in Agora itself as they always have. `free` is the plainer Sundering that watch mode shows.
 export const PLACES = [
   { n: 1, at: [46.0, 30.88], place: 'Ur', land: 'Iraq', map: 'irq', house: 'Sumerians of Ur', head: 0, battle: 'sundering', mode: 'saga', free: 'sundering', name: 'The Sundering', line: 'The sea is at Ur again.' },
   { n: 2, at: [40.55, 38.53], place: 'Birkleyn', land: 'Turkey', map: 'tig', house: 'Artuqids', battle: 'shrine', mode: 'saga2', name: 'The Drowned Shrine', line: 'The river has started to answer.' },

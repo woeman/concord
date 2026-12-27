@@ -59,7 +59,7 @@ guide.replay(() => { relief.close(null); guide.opening(() => { place(); drawTitl
 $('set').onclick = () => guide.brief(PLACES[pick.n - 1], [...pick.games], begin); // the place first, then the table
 function begin() {
   const p = PLACES[pick.n - 1], id = Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
-  put('concord.' + id, { id, n: p.n, games: pick.games, map: p.map, house: p.house, head: p.head, battle: p.battle || 'ishtar', mode: p.n === 1 && !open() ? p.free : p.mode, made: Date.now() });
+  put('concord.' + id, { id, n: p.n, games: pick.games, map: p.map, house: p.house, head: p.head, battle: p.battle || 'ishtar', mode: p.mode, made: Date.now() });
   put('concord.last', id); tidy(id); sit(id);
 }
 $('back').onclick = () => sit(get('concord.last'));

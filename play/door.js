@@ -23,7 +23,7 @@
       pass.set('mode', kept() ? 'resume' : q.get('mode') || 'quick');
       pass.set('saves', '1'); // Agora keeps a match only when asked; early.js gives it Concord's own place to keep it
       for (const k of ['seed', 'auto', 'tut', 'flat', 'story']) if (q.get(k)) pass.set(k, q.get(k));
-      return { url: 'Agora/bestiary/modes/agora.html', put: [['../js/ui-style.js', ['origins/agora.mjs']]], early: ['link/agora.js', 'link/watch.js', 'origins/early.js'] }; // origins: Concord's own champions, ready before Agora counts who is playable
+      return { url: 'Agora/bestiary/modes/agora.html', put: [['../js/ui-style.js', ['origins/agora.mjs']]], early: ['link/first.js', 'link/agora.js', 'link/watch.js', 'origins/early.js'] }; // origins: Concord's own champions, ready before Agora counts who is playable
     },
     yew: () => {
       for (const k of ['seed', 'watch', 'style', 'chapter']) if (q.get(k)) pass.set(k, q.get(k));
