@@ -28,7 +28,7 @@ A fast session is the real games and the real links, with scripts choosing the m
 | Match | Vassalia | Yew | Played from title to ending |
 |---|---|---|---|
 | 1 The Sundering, Ur | Iraq, Sumerians of Ur | The quay at Ur, short | Yes, many times |
-| 2 The Drowned Shrine, Birkleyn | The headwaters of the Tigris, Artuqids | not yet | Yes, won both |
+| 2 The Drowned Shrine, Birkleyn | The headwaters of the Tigris, Artuqids | The gorge at Birkleyn, short | Yes, won both |
 | 3 The Buried Treasury, Hegra | Saudi Arabia, Nabataeans | not yet | Yes |
 | 4 The Sun Court, Susa | Iran, Elamites. A new look is on its way | not yet | Yes |
 | 5 The Ishtar Gate, Babylon | Iraq, Babylonians. Its own map is on its way | The Ishtar Gate, full | Yes |
@@ -52,7 +52,7 @@ One map for each match looks right: an Iraq game is 7 rounds and a Sundering mat
 
 ## What does not work, or has not been tried
 
-- **Matches 2 to 6 are hard for the scripted player at court.** It wins about 1 in 6. A person should tell us whether that is right.
+- **Matches 2 to 6 are hard for the scripted player at court.** It wins about 1 in 6. On the land, a player who follows the hints wins about half: 5 of 8 at Susa, 4 of 8 at Qurna. A person should tell us whether that is right.
 - **A player who only builds loses more than they win:** 42 percent of sessions, against 62 to 65 for one who attacks or follows the hint. The link adds 7 to 10 wins in 100. DESIGN.md has the numbers.
 - Not tried: Safari, Firefox, a real phone, sound by ear, and speed on a real graphics card. The test machine has none.
 - If you reload one game's window by hand, it loses the link. The table notices and offers to bring it back.
