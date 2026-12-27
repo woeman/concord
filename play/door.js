@@ -15,6 +15,7 @@
       else pass.set('easy', map);
       return { url: 'Anatolia/play/index.html', show: 'Anatolia/play/', put: [
         ...dir ? [['js/roster.js', [`maps/${dir}/map.js`]], ['js/easy-rules.js', ['look', ...more].map(f => `maps/${dir}/${f}.js`)]] : map === 'irq' ? [['js/easy-rules.js', ['maps/marshes/other-you.js']]] : [], // Iraq's first match is remembered for the last one
+        ['js/look3d.js', ['maps/light.js']], // the light on the board; it leaves a map alone unless it has colours for it
         ['js/flourish.js', ['link/tiles.js', 'link/asks.js', 'link/vassalia.js', 'link/watch.js']],
       ] };
     },

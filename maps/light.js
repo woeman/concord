@@ -1,0 +1,220 @@
+// The light on every Concord map: a low sun, haze and mist, living water, painted ground and feathered trees, in colours of
+// each map's own. One file for all six. A plain script for Vassalia's page. It goes straight after js/look3d.js: the game
+// makes its lens as js/ui.js loads, so anything later is too late. It changes how the board is drawn and nothing else: no rule, no place, no piece. docs/LIGHT.md explains it.
+//
+// It works by adding to the game's own shaders as they are made (js/world3d.js, js/boardfx.js, js/look3d.js). Each addition
+// first looks for the line it hangs on. If Vassalia changes that line, the addition is left out and the board looks as before.
+const MAPLIGHT = window.THREE && typeof LOOK3D !== 'undefined' && typeof BOARDFX !== 'undefined' && (() => {
+  const T = THREE, lin = h => new T.Color(h).convertSRGBToLinear(), V = h => ({ value: lin(h) }), N = v => ({ value: v });
+
+  // ---------- one palette for each map ----------
+  // sun: direction (x, up, z), colour, strength. sky: top, horizon, ground, and how strongly it lights the shade.
+  // haze: far colour, colour towards the sun, amount. mist: colour, amount, lying low on the water.
+  // shade, glow: what the grade does to dark and light parts. water: deep, shallow, edge, then foam and sky shine.
+  // land: tint of low damp ground, tint of rises, how strong, how much relief. sat: how much of the game's own green to keep. bank: top, foot. rim: the dark beyond the board.
+  const LOOKS = {
+    bab: { // late sun on a clay tablet, lapis water, and the night sky the Babylonians charted lying all round it
+      sun: [-0.84, 0.44, 0.20], sunCol: '#ffd3a2', sunK: 4.5, sky: ['#3f69c4', '#c3bcc0', '#5d4a3a'], skyK: 0.92,
+      haze: ['#a3a3b4', '#f4c390', 0.27], mist: ['#cfc8cc', 0.18], shade: [0.88, 0.94, 1.18], glow: [1.05, 1.0, 0.91],
+      water: ['#04123a', '#0b3479', '#2f8a8c'], foam: 0.26, shine: ['#1f4a9a', '#d9d2b4', 0.55],
+      land: [[0.56, 0.71, 0.49], [1.12, 1.00, 0.76], 0.90, 0.60], sat: 1.0, bank: ['#8a6640', '#2c1c10'], leaf: '#d8c06a', wind: ['#f0d9a2', '#e2bd76', '#cfa25c'],
+      rim: { at: [78.5, 78.5], from: 63, to: 112, col: '#0b1533', k: 0.92 }, stars: 104, trees: ['palm', 'broad', 'oak', 'scrub'],
+    },
+  };
+  const now = () => typeof MAPD !== 'undefined' ? LOOKS[MAPD.id] : null;
+  const swap = (s, from, to) => { if (!s.includes(from)) { console.warn('Map light: not found', from.slice(0, 60)); return s; } return s.replace(from, () => to); };
+  const after = (mat, key, f) => { const was = mat.onBeforeCompile, old = mat.customProgramCacheKey; mat.onBeforeCompile = (sh, r) => { was.call(mat, sh, r); f(sh); }; mat.customProgramCacheKey = () => 'light-' + key + (old ? old.call(mat) : ''); mat.needsUpdate = true; return mat; };
+
+  // ---------- the ground: drifts of damp and dry colour, and low relief for the sun to rake across ----------
+  function ground(m, L) {
+    if (m.userData.lit) return; m.userData.lit = true;
+    after(m, 'land', sh => {
+      Object.assign(sh.uniforms, { uLow: N(new T.Vector3(...L.land[0])), uHigh: N(new T.Vector3(...L.land[1])), uLandK: N(new T.Vector3(L.land[2], L.land[3], L.sat)) });
+      let s = 'uniform vec3 uLow, uHigh, uLandK;\n' + sh.fragmentShader;
+      s = swap(s, '#include <color_fragment>', `#include <color_fragment>
+        vec4 gA = texture2D(uNoise, vDetW.xz * 0.0135 + 0.13), gB = texture2D(uNoise, vDetW.xz * 0.047 + 0.31), gC = texture2D(uNoise, vDetW.xz * 0.20); // read once, used for the colour here and the relief below
+        { float a = gA.b, b = gB.b, c = gC.b;
+          float h = smoothstep(0.30, 0.68, a * 0.50 + b * 0.34 + c * 0.16);
+          float l = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11));
+          vec3 wash = mix(vec3(l), diffuseColor.rgb, uLandK.z) * mix(uLow, uHigh, h);              // washes of colour, as if laid on wet paper
+          wash *= 1.0 - 0.20 * smoothstep(0.050, 0.0, abs(b - 0.52)) * (0.4 + 0.6 * c);   // a darker line where one wash dried against the next
+          diffuseColor.rgb = mix(diffuseColor.rgb, wash, uLandK.x * uDetK); }`);
+      s = swap(s, '#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+        { vec2 r = (gA.rg - 0.502) * 0.42 + (gB.rg - 0.502) * 0.62 + (gC.rg - 0.502) * 0.42;
+          normal = normalize(normal - (viewMatrix * vec4(r.x, 0.0, r.y, 0.0)).xyz * uLandK.y * uDetK); }`);
+      sh.fragmentShader = s;
+    });
+  }
+  // the river banks: beds of silt laid down one on another, dark and wet at the foot
+  function bank(m, L) {
+    if (m.userData.lit) return; m.userData.lit = true;
+    after(m, 'bank', sh => {
+      Object.assign(sh.uniforms, { uTopC: V(L.bank[0]), uFoot: V(L.bank[1]), uNoise: BOARDFX.U.uNoise });
+      sh.vertexShader = 'varying vec3 vBk;\n' + swap(sh.vertexShader, '#include <begin_vertex>', '#include <begin_vertex>\n vBk = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+      let s = 'uniform vec3 uTopC, uFoot; uniform sampler2D uNoise; varying vec3 vBk;\n' + sh.fragmentShader;
+      s = swap(s, '#include <color_fragment>', `#include <color_fragment>
+        float bU = vBk.x * 0.8 + vBk.z * 0.9; vec4 bA = texture2D(uNoise, vec2(bU * 0.055, vBk.y * 0.14)), bB = texture2D(uNoise, vec2(bU * 0.19, vBk.y * 0.7 + 0.4));
+        { float u = bU, y = vBk.y; vec4 a = bA, b = bB;
+          float bed = 0.5 + 0.5 * sin(y * 17.0 + a.b * 7.0), fine = b.b;
+          vec3 c = mix(uFoot, uTopC, smoothstep(0.10, 1.15, y + (a.b - 0.5) * 0.5)); c *= 0.74 + 0.30 * bed + 0.42 * (fine - 0.4);
+          c *= 1.0 - 0.45 * smoothstep(0.60, 0.80, texture2D(uNoise, vec2(u * 0.11, y * 0.03)).b);   // gullies where the rain runs down
+          c = mix(c, uFoot * 0.55, 1.0 - smoothstep(0.02, 0.24, y)); diffuseColor.rgb = c; }`);
+      s = swap(s, '#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+        { vec2 r = (bA.rg - 0.502) * 1.5 + (bB.rg - 0.502) * 0.7;
+          normal = normalize(normal + (viewMatrix * vec4(r.x * 0.7, r.y * 0.6, -r.x * 0.7, 0.0)).xyz); }`);
+      sh.fragmentShader = s;
+    });
+  }
+
+  // ---------- water ----------
+  const SKYSHINE = `vec3 skyShine(vec3 R, vec3 sun, vec3 zen, vec3 hor){ float s = max(dot(R, sun), 0.0); return mix(hor, zen, pow(clamp(R.y, 0.0, 1.0), 0.42)) + vec3(1.0, 0.66, 0.34) * (pow(s, 5.0) * 0.45 + pow(s, 40.0) * 1.1); }\n`;
+  const sea = BOARDFX.seaMaterial;
+  BOARDFX.seaMaterial = o => {
+    const L = now(), m = sea(o); if (!L) return m;
+    LOOK3D.SUN_DIR.set(...L.sun).normalize(); // the game stands its sun here once the board is built
+    const u = m.uniforms; u.uSun.value.copy(LOOK3D.SUN_DIR); u.uDeep.value = lin(L.water[0]); u.uShallow.value = lin(L.water[1]); u.uCoast.value = lin(L.water[2]);
+    u.uZen = V(L.shine[0]); u.uHor = V(L.shine[1]); u.uShine = N(L.shine[2]); u.uFoamK = N(L.foam); const R = L.rim; if (R) { u.uRim = N(new T.Vector4(R.at[0], R.at[1], L.stars || 1e6, 0)); u.uNight = V(R.col); }
+    let s = 'uniform vec3 uZen, uHor; uniform float uShine, uFoamK;\n' + (R ? 'uniform vec4 uRim; uniform vec3 uNight;\n' : '') + m.fragmentShader; s = swap(s, 'void main(){', SKYSHINE + 'void main(){');
+    s = swap(s, 'col = mix(col, uFog * 1.15, fr * 0.42);', `{ float calmer = INLAND; float g1 = 1.0 - max(dot(N, V), 0.0); vec3 R = reflect(-V, normalize(vec3(-slope.x * calmer, 1.0, -slope.y * calmer))); R.y = abs(R.y);
+            col = mix(col, skyShine(R, uSun, uZen, uHor), clamp(0.05 + g1 * g1 * 1.25, 0.0, 0.85) * uShine * (1.0 - 0.5 * cl)); }`);
+    s = swap(s, 'foam *= 0.90 + 0.10 * froth;', 'foam *= (0.90 + 0.10 * froth) * uFoamK;');
+    if (MAPD.id === 'bab') s = swap(s, 'float foam = 0.0, sand = 0.0; vec3 wet = uSand;', `float foam = 0.0, sand = 0.0; vec3 wet = uSand;
+          { float inland = 1.0 - smoothstep(55.5, 58.0, length(p - uRim.xy)); col = mix(col, uCoast * vec3(0.62, 0.66, 0.55), inland * (1.0 - smoothstep(5.35, 6.5, dw + r2.x * 0.5)) * 0.72); }   // the rivers run clear in the middle and green with silt along the banks`);
+    // past the edge of the tablet there is no sea, only the night
+    if (R && L.stars) s = swap(s, 'gl_FragColor = vec4(mix(col, uFog, smoothstep(uFogNear, uFogFar, away)), 1.0);', `{ float r = length(p - uRim.xy); if (r > 70.0) { vec4 a = N4(p * 0.0042 + 0.3), b = N4(p * 0.015); float cloud = smoothstep(0.42, 0.85, a.b * 0.7 + b.b * 0.3);
+              vec3 n = uNight * (0.55 + 1.5 * cloud) + vec3(0.10, 0.07, 0.03) * cloud * cloud; vec2 c = floor(p * 0.42), f = fract(p * 0.42) - 0.5; float h = fract(sin(dot(c, vec2(127.1, 311.7))) * 43758.5453), k = fract(h * 57.3);
+              vec2 o = vec2(fract(h * 13.7), fract(h * 91.3)) * 0.7 - 0.35; float d = length(f - o), w = max(fp * 0.30, 0.03 + 0.05 * k * k), dim = 1.0 - smoothstep(0.25, 1.1, fp);
+              if (h > 0.55) n += mix(vec3(1.0, 0.82, 0.52), vec3(0.72, 0.84, 1.0), step(0.7, k)) * smoothstep(w, 0.0, d) * dim * (0.35 + 1.6 * k * k) * (0.75 + 0.25 * sin(uTime * (0.6 + k) + h * 40.0)); col = n; } }
+          gl_FragColor = vec4(col, 1.0);`);
+    s = s.replace('INLAND', MAPD.id === 'bab' ? 'mix(1.2, 0.35, 1.0 - smoothstep(55.5, 58.0, length(p - uRim.xy)))' : '1.0');
+    m.fragmentShader = s; m.needsUpdate = true; return m;
+  };
+  // narrow water a map digs for itself (canals, ponds): ripples running along it, the sky in it, weed at the edges.
+  // The mesh needs an attribute "run": across from -1 to 1, and how far along.
+  let streamMat = null;
+  function stream() {
+    const L = now(); if (!L) return null; if (streamMat) return streamMat;
+    const w = lin(L.water[1]).lerp(lin(L.water[2]), 0.35);
+    return streamMat = new T.ShaderMaterial({ side: T.DoubleSide, uniforms: { uNoise: BOARDFX.U.uNoise, uTime: BOARDFX.U.uTime, uCloud: BOARDFX.U.uCloud, uFlow: BOARDFX.U.uFlow, uSun: { value: LOOK3D.SUN_DIR }, uDeep: { value: lin(L.water[0]).lerp(w, 0.35) }, uMid: { value: w }, uEdge: { value: lin(L.water[2]).multiply(new T.Color(0.42, 0.44, 0.30)) }, uZen: V(L.shine[0]), uHor: V(L.shine[1]), uShine: N(L.shine[2]) },
+      vertexShader: 'attribute vec2 run; varying vec2 vR; varying vec3 vP; void main(){ vR = run; vec4 w = modelMatrix * vec4(position, 1.0); vP = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
+      fragmentShader: `uniform sampler2D uNoise; uniform float uTime, uCloud, uFlow, uShine; uniform vec3 uSun, uDeep, uMid, uEdge, uZen, uHor; varying vec2 vR; varying vec3 vP;
+        ${SKYSHINE}
+        void main(){ float t = uTime * uFlow, e = abs(vR.x); vec2 f = vec2(vR.y * 0.10 - t * 0.012, vR.x * 0.05), a = texture2D(uNoise, f).rg * 2.0 - 1.004, b = texture2D(uNoise, vP.xz * 0.31 + vec2(-t * 0.02, t * 0.013)).rg * 2.0 - 1.004;
+          float reed = texture2D(uNoise, vP.xz * 0.33).b; vec3 V = normalize(cameraPosition - vP), n = normalize(vec3((a.x + b.x) * 0.16, 1.0, (a.y + b.y) * 0.16));
+          vec3 c = mix(uDeep, uMid, smoothstep(0.05, 0.72, e)); c = mix(c, uEdge, smoothstep(0.52, 0.96, e + (reed - 0.5) * 0.5));
+          float g = 1.0 - max(dot(n, V), 0.0); vec3 R = reflect(-V, n); R.y = abs(R.y);
+          float cl = smoothstep(0.50, 0.70, texture2D(uNoise, vP.xz * 0.0062 + t * vec2(0.0036, 0.0013)).b) * uCloud;
+          c = mix(c, skyShine(R, uSun, uZen, uHor), clamp(0.08 + g * g * 1.3, 0.0, 0.8) * uShine * (1.0 - smoothstep(0.75, 1.0, e) * 0.7));
+          c += vec3(1.0, 0.78, 0.5) * pow(max(dot(n, normalize(V + uSun)), 0.0), 320.0) * 1.4 * (1.0 - cl); c *= mix(vec3(1.0), vec3(0.60, 0.67, 0.80), cl);
+          gl_FragColor = vec4(c, 1.0);
+          #include <tonemapping_fragment>
+          #include <encodings_fragment>
+        }` });
+  }
+
+  // ---------- trees: a palm with feathered fronds, and crowns made of leaves instead of balls ----------
+  const rnd = s => () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
+  function leafy() { const o = { p: [], n: [], c: [], m: [] };
+    o.tri = (a, b, c, n, f, col, w = 1) => { const k = col ? lin(col) : { r: 1, g: 1, b: 1 }; [a, b, c].forEach((v, i) => { const g = Array.isArray(f) ? f[i] : f, q = Array.isArray(n[0]) ? n[i] : n, l = Math.hypot(...q) || 1; o.p.push(...v); o.n.push(q[0] / l, q[1] / l, q[2] / l); o.c.push(k.r * g, k.g * g, k.b * g); o.m.push(w, g); }); };
+    o.done = () => { const g = new T.BufferGeometry(); for (const [k, a, z] of [['position', o.p, 3], ['normal', o.n, 3], ['color', o.c, 3], ['mixw', o.m, 2]]) g.setAttribute(k, new T.Float32BufferAttribute(a, z)); g.computeBoundingBox(); g.computeBoundingSphere(); return g; };
+    // a tapering stem through a list of points [x, y, z, radius]
+    o.stem = (pts, col, sides = 5, ring = 0.16) => { for (let i = 0; i < pts.length - 1; i++) for (let s = 0; s < sides; s++) { const at = (q, j, k = 1) => { const a = j / sides * 6.2832 + i * 0.3; return [q[0] + Math.cos(a) * q[3] * k, q[1], q[2] + Math.sin(a) * q[3] * k]; }, nm = j => { const a = j / sides * 6.2832 + i * 0.3; return [Math.cos(a), 0.15, Math.sin(a)]; }, A = pts[i], B = pts[i + 1], f = 0.8 + (i % 2) * ring;
+      o.tri(at(A, s, 1.12), at(B, s), at(B, s + 1), [nm(s), nm(s), nm(s + 1)], f, col, 0); o.tri(at(A, s, 1.12), at(B, s + 1), at(A, s + 1, 1.12), [nm(s), nm(s + 1), nm(s + 1)], f * 0.86, col, 0); } };
+    return o; }
+  const MAKE = {
+    palm() { // a date palm: a rough trunk, grey-green plumes that rise and fall, and a skirt of dry ones under them
+      const o = leafy(), R = rnd(733), tx = 0.05, ty = 0.70; o.stem([[0, -0.02, 0, 0.036], [0.004, 0.16, 0, 0.027], [0.012, 0.34, 0, 0.024], [0.026, 0.52, 0, 0.023], [tx, ty, 0, 0.026]], '#7d6547', 5, 0.2);
+      const frond = (a, L, rise, fall, f, dry) => { const c = Math.cos(a), s = Math.sin(a), at = u => [tx + c * L * u * (1 - 0.10 * u * u), ty + rise * Math.sin(u * 1.9) - fall * u * u, s * L * u * (1 - 0.10 * u * u)], K = 9;
+        for (let k = 0; k < K; k++) { const u = 0.10 + k / K * 0.86, q = at(u), r = at(Math.min(1.04, u + 0.17)), b = at(u + 0.075), w = 0.105 * Math.pow(Math.sin(Math.PI * Math.min(1, 0.20 + u * 0.72)), 0.8) * (0.9 + R() * 0.25);
+          for (const d of [-1, 1]) { const tip = [r[0] - s * w * d, r[1] - 0.030 - 0.035 * u + (dry ? -0.03 : 0), r[2] + c * w * d]; o.tri(q, b, tip, [c * 0.25 - s * d * 0.35, 0.92, s * 0.25 + c * d * 0.35], [f * (0.52 + 0.3 * u), f * (0.60 + 0.3 * u), f * (0.92 + 0.35 * u)], dry ? '#a98a52' : null, dry ? 0 : 1); } } };
+      for (let i = 0; i < 9; i++) frond(i / 9 * 6.2832 + R() * 0.3, 0.33 + R() * 0.05, 0.115, 0.20 + R() * 0.05, 0.92);
+      for (let i = 0; i < 6; i++) frond(i / 6 * 6.2832 + 0.35 + R() * 0.3, 0.28 + R() * 0.04, 0.20, 0.13, 1.08);
+      for (let i = 0; i < 5; i++) frond(i / 5 * 6.2832 + R(), 0.17 + R() * 0.04, 0.0, 0.17, 0.75, true);
+      return o.done(); },
+    crown(balls, trunk, seed, n = 34) { // each clump is a dark heart with leaves standing off it, all lit as one crown
+      const o = leafy(), R = rnd(seed), lo = Math.min(...balls.map(b => b[1] - b[3])), hi = Math.max(...balls.map(b => b[1] + b[3])); if (trunk) o.stem(trunk, '#5d4932', 5);
+      const nm = (x, y, z) => [x * 1.6, (y - (lo + hi) / 2) * 1.7 + 0.13, z * 1.6], sh = y => 0.42 + 0.72 * (y - lo) / (hi - lo);
+      for (const [x, y, z, r, sy = 0.86] of balls) { const S = 6, Q = 4, pt = (i, j) => { const t = j / Q * Math.PI, a = i / S * 6.2832; return [x + Math.sin(t) * Math.cos(a) * r * 0.80, y + Math.cos(t) * r * 0.80 * sy, z + Math.sin(t) * Math.sin(a) * r * 0.80]; };
+        for (let j = 0; j < Q; j++) for (let i = 0; i < S; i++) { const a = pt(i, j), b = pt(i + 1, j), c = pt(i, j + 1), d = pt(i + 1, j + 1), k = v => sh(v[1]) * 0.66; if (j) o.tri(a, b, d, [nm(...a), nm(...b), nm(...d)], [k(a), k(b), k(d)]); if (j < Q - 1) o.tri(a, d, c, [nm(...a), nm(...d), nm(...c)], [k(a), k(d), k(c)]); }
+        for (let i = 0; i < n; i++) { const v = 1 - (i + 0.5) / n * 1.8, a = i * 2.39996 + R(), h = Math.sqrt(Math.max(0, 1 - v * v)), d = [h * Math.cos(a), v, h * Math.sin(a)], q = [x + d[0] * r, y + d[1] * r * sy, z + d[2] * r], z0 = r * (0.30 + R() * 0.24), t1 = R() * 6.28, up = Math.abs(d[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0];
+          let e = [d[1] * up[2] - d[2] * up[1], d[2] * up[0] - d[0] * up[2], d[0] * up[1] - d[1] * up[0]]; const l = Math.hypot(...e); e = e.map(k => k / l); const g = [d[1] * e[2] - d[2] * e[1], d[2] * e[0] - d[0] * e[2], d[0] * e[1] - d[1] * e[0]], P = (t, k, off) => [0, 1, 2].map(m => q[m] + (e[m] * Math.cos(t) + g[m] * Math.sin(t)) * z0 * k + d[m] * off * z0);
+          const A = P(t1, 1, 0.32), B = P(t1 + 2.3, 0.62, -0.2), C = P(t1 - 2.3, 0.62, -0.2), f = sh(q[1]) * (0.84 + R() * 0.34); o.tri(A, B, C, [nm(...A), nm(...B), nm(...C)], [f * 1.12, f * 0.9, f * 0.9]); } }
+      return o.done(); },
+    broad: () => MAKE.crown([[0, 0.40, 0, 0.19], [0.14, 0.33, 0.06, 0.14], [-0.13, 0.35, 0.08, 0.14], [0.02, 0.33, -0.14, 0.14]], [[0, -0.02, 0, 0.04], [0.01, 0.14, 0, 0.028], [0, 0.3, 0, 0.02]], 91),
+    oak: () => MAKE.crown([[0.04, 0.36, 0, 0.18, 0.74], [0.19, 0.33, -0.05, 0.14, 0.8], [-0.18, 0.33, 0.04, 0.15, 0.8], [0, 0.33, 0.17, 0.14, 0.8]], [[0, -0.02, 0, 0.05], [0, 0.14, 0, 0.034], [0, 0.28, 0, 0.024]], 57),
+    olive: () => MAKE.crown([[-0.02, 0.27, 0, 0.16, 0.74], [0.12, 0.25, 0.05, 0.11, 0.8], [-0.13, 0.24, -0.04, 0.11, 0.8]], [[0, -0.02, 0, 0.045], [0.02, 0.1, 0, 0.03], [0, 0.2, 0, 0.02]], 33, 26),
+    poplar: () => MAKE.crown([[0, 0.34, 0, 0.115, 1.6], [0.012, 0.56, 0.01, 0.105, 1.7], [0, 0.78, 0, 0.065, 1.8]], [[0, -0.02, 0, 0.032], [0, 0.2, 0, 0.022]], 21, 30),
+    cypress: () => MAKE.crown([[0, 0.30, 0, 0.105, 2.1], [0.01, 0.55, 0.005, 0.088, 2.3], [0, 0.80, 0, 0.048, 2.6]], [[0, -0.02, 0, 0.03], [0, 0.14, 0, 0.022]], 25, 30),
+    reed() { // a clump of reeds: thin blades leaning out, a few of them carrying a pale plume
+      const o = leafy(), R = rnd(311); for (let i = 0; i < 15; i++) { const a = i * 2.39996 + R(), r = 0.03 + 0.10 * R(), x = Math.cos(a) * r, z = Math.sin(a) * r, h = 0.20 + R() * 0.17, l = 0.04 + R() * 0.09, w = 0.011, px = -Math.sin(a + 0.9), pz = Math.cos(a + 0.9), top = [x + Math.cos(a) * l, h, z + Math.sin(a) * l], n = [Math.cos(a) * 0.4, 0.9, Math.sin(a) * 0.4];
+        o.tri([x - px * w, -0.02, z - pz * w], [x + px * w, -0.02, z + pz * w], top, n, [0.45, 0.45, 1.15]); if (i % 3 === 0) o.tri([top[0] - px * 0.014, h - 0.045, top[2] - pz * 0.014], [top[0] + px * 0.014, h - 0.045, top[2] + pz * 0.014], [top[0] + Math.cos(a) * 0.02, h + 0.05, top[2] + Math.sin(a) * 0.02], n, 1, '#cbb386', 0); }
+      return o.done(); },
+    scrub: () => MAKE.crown([[0, 0.05, 0, 0.10, 0.8], [0.10, 0.04, 0.04, 0.07, 0.8]], null, 17, 22),
+  };
+  const plant = k => LOOK3D.shapes['light-tree-' + k] || (LOOK3D.shapes['light-tree-' + k] = MAKE[k]()); // kept in the game's own list, so a rebuilt board doesn't throw them away
+  const get = LOOK3D.get;
+  LOOK3D.get = key => { const L = now(), k = key.startsWith('tree-') && key.slice(5); return L && k && L.trees && L.trees.includes(k) && MAKE[k] ? plant(k) : get(key); };
+  // leaves are lit alike on both faces, and a low sun shines through them
+  function foliage(m, L) {
+    if (m.userData.lit) return; m.userData.lit = true; m.side = T.DoubleSide; m.shadowSide = T.DoubleSide;
+    after(m, 'leaf', sh => {
+      Object.assign(sh.uniforms, { uThru: V(L.leaf), uSunV: { value: LOOK3D.SUN_DIR } }); let s = 'uniform vec3 uThru, uSunV;\n' + sh.fragmentShader;
+      s = swap(s, '#include <normal_fragment_begin>', '#include <normal_fragment_begin>\n normal = normalize(vNormal);');
+      s = swap(s, '#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+        { float b = max(dot(normalize(-vViewPosition), normalize((viewMatrix * vec4(uSunV, 0.0)).xyz)), 0.0); totalEmissiveRadiance += diffuseColor.rgb * uThru * (0.05 + 0.9 * b * b); }`);
+      s = swap(s, '#include <color_fragment>', '#include <color_fragment>\n diffuseColor.rgb *= vec3(0.80, 0.78, 0.74);'); sh.fragmentShader = s;
+    });
+  }
+
+  // ---------- the air: haze with distance, mist on the water, and the grade ----------
+  const lens = LOOK3D.lens, Base = T.ShaderMaterial, U = { uInv: N(new T.Matrix4()), uEye: N(new T.Vector3()), uSunD: { value: LOOK3D.SUN_DIR }, uHazeA: V('#fff'), uHazeB: V('#fff'), uAir: N(new T.Vector2()), uMistC: V('#fff'), uShadeT: N(new T.Vector3(0.9, 0.98, 1.1)), uGlowT: N(new T.Vector3(1.03, 1, 0.96)), uRimA: N(new T.Vector4(0, 0, 1e6, 2e6)), uRimC: N(new T.Vector4()), uNz: BOARDFX.U.uNoise, uTm: BOARDFX.U.uTime };
+  function air(m) {
+    let s = m.fragmentShader;
+    s = swap(s, 'varying vec2 vUv;\n      vec3 fit', 'uniform mat4 uInv; uniform vec3 uEye, uSunD, uHazeA, uHazeB, uMistC, uShadeT, uGlowT; uniform vec2 uAir; uniform vec4 uRimA, uRimC; uniform sampler2D uNz; uniform float uTm; varying vec2 vUv;\n      vec3 fit');
+    s = swap(s, 'c += texture2D(tBloom, vUv).rgb * uGlow;', `{ vec4 h = uInv * vec4(vUv * 2.0 - 1.0, dz * 2.0 - 1.0, 1.0); vec3 P = h.xyz / h.w, D = normalize(P - uEye); float on = 1.0 - uFlat, sunny = pow(max(dot(normalize(vec3(D.x, 0.0, D.z)), normalize(vec3(uSunD.x, 0.0, uSunD.z))) * 0.5 + 0.5, 0.0), 2.5);
+          float r = length(P.xz - uRimA.xy), out1 = smoothstep(uRimA.z, uRimA.w, r);
+          vec3 hz = mix(uHazeA, uHazeB, sunny);
+          float drift = texture2D(uNz, P.xz * 0.012 + uTm * vec2(0.0016, 0.0007)).b * 0.6 + texture2D(uNz, P.xz * 0.034 - uTm * vec2(0.0011, 0.0019)).b * 0.4;
+          float lie = (1.0 - smoothstep(0.0, 1.7, P.y)) * smoothstep(0.36, 0.72, drift) * uAir.y * (1.0 - smoothstep(uRimA.z * 0.86, uRimA.z, r)), dist = max(0.0, z / uFocus - 0.95);
+          float a = (1.0 - exp(-dist * uAir.x * (1.0 - smoothstep(6.0, 26.0, P.y) * 0.5))) * (1.0 - out1);
+          c = mix(c, uMistC * (0.75 + 0.35 * sunny), clamp(lie, 0.0, 0.8) * on); c = mix(c, hz, clamp(a, 0.0, 0.75) * on);
+          c = mix(c, mix(c * 0.5, uRimC.rgb, 0.35), out1 * uRimC.a * on * step(0.2, P.y)); }   // the light falls away past the edge of the map
+        c += texture2D(tBloom, vUv).rgb * uGlow;`);
+    s = swap(s, 'mix(vec3(0.90, 0.98, 1.10), vec3(1.03, 1.00, 0.96), smoothstep(0.08, 0.72, l))', 'mix(uShadeT, uGlowT, smoothstep(0.06, 0.70, l))');
+    m.fragmentShader = s; Object.assign(m.uniforms, U);
+  }
+  LOOK3D.lens = renderer => {
+    // the game keeps its last pass to itself, so it is met as it is made
+    let made = null; const from = T.ShaderMaterial; T.ShaderMaterial = class extends Base { constructor(o) { super(o); if (o && o.uniforms && o.uniforms.uMini && o.uniforms.uGlow) made = this; } };
+    let L0; try { L0 = lens(renderer); } finally { T.ShaderMaterial = from; } if (!L0) return L0;
+    const plain = made && made.fragmentShader; let dressed = '', env = null; if (made) air(made); const lit = made && made.fragmentShader;
+    const render = L0.render;
+    L0.render = (scene, camera, o) => {
+      const L = now(), id = L ? MAPD.id : 'none';
+      if (dressed !== id) { dressed = id; if (made) { made.fragmentShader = L ? lit : plain; made.needsUpdate = true; }
+        if (L) { U.uHazeA.value = lin(L.haze[0]); U.uHazeB.value = lin(L.haze[1]); U.uAir.value.set(L.haze[2], L.mist[1]); U.uMistC.value = lin(L.mist[0]); U.uShadeT.value.set(...L.shade); U.uGlowT.value.set(...L.glow); const R = L.rim, c = lin(R ? R.col : '#000'); U.uRimA.value.set(R ? R.at[0] : 0, R ? R.at[1] : 0, R ? R.from : 1e6, R ? R.to : 2e6); U.uRimC.value.set(c.r, c.g, c.b, R ? R.k : 0);
+          LOOK3D.SUN_DIR.set(...L.sun).normalize(); const keep = renderer.getRenderTarget(); env = LOOK3D.sky(renderer, Object.fromEntries(['top', 'mid', 'low'].map((k, i) => [k, '#' + new T.Color(L.sky[i]).multiplyScalar(Math.sqrt(L.skyK)).getHexString()]))); renderer.setRenderTarget(keep); renderer.shadowMap.needsUpdate = true;
+          for (const l of scene.children) if (l.isDirectionalLight && l.castShadow) { l.color = lin(L.sunCol); l.intensity = L.sunK; l.shadow.radius = 2.6; } else if (l.isHemisphereLight) l.intensity = 0.10; } }
+      if (L) { if (env && scene.environment !== env) scene.environment = env; U.uInv.value.multiplyMatrices(camera.matrixWorld, camera.projectionMatrixInverse); U.uEye.value.copy(camera.position); o = { ...o, mini: o.mini * 0.45 }; }
+      render(scene, camera, o);
+    };
+    return L0;
+  };
+  // the bank of cloud belongs to maps with a sea round them
+  const clouds = LOOK3D.clouds; LOOK3D.clouds = (...a) => { const m = clouds(...a), L = now(); if (L && L.rim) m.material.uniforms.uK.value = 0; return m; };
+  // a gust is a breath of dust, not a ribbon, and carries grains and chaff, not squares of paper
+  const gust = BOARDFX.gustMeshes; BOARDFX.gustMeshes = id => { const g = gust(id), L = now(), m = g.children[1], a = g.children[0]; if (L && a) { a.material.fragmentShader = swap(a.material.fragmentShader, '* 0.74 *', '* 0.20 *'); a.material.vertexShader = swap(a.material.vertexShader, '(0.0046 + 0.0032 * seed.w)', '(0.0022 + 0.0016 * seed.w)'); } if (L && m && m.geometry.attributes.tint) { m.material.uniforms.uLeaf.value *= 0.38; const t = m.geometry.attributes.tint, c = L.wind.map(lin); for (let i = 0; i < t.count; i++) { const k = c[i % c.length]; t.setXYZ(i, k.r, k.g, k.b); } } return g; };
+
+  // each finished piece of the board passes through here on its way into the scene
+  const add = T.Object3D.prototype.add;
+  T.Object3D.prototype.add = function (...o) {
+    const m = o[0], L = o.length === 1 && m && m.isMesh && now();
+    if (L) try {
+      if (Array.isArray(m.material) && m.userData.p === -1 && !m.material[0].map && !m.isInstancedMesh) bank(m.material[1], L); // the dark footing under all the land
+      else if (Array.isArray(m.material) && m.userData.p >= 0 && !m.isInstancedMesh) { ground(m.material[0], L); bank(m.material[1], L); }
+      else if (m.isInstancedMesh && String(m.userData.key).startsWith('tree-')) foliage(m.material, L);
+    } catch (e) { console.warn('Map light', e); }
+    return add.apply(this, o);
+  };
+  return { LOOKS, stream, plant, now };
+})();
