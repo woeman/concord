@@ -15,7 +15,7 @@ const three = !!process.env.YEW;
 await p.evaluate(([n, three]) => { localStorage.setItem('concord.first', '"none"'); localStorage.setItem('concord.pick', JSON.stringify({ games: ['vassalia', 'agora', ...three ? ['yew'] : []], n })); localStorage.setItem('concord.view', '"beside"'); localStorage.setItem('anatolia81.view', 'flat'); }, [n, three]);
 await p.goto(B + '/concord/'); await p.click('#set'); await p.waitForTimeout(2500); await shot('brief'); await p.click('#scene [data-begin]');
 const frame = re => p.frames().find(f => re.test(f.url())); let V, A, Y;
-for (let i = 0; i < 150 && !(V && A && (Y || !three)); i++) { await p.waitForTimeout(1000); V = frame(/Anatolia/); A = frame(/Agora/); Y = frame(/\/yew\//); }
+for (let i = 0; i < 150 && !(V && A && (Y || !three)); i++) { await p.waitForTimeout(1000); V = frame(/Anatolia/); A = frame(/Agora/); Y = frame(/yew/); }
 await V.waitForFunction(() => typeof S !== 'undefined' && S?.easy && S.hi >= 0, null, { timeout: 90000 }); await p.waitForTimeout(4000); await shot('start');
 const land = () => V.evaluate(() => {
   if (S.over) return 'over'; if (!myTurn()) return 'wait'; if (document.querySelector('#concordAsk button')) return 'ask'; const me = S.hi, r = S.round;
