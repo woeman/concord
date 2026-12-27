@@ -9,6 +9,7 @@
 <link rel="icon" href="shell/icon.svg" type="image/svg+xml">
 <link rel="preload" href="shell/fonts/forum-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="shell/shell.css">
+<link rel="stylesheet" href="guide/guide.css">
 </head>
 <body>
 <main id="title">
@@ -22,6 +23,7 @@
     <div class="go"><button id="set" class="big">Set out</button><button id="back" class="quiet" hidden></button></div>
     <p id="why" role="status"></p>
   </section>
+  <button id="ask">Guide</button>
   <details id="credits"><summary>Credits</summary><p>Iran’s province borders © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, by way of <a href="https://www.geoboundaries.org/">geoBoundaries</a>, ODbL 1.0. Other coasts and borders from <a href="https://www.naturalearthdata.com/">Natural Earth</a>. Lettering: Forum and Alegreya Sans.</p></details>
 </main>
 <main id="table" hidden>
@@ -29,6 +31,7 @@
     <button id="home" class="plain" title="Back to the map">Concord</button>
     <div id="news" role="status" aria-live="polite"></div>
     <div id="stands"></div>
+    <button id="guideBtn" title="Guide (Alt or Option, and 0)">Guide</button>
     <div id="views" role="group" aria-label="How the windows sit"></div>
   </header>
   <div id="frames"></div>
