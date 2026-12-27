@@ -5,6 +5,7 @@
 //   wild            how the far country is painted: 1 bare earth and rock, 2 the same with snow on the heights.
 //   moods           the light at the start, in the middle and at the end.
 import { FLATS } from './places/flats.js';
+import { GORGE } from './places/gorge.js';
 
-export const LANDS = { flats: FLATS };
+export const LANDS = { flats: FLATS, gorge: GORGE };
 export const PAINTS = Object.values(LANDS).map(l => `if(place>${(l.place - .5).toFixed(1)}&&place<${(l.place + .5).toFixed(1)}){ ${l.paint} }`).join('\n');
