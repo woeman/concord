@@ -43,9 +43,11 @@ const MAPFAR = window.THREE && (() => {
     return k;
   }
   let list = [], count = 0, seen = null, spare = 0;
+  // The walking and flying things of alive.js know themselves by their place in the list, so their list is left as it is.
+  const moves = o => { for (; o; o = o.parent) if (o.userData.alive) return true; return false; };
   function gather(scene) {
     list = []; scene.traverse(o => {
-      if (!o.isInstancedMesh || !o.geometry.attributes.position || !o.material.isMeshStandardMaterial) return; if (o.geometry.userData.far) { const f = o.userData.near; if (!f) return; list.push(o); return; }
+      if (!o.isInstancedMesh || !o.geometry.attributes.position || !o.material.isMeshStandardMaterial) return; if (moves(o)) return; if (o.geometry.userData.far) { const f = o.userData.near; if (!f) return; list.push(o); return; }
       if (o.geometry.groups.length || o.geometry.morphAttributes.position || faces(o.geometry) < LEAST || o.geometry.drawRange.start) return; list.push(o);
     });
     for (const o of list) { let s = 0; for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, _m); s = Math.max(s, _m.getMaxScaleOnAxis()); } o.updateWorldMatrix(true, false); o.userData.farS = s * o.matrixWorld.getMaxScaleOnAxis(); }
