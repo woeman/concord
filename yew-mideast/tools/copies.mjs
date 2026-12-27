@@ -6,7 +6,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execSync } from 'node:child_process';
-import { CHANGES } from './changes.mjs';
+import { CHANGES as GATE } from './changes.mjs';
+import { MEN } from './men.mjs';
+
+const CHANGES = { ...GATE, ...MEN };
 
 const HERE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const YEW = [process.argv[2], process.env.YEW, path.resolve(HERE, '../../yew'), path.resolve(HERE, '../../yew-live')].find(d => d && fs.existsSync(path.join(d, 'play.html')));
