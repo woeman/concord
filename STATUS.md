@@ -30,7 +30,7 @@ A fast session is the real games and the real links, with scripts choosing the m
 | 1 The Sundering, Ur | Iraq, Sumerians of Ur | The quay at Ur, short | Yes, many times |
 | 2 The Drowned Shrine, Birkleyn | The headwaters of the Tigris, Artuqids | The gorge at Birkleyn, short | Yes, won both |
 | 3 The Buried Treasury, Hegra | Saudi Arabia, Nabataeans | The tombs at Hegra, short | Yes |
-| 4 The Sun Court, Susa | Iran, Elamites. A new look is on its way | not yet | Yes |
+| 4 The Sun Court, Susa | Iran, Elamites. A new look is on its way | The palace at Susa, short | Yes |
 | 5 The Ishtar Gate, Babylon | Babylon and its heartland, Babylonians | The Ishtar Gate, full | Yes |
 | 6 The Confluence, Qurna | The southern marshes, Sumerians of Ur | not yet | Yes |
 
