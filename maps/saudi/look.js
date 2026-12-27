@@ -9,16 +9,15 @@
   if (typeof EASY_RULES !== 'undefined') { EASY_RULES.ROUNDS[ID] = 8; EASY_RULES.HEAD[ID] = 5; }
 
   // ---------- the land: red sandstone in the west and north, deep gold sand inland, green only on the south-western heights ----------
-  if (typeof THEMES !== 'undefined') THEMES[ID] = { biome: { HEJ: 'drylands', NAJ: 'desert', NOR: 'gobi', SOU: 'arid', EAS: 'desert' }, build: 'mud', landmark: 'none', accent: '#8a3d20', accent2: '#e0a94f', sea: ['#0b3f55', '#127f8c', '#63cdbb'] };
+  if (typeof THEMES !== 'undefined') THEMES[ID] = { biome: { HEJ: 'arid', NAJ: 'desert', NOR: 'gobi', SOU: 'arid', EAS: 'desert' }, build: 'mud', landmark: 'none', accent: '#8a3d20', accent2: '#e0a94f', sea: ['#0b3f55', '#127f8c', '#63cdbb'] };
   if (typeof PROV_LAND !== 'undefined') PROV_LAND[ID] = {
-    Tabuk: 'redrock', 'Al Wajh': 'redrock', AlUla: 'redrock', Tayma: 'drylands', 'Al Qurayyat': 'desert', Sakaka: 'gobi', Arar: 'arid', Rafha: 'desert', Hail: 'loess', Buraydah: 'desert', 'Al Mahd': 'drylands', Taif: 'loess',
-    'Al Bahah': 'olive', Abha: 'olive', Bisha: 'arid', Jazan: 'alluvial', Najran: 'drylands', 'Al Kharj': 'desert', 'Al Dawadimi': 'arid', 'Al Ahsa': 'alluvial', 'Rub al Khali': 'gobi', Sharurah: 'gobi', 'Wadi ad-Dawasir': 'arid',
+    Tabuk: 'redrock', 'Al Wajh': 'redrock', AlUla: 'redrock', Tayma: 'redrock', 'Al Qurayyat': 'desert', Sakaka: 'gobi', Arar: 'arid', Rafha: 'desert', Hail: 'loess', Buraydah: 'desert', 'Al Mahd': 'redrock', Taif: 'loess',
+    'Al Bahah': 'olive', Abha: 'olive', Bisha: 'arid', Jazan: 'alluvial', Najran: 'redrock', 'Al Kharj': 'desert', 'Al Dawadimi': 'arid', 'Al Ahsa': 'alluvial', 'Rub al Khali': 'gobi', Sharurah: 'gobi', 'Wadi ad-Dawasir': 'arid',
   };
   // the board's own landscapes, recoloured while this map is on it
   if (typeof BIOMES !== 'undefined') {
     const HERE_IT_IS = {
       redrock: { a: '#a34e2c', b: '#bf7044', trees: { scrub: 0.5, palm: 0.25, olive: 0.25 }, dens: 0.09, hills: 0.5, mesa: 0 },   // Hegra, the Hisma and Tabuk: red sandstone
-      drylands: { a: '#b0603a', b: '#cc8452', trees: { scrub: 0.6, palm: 0.15, olive: 0.25 }, dens: 0.09, hills: 0.5 },   // the Hejaz: red and brown
       gobi: { a: '#c97a3c', b: '#e09a55', trees: { scrub: 0.8, palm: 0.2 }, dens: 0.05, hills: 0.6, dunes: 0 },            // the Nafud and the Empty Quarter: red-gold dunes
       desert: { a: '#d39a50', b: '#e6b871', trees: { palm: 0.5, scrub: 0.5 }, dens: 0.05, hills: 0.4, dunes: 0 },           // the sands of Najd and the east: deep gold
       arid: { a: '#bf7f49', b: '#d9a164', trees: { palm: 0.4, olive: 0.35, scrub: 0.25 }, dens: 0.07, hills: 0.35 },
@@ -164,8 +163,8 @@
     let asked = null;
     M.need = id => id !== ID ? need(id) : asked || (asked = Promise.all(MINE.map(n => read(n).catch(() => M.failed.push('sau-' + n)))).then(() => { M.done[ID] = M.ready = true; if (M.onReady) M.onReady(ID); }));
     const south = () => /^(Al Bahah|Abha|Najran|Jazan)$/.test(here), oil = /oil|petro|gas/i;
-    const SIZE = { castle: 1.15, house: 0.62, house2: 0.6, house3: 0.5, town: 1.2, village: 1.0, farm: 1.0, goldmine: 0.95, derrick: 0.62, market: 0.62, pool: 0.95, tent: 0.8, beacon: 0.3 };
-    const PIECE = { castle: ['castle'], house: () => south() ? ['house3', 'house2'] : ['house', 'house2'], town: ['town'], village: ['village'], farm: ['farm'], stall: ['market'], shrine: ['pool', 'market', 'tent'], sign: ['beacon'],
+    const SIZE = { castle: 1.15, house: 0.62, house2: 0.6, house3: 0.5, town: 1.2, village: 1.0, farm: 1.0, goldmine: 0.95, derrick: 0.62, market: 0.62, pool: 0.95, tent: 0.8, beacon: 0.3, camel3: 0.26 };
+    const PIECE = { castle: ['castle'], house: () => south() ? ['house3', 'house2'] : ['house', 'house2'], town: ['town'], village: ['village'], farm: ['farm'], stall: ['market'], shrine: ['pool', 'market', 'tent'], sign: ['beacon'], mill: ['beacon'], tractor: ['camel3'],
       mine: () => { const p = P.find(q => q.n === here); return p && oil.test(p.pr) ? ['derrick'] : ['goldmine']; } };
     M.versions = (id, piece) => { if (id !== ID) return versions(id, piece); if (!M.done[ID]) return []; const v = PIECE[piece]; return v ? (typeof v === 'function' ? v() : v).map(n => 'sau-' + n).filter(k => M.geo[k]) : []; };
     M.get = (key, s) => { const n = key.startsWith('sau-') && key.slice(4); return n ? M.geo[key] ? { g: M.geo[key], k: 1.3 * (SIZE[n] || 1) * s } : null : get(key, s); };
@@ -175,12 +174,14 @@
   // ---------- plants and mountains: every tree and peak the board asks for becomes one that belongs here ----------
   const SWAP = { 'tree-palm': 'palm', 'tree-poplar': 'palm', 'tree-olive': 'acacia', 'tree-broad': 'acacia', 'tree-oak': 'acacia', 'tree-conifer': 'juniper', 'tree-cypress': 'juniper', 'tree-scrub': 'shrub' };
   // the same rock in each part of the country: red in the Hejaz, tawny in Najd, grey-brown granite at Hail and Taif, dark in the southern heights
-  const ROCKS = { redrock: [1.0, 0.8, 0.72], drylands: [1.02, 0.92, 0.84], gobi: [1.08, 0.98, 0.82], desert: [1.18, 1.24, 1.18], arid: [1.12, 1.12, 1.0], loess: [0.96, 1.12, 1.24], steppe: [1.2, 1.36, 1.42], olive: [0.78, 0.94, 0.94], alluvial: [1.15, 1.25, 1.2] };
+  const ROCKS = { redrock: [1.0, 0.8, 0.72], gobi: [1.08, 0.98, 0.82], desert: [1.18, 1.24, 1.18], arid: [1.12, 1.12, 1.0], loess: [0.96, 1.12, 1.24], steppe: [1.2, 1.36, 1.42], olive: [0.78, 0.94, 0.94], alluvial: [1.15, 1.25, 1.2] };
+  const DUNES = { gobi: 1, desert: 0.6, arid: 0.35, redrock: 0.2 }; // how much of the low ground is dune and how much is rock
+  const SANDS = { redrock: [0.92, 0.7, 0.62], gobi: [1.04, 0.9, 0.74], desert: [1.12, 1.12, 1.0] };
   const landOf = p => { const q = P[p], own = q && PROV_LAND[ID][q.n]; return own || (q && THEMES[ID].biome[q.r]) || 'desert'; };
   const adopt = o => {
     const g = MODELS3D.geo, k = SWAP[o.key], m = /^mt-(\w+)-(\d)$/.exec(o.key);
     if (k && g['sau-' + k]) { o.key = 'sau-' + k; delete o.tint; }
-    else if (m && g['sau-jebel0']) { o.key = m[1] === 'hill' ? 'sau-hill' + (m[2] === '2' ? 0 : 1) : 'sau-jebel' + m[2]; o.tint = ROCKS[landOf(o.p)] || ROCKS.desert; if (m[1] === 'hill') { o.sy *= 1.25; o.ry = o.key === 'sau-hill1' ? 0.5 + (o.ry % 1) * 0.5 : o.ry; } }
+    else if (m && g['sau-jebel0']) { o.key = m[1] === 'hill' ? Math.abs(Math.sin(o.x * 12.99 + o.z * 78.2)) < (DUNES[landOf(o.p)] || 0) ? 'sau-hill1' : 'sau-hill0' : 'sau-jebel' + m[2]; o.tint = ROCKS[landOf(o.p)] || ROCKS.desert; if (m[1] === 'hill') { o.sy *= 1.25; o.ry = o.key === 'sau-hill1' ? 0.5 + (o.ry % 1) * 0.5 : o.ry; if (o.key === 'sau-hill1') o.tint = SANDS[landOf(o.p)] || [1, 1, 1]; else o.tint = o.tint.map(v => v * 0.82); } }
     return o;
   };
   // the board keeps its list of copies to itself; asking it for one tree shows us the list, and from then on each new copy passes through adopt()
@@ -215,7 +216,9 @@
       if (g === geo.taper && Math.abs(sy / sx - 5.4545) < 0.01) return stand('beacon', sx / 0.11, 0.3, 0.16);
       if (g === geo.cone && col === '#4b4a48') return stand('derrick', sx / 0.16, 0.6, 0.85, 0, 0.3);
       if (g === geo.box && col === '#5d4330') return stand('dhow', sx / 0.34, 0.5, 0.22, 0, ry, 0.03);
-      if (g === geo.ico && rest[3] === 0.1 && Math.abs(sz / sx - 0.9) < 1e-6) return drop({ p: curTile, key: 'sau-stone', x, y: y - sx * 0.45, z, k: sx * 1.15, sy: sy * 1.6, ry, tint: ROCKS[landOf(curTile)] || ROCKS.desert }); // boulders
+      if (g === geo.ico && rest[3] === 0.1 && Math.abs(sz / sx - 0.9) < 1e-6) return drop({ p: curTile, key: 'sau-stone', x, y: y - sx * 0.45, z, k: sx * 1.15, sy: sy * 1.6, ry, tint: (ROCKS[landOf(curTile)] || ROCKS.desert).map(v => v * 0.8) }); // boulders
+      if (g === geo.ico && (col === '#9a9182' || col === '#b0a796')) return drop({ p: curTile, key: 'sau-stone', x, y: y - 0.05, z, k: Math.max(sx, sz) * 1.3, sy: sy * 1.6, ry, tint: [1, 1.12, 1.2] }); // quarry stone
+      if (g === geo.box && col === '#c2a274') { const s = sx / 0.62; hole = { gb: this, x: x + 0.31 * s * Math.sin(ry), z: z + 0.31 * s * Math.cos(ry), r: 0.55 * s }; return drop({ p: curTile, key: 'sau-castle', x: hole.x, y, z: hole.z, k: 0.8 * s, ry }); } // a caravan inn
       return add.call(this, g, x, y, z, sx, sy, sz, col, ry, ...rest);
     };
   }
@@ -232,9 +235,9 @@
     // each sight: how wide a berth it needs, how tall it stands, and its parts as [model, across, deep, size, turn]
     const T = Math.PI * 2, row = (n, x0, z0, dx, dz, ry, ...m) => Array.from({ length: n }, (_, i) => [m[i % m.length], x0 + dx * i, z0 + dz * i, 0.34, ry]);
     const SHOW = {
-      'sau-farid': [1.0, 1.35, [['farid', 0, -0.1, 1.75, 0], ['camel', -0.75, 0.86, 0.34, 0.2], ['camel2', -0.38, 0.92, 0.34, 0.1], ['person', -0.98, 0.84, 0.075, 0.4]]],
-      'sau-elephant': [0.9, 0.8, [['elephant', 0, 0, 1.6, 0.1]]],
-      'sau-haddaj': [1.0, 0.6, [['haddaj', 0, 0, 1.95, 0], ['camel3', 0.98, 0.72, 0.32, 2.6], ['person', 0.72, 0.84, 0.075, 0]]],
+      'sau-farid': [0.8, 1.2, [['farid', 0, -0.1, 1.75, 0], ['camel', -0.75, 0.86, 0.34, 0.2], ['camel2', -0.38, 0.92, 0.34, 0.1], ['person', -0.98, 0.84, 0.075, 0.4]]],
+      'sau-elephant': [0.9, 0.8, [['elephant', 0, 0, 1.35, 0.1]]],
+      'sau-haddaj': [0.95, 0.6, [['haddaj', 0, 0, 1.7, 0], ['camel3', 0.98, 0.72, 0.32, 2.6], ['person', 0.72, 0.84, 0.075, 0]]],
       'sau-almaa': [0.95, 1.1, [['almaa', 0, 0, 1.75, 0]]],
       'sau-terraces': [0.95, 0.9, [['terraces', 0, 0, 1.75, 0]]],
       'sau-najran': [0.95, 1.0, [['najran', 0, 0, 1.75, 0]]],
@@ -247,11 +250,11 @@
       'sau-harrat': [1.1, 0.6, [['harrat', 0, 0, 2.15, 0]]],
       'sau-turaif': [0.95, 0.9, [['turaif', 0, 0, 1.75, 0]]],
       'sau-fort': [0.8, 0.8, [['castle', 0, 0, 1.4, 0.25]]],
-      'sau-faw': [0.95, 0.4, [['faw', 0, 0, 1.75, 0.06]]],
+      'sau-faw': [0.95, 0.4, [['faw', 0, 0, 1.25, 0.06], ['camel3', -0.72, 0.5, 0.3, 0.4], ['tent', 0.62, 0.62, 0.6, 0.1]]],
       'sau-dunes': [1.35, 0.5, [['dunes', 0, 0, 2.6, 0.1], ...row(5, -0.8, 1.02, 0.36, 0.04, -0.1, 'camel', 'camel2')]],
-      'sau-string': [0.9, 0.4, [...row(6, -0.85, 0.1, 0.34, -0.04, 0.12, 'camel', 'camel2'), ['person', 1.18, -0.16, 0.075, 1.6]]],
+      'sau-string': [0.9, 0.4, [...row(7, -0.85, 0.1, 0.28, -0.03, 0.1, 'camel', 'camel2').map(q => [q[0], q[1], q[2], 0.27, q[4]]), ['person', 1.12, -0.12, 0.062, 1.6]]],
       'sau-market': [0.75, 0.4, [['market', 0, 0, 1.2, 0], ['camel3', -0.72, 0.52, 0.3, 0.3], ['person', 0.5, 0.62, 0.07, 0], ['person', 0.62, 0.56, 0.07, 1]]],
-      'sau-grove': [0.9, 0.7, [['grove', 0, 0, 1.55, 0.1]]],
+      'sau-grove': [0.95, 0.5, [['grove', -0.42, -0.3, 0.8, 0.1], ['grove', 0.44, -0.22, 0.76, 1.7], ['grove', 0.02, 0.42, 0.78, 3.2], ...[[-0.86, 0.2], [-0.72, 0.52], [-0.5, 0.3], [-0.9, -0.2], [0.55, 0.36], [0.82, 0.24], [0.7, 0.62], [0.9, -0.1], [0.05, -0.66], [0.3, -0.72], [-0.2, 0.84], [0.42, 0.86]].map(([a, b], i) => ['palm', a, b, 0.5 + (i % 3) * 0.05, i])]],
       'sau-roses': [0.9, 0.35, [['roses', 0, 0, 1.55, 0]]],
       'sau-derrick': [0.75, 1.2, [['derrick', -0.12, 0, 0.95, 0.2], ['derrick', 0.62, -0.3, 0.7, -0.3]]],
     };
@@ -267,7 +270,7 @@
       const h = kind === AT[api.name][0] && HOLY.find(q => q.n === BESIDE[api.name]); const ground = y;
       if (h) { const { gb, geo } = api; [[3.75, 0.02, '#b08a5e'], [3.0, 0.05, '#8a6a48'], [2.8, 0.06, '#cdb288']].forEach(([r, up, col]) => { for (const q of [0, Math.PI / 8]) gb.add(geo.cyl, h.x + 0.5, 0.1, h.y + 0.5, r, ground - 0.1 + up, r, col, q, 0, 0, 0, 0.02, seed); });
         for (let k = 0; k < 18; k++) { const a = k / 18 * T; api.tree('palm', h.x + 0.5 + Math.cos(a) * 3.35, ground, h.y + 0.5 + Math.sin(a) * 3.35, 1.5, seed + k); } }
-      const c = Math.cos(ry), n = Math.sin(ry); for (const [m, dx, dz, k, turn] of SHOW[kind][2]) drop({ p: curTile, key: 'sau-' + m, x: x + (dx * c + dz * n) * s, y: y - 0.015 * s, z: z + (-dx * n + dz * c) * s, k: k * s, ry: ry + turn });
+      const c = Math.cos(ry), n = Math.sin(ry); for (const [m, dx, dz, k, turn] of SHOW[kind][2]) drop({ p: curTile, key: 'sau-' + m, x: x + (dx * c + dz * n) * s, y: y - 0.015 * s, z: z + (-dx * n + dz * c) * s, k: k * s, ry: ry + turn, ...(m === 'dunes' && { tint: [1.0, 0.84, 0.66] }) });
     };
   }
 
