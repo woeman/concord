@@ -8,8 +8,9 @@ export const wait = ms => new Promise(r => setTimeout(r, ms));
 const mid = a => a.length ? [...a].sort((x, y) => x - y)[a.length >> 1] : 0, high = a => a.length ? [...a].sort((x, y) => x - y)[Math.min(a.length - 1, Math.floor(a.length * .95))] : 0, r1 = v => Math.round(v * 10) / 10;
 
 // Put the counters into a window. It must happen before the game makes its canvas.
-export function tap(w) {
+export function tap(w, dpr) {
   if (w.SPEED) return w.SPEED;
+  if (dpr) Object.defineProperty(w, 'devicePixelRatio', { value: dpr, configurable: true });
   const M = w.SPEED = { gls: new Set(), draws: 0, tris: 0, tex: 0, sync: false, frames: [], last: 0 }, bytes = new WeakMap();
   const hold = (gl, o, n) => { if (!o) return; M.tex += n - (bytes.get(o) || 0); bytes.set(o, n); };
   for (const K of ['WebGLRenderingContext', 'WebGL2RenderingContext']) {
@@ -41,10 +42,10 @@ export function tap(w) {
 }
 
 // Open an address in a frame of a given size, with the counters in from the start.
-export async function seat(box, src, { w, h, x = 0, y = 0, k = 1 }) {
+export async function seat(box, src, { w, h, x = 0, y = 0, k = 1, dpr = 0 }) {
   const f = document.createElement('iframe'); f.allow = 'autoplay'; Object.assign(f.style, { position: 'absolute', border: 0, left: x + 'px', top: y + 'px', width: w / k + 'px', height: h / k + 'px', transform: `scale(${k})`, transformOrigin: '0 0' });
   const t0 = performance.now(); box.append(f); f.src = src;
-  let M = null; while (!M) { await wait(0); const c = f.contentWindow; try { if (c && c.location.href !== 'about:blank' && c.document && c.document.readyState) M = tap(c); } catch { /* not yet */ } if (performance.now() - t0 > 30000) throw Error('did not open'); }
+  let M = null; while (!M) { await wait(0); const c = f.contentWindow; try { if (c && c.location.href !== 'about:blank' && c.document && c.document.readyState) M = tap(c, dpr); } catch { /* not yet */ } if (performance.now() - t0 > 30000) throw Error('did not open'); }
   return { f, M, t0, get w() { return f.contentWindow; } };
 }
 // Wait until it has drawn steadily for a second.

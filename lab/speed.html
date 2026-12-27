@@ -11,7 +11,7 @@ button{font:inherit;padding:6px 12px}#box{position:fixed;inset:0;background:#000
 <table id="t"></table><div id="box" hidden></div><div id="now" role="status"></div>
 <script type="module">
 import { seat, steady, watch, weigh, wait } from './speed.js';
-// ?only=irq,agora runs just those. ?calm=0 keeps the games you are not in at full rate, to compare.
+// ?only=irq,agora runs just those. ?dpr=2 draws as a sharp laptop screen would, on any screen. ?calm=0 keeps the games you are not in at full rate, to compare.
 const $ = i => document.getElementById(i), q = new URLSearchParams(location.search), ID = 'speedtest1', only = q.get('only')?.split(',');
 const V = map => ['vassalia', { map }], A = () => ['agora', { mode: 'sundering' }], Y = battle => ['yew', { battle }], RUNS = {
   irq: [V('irq')], tig: [V('tig')], sau: [V('sau')], irn: [V('irn')], bab: [V('bab')], ahw: [V('ahw')], agora: [A()],
@@ -26,13 +26,13 @@ const NEED = { vassalia: [900, 560], agora: [700, 720], yew: [760, 520] };
 async function run(name, list) {
   clean(); localStorage.setItem('concord.' + ID, JSON.stringify({ id: ID, n: 1, games: list.map(l => l[0]), map: 'irq', house: 'Sumerians of Ur', battle: 'sundering', mode: 'sundering', calm: q.get('calm') !== '0', watch: name === 'agora', made: Date.now() }));
   const box = $('box'), at = seats(list.length); box.hidden = false; box.replaceChildren();
-  const S = await Promise.all(list.map(([g, o], i) => { const [x, y, w, h] = at[i], k = Math.max(.3, Math.min(1, w / NEED[g][0], h / NEED[g][1])); return seat(box, '../play/?' + new URLSearchParams({ game: g, s: ID, ...o }), { x, y, w, h, k }); }));
+  const S = await Promise.all(list.map(([g, o], i) => { const [x, y, w, h] = at[i], k = Math.max(.3, Math.min(1, w / NEED[g][0], h / NEED[g][1])); return seat(box, '../play/?' + new URLSearchParams({ game: g, s: ID, ...o }), { x, y, w, h, k, dpr: +q.get('dpr') }); }));
   const first = await Promise.all(S.map(s => steady(s, 60000))); S[0].f.contentWindow.focus(); await wait(3000);
   const free = await watch(S, 5000, false), cost = await watch(S, 3000, true), heap = Math.round((performance.memory?.usedJSHeapSize || 0) / 1048576);
   const out = list.map(([g], i) => ({ name: list.length > 1 ? `${name}: ${g}` : name, first: first[i], ...cost[i], rate: free[i].rate, gap95: free[i].gap95, worst: free[i].worst, script: free[i].script, heap, sentMB: weigh(S[i].w).sentMB }));
   box.replaceChildren(); await wait(700); return out;
 }
-const all = window.RESULT = { at: new Date().toISOString(), agent: navigator.userAgent, cores: navigator.hardwareConcurrency, dpr: devicePixelRatio, page: `${innerWidth}x${innerHeight}`, rows: [], done: false };
+const all = window.RESULT = { at: new Date().toISOString(), agent: navigator.userAgent, cores: navigator.hardwareConcurrency, dpr: +q.get('dpr') || devicePixelRatio, page: `${innerWidth}x${innerHeight}`, rows: [], done: false };
 try { const g = document.createElement('canvas').getContext('webgl2'); all.card = g.getParameter(g.getExtension('WEBGL_debug_renderer_info').UNMASKED_RENDERER_WEBGL); g.getExtension('WEBGL_lose_context').loseContext(); } catch { /* the browser keeps it to itself */ }
 export async function start() {
   $('go').hidden = true; $('t').innerHTML = '<tr><th>What</th>' + HEAD.map(h => `<th>${h}</th>`).join('') + '</tr>'; const names = Object.keys(RUNS).filter(n => !only || only.includes(n));
