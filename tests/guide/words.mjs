@@ -5,6 +5,7 @@ import { when, ALSO, TRY, LOOKS, HOUSES, gives, limit } from '../../guide/words.
 import { PLACES } from '../../shell/places.js';
 const at = f => new URL('../../' + f, import.meta.url), bad = [];
 globalThis.window = { CONCORD: {} }; (0, eval)(fs.readFileSync(at('link/links.js'), 'utf8'));
+(0, eval)(fs.readFileSync(at('link/guests.js'), 'utf8')); for (const g of Object.values(window.CONCORD.GUESTS)) if (!g.name || !g.does) bad.push('a guest has no words');
 const rows = window.CONCORD.LINKS, slip = fs.readFileSync(at('link/slip.js'), 'utf8'), story = JSON.parse(fs.readFileSync(at('story/matches.json'), 'utf8')).matches;
 for (const r of rows) {
   if (!when(r)) bad.push(`${r.id}: no words for "${r.on}" in ${r.from}`);
