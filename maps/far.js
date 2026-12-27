@@ -1,9 +1,10 @@
 // From the whole-map view a house is twenty dots wide, and the card was still drawing all of its three thousand faces, for
 // every house. This gives each kind of thing on the board a few plainer copies and draws the plainest one whose edges stay
-// within about a dot of the real shape. Move in and the full shape is back. Nothing is taken off the board and nothing moves.
+// within about a dot of the real shape. Move in and the full shape is back. Things outside the picture
+// are not sent to the card at all. Nothing is taken off the board and nothing moves.
 // A plain script for Vassalia's page, straight after js/look3d.js. docs/SPEED.md has the measurements.
 const MAPFAR = window.THREE && (() => {
-  const T = THREE, STEPS = [56, 36, 24, 15, 9], LEAF = [0.5, 0.28, 0.16], LEAST = 120; // cells along a thing's longest side; share of leaves kept; fewest faces worth the trouble
+  const T = THREE, STEPS = [56, 36, 24, 15, 9], LEAF = [0.6, 0.4, 0.25, 0.15], LEAST = 120, DOTS = +(/[?&]dots=([\d.]+)/.exec(location.search)?.[1] || 1.3); // cells along a thing's longest side; share of leaves kept; fewest faces worth the trouble; how many dots an edge may be out by
   const off = /[?&]far=0/.test(location.search), kept = new WeakMap(), _m = new T.Matrix4(), _v = new T.Vector3(), _d = new T.Vector3();
   const faces = g => (g.index ? g.index.count : g.attributes.position.count) / 3;
   // The same shape on a coarser grid: corners that fall in one cell become one corner, and faces that close up are dropped.
@@ -55,14 +56,33 @@ const MAPFAR = window.THREE && (() => {
     if (seen !== scene || count++ % 90 === 0) { gather(scene); seen = scene; } const per = dots(camera, high); spare = 1; // at most one new shape a frame, so making them is never felt
     for (const o of list) {
       const now = o.geometry, k = plan(now.userData.far ? { geometry: o.userData.near, userData: o.userData } : o), size = k.long * o.userData.farS * per; let want = -1; // -1 is the full shape
-      if (k.leaf) { const each = size * size * 0.8 / k.n; LEAF.forEach((s, i) => { if (each / s < 2.2) want = i; }); } else STEPS.forEach((n, i) => { if (size / n < 1.3) want = i; });
+      if (k.leaf) { const each = size * size * 0.8 / k.n; LEAF.forEach((s, i) => { if (each / s < DOTS * 4) want = i; }); } else STEPS.forEach((n, i) => { if (size / n < DOTS) want = i; });
       while (want >= 0 && !k.made[want]) { if (spare > 0) { spare--; const f = k.leaf ? sparse(k.g, LEAF[want]) : coarse(k.g, STEPS[want]); k.made[want] = f; } else want--; }
       const g = want < 0 ? k.g : k.made[want]; if (g !== now) { if (want >= 0) o.userData.near = k.g; o.geometry = g; }
     }
   }
+  // Of the many copies of one thing, send only those in the picture. The board's own list is put back as soon as the picture
+  // is drawn, so the game never sees the short one. It is made again only when the camera or the list has moved.
+  const _p = new T.Matrix4(), _f = new T.Frustum(), _s = new T.Sphere(), eye = new Float64Array(16), short = []; let look = 0;
+  function trim(camera) {
+    _p.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); if (_p.elements.some((v, i) => Math.abs(v - eye[i]) > 1e-6)) { eye.set(_p.elements); look++; } _f.setFromProjectionMatrix(_p);
+    for (const o of list) {
+      if (!o.visible || !o.count) continue; const all = o.instanceMatrix, u = o.userData, g = o.geometry.userData.far ? u.near : o.geometry, tint = o.instanceColor; let c = u.short;
+      if (!c || c.all !== all || c.room < o.count) { c = u.short = { all, room: all.count, at: new T.InstancedBufferAttribute(new Float32Array(all.count * 16), 16), tint: tint && new T.InstancedBufferAttribute(new Float32Array(all.count * 3), 3), look: -1 }; c.at.setUsage(T.DynamicDrawUsage); }
+      if (c.look !== look || c.v !== all.version || c.of !== o.count || tint && c.tv !== tint.version) {
+        c.look = look; c.v = all.version; c.of = o.count; c.tv = tint && tint.version; let n = 0; const from = all.array, to = c.at.array;
+        for (let i = 0; i < o.count; i++) { _m.fromArray(from, i * 16); if (!o.matrixWorld.equals(ONE)) _m.premultiply(o.matrixWorld); _s.copy(g.boundingSphere).applyMatrix4(_m); _s.radius = _s.radius * 1.1 + 0.05; if (!_f.intersectsSphere(_s)) continue;
+          for (let k = 0; k < 16; k++) to[n * 16 + k] = from[i * 16 + k]; if (tint) for (let k = 0; k < 3; k++) c.tint.array[n * 3 + k] = tint.array[i * 3 + k]; n++; }
+        c.n = n; if (n < o.count) { c.at.needsUpdate = true; if (tint) c.tint.needsUpdate = true; }
+      }
+      if (c.n === o.count) continue; short.push([o, all, tint, o.count]); if (!c.n) { o.visible = false; continue; } o.instanceMatrix = c.at; if (tint) o.instanceColor = c.tint; o.count = c.n;
+    }
+  }
+  const ONE = new T.Matrix4(), mend = () => { for (const [o, all, tint, n] of short) { o.instanceMatrix = all; o.instanceColor = tint; o.count = n; o.visible = true; } short.length = 0; };
+  if (!off) T.Scene.prototype.onAfterRender = mend;
   if (!off) T.Scene.prototype.onBeforeRender = function (renderer, scene, camera) {
     if (!camera.isPerspectiveCamera || camera.layers.mask === 2 || typeof V3 === 'undefined' || window.__v3?.().scene !== scene) return;
-    try { choose(scene, camera, renderer.domElement.height); } catch (e) { console.warn('Far shapes', e); T.Scene.prototype.onBeforeRender = () => {}; }
+    mend(); try { choose(scene, camera, renderer.domElement.height); if (!renderer.shadowMap.needsUpdate) trim(camera); } catch (e) { mend(); console.warn('Far shapes', e); T.Scene.prototype.onBeforeRender = () => {}; }
   };
   return { coarse, sparse, info: () => list.map(o => [o.userData.key || '', o.count, Math.round(faces(plan(o.geometry.userData.far ? { geometry: o.userData.near, userData: o.userData } : o).g)), Math.round(faces(o.geometry))]) };
 })();
