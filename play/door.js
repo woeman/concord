@@ -14,8 +14,7 @@
       else if (left(map)) resume = true;
       else pass.set('easy', map);
       return { url: 'Anatolia/play/index.html', show: 'Anatolia/play/', put: [
-        ...dir ? [['js/roster.js', [`maps/${dir}/map.js`]], ['js/easy-rules.js', ['look', ...more].map(f => `maps/${dir}/${f}.js`)]] : map === 'irq' ? [['js/easy-rules.js', ['maps/marshes/other-you.js']]] : [], // Iraq's first match is remembered for the last one
-        ['js/look3d.js', ['maps/light.js', 'maps/footing.js', 'maps/far.js']], // the light on the board, which leaves a map alone unless it has colours for it, and the check that nothing hangs over an edge, and plainer shapes for things far away
+        ['js/look3d.js', ['maps/light.js', 'maps/footing.js', 'maps/alive.js', 'maps/far.js']], // the light on the board, the check that nothing hangs over an edge, what moves, and plainer shapes for things far away; each leaves a map alone unless it has something for it
         ['js/flourish.js', ['link/tiles.js', 'link/asks.js', 'link/vassalia.js', 'link/watch.js']],
       ] };
     },
