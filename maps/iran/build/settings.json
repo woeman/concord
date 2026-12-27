@@ -3,8 +3,8 @@
   "name": "shapeName",
   "countries": "ne_10m_admin_0_countries.geojson",
   "lakes": ["ne_10m_lakes.geojson", "Lake Urmia", "Daryācheh-ye Orūmīyeh", "Lake Orumiyeh"],
-  "size": 236,
-  "margin": 5,
+  "size": 254,
+  "margin": 14,
   "smallest": 7,
   "cities": {
     "West Azerbaijan": [45.07, 37.55],
