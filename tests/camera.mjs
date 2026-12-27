@@ -14,7 +14,7 @@ const GAMES = {
     const p = await open('vassalia&map=' + MAP);
     await p.waitForFunction(() => window.CONCORD?.camera?.now && typeof S !== 'undefined' && S?.easy && myTurn(), null, { timeout: 120000, polling: 400 });
     // the board is stepped without being drawn, so this measures the camera and not this machine's graphics
-    await p.evaluate(() => { const R = __v3().renderer; R.setAnimationLoop(null); R.setAnimationLoop = () => {}; window.path = []; setInterval(() => { V3.step(performance.now(), true); path.push({ ...CONCORD.camera.now, t: performance.now() }); }, 16); document.querySelectorAll('#concordAsk,#concordMeet').forEach(e => e.remove()); });
+    await p.evaluate(() => { const R = __v3().renderer; R.setAnimationLoop(null); R.setAnimationLoop = R.render = () => {}; window.path = []; setInterval(() => { V3.step(performance.now(), true); path.push({ ...CONCORD.camera.now, t: performance.now() }); }, 16); document.querySelectorAll('#concordAsk,#concordMeet').forEach(e => e.remove()); });
     const at = () => p.evaluate(() => CONCORD.camera.now), mid = () => p.evaluate(() => { CONCORD.camera.go(0); CONCORD.camera.jump(); V3.zoomBy(.4); CONCORD.camera.jump(); });
     for (const [k, part, sign] of [['w', 'z', -1], ['s', 'z', 1], ['a', 'x', -1], ['d', 'x', 1], ['j', 'th', 1], ['l', 'th', -1], ['i', 'ph', 1], ['k', 'ph', -1], ['z', 'd', -1], ['x', 'd', 1]]) {
       await mid(); const a = await at(); await hold(p, k); const c = await at(), off = Object.keys(a).filter(q => q !== part && Math.abs(a[q] - c[q]) > .02);
