@@ -1,0 +1,217 @@
+{
+ "centre": [
+  44.95,
+  32.6
+ ],
+ "km": 1.5,
+ "ring": 57,
+ "water": 7,
+ "beyond": 12,
+ "margin": 2,
+ "river": 1.35,
+ "wobble": 1.2,
+ "outside": {
+  "Karbala": [
+   44.03,
+   32.61
+  ],
+  "Najaf": [
+   44.33,
+   32.0
+  ]
+ },
+ "places": {
+  "Babylon": [
+   44.42,
+   32.54
+  ],
+  "Borsippa": [
+   44.342,
+   32.392
+  ],
+  "Kish": [
+   44.605,
+   32.54
+  ],
+  "Kutha": [
+   44.61,
+   32.76
+  ],
+  "Sippar": [
+   44.25,
+   33.06
+  ],
+  "Seleucia": [
+   44.522,
+   33.094
+  ],
+  "Ctesiphon": [
+   44.58,
+   33.09
+  ],
+  "Nippur": [
+   45.233,
+   32.126
+  ],
+  "Isin": [
+   45.269,
+   31.885
+  ],
+  "Marad": [
+   44.783,
+   32.093
+  ],
+  "Dilbat": [
+   44.466,
+   32.296
+  ],
+  "Jemdet Nasr": [
+   44.779,
+   32.718
+  ],
+  "Mashkan-shapir": [
+   45.22,
+   32.4
+  ],
+  "Abu Salabikh": [
+   45.06,
+   32.27
+  ],
+  "Al-Nil": [
+   44.72,
+   32.51
+  ],
+  "Musayyib": [
+   44.29,
+   32.78
+  ],
+  "Hindiyah": [
+   44.22,
+   32.55
+  ],
+  "Kifl": [
+   44.36,
+   32.22
+  ],
+  "Iskandariyah": [
+   44.35,
+   32.9
+  ],
+  "Hashimiyah": [
+   44.66,
+   32.37
+  ],
+  "Diwaniyah": [
+   44.92,
+   31.99
+  ],
+  "Suwaira": [
+   44.78,
+   32.92
+  ],
+  "Zubaydiyah": [
+   45.18,
+   32.76
+  ],
+  "Numaniyah": [
+   45.41,
+   32.55
+  ],
+  "Dayr Qunna": [
+   44.86,
+   33.1
+  ],
+  "Jarjaraya": [
+   45.5,
+   32.86
+  ],
+  "Kut": [
+   45.83,
+   32.51
+  ],
+  "Dayr al-Aqul": [
+   45.08,
+   32.93
+  ],
+  "Uskaf": [
+   45.36,
+   33.16
+  ]
+ },
+ "bank": {
+  "Babylon": "east",
+  "Seleucia": "west",
+  "Ctesiphon": "east",
+  "Kut": "north",
+  "Dayr al-Aqul": "east",
+  "Dayr Qunna": "east",
+  "Jarjaraya": "east",
+  "Hindiyah": "west",
+  "Uskaf": "east"
+ },
+ "crossings": [
+  [
+   "Hindiyah",
+   "Musayyib"
+  ],
+  [
+   "Hindiyah",
+   "Borsippa"
+  ],
+  [
+   "Hindiyah",
+   "Kifl"
+  ],
+  [
+   "Babylon",
+   "Borsippa"
+  ],
+  [
+   "Hashimiyah",
+   "Al-Nil"
+  ],
+  [
+   "Marad",
+   "Abu Salabikh"
+  ],
+  [
+   "Diwaniyah",
+   "Isin"
+  ],
+  [
+   "Seleucia",
+   "Ctesiphon"
+  ],
+  [
+   "Suwaira",
+   "Dayr al-Aqul"
+  ],
+  [
+   "Zubaydiyah",
+   "Jarjaraya"
+  ],
+  [
+   "Numaniyah",
+   "Kut"
+  ]
+ ],
+ "weight": {
+  "Iskandariyah": 90,
+  "Ctesiphon": 60,
+  "Borsippa": 0,
+  "Babylon": 520,
+  "Kish": 260,
+  "Hashimiyah": 60,
+  "Musayyib": 150,
+  "Sippar": 80,
+  "Isin": 90,
+  "Nippur": -80,
+  "Diwaniyah": 120,
+  "Marad": -60,
+  "Dilbat": 30,
+  "Jemdet Nasr": -60,
+  "Kut": 260,
+  "Uskaf": 40,
+  "Seleucia": 40
+ }
+}
