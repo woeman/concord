@@ -1,0 +1,4 @@
+/* Yew in light stone: limestone and the manuscript. */
+html[data-day] #stats span,html[data-day] #top button,html[data-day] #wave b{text-shadow:0 1px 0 #fff6}
+html[data-day] :is(#deploy button,#council .shop button,#council #upgrades button,#council #ask button,#tray button,.act,#hand button,.levels button){text-shadow:0 1px 0 #fff6}
+html[data-day] :is(#deploy button.on,#tray button.on,.act.hot,#hand button.on,.levels button.on){color:var(--l-ink);text-shadow:0 1px 2px #000}

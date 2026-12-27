@@ -1,0 +1,9 @@
+/* Agora in light stone: limestone and the manuscript. Letters in ink on the plates, and the thing to press stays dark with pale letters. */
+html[data-day] body.court:has(#arena3d.planning) #game button:not([data-a=fight]):not(.card):not(.offer-info):not(#_),html[data-day] body.court:has(#arena3d.planning) #game button:not([data-a=fight]):not(.card):not(.offer-info):not(#_) :is(b,span,small,i,strong,em),html[data-day] body.court:has(#arena3d.planning) #game .card .nm:not(#_),html[data-day] body.court:has(#arena3d.planning) .top *:not(#_),html[data-day] body.court:has(#arena3d.planning) #game :is(#tray,.logbox,#floor .cap,#gold,.gold):not(#_),html[data-day] body.court:has(#arena3d.planning) #game :is(.logbox,#floor .cap) *{color:var(--l-letter)!important;text-shadow:0 1px 0 #fff5!important}
+html[data-day] body.court:has(#arena3d.planning) #game #shopbar .btn:not([data-a=fight]):not(#_){filter:none!important}
+html[data-day] body.court .intaglio svg{color:var(--l-letter)!important;stroke:var(--l-letter)!important;filter:drop-shadow(0 1px 0 #fff8)!important}
+html[data-day] body.court:has(#arena3d.planning) .top{background:var(--l-slab) 0 0/300px!important}
+html[data-day] body.court:has(#arena3d.planning) .top::before{background:none!important}
+html[data-day] .at-tip .at-ic{background:var(--l-letter);color:#fff}
+html[data-day] body.court:has(#arena3d.planning) #game #tray small{color:#f6ecd6!important;text-shadow:0 1px 3px #000!important}
+html[data-day] body.court:has(#arena3d.planning) #game .gold i{filter:brightness(.55)}

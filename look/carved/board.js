@@ -2,10 +2,15 @@
 // Vassalia draws its own first. A second picture is drawn beside each one and shown while the look is on, so turning the look off
 // brings back the game's own at once. The number and the house colour are read from what the game drew; the rules are not touched.
 (() => {
-  const P = window.CONCORD && CONCORD_PLACES.find(p => p?.name === document.documentElement.dataset.look) || (() => { try { return CONCORD_PLACES[JSON.parse(localStorage.getItem('concord.' + CONCORD.session)).n]; } catch { return CONCORD_PLACES[1]; } })();
-  if (!P?.carved || !window.THREE || typeof BOARDFX === 'undefined' || !BOARDFX) return;
-  const on = () => document.documentElement.hasAttribute('data-look'), all = [], art = {};
-  for (const f of ['token', 'badge', 'standard']) { const i = art[f] = new Image(); i.onload = () => all.forEach(x => x.piece === f && x.draw()); i.src = CONCORD_FRAME(P, f, CONCORD.base); }
+  if (!window.CONCORD_WEAR || !window.THREE || typeof BOARDFX === 'undefined' || !BOARDFX) return;
+  let n = 1; try { n = JSON.parse(localStorage.getItem('concord.' + CONCORD.session)).n; } catch { /* the first place, then */ }
+  const on = () => document.documentElement.hasAttribute('data-look'), all = [], art = {}; let P = null;
+  // the three pieces, in the material the player has chosen. All of them come before any is shown, so nothing is half changed
+  function carve() {
+    P = CONCORD_WEAR(n); const mine = P;
+    Promise.all(['token', 'badge', 'standard'].map(f => new Promise(ok => { const i = new Image(); i.onload = i.onerror = () => ok([f, i]); i.src = CONCORD_FRAME(mine, f, CONCORD.base); }))).then(got => { if (P !== mine) return; for (const [f, i] of got) art[f] = i; all.forEach(x => x.draw()); });
+  }
+  carve(); addEventListener('concord-look', e => { if (e.detail.theme !== P.theme) carve(); });
   const canvas = (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h });
   // the house colour, as an old glaze: the same hue, quieter and deep enough for pale numerals
   function glaze(r, g, b) {
@@ -14,11 +19,11 @@
     return k => `hsl(${h} ${Math.min(44, s * 50)}% ${k}%)`;
   }
   const field = (g, path, c, cx, cy, r) => { const l = g.createRadialGradient(cx - r * .3, cy - r * .5, r * .1, cx, cy, r * 1.2); l.addColorStop(0, c(40)); l.addColorStop(.6, c(29)); l.addColorStop(1, c(17)); g.fillStyle = l; g.beginPath(); path(); g.fill(); };
-  function show(x) { const im = on() ? x.mine : x.theirs; if (x.tex.image !== im) { x.tex.dispose(); x.tex.image = im; } // the two differ in size, so the card's copy has to be made afresh
+  function show(x) { const im = on() && x.drawn ? x.mine : x.theirs; if (x.tex.image !== im) { x.tex.dispose(); x.tex.image = im; } // the two differ in size, so the card's copy has to be made afresh
     x.tex.needsUpdate = true; }
   function add(tex, piece, w, h, paint) {
-    const mine = canvas(w, h), x = { tex, piece, mine, theirs: tex.image, draw() { const g = mine.getContext('2d'); g.clearRect(0, 0, w, h); paint(g, art[piece]); show(x); } };
-    all.push(x); if (art[piece].complete) x.draw(); return x;
+    const mine = canvas(w, h), x = { tex, piece, mine, theirs: tex.image, draw() { if (!art[piece]?.naturalWidth) return; const g = mine.getContext('2d'); g.clearRect(0, 0, w, h); paint(g, art[piece]); x.drawn = true; show(x); } };
+    all.push(x); x.draw(); return x;
   }
   const letters = (g, t, size, x, y, fill, edge) => { g.font = `700 ${size}px Cinzel, Georgia, serif`; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; const m = g.measureText(t), b = y + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2; if (edge) { g.lineJoin = 'round'; g.lineWidth = 9; g.strokeStyle = edge; g.strokeText(t, x, b); } g.fillStyle = fill; g.fillText(t, x, b); };
 
@@ -55,7 +60,7 @@
         const w = arms.naturalWidth || arms.width, h = arms.naturalHeight || arms.height; g.save(); g.filter = 'saturate(.42) contrast(1.06) brightness(1.02)';
         if (Math.abs(w - h) < 3 && w > 100) { g.beginPath(); g.arc(256, 284, 142, 0, 7); g.clip(); const s = w * .245; g.drawImage(arms, w * .5 - s, h * .445 - s, s * 2, s * 2, 256 - 142, 284 - 142, 284, 284); } // the emblem alone, without the palms and pillars round it
         else { const k = Math.min(230 / w, 250 / h); g.drawImage(arms, 256 - w * k / 2, 284 - h * k / 2, w * k, h * k); }
-        g.restore(); g.lineWidth = 5; g.strokeStyle = '#b39a6b'; g.beginPath(); g.arc(256, 284, 143, 0, 7); g.stroke();
+        g.restore(); g.lineWidth = 5; g.strokeStyle = CONCORD_PLACES[n].metal; g.beginPath(); g.arc(256, 284, 143, 0, 7); g.stroke();
       }
       g.drawImage(im, 0, 0);
     });

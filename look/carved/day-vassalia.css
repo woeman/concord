@@ -1,0 +1,18 @@
+/* Vassalia in light stone: limestone and the manuscript. The letters are ink, and what was darkened to carry pale letters is not. */
+html[data-day][data-campaign]{--mut:var(--l-muted);--gold:var(--l-shine);--l-lift:0 1px 0 #fff6}
+html[data-day][data-campaign] :is(.hud .res b,#diceTotal,#round,#turn,.brand h1,.hud em,#round em){color:var(--l-letter);text-shadow:none}
+html[data-day][data-campaign] .hud .res .ic{filter:saturate(.7) contrast(1.15) brightness(.72)}
+html[data-day][data-campaign] .hud small.up{color:#3f5f28;text-shadow:none}html[data-day][data-campaign] .hud small.dn{color:#8a2f1c;text-shadow:none}
+html[data-day][data-campaign] #stabs button,html[data-day][data-campaign] #stabs button .uic,html[data-day][data-campaign] #stabs button[aria-selected=true]{color:var(--l-letter);text-shadow:none;filter:none}
+html[data-day][data-campaign] #stabs button[aria-selected=true],html[data-day][data-campaign] #stabs button[aria-selected=true] .uic{color:var(--l-ink)}
+html[data-day][data-campaign] button:not(.ghost):not(.chip):not(.opt):not(.cm):not(.pl):not(.musicbtn):not(.emap):not(.endturn):not(.fr-seatm):not(.fr-add):not(.copt):not(.atk):not(.danger):not([role=tab]):not(.icon):not(#title *){color:var(--l-letter);text-shadow:var(--l-lift)}
+html[data-day][data-campaign] button.big:not(.ghost):not(#title *):not(:disabled){color:var(--l-ink);text-shadow:0 1px 2px #0008}
+html[data-day][data-campaign] .icon,html[data-day][data-campaign] .mapctl button.icon,html[data-day][data-campaign] .mapctl *{color:var(--l-letter);text-shadow:none;filter:none}
+html[data-day][data-campaign] :is(.mapctl,.turnctl){background:radial-gradient(closest-side,rgba(var(--k0),.95) 55%,rgba(var(--k0),0)) center/112% 150% no-repeat}
+html[data-day][data-campaign] .topbar::before{background:var(--l-frieze) center bottom/160px 30px repeat-x,var(--w-top) 0 0/300px}
+html[data-day][data-campaign] .rail{background:var(--l-edge) right 0 top 0/12px 128px repeat-y,var(--w-wall) 0 0/300px}
+html[data-day][data-campaign] .musicbtn{color:var(--l-letter)!important}
+html[data-day][data-campaign] .scenery .ledge{background:var(--l-parapet) center 0/753px 92px repeat-x}
+html[data-day][data-campaign] .lb,html[data-day][data-campaign] .lb.cap,html[data-day][data-campaign] .lb.key span{color:var(--l-letter);text-shadow:none}
+html[data-day][data-campaign] .lb{background:var(--u-cloth) 0 0/200px;box-shadow:0 0 0 1px color-mix(in srgb,var(--l-letter) 60%,#0000),0 2px 5px #0006}
+html[data-day][data-campaign] .lb.own{box-shadow:inset 0 -2px 0 var(--c),0 0 0 1px color-mix(in srgb,var(--l-letter) 60%,#0000),0 2px 5px #0006}

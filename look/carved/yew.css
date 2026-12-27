@@ -18,7 +18,7 @@ html[data-look] #td{--top:max(0px,env(safe-area-inset-top))}
 html[data-look] #top{left:0;right:0;width:auto;transform:none;height:64px;border-image:none;filter:none;padding:0 10px}
 html[data-look] #top button{font-family:var(--l-cap);color:var(--l-shine);align-self:center;height:44px;border:0 solid transparent;border-image:var(--l-tile) 40 fill/17px;border-radius:0}
 html[data-look] #wave{border:0;box-shadow:none;margin:0;padding-top:7px}
-html[data-look] #wave b{font-family:var(--l-cap);font-size:calc(25px*var(--l-size));color:#fbeccb}
+html[data-look] #wave b{font-family:var(--l-cap);font-size:calc(25px*var(--l-size));color:var(--l-letter)}
 html[data-look] #wave span{color:var(--l-muted);font-size:15.5px}
 html[data-look] #wave-bar{bottom:-3px;border-color:var(--l-metal);background:var(--l-dark)}
 html[data-look] #wave-bar i{background:linear-gradient(var(--l-accent),var(--l-glaze))}
@@ -28,7 +28,7 @@ html[data-look] #stats b{font-family:var(--l-cap)}
 html[data-look] #toast{top:150px}html[data-look] #tutor{top:148px!important}
 
 /* things to press */
-html[data-look] :is(#deploy button,#council .shop button,#council #upgrades button,#council #ask button,#tray button,.act,#hand button,.levels button){border-image:var(--blue)/20px;color:#f8ecd2;text-shadow:0 1px 3px #000}
+html[data-look] :is(#deploy button,#council .shop button,#council #upgrades button,#council #ask button,#tray button,.act,#hand button,.levels button){border-image:var(--blue)/20px;color:var(--l-letter);text-shadow:0 1px 3px #000}
 html[data-look] :is(#deploy button.on,#tray button.on,.act.hot,#hand button.on,.levels button.on){border-image:var(--l-tile) 40 fill/20px;border-image:var(--l-tile-on) 40 fill/20px;color:#fffbe9}
 html[data-look] #deploy .go:not(#_),html[data-look] .primary,html[data-look] .flank{border:0;border-image:none;clip-path:none;background:var(--l-end) 50%/100% 100% no-repeat;color:var(--l-ink);font-family:var(--l-cap);text-shadow:0 1px 3px #000,0 0 12px rgba(226,158,72,.5);letter-spacing:.08em}
 html[data-look] #deploy .go:disabled:not(#_){border-image:none;background:var(--l-end) 50%/100% 100% no-repeat;filter:saturate(.3) brightness(.62);opacity:1}
@@ -70,7 +70,7 @@ html[data-look] #banner small{font-style:normal;color:var(--l-muted)}
   html[data-look] body:not([data-screen=council]) #deploy .tools{margin-top:50px}
 }
 /* the short battles' gauge (the tide, the lamps) hangs under the counts, and what is said hangs under that */
-html[data-look] #gauge{top:148px;border-radius:0;background:none;border:0 solid transparent;border-image:var(--l-tile) 40 fill/15px;padding:8px 18px;color:#f8ecd2;font:600 14px/1.3 var(--l-text)}
+html[data-look] #gauge{top:148px;border-radius:0;background:none;border:0 solid transparent;border-image:var(--l-tile) 40 fill/15px;padding:8px 18px;color:var(--l-letter);font:600 14px/1.3 var(--l-text)}
 html[data-look] body:has(#gauge:not([hidden])) #toast{top:190px}html[data-look] body:has(#gauge:not([hidden])) #tutor{top:190px!important}
 @media (max-height:620px){html[data-look] #gauge{top:122px;padding:5px 16px}html[data-look] body:has(#gauge:not([hidden])) #toast{top:158px}html[data-look] body:has(#gauge:not([hidden])) #tutor{top:158px!important}}
 html[data-look] body:has(#card:not([hidden])) #gauge{display:none}

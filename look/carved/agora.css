@@ -6,7 +6,7 @@ html[data-look] #concordWall{display:block;position:fixed;inset:0;z-index:0;poin
 #concordWall .light{inset:0;background:radial-gradient(90% 46% at 50% 0,rgba(var(--l-gold),.1),transparent),radial-gradient(130% 100% at 50% 50%,transparent 62%,rgba(var(--l-shade),.5))}
 #concordWall .head,#concordWall .foot{display:none}
 html[data-look] body{--ui:"Look Text","Gill Sans",sans-serif}
-html[data-look] body.court:has(#arena3d.planning){--ivory:#f1e8d4;--letter:0 1px 2px #000,0 0 6px rgba(var(--l-shade),1)}
+html[data-look] body.court:has(#arena3d.planning){--ivory:var(--l-letter);--letter:0 1px 2px #000,0 0 6px rgba(var(--l-shade),1)}
 html[data-look] body.court:has(#arena3d.on) #concordWall{display:none}
 
 html[data-look] body.court:has(#arena3d.planning) #game #shopbar button.btn[data-a=fight]{font-family:var(--l-cap)!important;font-weight:600!important;letter-spacing:.09em!important;color:var(--l-ink);text-shadow:0 1px 3px #000,0 0 12px rgba(226,158,72,.6)}
@@ -21,7 +21,7 @@ html[data-look] .sage.fits{box-shadow:0 0 30px -4px rgba(226,158,72,.75)}
 html[data-look] #box .sage h3{font-family:var(--l-cap);font-weight:600;letter-spacing:.03em;color:var(--l-shine)}
 html[data-look] :is(#readout:not([hidden]),.deed,#toast,.at-tip),html[data-look] body #game :is(#sel.compact-selection,#council):not([hidden]){border:6px solid transparent;border-image:var(--l-panel) 84/22px stretch;border-radius:0;box-shadow:0 12px 26px -10px #000;background:linear-gradient(rgba(var(--l-shade),.25),rgba(var(--l-shade),.6)) padding-box,var(--l-slab) 0 0/300px padding-box}
 html[data-look] .deed img{border-radius:0}
-html[data-look] :is(.at-tip,.at-tip p){color:#ece3cf!important}
+html[data-look] :is(.at-tip,.at-tip p){color:var(--l-letter)!important}
 html[data-look] .at-tip .at-ic{background:rgba(var(--l-shade),.6);border-color:rgba(var(--l-gold),.6)}
 html[data-look] .at-tip .at-n{color:var(--l-metal)}
 html[data-look] .at-tip b{color:var(--l-shine);font-family:var(--l-cap);font-weight:600;letter-spacing:.04em}
@@ -34,3 +34,4 @@ html[data-look] body.court:has(#arena3d.planning) #game .logbox:not([open]) summ
   html[data-look] body.court:has(#arena3d.planning) #game :is(#traits,#lobby):not(#_){border:5px solid transparent;border-image:var(--l-panel) 84/20px stretch;box-shadow:0 8px 20px -6px #000;background:linear-gradient(rgba(var(--l-shade),.2),rgba(var(--l-shade),.5)) padding-box,var(--l-slab) 0 0/300px padding-box}
   html[data-look] body.court:has(#arena3d.planning) .top #strip.strip{background:none!important;border:0!important;box-shadow:none!important}
 }
+html[data-look] #arena3d #gl3{filter:var(--l-floor)}
