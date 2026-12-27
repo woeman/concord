@@ -72,7 +72,18 @@
     list.forEach((o, j) => { _q.setFromEuler(_e.set(o.rx || 0, o.ry || 0, o.rz || 0, 'YXZ')); _m.compose(_p.set(o.x, o.y, o.z), _q, _s.set(o.k, o.ky || o.k, o.kz || o.k)); m.setMatrixAt(j, _m); if (o.c) m.setColorAt(j, o.c); });
     m.castShadow = true; m.receiveShadow = true; m.frustumCulled = false; m.userData.p = -1; m.raycast = () => {}; return m;
   }
-  function group(list, into) { const by = {}; for (const o of list) (by[o.m] || (by[o.m] = [])).push(o); for (const k in by) into.add(many(k, by[k])); }
+  // herons, buffalo and oil pumps: the finer models when they have come, ours until then
+  const HERDS = ['herd', 'swimmers', 'byre', 'homestead', 'farm'], _b = new T.Matrix4();
+  function alive(k, list, into) {
+    const herd = HERDS.includes(k); if (!herd && k !== 'heron' && k !== 'pump') return into.add(many(k, list));
+    const mine = many(k, list); into.add(mine);
+    AHWAR.real().then(R => { if (!R || mine.parent !== into) return; const add = [];
+      if (!herd) add.push(many('', list, R[k].geo, R[k].mat));
+      else { const w = AHWAR.without(k), at = []; for (let j = 0; j < list.length; j++) { mine.getMatrixAt(j, _m); for (const b of w.bulls) at.push(_b.multiplyMatrices(_m, b.m).clone().multiply(new T.Matrix4().makeTranslation(0.04, b.swim ? -0.098 : 0, 0))); }
+        if (w.geo) add.push(many('', list, w.geo)); const m = new T.InstancedMesh(R.buffalo.geo, R.buffalo.mat, at.length); at.forEach((q, j) => m.setMatrixAt(j, q)); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; m.userData.p = -1; m.raycast = () => {}; add.push(m); }
+      into.remove(mine); mine.dispose(); into.add(...add); const v = window.__v3 && window.__v3(); if (v) v.renderer.shadowMap.needsUpdate = true; if (V3.dirty) V3.dirty(); });
+  }
+  function group(list, into) { const by = {}; for (const o of list) (by[o.m] || (by[o.m] = [])).push(o); for (const k in by) alive(k, by[k], into); }
 
   let seen = null, scenery = null, tileBits = [];
   const wet = (x, y) => x >= 0 && y >= 0 && x < W && y < H && G[y * W + x] === 0, landAt = (x, y) => x >= 0 && y >= 0 && x < W && y < H ? G[y * W + x] : -1;
@@ -102,14 +113,29 @@
       const hor = Math.exp(-(((bx - W * 0.86) / 34) ** 2 + ((by - H * 0.36) / 42) ** 2)); // Hawizeh runs on over the border
       px.set([v * 255, Math.min(255, damp[k] * 620), Math.min(255, sea[k] * 420), hor * 255], k * 4); }
     const tex = new T.DataTexture(px, w, h, T.RGBAFormat); tex.magFilter = tex.minFilter = T.LinearFilter; tex.needsUpdate = true;
+    // dry stream beds that branch and widen downhill (red), scrub along them (green) and camel tracks between far wells (blue)
+    const Q = 3, cv = document.createElement('canvas'), x2 = cv.getContext('2d'), R = rnd(2027); cv.width = w * Q; cv.height = h * Q; x2.fillStyle = '#000'; x2.fillRect(0, 0, cv.width, cv.height); x2.lineCap = x2.lineJoin = 'round'; x2.globalCompositeOperation = 'lighter';
+    const dryAt = (x, y) => { const k = (y | 0) * w + (x | 0); return x > 2 && y > 2 && x < w - 2 && y < h - 2 && a[k] === 1 && damp[k] < 0.12; };
+    const wadi = (x, y, dir, len, wide) => { let bend = (R() - 0.5) * 0.1; for (let i = 0; i < len; i++) { const t = i / len, nx = x + Math.cos(dir) * 1.3, ny = y + Math.sin(dir) * 1.3; if (!dryAt(nx, ny)) return; x2.strokeStyle = `rgba(${150 + 90 * (1 - t) | 0},0,0,1)`; x2.lineWidth = Q * wide * (1 - t * 0.8); x2.beginPath(); x2.moveTo(x * Q, y * Q); x2.lineTo(nx * Q, ny * Q); x2.stroke();
+      if (R() < 0.55 * wide) { const b = dir + Math.PI / 2 * (R() < 0.5 ? 1 : -1), r = (0.25 + R() * 0.35) * Q; x2.fillStyle = '#00ff00'; x2.beginPath(); x2.arc((x + Math.cos(b) * (wide * 0.6 + R() * 1.4)) * Q, (y + Math.sin(b) * (wide * 0.6 + R() * 1.4)) * Q, r, 0, TAU); x2.fill(); }
+      x = nx; y = ny; bend = bend * 0.86 + (R() - 0.5) * 0.16; dir += bend; if (wide > 0.3 && i > 5 && R() < 0.075) wadi(x, y, dir + (R() < 0.5 ? 1 : -1) * (0.45 + R() * 0.45), len * (1 - t) * (0.45 + R() * 0.35), wide * (1 - t * 0.8) * 0.62); } };
+    for (let i = 0, n = 0; i < 4000 && n < 80; i++) { const near = n % 3 > 0, x = near ? pad - 80 + R() * (W + 160) : R() * w, y = near ? pad - 80 + R() * (H + 160) : R() * h, k = (y | 0) * w + (x | 0); if (a[k] !== 1 || damp[k] > 0.12 ) continue; wadi(x, y, (x < pad + W * 0.5 ? Math.PI * 0.8 : -0.1) + (R() - 0.5) * 1.3, 50 + R() * 60, 0.8 + R() * 0.7); n++; }
+    for (let i = 0; i < 16; i++) { let x = R() * w, y = pad + R() * (h - pad), d = R() * TAU; x2.strokeStyle = 'rgba(0,0,255,0.8)'; x2.lineWidth = 0.32 * Q; x2.beginPath(); x2.moveTo(x * Q, y * Q); for (let j = 0; j < 90; j++) { d += Math.sin(j * 0.13 + i) * 0.03; x += Math.cos(d) * 2; y += Math.sin(d) * 2; if (!dryAt(x, y)) break; x2.lineTo(x * Q, y * Q); } x2.stroke(); }
+    const lines = new T.CanvasTexture(cv); lines.flipY = false; lines.generateMipmaps = true; lines.minFilter = T.LinearMipmapLinearFilter; lines.anisotropy = 4;
     const m = new T.MeshStandardMaterial({ roughness: 1, transparent: true, envMapIntensity: 0.7 }), g = new T.PlaneGeometry(w, h).rotateX(-Math.PI / 2);
-    m.onBeforeCompile = sh => { Object.assign(sh.uniforms, { uFar: { value: tex }, uNoise: BOARDFX.U.uNoise, uSandA: { value: lin('#8f8465') }, uSandB: { value: lin('#a89d7b') }, uGreen: { value: lin('#73794f') }, uReed: { value: lin('#59694a') }, uSalt: { value: lin('#b7b39d') } });
+    m.onBeforeCompile = sh => { Object.assign(sh.uniforms, { uFar: { value: tex }, uLines: { value: lines }, uNoise: BOARDFX.U.uNoise, uSandA: { value: lin('#8f8465') }, uSandB: { value: lin('#a89d7b') }, uGreen: { value: lin('#73794f') }, uReed: { value: lin('#59694a') }, uSalt: { value: lin('#b7b39d') } });
       sh.vertexShader = 'varying vec2 vF; varying vec2 vB;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vF = vec2(uv.x, 1.0 - uv.y); vB = position.xz;');
-      sh.fragmentShader = 'uniform sampler2D uFar, uNoise; uniform vec3 uSandA, uSandB, uGreen, uReed, uSalt; varying vec2 vF, vB; float dune(vec2 p){ float w = texture2D(uNoise, p * 0.004).b * 7.0; return sin((p.x * 0.55 + p.y * 0.24) * 0.9 + w) * 0.5 + texture2D(uNoise, p * 0.021).b * 1.6; }\n' + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+      sh.fragmentShader = 'uniform sampler2D uFar, uNoise, uLines; uniform vec3 uSandA, uSandB, uGreen, uReed, uSalt; varying vec2 vF, vB; float dune(vec2 p){ float w = texture2D(uNoise, p * 0.004).b * 7.0; float s = sin((p.x * 0.55 + p.y * 0.24) * 0.62 + w * 1.5); return (1.0 - abs(s)) * 0.9 * (0.4 + texture2D(uNoise, p * 0.013 + 0.5).b) + texture2D(uNoise, p * 0.021).b * 1.4; }\n' + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
         { vec4 f = texture2D(uFar, vF); float n = texture2D(uNoise, vB * 0.011).b, n2 = texture2D(uNoise, vB * 0.047).b, n3 = texture2D(uNoise, vB * 0.21).b;
           float land = f.r + (n3 - 0.5) * 0.22 * step(0.02, f.r) * step(f.r, 0.98); if (land < 0.5) discard;
           vec3 c = mix(uSandA, uSandB, smoothstep(0.35, 0.65, n * 0.6 + n2 * 0.4)); c *= 0.95 + 0.16 * (n3 - 0.5);
-          c = mix(c, uSalt, f.b * 0.55 * smoothstep(0.38, 0.6, n2)); c = mix(c, uGreen, smoothstep(0.16, 0.55, f.g * (0.55 + n2 * 0.9)) * 0.85); c *= 1.0 + 0.13 * clamp(dune(vB) - 0.8, -0.8, 0.8) * (1.0 - f.a); { float w = texture2D(uNoise, vB * 0.028 + 0.3).b; c = mix(c, uReed * (0.8 + 0.5 * n3), smoothstep(0.12, 0.75, f.a * (0.3 + n2 * 1.2)) * 0.85); c = mix(c, vec3(0.30, 0.38, 0.37), smoothstep(0.56, 0.62, w) * smoothstep(0.45, 0.8, f.a) * 0.8); }
+          c = mix(c, uSalt, f.b * 0.55 * smoothstep(0.38, 0.6, n2)); c = mix(c, uGreen, smoothstep(0.16, 0.55, f.g * (0.55 + n2 * 0.9)) * 0.85); 
+          { float dry = (1.0 - clamp(f.g * 1.5, 0.0, 1.0)) * (1.0 - f.a), field = smoothstep(0.42, 0.58, texture2D(uNoise, vB * 0.0052 + 0.17).b), D = dune(vB), e = dune(vB + vec2(0.9, -0.5)) - D; // dune fields: a lit side and a shaded side
+            c *= 1.0 + dry * field * clamp(e * 1.0, -0.34, 0.22);
+            vec3 L = texture2D(uLines, vF).rgb, up = texture2D(uLines, vF + vec2(-0.0011, -0.0008)).rgb; float bed = L.r * (0.75 + 0.5 * n3);
+            c = mix(c, uSalt * 0.93, dry * bed * 0.62); c *= 1.0 - dry * 0.42 * clamp(L.r - up.r, 0.0, 1.0); c *= 1.0 + dry * 0.22 * clamp(up.r - L.r, 0.0, 1.0); // pale gravel under a shaded bank
+            c = mix(c, uSandA * 0.70, dry * L.b * 0.55); c = mix(c, vec3(0.115, 0.135, 0.055), dry * L.g * 0.8);
+            c = mix(c, c * vec3(0.80, 0.77, 0.74), dry * (1.0 - field) * smoothstep(0.60, 0.72, n3 * 0.5 + n2 * 0.5) * 0.8); } { float w = texture2D(uNoise, vB * 0.028 + 0.3).b; c = mix(c, uReed * (0.8 + 0.5 * n3), smoothstep(0.12, 0.75, f.a * (0.3 + n2 * 1.2)) * 0.85); c = mix(c, vec3(0.30, 0.38, 0.37), smoothstep(0.56, 0.62, w) * smoothstep(0.45, 0.8, f.a) * 0.8); }
           c *= mix(0.68, 1.0, smoothstep(0.5, 0.72, land));
           diffuseColor.rgb = c; vec2 q = abs(vF - 0.5) * 2.0; float far = length(q); diffuseColor.a = smoothstep(0.98, 0.52, far + (n - 0.5) * 0.25); }`)
         .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
@@ -154,10 +180,11 @@
   const isHut = k => /-(house|village)(~|$)/.test(k);
   const MUD = /^irq-(house|village|farm|town)(~|$)/, BIG = /village|farm|town/;
   function reeds(tiles, lists) { // and so do the farms and hamlets that stand about the countryside
-    tiles.forEach((t, i) => { if (!t.inst) return; const marsh = P[i].r === 'HOR'; let n = 0; t.inst = t.inst.filter(o => { const big = BIG.test(o.key); if (!MUD.test(o.key) || !marsh && !big) return true; o.mesh.setMatrixAt(o.j, _m.makeScale(0, 0, 0)); o.mesh.instanceMatrix.needsUpdate = true; lists.push({ i, m: !marsh ? (/farm/.test(o.key) || n % 3 === 2 ? 'farm' : 'hamlet') : big ? (n % 2 ? 'byre' : 'homestead') : 'hut', x: o.x, y: o.y - (marsh && big && n % 2 === 0 ? 0.03 : 0), z: o.z, k: o.k * (big ? 1.25 : 1.1), ry: ((n * 1.7) % 1.6) - 0.8 }); n++; return false; }); });
+    tiles.forEach((t, i) => { if (!t.inst) return; const marsh = P[i].r === 'HOR'; let n = 0; t.inst = t.inst.filter(o => { const big = BIG.test(o.key); if (!MUD.test(o.key)) return true; o.mesh.setMatrixAt(o.j, _m.makeScale(0, 0, 0)); o.mesh.instanceMatrix.needsUpdate = true; lists.push({ i, m: !marsh ? (!big ? 'dwell' + (n % 3 + 1) : /farm/.test(o.key) || n % 3 === 2 ? 'farm' : 'hamlet') : big ? (n % 2 ? 'byre' : 'homestead') : 'hut', x: o.x, y: o.y - (marsh && big && n % 2 === 0 ? 0.03 : 0), z: o.z, k: o.k * (big ? 1.25 : 1.1), ry: ((n * 1.7) % 1.6) - 0.8 }); n++; return false; }); });
   }
-  function huts(tiles) { // in the marshes people live in reed houses: the game's mud houses there give way to them
-    tiles.forEach((t, i) => { if (P[i].r !== 'HOR' || !t.homes) return; const h = t.homes.filter(o => isHut(o.key)); if (!h.length) return; t.homes = t.homes.filter(o => !isHut(o.key)); if (t.reed) { t.mesh.remove(t.reed); t.reed.dispose(); } t.reed = many('hut', h.map((o, j) => ({ x: o.x, y: o.y, z: o.z, k: o.k * 1.1, ry: o.ry * 0.3 + (j % 2 ? 0.5 : -0.4) }))); t.mesh.add(t.reed); });
+  function huts(tiles) { // the houses the game adds as a place grows: reed huts in the marshes, mud houses everywhere else
+    tiles.forEach((t, i) => { if (!t.homes) return; const h = t.homes.filter(o => isHut(o.key)); if (!h.length) return; t.homes = t.homes.filter(o => !isHut(o.key)); if (t.reed) t.mesh.remove(t.reed); t.reed = new T.Group(); const reed = P[i].r === 'HOR';
+      group(h.map((o, j) => ({ m: reed ? 'hut' : 'dwell' + ((i + j) % 3 + 1), x: o.x, y: o.y, z: o.z, k: o.k * (reed ? 1.1 : 1.0), ry: o.ry * 0.3 + (j % 2 ? 0.5 : -0.4) })), t.reed); t.mesh.add(t.reed); });
   }
   function dress() {
     if (!here() || !V3.on || V3.built !== ID) return; const v = window.__v3 && window.__v3(); if (!v || !v.tiles.length) return;

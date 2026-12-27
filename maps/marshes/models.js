@@ -144,8 +144,10 @@ const AHWAR = (() => {
     else for (const s of [-1, 1]) c.tube([[0, h * 0.78, s * 0.022], [0.012, h * 0.52, s * 0.031], [0.024, h * 0.42, s * 0.018]], t => 0.0085 - 0.002 * t, 6, 'cloth', robe);
     c.m = m; if (m) c.nm = new T.Matrix3().getNormalMatrix(m);
   }
+  let bare = null; // set while a model is made without its buffalo: only where each one stands is noted
   function bull(c, x, y, z, ry, s = 1, { swim = false, calf = false } = {}) { // a water buffalo: barrel body, low head, horns swept back
     const m = c.m, K = new T.Matrix4().compose(new T.Vector3(x, y, z), new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 1, 0), ry), new T.Vector3(s, s, s)); c.m = m ? m.clone().multiply(K) : K; c.nm = new T.Matrix3().getNormalMatrix(c.m);
+    if (bare) { bare.push({ m: c.m.clone(), swim }); c.m = m; c.nm = m ? new T.Matrix3().getNormalMatrix(m) : c.nm; return; }
     const H = '#3a3633', dy = swim ? -0.085 : 0, hide = (u, v, p, n) => [H, 0.62 + 0.75 * clamp(n[1] * 0.5 + 0.5)];
     c.tube([[-0.135, 0.125 + dy, 0], [-0.10, 0.135 + dy, 0], [-0.02, 0.128 + dy, 0], [0.06, 0.138 + dy, 0], [0.115, 0.14 + dy, 0], [0.15, 0.135 + dy, 0]], t => { const q = Math.pow(Math.sin(Math.PI * clamp(0.09 + t * 0.86)), 0.55); return [0.055 * q * (1 + 0.1 * Math.cos(t * 9)), 0.064 * q * (1 + 0.1 * Math.sin(t * 6))]; }, 14, 'hide', hide, { seg: 18 }); c.blob(0.085, 0.168 + dy, 0, 0.055, 0.036, 0.03, 'hide', hide, { nu: 10, nv: 7 }); c.blob(-0.1, 0.158 + dy, 0, 0.045, 0.034, 0.04, 'hide', hide, { nu: 10, nv: 7 });
     c.tube([[0.125, 0.145 + dy, 0], [0.165, 0.142 + dy, 0], [0.195, 0.128 + dy, 0]], t => [0.032 - 0.004 * t, 0.038 - 0.008 * t], 9, 'hide', hide, { seg: 5 }); c.tube([[0.18, 0.142 + dy, 0], [0.215, 0.122 + dy, 0], [0.25, 0.098 + dy, 0]], t => [0.029 - 0.011 * t, 0.031 - 0.013 * t], 9, 'hide', (u, v, p, n) => [H, 0.7 + 0.6 * clamp(n[1] * 0.5 + 0.5)], { seg: 5 }); c.blob(0.25, 0.098 + dy, 0, 0.0155, 0.0165, 0.02, 'hide', '#57504b', { nu: 9, nv: 6, rz: -0.6 }); for (const q of [-1, 1]) { c.blob(0.262, 0.1 + dy, q * 0.009, 0.004, 0.004, 0.004, 'plain', '#121010', { nu: 5, nv: 4 }); c.blob(0.21, 0.136 + dy, q * 0.0265, 0.0045, 0.005, 0.0035, 'plain', '#0d0b0a', { nu: 6, nv: 4 }); }
@@ -185,7 +187,11 @@ const AHWAR = (() => {
     mashuf() { const c = new Clay(); const h = hull(c, 0.92, 0.135, 0.055, { prow: 0.2, stern: 0.1 }); person(c, -0.27, 0.02, 0, 0, { pole: 0.31 }); person(c, 0.12, 0.018, 0, 3.1, { sit: true, robe: '#5c4a52', head: '#2c2826' }); return c; },
     hullonly() { const c = new Clay(); hull(c, 0.92, 0.135, 0.055, { prow: 0.2, stern: 0.1, out: '#4a4038', inn: '#8f7556' }); return c; }, // for the picture of the drained marsh
     reedbundle() { const c = new Clay(); for (let k = 0; k < 7; k++) c.tube([[-0.22, 0.01 + (k % 2) * 0.012, k * 0.026 - 0.08], [0.22, 0.012, k * 0.026 - 0.08]], 0.015, 6, 'bundle', k % 3 ? '#b3aa66' : '#8fa05a'); return c; },
-    house1() { const c = new Clay(); house(c, 0, 0, 0.44, 0.22, 0.28, 0, '#c8a878', rnd(3), { roof2: 1 }); return c; },
+house1() { const c = new Clay(); house(c, 0, 0, 0.44, 0.22, 0.28, 0, '#c8a878', rnd(3), { roof2: 1 }); return c; },
+    // three mud houses for the towns: one plain, one with a room on the roof, one with a yard
+    dwell1() { const c = new Clay(), R = rnd(5); house(c, 0, 0, 0.36, 0.2, 0.26, 0, '#c7ab7e', R); stack(c, 0.27, 0, 0.05, 0.06, 0.12); jar(c, -0.13, 0, 0.19, 0.034, 0.07); return c; },
+    dwell2() { const c = new Clay(), R = rnd(8); house(c, 0, 0, 0.4, 0.21, 0.28, 0, '#bfa173', R, { roof2: 1 }); house(c, 0.27, 0.05, 0.16, 0.13, 0.18, 0, '#ccb58a', R); return c; },
+    dwell3() { const c = new Clay(), R = rnd(13), C = '#c3a87a'; house(c, -0.06, -0.1, 0.34, 0.2, 0.22, 0, C, R); wall(c, [[-0.23, 0], [-0.24, 0.24], [0.0, 0.25]], 0.08, C); wall(c, [[0.11, 0.25], [0.2, 0.24], [0.2, -0.06], [0.12, -0.08]], 0.08, C); jar(c, -0.15, 0, 0.12, 0.03, 0.065); return c; },
     reedboat() { const c = new Clay(), R = rnd(9); hull(c, 0.95, 0.15, 0.055, { prow: 0.14, stern: 0.1 }); for (let k = 0; k < 15; k++) { const a = (k % 5 - 2) * 0.026, y = 0.055 + (k / 5 | 0) * 0.03 - Math.abs(a) * 0.3; c.tube([[-0.22 + R() * 0.04, y + 0.012, a * 0.8], [0.02, y + 0.02, a + (R() - 0.5) * 0.012], [0.24 + R() * 0.05, y + 0.016, a * 0.7]], 0.0145, 6, 'bundle', R() < 0.6 ? '#8fa05a' : '#b3aa66', { seg: 6 }); } person(c, -0.34, 0.02, 0, 0, { pole: 0.33, robe: '#6b5a44' }); return c; },
     // a bigger trading boat of the Shatt, with one leaning sail
     dhow() { const c = new Clay(); hull(c, 1.15, 0.34, 0.13, { prow: 0.2, stern: 0.1, out: '#6a4a30', inn: '#a47c50', ribs: 2 }); c.sheet((u, v) => { const x = mix(-0.4, 0.36, u), w = 0.17 * Math.pow(1 - Math.pow(Math.abs(x / 0.575), 2.4), 0.8) - 0.012; return [x, 0.115, mix(w, -w, v)]; }, 10, 2, 'plank', '#a98458'); c.box(-0.36, 0.115, 0, 0.2, 0.075, 0.22, 'plank', '#8a6543', { lid: '#a98458' });
@@ -279,6 +285,12 @@ const AHWAR = (() => {
   }
   const PL = plants(), cache = {};
   st.names = Object.keys(MAKE); st.plantNames = Object.keys(PL);
+  // Three models are not ours: a grey heron, a water buffalo and an oil pump, free (CC0) from Meshy's community (SOURCES.md). They were
+  // picked over ours side by side. st.real(done) fetches them once. Until they are in, or if they cannot be had, ours stand in.
+  // Each is turned to face +x and set to our scale, ten metres to 1.
+  const FILES = { heron: ['heron-far', 0.17, 'y', Math.PI / 2], buffalo: ['buffalo-far', 0.31, 'x', Math.PI / 2], pump: ['pumpjack-far', 1.05, 'x', Math.PI] }, here = typeof document !== 'undefined' && document.currentScript ? new URL('models/', document.currentScript.src).href : ''; let asked = null;
+  st.real = () => asked || (asked = !T.GLTFLoader || !here ? Promise.resolve(null) : Promise.all(Object.entries(FILES).map(([k, [f, size, axis, turn]]) => new Promise((ok, no) => new T.GLTFLoader().load(here + f + '.glb', q => { let m = null; q.scene.updateMatrixWorld(true); q.scene.traverse(o => { if (o.isMesh) m = o; }); const g = m.geometry.clone().applyMatrix4(m.matrixWorld).rotateY(turn); g.computeBoundingBox(); let b = g.boundingBox; const z = size / (b.max[axis] - b.min[axis]); g.scale(z, z, z); g.computeBoundingBox(); b = g.boundingBox; g.translate(k === 'pump' ? -(b.min.x + b.max.x) / 2 : 0, -b.min.y, 0); m.material.envMapIntensity = 0.8; if (k === 'pump') m.material.color.set('#a08a80'); ok([k, { geo: g, mat: m.material }]); }, undefined, no)))).then(Object.fromEntries).catch(e => { console.warn('The marsh animals could not be fetched, so the sculpted ones stay.', e && e.message); return null; }));
+  const plainOf = {}; st.without = k => { if (!plainOf[k]) { bare = []; const c = MAKE[k](); plainOf[k] = { geo: k === 'swimmers' ? null : c.geo(), bulls: bare }; bare = null; } return plainOf[k]; }; // a model without its buffalo, and where they stand
   st.get = k => cache[k] || (cache[k] = MAKE[k]().geo ? MAKE[k]().geo() : null);
   st.plant = k => cache['p:' + k] || (cache['p:' + k] = PL[k]());
   st.Clay = Clay; st.lin = lin; st.rnd = rnd;
