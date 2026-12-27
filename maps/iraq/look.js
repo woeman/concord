@@ -3,7 +3,7 @@
 // changes only what the 3D board looks like. Where each place and shape comes from: SOURCES.md. How it is built: NOTES.md.
 (() => {
   const ID = 'irq', HERE = typeof document !== 'undefined' && document.currentScript ? new URL('.', document.currentScript.src).href : '';
-  if (!HERE || typeof THREE === 'undefined' || typeof MODELS3D === 'undefined' || typeof SIGHTS === 'undefined' || typeof BIOMES === 'undefined') return;
+  if (!HERE || typeof THREE === 'undefined' || typeof MODELS3D === 'undefined' || typeof SIGHTS === 'undefined' || typeof BIOMES === 'undefined' || typeof CONCORD_GLB === 'undefined') return;
   const T = THREE, M = MODELS3D, KEY = n => `mes-${n}`, here = () => typeof MAPD !== 'undefined' && MAPD.id === ID, lin = h => new T.Color(h).convertSRGBToLinear();
   const noise = seed => { let a = seed >>> 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
 
@@ -36,24 +36,10 @@
   // sights and life: file (the name, if it is ours), footprint in map cells
   const OURS = ['malwiya', 'roundcity', 'citadel', 'nineveh', 'hatra', 'ukhaidir', 'urziggurat', 'uruk', 'hadba', 'hilltown', 'zakho', 'gurgur', 'wasit', 'mudhif', 'basra', 'farm'];
   const FILES = Object.fromEntries([...OURS, ...Object.values(PIECES).flatMap(p => [p[0], p[2]]).filter(Boolean)].map(n => [n, `models/irq-${n}.glb`]));
-  Object.assign(FILES, { pumpjack: 'models/pumpjack.glbz', lamassu: '../iran/models/lamassu.glbz', camel: '../saudi/models/sau-camel.glb', camel2: '../saudi/models/sau-camel2.glb', tent: '../saudi/models/sau-tent.glb', goat: '../saudi/models/sau-goat.glb',
+  Object.assign(FILES, { pumpjack: 'models/pumpjack.glb', lamassu: 'models/lamassu.glb', camel: 'models/camel.glb', camel2: 'models/camel2.glb', tent: 'models/tent.glb', goat: '../saudi/models/sau-goat.glb',
     ishtar: '../babylon/models/bab-ishtar.glb', taqkasra: '../babylon/models/bab-taqkasra.glb', nippur: '../babylon/models/bab-nippur.glb', khan: '../babylon/models/bab-khan.glb', noria: '../babylon/models/bab-noria.glb' });
   const was = { need: M.need, versions: M.versions, get: M.get };
-  const AR = { 5120: Int8Array, 5121: Uint8Array, 5122: Int16Array, 5123: Uint16Array, 5125: Uint32Array, 5126: Float32Array }, TOP = { 5120: 127, 5121: 255, 5122: 32767, 5123: 65535 }, NC = { SCALAR: 1, VEC2: 2, VEC3: 3 };
-  async function load(n) {
-    const r = await fetch(HERE + FILES[n]); if (!r.ok) throw new Error(`${n}: ${r.status}`);
-    const buf = await (/z$/.test(FILES[n]) ? new Response(r.body.pipeThrough(new DecompressionStream('gzip'))) : r).arrayBuffer(), dv = new DataView(buf), jl = dv.getUint32(12, true), j = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 20, jl))), bin = 28 + jl;
-    const read = i => { const a = j.accessors[i], v = j.bufferViews[a.bufferView], A = AR[a.componentType], c = NC[a.type], z = A.BYTES_PER_ELEMENT, at = bin + (v.byteOffset || 0) + (a.byteOffset || 0), step = (v.byteStride || c * z) / z, src = new A(buf.slice(at, at + ((a.count - 1) * step + c) * z)); if (a.type === 'SCALAR') return src;
-      const out = new Float32Array(a.count * c), k = a.normalized ? 1 / TOP[a.componentType] : 1; for (let q = 0; q < a.count; q++) for (let e = 0; e < c; e++) out[q * c + e] = src[q * step + e] * k; return out; };
-    const node = j.nodes.find(q => q.mesh !== undefined), pr = j.meshes[node.mesh].primitives[0], s = node.scale || [1, 1, 1], t = node.translation || [0, 0, 0], g = new T.BufferGeometry(), pos = read(pr.attributes.POSITION);
-    for (let i = 0; i < pos.length; i++) pos[i] = pos[i] * s[i % 3] + t[i % 3];
-    g.setAttribute('position', new T.BufferAttribute(pos, 3)); g.setAttribute('normal', new T.BufferAttribute(read(pr.attributes.NORMAL), 3)); g.setAttribute('uv', new T.BufferAttribute(read(pr.attributes.TEXCOORD_0), 2)); g.setIndex(new T.BufferAttribute(read(pr.indices), 1)); g.computeBoundingBox(); g.computeBoundingSphere();
-    const b = g.boundingBox, w = Math.max(b.max.x - b.min.x, b.max.z - b.min.z); if (Math.abs(w - 1) > 0.02) { g.scale(1 / w, 1 / w, 1 / w); g.computeBoundingBox(); g.computeBoundingSphere(); } // every model one cell wide
-    const im = j.images[0], v = j.bufferViews[im.bufferView], at = bin + (v.byteOffset || 0), url = URL.createObjectURL(new Blob([buf.slice(at, at + v.byteLength)], { type: im.mimeType })), pic = new Image(); pic.src = url;
-    try { await pic.decode(); } finally { URL.revokeObjectURL(url); }
-    const tx = new T.Texture(pic); tx.flipY = false; tx.encoding = T.sRGBEncoding; tx.anisotropy = 8; tx.needsUpdate = true;
-    M.geo[KEY(n)] = g; M.size[KEY(n)] = g.boundingBox.max.y; M.pic[KEY(n)] = tx;
-  }
+  const load = n => CONCORD_GLB(HERE + FILES[n]).then(({ g, tx }) => { M.geo[KEY(n)] = g; M.size[KEY(n)] = g.boundingBox.max.y; M.pic[KEY(n)] = tx; });
   let asked = null; const wide = {}; for (const [n, w, hill] of Object.values(PIECES)) { wide[KEY(n)] = w; if (hill) wide[KEY(hill)] = w; }
   M.need = id => id !== ID ? was.need(id) : asked || (asked = Promise.all(Object.keys(FILES).map(n => load(n).catch(e => { M.failed.push(KEY(n)); console.warn('Iraq model missing', e.message); }))).then(() => { M.done[ID] = true; M.ready = true; if (M.onReady) M.onReady(ID); }));
   M.versions = (id, piece) => id !== ID ? was.versions(id, piece) : [...new Set(Object.keys(PIECES).filter(k => k === piece || k.startsWith(piece + '~')).map(k => KEY(HILLS.has(dressing) && PIECES[k][2] || PIECES[k][0])))];
@@ -209,7 +195,8 @@
     const by = {};
     for (const s of sights) for (const [n, dx, dz, k, t] of [[s.n, 0, 0, 1, 0], ...(WITH[s.n] || [])]) { const c = Math.cos(s.ry), q = Math.sin(s.ry), x = s.x + (dx * c + dz * q) * s.k, z = s.z + (dz * c - dx * q) * s.k; if (n !== s.n && provAt(x, z) !== s.p) continue; (by[s.p + ':' + n] = by[s.p + ':' + n] || []).push([x, z, k * s.k, s.ry + t]); }
     const m4 = new T.Matrix4(), q = new T.Quaternion(), up = new T.Vector3(0, 1, 0), v = new T.Vector3(), s3 = new T.Vector3();
-    for (const id in by) { const [p, n] = id.split(':'), t = tiles[p]; if (!M.geo[KEY(n)] || !t.deco) continue; const m = new T.InstancedMesh(M.geo[KEY(n)], skin(n), by[id].length); by[id].forEach(([x, z, k, a], j) => m.setMatrixAt(j, m4.compose(v.set(x, t.top - 0.012 - k * 0.008, z), q.setFromAxisAngle(up, a), s3.set(k, k, k)))); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; m.userData.p = +p; add.call(t.deco, m); }
+    for (const id in by) { const [p, n] = id.split(':'), t = tiles[p]; if (!M.geo[KEY(n)] || !t.deco) continue; if (by[id].length === 1) { const [x, z, k, a] = by[id][0], one = new T.Mesh(M.geo[KEY(n)], skin(n)); one.position.set(x, t.top - 0.012 - k * 0.008, z); one.rotation.y = a; one.scale.setScalar(k); one.castShadow = one.receiveShadow = true; one.userData.p = +p; add.call(t.deco, one); continue; } // on its own it is skipped when it is out of sight
+      const m = new T.InstancedMesh(M.geo[KEY(n)], skin(n), by[id].length); by[id].forEach(([x, z, k, a], j) => m.setMatrixAt(j, m4.compose(v.set(x, t.top - 0.012 - k * 0.008, z), q.setFromAxisAngle(up, a), s3.set(k, k, k)))); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; m.userData.p = +p; add.call(t.deco, m); }
   }
 
   // ---------- sand seas: ridges with a long slope to the wind and a steep one behind, thinning out into the plain ----------
@@ -285,7 +272,8 @@
 
   // ---------- trees by the water: poplars in the north, date palms in the middle, reeds in the south ----------
   function plant(runs, lakes, sights, sv) {
-    if (typeof LOOK3D === 'undefined' || !mats.palm) return; const R = noise(4177), kinds = {}, taken = new Map(), deco = typeof CFG !== 'undefined' && CFG.quality === 'low' ? 0.5 : 1;
+    if (typeof MAPLIGHT !== 'undefined' && MAPLIGHT && mats.palm) mats.palm.geometry = MAPLIGHT.plant('palmfar'); // there are well over a thousand here, so each has fewer leaves
+    if (typeof LOOK3D === 'undefined' || !mats.palm) return; const R = noise(4177), kinds = {}, taken = new Map(), deco = typeof CFG !== 'undefined' && CFG.quality === 'low' ? 0.45 : CFG.quality === 'medium' ? 0.8 : 1;
     const put = (kind, x, z, k, gap = 0.5) => { const p = provAt(x, z); if (p < 0 || !tiles[p].deco || R() > deco) return; if (sv.cost[sv.at(x, z)] > 4 || sights.some(s => Math.hypot(s.x - x, s.z - z) < s.r) || inLake(lakes, x, z, kind === 'reed' ? -0.35 : 0.1)) return; if (kind !== 'reed' && nearRun(runs, x, z, 1) < 0.1) return;
       const c = Math.floor(x) * 1000 + Math.floor(z), L = taken.get(c) || []; if (gap && L.some(t => Math.hypot(t[0] - x, t[1] - z) < gap)) return; L.push([x, z]); taken.set(c, L); const id = p + ':' + kind; (kinds[id] = kinds[id] || []).push([x, z, k * (0.8 + R() * 0.45), R() * 6.28, R()]); };
     const LAND = PROV_LAND[ID];
