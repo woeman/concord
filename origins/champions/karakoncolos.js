@@ -15,7 +15,7 @@ const signature={
     mark(k,e,t){
       const p=near(k,e.p),{size,seed}=e,s=e.blow%2?1:-1,q=ease(t*5.5),f=(1-t)**1.3;
       for(let i=0;i<4;i++){const x=(i-1.5)*.13;
-        k.curve((at,v)=>{const u=v*q;return on(k,at,p,(s*(.36-.66*u)+x+.05*sin(u*PI))*size,(.36-.74*u-.06*Math.abs(i-1.5))*size)},.072*size,wool,.9*f,8,9,0,k.smoke);
+        k.curve((at,v)=>{const u=v*q;return on(k,at,p,(s*(.36-.66*u)+x+.05*sin(u*PI))*size,(.36-.74*u-.06*Math.abs(i-1.5))*size)},.072*size,wool,.9*f,8,0,0,k.smoke);
         k.curve((at,v)=>{const u=v*q;return on(k,at,p,(s*(.36-.66*u)+x+.05*sin(u*PI))*size,(.36-.74*u-.06*Math.abs(i-1.5))*size)},.045*size,i%2?frost:snow,1.15*f,8)}
       k.gleam(p,.36*size,frost,f*.6);k.sparks(p,t*.5,seed,snow,.45,7);shed(k,p,t*.55,seed,fur,.045,4,1.1,1.6,{a:f});
     }
@@ -30,14 +30,14 @@ const signature={
       for(let h=-1;h<2;h+=2){joint(e,h<0?'arm_R_04':'arm_L_04',H,.7);
         for(let i=0;i<3;i++){const j=seed+i*3.1+h,wave=.10+.10*k.rand(j),lift=.24+.16*i;
           const path=(at,v)=>{const u=v*fly;at.lerpVectors(H,to,u);at.y+=lift*sin(u*PI)*size;return at.addScaledVector(k.right,(h*.14*sin(u*PI)+wave*sin(u*11+j*4-s*9)*sin(u*PI))*size)};
-          k.curve(path,.030*size,wool,gone,18,9,0,k.smoke);k.curve(path,.020*size,frost,gone*.55,14)}
+          k.curve(path,.055*size,wool,gone,18,0,0,k.smoke);k.curve(path,.020*size,frost,gone*.55,14)}
       }
     },
     mark(k,e,t){ // three turns of thread, drawn tight, and a hook of light over the head: the question, still waiting
       const {p,size,seed}=e,tie=ease(t*3.2),f=1-ease((t-.72)/.28);
       for(let i=0;i<4;i++){const y=(-.30+.19*i)*size,tilt=(i%2?1:-1)*.12*size,r=(.62-.26*tie+.02*sin(t*40+i)*(1-t))*size;
         const ring=(at,v)=>{const b=seed+i*1.7+v*TAU*1.04*tie;return at.set(p.x+cos(b)*r,Math.max(.09,p.y+y+tilt*sin(b)),p.z+sin(b)*r)};
-        k.curve(ring,.034*size,wool,f,22,9,0,k.smoke);k.curve(ring,.022*size,frost,f*.75,18)}
+        k.curve(ring,.060*size,wool,f,22,0,0,k.smoke);k.curve(ring,.022*size,frost,f*.75,18)}
       k.floor(p,.72*size*tie,snow,f*.65,7,t);k.sparks(p,t*.8,seed,snow,.55,8);
       const up=ease((t-.10)/.22);if(up>0){on(k,C,p,0,(.62+.10*up)*size);const c=C.clone();
         k.curve((at,v)=>{const b=PI*.95-v*PI*1.45*up;return v<.78?on(k,at,c,cos(b)*.13*size,(.15+sin(b)*.13)*size):on(k,at,c,.0+.02*size*(1-v),(.03-.13*(v-.78)/.22)*size)},.034*size,snow,f*up*1.15,16);

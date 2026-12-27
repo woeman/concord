@@ -8,9 +8,10 @@ const {sin,cos,PI}=Math,C=new Vector3(),H=new Vector3(),ice=0x86dcf0,stone=0x364
 const SPINE=['spine_01','spine_02','spine_03'];
 // Posts of basalt round a point. `r0` how far out, `h` how tall, `up` 0 to 1 how far they have grown.
 function grove(k,p,seed,n,r0,h,up,a,wide=.10,arc=TAU,from=0){
-  if(k.lite)n=Math.ceil(n*.65);const list=[];
-  for(let i=0;i<n;i++){const j=seed+i*4.7,b=from+arc*(i+.5*k.rand(j))/n,r=r0*(.86+.28*k.rand(j+1)),q=ease(clamp(up*1.5-.5*k.rand(j+2)));const x=p.x+cos(b)*r,z=p.z+sin(b)*r;list.push([x,z,h*(.45+.75*k.rand(j+3))*q,wide*(.8+.5*k.rand(j+4)),x*k.view.x+z*k.view.z])}
-  list.sort((u,v)=>u[4]-v[4]);for(const [x,z,y,w] of list){post(k,x,z,y,w,a);if(y>.1){C.set(x,y,z);k.gleam(C,w*1.0,ice,a*.35)}} // far ones first
+  if(k.lite)n=Math.ceil(n*.65);
+  for(let i=0;i<n;i++){const j=seed+i*4.7,b=from+arc*(i+.5*k.rand(j))/n,r=r0*(.86+.28*k.rand(j+1)),q=ease(clamp(up*1.5-.5*k.rand(j+2))),x=p.x+cos(b)*r,z=p.z+sin(b)*r,y=h*(.45+.75*k.rand(j+3))*q,w=wide*(.8+.5*k.rand(j+4));
+    post(k,x,z,y,w,j);for(let m=0;m<2;m++){const c=b+1.9+m*2.6*k.rand(j+5)+m;post(k,x+cos(c)*w*1.75,z+sin(c)*w*1.75,y*(.42+.34*k.rand(j+6+m)),w*.95,j+9+m,m?0x4b565e:0x65727a)} // they stand in threes, shoulder to shoulder
+    if(y>.05){C.set(x,.10,z);k.gleam(C,w*2.6,ice,a*.32)}}
 }
 const signature={
   col:ice,
@@ -19,7 +20,7 @@ const signature={
     pose(p,o){const back=swell(p,0,.62,.78,1),go=swell(p,.80,1,1.12,1.95);o.y=.02*back-.03*go;bend(o,SPINE,'x',-.02*back+.03*go)},
     mark(k,e,t){
       const p=near(k,e.p),{size,seed}=e,up=ease(t*6),sink=1-ease((t-.55)/.45),f=(1-t)**1.3;
-      grove(k,e.p,seed,5,.34*size,.62*size,up*sink,sink,.085*size,PI*1.2,e.heading-PI*.6);
+      grove(k,e.p,seed,4,.36*size,.55*size,up*sink,sink,.075*size,PI*1.2,e.heading-PI*.6);
       C.copy(e.p).setY(.12);k.cracks(C,t,seed,.7*size,ice,k.lite?3:4);k.haze(C,t,seed,.55*size,dust,.5,4);k.gleam(p,.40*size,ice,f*.6);shed(k,e.p,t*.65,seed,stone,.07,7,1.5,4.8,{a:1-ease((t-.7)/.3)});
     }
   },
@@ -30,7 +31,7 @@ const signature={
       const s=t*e.life,{size,seed,p}=e,pre=clamp(s/e.contact),after=s-e.contact,gone=1-ease((t-.80)/.20);
       if(after<0){C.copy(p).setY(.12);k.floor(p,(.4+.7*pre)*size,ice,pre*.6,7,s);for(let i=0;i<(k.lite?5:9);i++){const j=seed+i*3.3,u=(k.rand(j)+s*1.6)%1,b=k.rand(j+1)*TAU,r=(1.15-.8*u)*size;C.set(p.x+cos(b)*r,.09,p.z+sin(b)*r);k.gleam(C,.09*size,ice,sin(u*PI)*pre)}return}
       const up=ease(after/.34),r=.98*size;
-      grove(k,p,seed,k.lite?9:15,r,.62*size,up*gone,gone,.105*size);                     // a ring of columns shoulders up round him
+      grove(k,p,seed,k.lite?7:9,r,.48*size,up*gone,gone,.088*size);                     // a ring of columns shoulders up round him
       C.copy(p).setY(.12);if(after<.7)k.cracks(C,after/.7,seed,1.5*size,ice,k.lite?5:8);
       k.haze(C,clamp(after/1.1),seed,1.35*size,dust,.6*gone,k.lite?4:8);k.floor(p,(.5+1.5*ease(after/.5))*size,ice,(1-clamp(after/.75))*.8,7,s);k.floor(p,1.25*size,ice,gone*.45,4,s*.3);
       for(let i=0;i<3;i++){const u=clamp(after*1.35-i*.16);if(u<=0||u>=1)continue;const y=.1+1.5*size*u,q=(.52-.12*u)*size;k.curve((at,v)=>{const b=v*TAU+i;return at.set(p.x+cos(b)*q,y,p.z+sin(b)*q)},.045*size,ice,sin(u*PI)*.85,18)} // each line is a month

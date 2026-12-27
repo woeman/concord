@@ -1,0 +1,40 @@
+// Real, lit pieces for the headwaters champions' moves: posts of basalt, teeth, feathers and chips of rock. Agora's own brushes
+// draw light and smoke very well, but have nothing plain and solid. One mesh a shape, and nothing is drawn when none is in use.
+import * as T from 'three';
+const LIMIT=96,M=new T.Matrix4(),P=new T.Vector3(),Q=new T.Quaternion(),S=new T.Vector3(),K=new T.Color(),B=new T.Matrix4();
+let stage=null,sets=null;
+// Rock grain, drawn once: faint cracks across a post and pale flecks.
+function grain(){
+  const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');let s=7;const r=()=>(s=s*16807%2147483647)/2147483647;
+  x.fillStyle='#b4b4b4';x.fillRect(0,0,256,256);
+  for(let i=0;i<5200;i++){const v=90+r()*150|0;x.fillStyle=`rgba(${v},${v},${v},.35)`;x.fillRect(r()*256,r()*256,1+r()*2,1+r()*3)}
+  for(let i=0;i<9;i++){let y=r()*256;x.strokeStyle='rgba(30,30,30,.65)';x.lineWidth=.8+r()*1.4;x.beginPath();x.moveTo(0,y);for(let u=0;u<=256;u+=16)x.lineTo(u,y+=(r()-.5)*7);x.stroke()}
+  const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.colorSpace=T.SRGBColorSpace;return t;
+}
+// Six sides, a worn edge, and a cap that is a little hollow, as at Van and Kars.
+function column(){const g=new T.LatheGeometry([[1.03,0],[1,.05],[.98,.93],[.93,.965],[.84,.985],[.5,.975],[0,.968]].map(v=>new T.Vector2(...v)),6).toNonIndexed();g.computeVertexNormals();return g}
+function chip(){const g=new T.IcosahedronGeometry(1,0).toNonIndexed(),p=g.attributes.position,seen=new Map();let n=3;
+  for(let i=0;i<p.count;i++){const k=[p.getX(i),p.getY(i),p.getZ(i)].map(v=>v.toFixed(2)).join();if(!seen.has(k))seen.set(k,.62+.5*((n=n*16807%2147483647)/2147483647));const m=seen.get(k);p.setXYZ(i,p.getX(i)*m,p.getY(i)*m*.7,p.getZ(i)*m*.85)}g.computeVertexNormals();return g}
+// Along +x, one unit long. A tooth bends; a feather has a stem down the middle and a vane that lifts to each side of it.
+function fang(){const g=new T.ConeGeometry(.5,1,12,8),p=g.attributes.position;for(let i=0;i<p.count;i++){const y=p.getY(i)+.5;p.setX(i,p.getX(i)+.95*y*y)}g.rotateZ(-Math.PI/2);g.computeVertexNormals();return g}
+function feather(){const pos=[],col=[],ids=[],N=14,W=[-1,-.55,0,.55,1];
+  for(let i=0;i<=N;i++){const u=i/N,w=.5*Math.sin(Math.PI*Math.min(1,u*1.12+.02)**.62)*(u<.14?u/.14*.6:1)*(1-u**7);for(const v of W){pos.push(u-.5-.10*Math.abs(v)*w*2,v*Math.max(w,.012),.16*Math.abs(v)*w+.10*u*u);const s=v===0?1.25:.72+.28*((i%2)?1:.72)+(u>.78?-.34:0);col.push(s,s,s)}}
+  for(let i=0;i<N;i++)for(let j=0;j<4;j++){const a=i*5+j;ids.push(a,a+5,a+1,a+1,a+5,a+6)}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.setIndex(ids);g.computeVertexNormals();return g}
+function build(){
+  const map=grain(),mat=o=>new T.MeshStandardMaterial({color:0xffffff,...o});
+  const all={column:[column(),mat({map,bumpMap:map,bumpScale:1.2,roughness:.82,flatShading:true})],chip:[chip(),mat({map,roughness:.9,flatShading:true})],
+    fang:[fang(),mat({roughness:.38})],feather:[feather(),mat({roughness:.5,metalness:.15,side:T.DoubleSide,vertexColors:true})]};
+  const out={};for(const [k,[g,m]] of Object.entries(all)){const i=new T.InstancedMesh(g,m,LIMIT);i.setColorAt(0,K.set(0xffffff));i.count=0;i.visible=false;i.frustumCulled=false;i.castShadow=k==='column';i.instanceMatrix.setUsage(T.DynamicDrawUsage);i.name='Headwaters · '+k;out[k]=i}
+  return out;
+}
+// Called before every frame of the board: last frame's pieces are put away. They are only made once a move asks for one.
+export function begin(scene){stage=scene;if(sets)for(const m of Object.values(sets)){m.count=0;m.visible=false;if(m.parent!==scene)scene.add(m)}}
+function put(kind,color){
+  if(!stage)return;if(!sets){sets=build();for(const m of Object.values(sets))stage.add(m)}
+  const m=sets[kind],i=m.count;if(i>=LIMIT)return;m.setMatrixAt(i,M);m.setColorAt(i,K.set(color));m.count=i+1;m.visible=true;m.instanceMatrix.needsUpdate=m.instanceColor.needsUpdate=true;
+}
+export function stand(kind,x,y,z,r,h,turn,lean,color){P.set(x,y,z);Q.setFromEuler(E.set(lean*Math.cos(turn*3),turn,lean*Math.sin(turn*3)));M.compose(P,Q,S.set(r,h,r));put(kind,color)}
+const E=new T.Euler();
+export function lay(kind,at,x,y,z,len,width,color){B.makeBasis(x,y,z);M.copy(B).scale(S.set(len,width,width)).setPosition(at);put(kind,color)}
+export function toss(kind,at,r,a,b,c,color){Q.setFromEuler(E.set(a,b,c));M.compose(at,Q,S.setScalar(r));put(kind,color)}

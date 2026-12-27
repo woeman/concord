@@ -3,7 +3,7 @@
 import {Vector3} from 'three';
 import {bump,swell} from '../../../Agora/bestiary/js/signatures/moves.js';
 import {TAU,on,near,joint,falling,quill,clamp,ease} from './kit.js';
-const {sin,cos,PI}=Math,C=new Vector3(),H=new Vector3(),Q=new Vector3(),amber=0xffb45c,silver=0xe6edf5,dark=0x3a2c26,steel=0x9aa7b5;
+const {sin,cos,PI}=Math,C=new Vector3(),H=new Vector3(),Q=new Vector3(),amber=0xffb45c,silver=0xaebbc8,dark=0x3a2c26,steel=0x6c7988;
 const wings=(o,up,back)=>{for(const [s,n] of [[1,'wing_L_01'],[-1,'wing_R_01']]){o.turn(n,'z',s*up);o.turn(n,'y',s*back)}};
 const heads=(o,axis,one,two)=>{o.turn('neck_02',axis,one*.4);o.turn('head',axis,one*.6);o.turn('neck2_02',axis,two*.4);o.turn('neck2_03',axis,two*.6)};
 // Feathers knocked loose: out in a burst, then rocking down. One in three is silver.
@@ -11,7 +11,7 @@ function moult(k,p,t,seed,n,reach,a){
   if(k.lite)n=Math.ceil(n*.6);const out=1-(1-t)**3;
   for(let i=0;i<n;i++){const j=seed+i*7.7,b=k.rand(j)*TAU,far=reach*(.35+.65*k.rand(j+1))*out,rock=sin(t*7+j);
     Q.set(p.x+cos(b)*far+rock*.07,Math.max(.1,p.y+(.18+.5*k.rand(j+2))*reach*out-(.55+.5*k.rand(j+3))*t*t),p.z+sin(b)*far);
-    quill(k,Q,b+rock*.7,.20+.10*k.rand(j+4),.032,i%3?dark:silver,a*(1-t)**.6)}
+    quill(k,Q,b+rock*.7,.20+.10*k.rand(j+4),.07,i%3?dark:silver,a*(1-t)**.6)}
 }
 const signature={
   col:amber,
@@ -21,7 +21,7 @@ const signature={
     mark(k,e,t){
       const p=near(k,e.p),{size,seed}=e,s=e.blow%2?1:-1,q=ease(t*6),f=(1-t)**1.3;
       for(let i=-1;i<2;i++){const path=(at,v)=>{const u=v*q;return on(k,at,p,(s*(.34-.62*u)+i*.17+.09*sin(u*PI)*s)*size,(.40-.80*u-.05*i*i)*size)};
-        k.curve(path,.085*size,0x241c1a,.85*f,9,9,0,k.smoke);k.curve(path,.050*size,i?amber:silver,1.25*f,9);
+        k.curve(path,.085*size,0x241c1a,.85*f,9,0,0,k.smoke);k.curve(path,.050*size,i?amber:silver,1.25*f,9);
         path(C,.98);k.gleam(C,.10*size,silver,f*q)}
       k.gleam(p,.38*size,amber,f*.6);k.sparks(p,t*.5,seed,silver,.6,8);
     }
@@ -39,13 +39,13 @@ const signature={
       for(let h=-1;h<2;h+=2)for(let i=0;i<n;i++){ // one fan to the one it faces, one a little wide of it
         const j=seed+i*3.7+h*11,f=clamp(fly*1.12-.10*k.rand(j)),wide=(h<0?.10:.95)*f,sp=(i-(n-1)/2)*.075;
         C.set(e.p.x+h*sx*w,e.p.y+.25*size,e.p.z+h*sz*w);C.lerp(H.set(to.x+h*sx*wide,to.y+sp*size,to.z+h*sz*wide),f);C.y+=.22*sin(f*PI)*size;
-        const ang=Math.atan2(k.up.dot(Q.subVectors(H,e.p)),k.right.dot(Q));quill(k,C,ang+sp*1.5,.30*size,.034*size,i%2?silver:steel,gone);
+        const ang=Math.atan2(k.up.dot(Q.subVectors(H,e.p)),k.right.dot(Q));quill(k,C,ang+sp*1.5,.34*size,.085*size,i%2?silver:steel,gone,'feather',i*.9);
         k.gleam(C,.10*size,h<0?silver:amber,gone*.55);
       }
     },
     mark(k,e,t){ // the fan stands in what it hit, then drops
       const p=near(k,e.p),{size,seed}=e,f=1-ease((t-.45)/.55),q=ease(t*9);
-      for(let i=0;i<5;i++){const a=PI*.5+(i-2)*.34,r=(.52-.26*q)*size;on(k,C,p,cos(a)*r,sin(a)*r-.10*size-.5*size*ease((t-.4)/.6));quill(k,C,a+(t>.4?(t-.4)*5*(i%2?1:-1):0),.34*size,.036*size,i%2?steel:silver,f)}
+      for(let i=0;i<5;i++){const a=PI*.5+(i-2)*.34,r=(.52-.26*q)*size;on(k,C,p,cos(a)*r,sin(a)*r-.10*size-.5*size*ease((t-.4)/.6));quill(k,C,a+(t>.4?(t-.4)*5*(i%2?1:-1):0),.36*size,.095*size,i%2?steel:silver,f,'feather',(i-2)*.35)}
       k.gleam(p,.55*size,amber,(1-t)**2*.9);k.sparks(p,t*.6,seed,silver,.8,12);k.floor(e.p,.7*size*q,amber,f*.4,7,t);
     }
   },

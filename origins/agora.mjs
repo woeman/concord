@@ -8,6 +8,7 @@ import {LORE} from '../../Agora/bestiary/js/lore.js';
 import {spells} from '../../Agora/bestiary/js/nocturne-combat.js';
 import {signatures} from '../../Agora/bestiary/js/signatures.js';
 import {SOUNDS} from '../../Agora/bestiary/js/creature-sounds.js';
+import {begin} from './solids.js';
 import {atlas} from '../../Agora/bestiary/modes/js/agora/equipment.js';
 import {cardCatalogue} from '../../Agora/bestiary/modes/js/portraits.js';
 
@@ -35,3 +36,6 @@ Board.prototype.swap=function(f){
     const seen=new Set();body.traverse(o=>{for(const t of [o.material].flat())if(t?.color&&!seen.has(t)){seen.add(t);t.color.multiplyScalar(s.light||1)}})}
   return swap.call(this,f);
 };
+// The solid pieces of their moves are drawn afresh in every frame.
+const paint=Board.prototype.paintFrame;
+Board.prototype.paintFrame=function(...a){begin(this.S);return paint.apply(this,a)};

@@ -2,6 +2,7 @@
 // js/nocturne-effects.js for the brushes (k): glow is light, smoke is solid.
 import {Vector3} from 'three';
 import {clamp,ease} from '../../../Agora/bestiary/js/signatures/moves.js';
+import {stand,lay,toss} from '../solids.js';
 const {sin,cos,abs,exp,PI}=Math;export const TAU=2*PI;
 const ax=new Vector3(),ay=new Vector3(),d=new Vector3(),N=new Vector3(),W=new Vector3(),W2=new Vector3(),A=new Vector3(),B=new Vector3();
 export const on=(k,out,p,x,y)=>out.copy(p).addScaledVector(k.right,x).addScaledVector(k.up,y);          // beside p, on the plane that faces the camera
@@ -15,24 +16,17 @@ export function shed(k,p,s,seed,col,r,n,power,drop,{az=0,push=0,a=1,brush=8}={})
   for(let i=0;i<n;i++){
     const j=seed+i*7.7,b=k.rand(j)*TAU,v=(.5+1.3*k.rand(j+1))*power,m=r*(.55+.8*k.rand(j+2)),y=p.y+(.2+1.1*k.rand(j+3))*power*drag*1.2-drop*s*s,down=y<.07;
     d.set(p.x+(cos(b)*v+cos(az)*push)*drag+cos(b)*.08,down?.07:y,p.z+(sin(b)*v+sin(az)*push)*drag+sin(b)*.08);
-    const spin=down?j:j+s*(9+5*k.rand(j+4));
+    const spin=down?j:j+s*(9+5*k.rand(j+4));if(drop>4){toss('chip',d,m*ease(Math.min(1,a*1.5)),spin,spin*.7,j,col);continue} // rock is solid
     ax.copy(k.right).multiplyScalar(cos(spin*.6)).addScaledVector(k.up,sin(spin*.6));ay.copy(k.up).multiplyScalar(cos(spin*.6)).addScaledVector(k.right,-sin(spin*.6));
     k.smoke.tile(d,ax,ay,m*1.15,m*(.16+.36*abs(sin(spin))),col,a,brush,j);
   }
 }
-// A six-sided post of basalt standing at x,z: two dark faces, one that takes the light, and a flat cap.
-export function post(k,x,z,h,r,a,cap=0x8fa3ad,lit=0x55646e){
-  if(h<.03||a<.02)return;
-  for(let i=-1;i<2;i++){
-    A.set(x,.06,z).addScaledVector(k.right,i*r*.62);B.copy(A).setY(h);W.copy(k.right).multiplyScalar(r*(i?.34:.36));
-    k.smoke.strip(A,W,B,W,i<0?0x1a2228:i?0x2a353d:lit,a,a,9,0,0,0);
-  }
-  d.set(x,h,z);ax.set(1,0,0);ay.set(0,0,1);k.smoke.tile(d,ax,ay,r*1.16,r*1.0,cap,a,8,x*7);
-}
-// A quill or shard from `at`, `len` long, pointing `angle` on the plane that faces us.
-export function quill(k,at,angle,len,width,col,a){
-  ax.copy(k.right).multiplyScalar(cos(angle)).addScaledVector(k.up,sin(angle));A.copy(at).addScaledVector(ax,-len*.5);B.copy(at).addScaledVector(ax,len*.5);
-  W.crossVectors(ax,k.view).normalize().multiplyScalar(width);W2.copy(W).multiplyScalar(.12);k.smoke.strip(A,W2,at,W,col,a,a,9,0,0,0);k.smoke.strip(at,W,B,W2,col,a,a,9,0,0,0);
+// A six-sided post of basalt standing at x,z: `h` tall, `r` across. It rises out of the floor and goes back into it.
+export function post(k,x,z,h,r,seed=0,col=0x59656d){if(h>.03)stand('column',x,.05-(1-Math.min(1,h/.25))*.1,z,r,h,k.rand(seed)*TAU,.05*(k.rand(seed+1)-.5),col)}
+// A solid tooth, feather or shaft from `at`, `len` long, pointing `angle` on the plane that faces us. It shrinks away with `a`.
+export function quill(k,at,angle,len,width,col,a,kind='feather',roll=0){
+  if(a<.03)return;ax.copy(k.right).multiplyScalar(cos(angle)).addScaledVector(k.up,sin(angle));W.crossVectors(k.view,ax).normalize();W2.copy(W).multiplyScalar(cos(roll)).addScaledVector(k.view,sin(roll));A.crossVectors(ax,W2);
+  const s=ease(Math.min(1,a*1.6));lay(kind,at,ax,W2,A,len*s,width*s,col);
 }
 // Snow or spray drifting through a round space: `t` seconds, `a` how much.
 export function drift(k,p,t,seed,r,h,n,col,a,wind=.8){
