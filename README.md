@@ -42,5 +42,5 @@ Work on a branch and leave notes for the shared pages in a `NOTES.md` inside you
 - The headwaters: provinces, borders, lakes and rivers from [Natural Earth](https://www.naturalearthdata.com/), public domain.
 - A few animals and one oil pump are free models from Meshy's community, marked CC0 there. Each is listed with its author in `maps/marshes/SOURCES.md` and `docs/YEW-SHORT.md`. No credits were spent.
 - Iran: province borders © OpenStreetMap contributors, by way of [geoBoundaries](https://www.geoboundaries.org/), under the Open Database License 1.0. The grid in `maps/iran/map.js` is offered under the same licence. Coasts and neighbours: Natural Earth, public domain.
-- Lettering: Forum and Alegreya Sans, SIL Open Font License (`shell/fonts/`).
+- Lettering: Cinzel, Cormorant Garamond, Forum and Alegreya Sans, SIL Open Font License (`shell/fonts/`).
 - The river map on the title page is drawn by hand from the courses of the real rivers, and is simplified.
