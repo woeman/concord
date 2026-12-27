@@ -27,3 +27,8 @@ Choices made without asking, newest last. Any of them can be changed.
 23. **A finished game stays finished.** If you leave after one game has ended and before the other, coming back shows how it ended instead of starting it again.
 24. **No "Play again" inside a linked window.** Vassalia's and Agora's own restart buttons would have led out of the session, so they are hidden there. Concord's "Back to the map" does that job. The games' own pages still have them.
 25. **On half a laptop screen Vassalia's bar leaves out the map's name,** because it was pushing your points off the edge.
+30. **Match 2 has a map of its own, the headwaters of the Tigris,** instead of all 81 provinces of Turkey. Beside Agora those are too small to press, and a game of them runs near an hour. This one has 22 provinces and 8 rounds, and the match's own cave stands next to your capital. Vassalia's Turkey is untouched. To go back, change `tig` to `tur` for match 2 in `shell/places.js`.
+31. **You are the Nabataeans at Hegra and the Elamites at Susa.** Both built or took the thing the match is about: the tombs, and the stone of the law. Each wins about half its quick games.
+32. **At Susa the water comes to Bushehr first and Khuzestan second.** The other way round, your capital went under in the first flood.
+33. **Every place has its own ending** and its own note on what is true there, in `shell/endings.js`.
+34. **Models are looked at close up before they go in,** with `tests/close.mjs`: front, side and above. New ones are built in code or are free to use, with the source written down.
