@@ -16,12 +16,14 @@
   for (const t of ['pointermove', 'wheel']) addEventListener(t, () => { seen = performance.now(); }, { capture: true, passive: true });
   C.on(m => { if (m.what?.focus && m.from !== C.game && !document.hasFocus()) away = true; });
   // a game's watcher may look again once this much time has passed since the last rest, so no slow frame from before is counted
-  let rested = 0; const resting = () => { const c = calm(); if (c) rested = performance.now(); return c || performance.now() - rested < 400; };
+  const still = () => C.dressed && C.covered?.(); // ready, and behind the loading cover: it draws nothing, so the next game is built sooner
+  let rested = 0; const resting = () => { const c = calm() || still(); if (c) rested = performance.now(); return c || performance.now() - rested < 400; };
 
   if (C.game === 'vassalia') { // its board can be asked for one picture at a time, which its watcher does not count
     let last = 0, asleep = false;
     const go = now => {
       raf(go); if (typeof V3 === 'undefined' || !V3.on) return; const R = window.__v3?.().renderer; if (!R) return;
+      if (still()) { asleep = true; R.setAnimationLoop(null); return; }
       if (calm() && !document.hidden) { asleep = true; R.setAnimationLoop(null); if (now - last >= REST - 4) { last = now; V3.step(now); } }
       else if (asleep) { asleep = false; V3.enable(true); }
     };
@@ -30,7 +32,7 @@
 
   // Agora and Yew ask the browser for each picture. While they rest, some of those are passed over.
   let gap = () => REST, stamp = -1, pass = true, last = 0; const alias = new Map();
-  const turn = t => { if (t !== stamp) { stamp = t; pass = !calm() || t - last >= gap() - 4; if (pass) last = t; } return pass; };
+  const turn = t => { if (t !== stamp) { stamp = t; pass = !still() && (!calm() || t - last >= gap() - 4); if (pass) last = t; } return pass; };
   window.requestAnimationFrame = f => {
     let id; const ask = first => { const now = raf(t => { if (turn(t)) { alias.delete(id); f(t); } else ask(false); }); if (first) id = now; else alias.set(id, now); };
     ask(true); return id;

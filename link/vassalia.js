@@ -294,13 +294,19 @@
     if (rows.length || document.getElementById('concordSeal') && !sealed()) { if (mark().ended) { end(); stand(); } else finish(); }
   });
 
-  // pick up a game left half way (play/door.js has seen the save)
-  if (C.resume) setTimeout(() => {
+  // ---------- opening the match ----------
+  // Once, when the map's models are here, so the board is built once and not twice. If they are slow it opens without them, and
+  // the game builds the board again when they come. The game's own menu is skipped (link/straight.js).
+  const setup = EASY_RULES.setup; EASY_RULES.setup = (...a) => { const r = setup(...a); C.open3d?.(); return r; };
+  const cry = herald; herald = (...a) => C.lifted(() => cry(...a)); // news waits until there is someone to read it
+  const pickUp = () => { // a game left half way (play/door.js has seen the save)
     // the game will not open a match whose rounds are over, so that part is lifted out while it opens, then put back
     const slot = 'vassalia.easy.v1', o = JSON.parse(localStorage.getItem(slot)), over = o.over;
     if (over) { o.over = null; localStorage.setItem(slot, JSON.stringify(o)); }
-    EASY.resume(); waves(); if (!over) return void setTimeout(ask, 1500);
+    EASY.resume(); waves(); if (!over) return void C.lifted(() => setTimeout(ask, 1500));
     S.over = over; EASY.save(); finish(); keep();
-  }, 300);
+  };
+  const play = C.play, models = play && typeof MODELS3D !== 'undefined' && V3.ok ? MODELS3D.need(play.map) : null;
+  if (play) Promise.race([Promise.resolve(models).catch(() => {}), new Promise(r => setTimeout(r, 12000))]).then(() => C.resume ? pickUp() : EASY.start(play.map, play.watch));
   C.ready = true; C.ring('here');
 })();

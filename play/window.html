@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Concord</title>
+<link rel="stylesheet" href="../shell/shell.css"><link rel="stylesheet" href="../look/table.css"><link rel="stylesheet" href="../shell/cover/cover.css">
+<style>#seat{position:fixed;inset:0}iframe{width:100%;height:100%;border:0;background:#07090c}</style>
+</head>
+<body>
+<!-- A game in a window of its own, behind the same picture as at the table until it is ready (shell/cover/cover.js). -->
+<main id="seat" class="seat"></main>
+<script src="../look/places.js"></script>
+<script type="module">
+import { makeCover } from '../shell/cover/cover.js'; import { GAMES, PLACES } from '../shell/places.js';
+window.CONCORD_ALONE = true; // link/meet.js: no other game sits beside this one
+const q = new URLSearchParams(location.search), g = q.get('game'), read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, n = read(`concord.${(q.get('s') || '').replace(/[^\w-]/g, '')}`)?.n || 1, seat = document.getElementById('seat');
+if (GAMES[g]) {
+  const frame = Object.assign(document.createElement('iframe'), { title: GAMES[g].name, allow: 'autoplay; fullscreen; gamepad' }), box = document.body;
+  document.title = GAMES[g].name; seat.append(frame); addEventListener('focus', () => frame.contentWindow?.focus());
+  makeCover(box, { GAMES, calm: matchMedia('(prefers-reduced-motion: reduce)').matches, again: () => location.reload() }).down({ n, place: PLACES[n - 1].place, seats: () => [{ g, frame, el: seat }], open: () => { frame.src = './?' + q; } }).then(() => frame.contentWindow?.focus());
+}
+</script>
+</body>
+</html>

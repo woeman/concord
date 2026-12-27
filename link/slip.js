@@ -38,6 +38,6 @@
     // with no open ground to stand on (link/clear.js) it waits, up to half a minute, and is read once there is
     let left = queue.length ? 1900 : 3300, held = 30000; const go = () => { if (asked()) return void setTimeout(go, 300); if (el.dataset.clear === 'wait' && held > 0) { held -= 300; return void setTimeout(go, 300); } if (left > 0) { left -= 300; return void setTimeout(go, 300); } el.classList.remove('in'); setTimeout(next, 420); }; go();
   };
-  window.CONCORD.slip = (say, gain = '', art = 'seal') => { window.CONCORD.ring?.({ slip: 1, say, gain, art }); queue.push({ say, gain, art }); if (queue.length > 4) queue.splice(0, queue.length - 4); if (!busy) next(); };
+  window.CONCORD.slip = (say, gain = '', art = 'seal') => { window.CONCORD.ring?.({ slip: 1, say, gain, art }); queue.push({ say, gain, art }); if (queue.length > 4) queue.splice(0, queue.length - 4); if (!busy) { busy = true; (window.CONCORD.lifted || (f => f()))(next); } }; // behind the cover it waits to be seen (link/ready.js)
   window.CONCORD.ART = ART;
 })();
