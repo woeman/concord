@@ -15,6 +15,15 @@ AGORA = pathlib.Path(os.environ.get('AGORA', ROOT.parent / 'Agora')) / 'bestiary
 FONT = os.environ.get('CUNEIFORM', '/tmp/w/ui/NotoSansCuneiform.ttf')
 # stone: the limestone's tint. slate: the field. glaze: the inlay, aged. glow: the light in the main button. metal: thin lines
 PLACES = {'ur': dict(stone=(1.0, .985, .955), slate=(28, 32, 41), glaze=(36, 57, 92), glow=(226, 158, 72), metal=(150, 116, 66), gem=(44, 74, 122))}
+# The rest is optional. sheet: which of Agora's painted styles to cut from. ramp: brightness to colour, for another stone. vein: how strong
+# the grain of the field is. pale: the field is light and the letters are ink. press: the field of the main button. foot: how brightly the
+# wall at the foot of the board is lit. ink: how it is drawn, as a pen and wash on parchment in place of carving.
+TRIALS = { # four ways to go, for Will to choose from. None of them is blue
+    'basalt': dict(stone=(1, 1, 1), ramp=[(0, 5, 5, 5), (60, 22, 21, 21), (110, 44, 42, 40), (150, 68, 64, 58), (190, 104, 93, 74), (222, 158, 132, 88), (255, 232, 200, 140)], slate=(23, 22, 21), glaze=(112, 80, 40), glow=(214, 138, 58), metal=(166, 128, 72), gem=(150, 104, 50), foot=.95, vein=1.1, token=(.93, .84, .66)),
+    'limestone': dict(stone=(1.0, .985, .95), slate=(203, 192, 170), glaze=(146, 104, 66), glow=(226, 158, 72), metal=(116, 90, 56), gem=(120, 74, 40), pale=True, press=(40, 36, 32), foot=1.0, vein=.35, tablet=(228, 219, 199)),
+    'clay': dict(stone=(1, 1, 1), ramp=[(0, 22, 10, 6), (60, 62, 38, 25), (110, 106, 68, 46), (150, 142, 98, 68), (190, 176, 130, 94), (225, 206, 165, 126), (255, 236, 204, 168)], slate=(52, 32, 23), glaze=(34, 24, 20), glow=(238, 142, 62), metal=(196, 140, 92), gem=(38, 26, 22), foot=.92, vein=.8, token=(1.0, .87, .70)),
+    'manuscript': dict(sheet='scriptorium', stone=(1, 1, 1), slate=(226, 209, 172), glaze=(134, 52, 36), glow=(104, 30, 20), metal=(158, 112, 44), gem=(150, 96, 30), pale=True, press=(112, 22, 18), foot=1.0, vein=.16, ink=(52, 33, 20), tablet=(236, 222, 190)),
+}
 # Ur-Nammu's words, stamped on the bricks of the ziggurat at Ur: for Nanna his king, Ur-Nammu king of Ur built his house
 WORDS = ['𒀭𒋀𒆠', '𒈗𒀀𒉌', '𒌨𒀭𒇉', '𒈗𒋀𒀊', '𒆠𒈠𒆤', '𒂍𒀀𒉌', '𒈬𒈾𒆕']
 
@@ -38,25 +47,37 @@ def inset(fn, W, H, pad, *a): return poly(W, H, fn(W - 2 * pad, H - 2 * pad, *a)
 
 class Place:
     def __init__(s, name):
-        s.name = name; s.c = PLACES[name]; s.out = LOOK / name; s.out.mkdir(exist_ok=True)
+        s.name = name; s.c = PLACES.get(name) or TRIALS[name]; s.out = pathlib.Path(os.environ.get('OUT', LOOK)) / name; s.out.mkdir(exist_ok=True, parents=True); s.pale = s.c.get('pale', False)
         t = np.asarray(Image.open(AGORA / 'stone-stone.webp').convert('RGB'), float); s.t = (t @ [.3, .59, .11]); s.t /= s.t.mean()
     def slate(s, h, w, k=1.0, seed=0):
         t = np.roll(s.t, seed * 97, 1); t = np.tile(t, (h // 512 + 1, w // 512 + 1))[:h, :w][..., None]
-        return np.asarray(s.c['slate'], float) * k * (1 + (t - 1) * 1.5)
+        return np.asarray(s.c['slate'], float) * k * (1 + (t - 1) * 1.5 * s.c.get('vein', 1))
     def glaze(s, h, w, seed=4):
         """Old glaze: uneven, crazed, worn through to grey in places."""
         n = noise(h, w, 14, seed, 5); f = noise(h, w, 1.6, seed + 1, 2); g = np.asarray(s.c['glaze'], float) * (.55 + .9 * n)[..., None]
         worn = np.clip((f - .62) * 6, 0, 1)[..., None] * .5; return g * (1 - worn) + np.array([92, 92, 90]) * worn
     def save(s, name, rgb, a, q=90): return save(rgb, a, s.out / f'{name}.webp', q)
-    def stone(s, h, seed=1, **k): return light(h, seed, tint=s.c['stone'], **k)
+    def stone(s, h, seed=1, **k):
+        if 'ink' in s.c: return s.pen(h, seed)
+        return s.dye(light(h, seed, tint=s.c['stone'], **k))
+    def dye(s, rgb):
+        """The same shapes in another stone: brightness is read off and given that stone's colours."""
+        r = s.c.get('ramp')
+        if not r: return rgb
+        r = np.array(r, float); L = rgb @ [.3, .59, .11]; return np.stack([np.interp(L, r[:, 0], r[:, i]) for i in (1, 2, 3)], -1)
+    def pen(s, h, seed):
+        """A height map drawn in ink on parchment: a line wherever the surface turns, a wash on the side away from the light."""
+        hh, ww = h.shape; gy, gx = np.gradient(blur(h, .45)); g = np.hypot(gx, gy); line = np.clip((g - .28) * 1.5, 0, 1); wash = np.clip(gx * .5 + gy * .7, 0, 1) * .3 + np.clip(blur(h, 5) - h, 0, 3) * .07
+        wob = noise(hh, ww, 5, seed + 3, 3); n = noise(hh, ww, 30, seed, 5); paper = np.array([233, 217, 182]) * (.9 + .16 * n)[..., None]; return over(paper, np.ones((hh, ww, 3)) * np.asarray(s.c['ink'], float), np.clip(line * (.62 + .5 * wob) + wash, 0, .93))
 
     # a frame of moulded stone round a slate field. w, h in picture dots; cut is the corner; bands are widths of the mouldings
     def plate(s, w, h, shape, cut, outer=9, groove=3, inner=4, pad=8, glow=0, field=True, seed=1, slate=1.0, deep=6):
         m0 = inset(shape, w, h, pad, cut); m1 = inset(shape, w, h, pad + outer, cut * .92); m2 = inset(shape, w, h, pad + outer + groove, cut * .9); m3 = inset(shape, w, h, pad + outer + groove + inner, cut * .86)
         H = bevel(m0, outer * .5) * 1.0; H = H * (1 - m1) + (outer * .16) * m1 + bevel(m2, inner * .55) * 1.1 * (1 - m3)
         rgb = s.stone(H, seed, rough=.55, ao=(1.5, 4, 9)); gr = np.clip(m1 - m2, 0, 1); rgb = over(rgb, rgb * .38, gr)
-        f = s.slate(h, w, slate, seed); d = edt(m3 > .5); f = f * (.55 + .45 * np.clip(d / 16, 0, 1))[..., None]                     # the field sits deep: dark under the frame
-        hi = np.clip(1 - np.abs(d - 2.2) / 1.6, 0, 1) * (np.linspace(0, 1, h)[:, None] ** 2); f = f + hi[..., None] * 34
+        f = s.slate(h, w, slate, seed); d = edt(m3 > .5); f = f * ((.8 + .2 * np.clip(d / 9, 0, 1)) if s.pale else (.55 + .45 * np.clip(d / 16, 0, 1)))[..., None]                     # the field sits deep: dark under the frame
+        hi = np.clip(1 - np.abs(d - 2.2) / 1.6, 0, 1) * (np.linspace(0, 1, h)[:, None] ** 2); f = f + hi[..., None] * (16 if s.pale else 34)
+        if glow and s.pale: f = s.slate(h, w, 1, seed) / np.asarray(s.c['slate'], float) * np.asarray(s.c['press'], float) # where things are light, what is chosen is dark
         if glow:
             g = np.exp(-d / (glow * 1.0)) * .6 + np.exp(-d / (glow * 3.2)) * .28; f = f + g[..., None] * np.asarray(s.c['glow']) * .8
         rgb = over(rgb, f, m3)
@@ -66,10 +87,10 @@ class Place:
     def all(s):
         c = s.c
         s.save('slab', s.slate(512, 512), np.ones((512, 512)), 86)
-        s.save('cloth', s.slate(512, 512, .72), np.ones((512, 512)), 84)
+        s.save('cloth', s.slate(512, 512, .95 if s.pale else .72), np.ones((512, 512)), 84)
         # clay, for what is read: a smoothed tablet
         n = noise(512, 512, 60, 8, 5, True); f = noise(512, 512, 1.2, 9, 2, True)
-        s.save('tablet', np.array([222, 211, 189]) * (.9 + .16 * n + .05 * (f - .5))[..., None], np.ones((512, 512)), 84)
+        s.save('tablet', np.asarray(c.get('tablet', (222, 211, 189)), float) * (.9 + .16 * n + .05 * (f - .5))[..., None], np.ones((512, 512)), 84)
 
         # the plain plate, its chosen state, and a bare rim
         for nm, g in (('w-tile', 0), ('w-tile-on', 7)):
@@ -91,7 +112,7 @@ class Place:
         inner = i3 * (1 - boss); a = np.clip(np.maximum(o, boss) - inner, 0, 1); sh = shadow(a, 0, 4, 4, .85); A = np.maximum(a, sh * (1 - a)); s.save('panel', rgb * a[..., None] + 4 * (1 - a[..., None]), A)
 
         # the main button, from Agora's own winged guardians: ends and jewel kept, the plain run between them drawn out to fit
-        F = np.asarray(Image.open(AGORA / 'stone-frames.webp').convert('RGBA'), float)[996:1148, 532:888]
+        F = np.asarray(Image.open(AGORA / f"{c.get('sheet', 'stone')}-frames.webp").convert('RGBA'), float)[996:1148, 532:888]
         s.button(F, 460, 148)
 
         # a rosette frieze between two mouldings: the bottom of the top bar. 320 wide, meets itself
@@ -118,13 +139,13 @@ class Place:
         put(0, F[:, :end]); put(W - end, F[:, ww - end:]); put((W - gem) // 2, F[:, mid:mid + gem])
         rgb = out[..., :3]; al = out[..., 3] / 255; L = rgb @ [.3, .59, .11]; sat = rgb[..., 0] - rgb[..., 2]
         # the field is the dark cool part: found from the middle outward
-        dark = binary_opening((L < 92) & (sat < 9) & (al > .9), iterations=2); lb, n = label(dark); f = lb == lb[H // 2 + 14, W // 2]; f = binary_fill_holes(blur(f.astype(float), 1.2) > .5).astype(float); f = blur(f, .8)
+        dark = binary_opening((L < 92) & (sat < (9 if s.c.get('sheet', 'stone') == 'stone' else 60)) & (al > .9), iterations=2); lb, n = label(dark); f = lb == lb[H // 2 + 14, W // 2]; f = binary_fill_holes(blur(f.astype(float), 1.2) > .5).astype(float); f = blur(f, .8)
         d = edt(f > .5)
         for nm, glow, up in (('w-end', 9, 1.0), ('w-plain', 0, 1.0)):
-            v = s.slate(H, W, 1.05, 2) * (.6 + .4 * np.clip(d / 12, 0, 1))[..., None] + np.clip(L - 60, -20, 30)[..., None] * .35
+            v = (s.slate(H, W, 1.05, 2) if 'press' not in s.c or not glow else s.slate(H, W, 1, 2) / np.asarray(s.c['slate'], float) * np.asarray(s.c['press'], float)) * (.6 + .4 * np.clip(d / 12, 0, 1))[..., None] + np.clip(L - 60, -20, 30)[..., None] * .35
             if glow: v = v + (np.exp(-d / glow) * .62 + np.exp(-d / (glow * 3.6)) * .34)[..., None] * np.asarray(s.c['glow']) * .82
-            r = over(rgb * np.asarray(s.c['stone']), v, f)
-            g = np.clip((sat - 26) / 14, 0, 1) * (np.abs(np.arange(W) - W / 2) < 34)[None]; r = over(r, L[..., None] / 105 * np.asarray(s.c['gem']) + np.clip(L - 150, 0, 99)[..., None] * .9, blur(g, .6) * .95)
+            r = over(s.dye(rgb * np.asarray(s.c['stone'])), v, f)
+            if s.c.get('sheet', 'stone') == 'stone': g = np.clip((sat - 26) / 14, 0, 1) * (np.abs(np.arange(W) - W / 2) < 34)[None]; r = over(r, L[..., None] / 105 * np.asarray(s.c['gem']) + np.clip(L - 150, 0, 99)[..., None] * .9, blur(g, .6) * .95)
             sh = shadow(al, 0, 3, 3, .7); s.save(nm, r * al[..., None], np.maximum(al, sh * (1 - al)), 92)
 
     def parapet(s):
@@ -136,7 +157,7 @@ class Place:
         im, d = canvas(120, 120); rosette(d, 240, 240, 200, 12); d.ellipse((12, 12, 468, 468), outline=255, width=20); ros = blur(take(im, 120, 120), .8) * 5
         cx = 360; put(ros, cx - 60, 158); put(bull[:, ::-1], cx - 90 - bull.shape[1]); put(bull, cx + 90)
         cx = 1080; put(ros, cx - 60, 158); put(drag[:, ::-1], cx - 84 - drag.shape[1]); put(drag, cx + 84)
-        big = np.tile(H, (1, 3)); rgb = s.stone(big, 13, rough=.75)[:, W:2 * W]; k = np.where(y < 24, .92, .56); cool = np.array([.86, .93, 1.08]); rgb = rgb * np.where(y[..., None] < 24, 1, cool) * k[..., None]
+        big = np.tile(H, (1, 3)); rgb = s.stone(big, 13, rough=.75)[:, W:2 * W]; q = s.c.get('foot'); k = np.where(y < 24, .92 if q is None else 1, .56 if q is None else q); cool = np.array([.86, .93, 1.08]) if q is None else np.ones(3); rgb = rgb * np.where(y[..., None] < 24, 1, cool) * k[..., None]
         s.save('w-parapet', rgb, (y >= 2).astype(float), 86)
 
     def stele(s):
@@ -150,7 +171,7 @@ class Place:
             top = y + i * 54; bx = dr.textbbox((0, 0), t, font=ft); tw, th = bx[2] - bx[0], bx[3] - bx[1]; k = min(1, 86 * 4 / tw, 44 * 4 / th); g = Image.new('L', (tw + 8, th + 8), 0); ImageDraw.Draw(g).text((4 - bx[0], 4 - bx[1]), t, font=ft, fill=255)
             g = g.resize((round(g.width * k), round(g.height * k)), Image.LANCZOS); im.paste(g, ((W * 4 - g.width) // 2, top * 4 + (48 * 4 - g.height) // 2)); dr2.rectangle((11 * 4, (top + 51) * 4, (W - 11) * 4, (top + 52.6) * 4), fill=255)
         cut = np.maximum(take(im, W, Hh), take(rules, W, Hh) * .7); H = H - blur(cut, .5) * 3.4
-        rgb = s.stone(H, 17, rough=.7, ao=(1.5, 4, 9)) * .74 * np.array([.94, .97, 1.03]); rgb = rgb * (1 - .45 * blur(cut, .5))[..., None]
+        rgb = s.stone(H, 17, rough=.7, ao=(1.5, 4, 9)) * (.74 * np.array([.94, .97, 1.03]) if 'foot' not in s.c else 1); rgb = rgb * (1 - .45 * blur(cut, .5))[..., None]
         sh = shadow(m, 2, 3, 4, .7); s.save('w-stele', rgb * m[..., None], np.maximum(m, sh * (1 - m)), 88)
 
     def medals(s):
@@ -186,7 +207,7 @@ class Place:
         """What stands on the 3D land: the number stone, the army's stela and the capital's standard. look/carved/board.js draws the
         house colour and the numeral, so the field of the last two is left open."""
         N = 256; yy, xx = np.mgrid[0:N, 0:N] - (N - 1) / 2; r = np.hypot(xx, yy); disc = lambda q: np.clip(q - r + .5, 0, 1)
-        m = disc(118); H = bevel(m, 9) * (1 - disc(98)) + 2.5 * disc(98) + bevel(disc(106), 3) * (1 - disc(98)) * 0; rgb = s.stone(H, 37, rough=.5, ao=(2, 5, 10), base=.90) * np.array([1.02, 1, .93]); rgb = over(rgb, rgb * .55, np.clip(1.6 - np.abs(r - 99), 0, 1))
+        m = disc(118); H = bevel(m, 9) * (1 - disc(98)) + 2.5 * disc(98) + bevel(disc(106), 3) * (1 - disc(98)) * 0; rgb = s.stone(H, 37, rough=.5, ao=(2, 5, 10), base=.90) * np.array([1.02, 1, .93]); rgb = np.clip(light(H, 37, rough=.5, ao=(2, 5, 10), base=.92), 0, 255) * np.asarray(s.c['token'], float) if 'token' in s.c else rgb; rgb = over(rgb, rgb * .55, np.clip(1.6 - np.abs(r - 99), 0, 1))
         s.save('token', rgb * m[..., None], np.maximum(m, shadow(m, 0, 4, 5, .8) * (1 - m)))
         def frame(m, w, groove, name, seed, extra=None):
             d = edt(m > .5); ring = m * (d < w); H = bevel(m, w * .5) * (d < w); H = H * (1 - ((d > w * .62) & (d < w * .62 + groove))) ; 
@@ -204,11 +225,30 @@ class Place:
 
     def agora(s):
         """Agora's own Quiet Stone sheets, with this place's stone, slate and gem."""
+        from scipy.ndimage import binary_opening, binary_dilation
+        sheet = s.c.get('sheet', 'stone'); dot = np.array([.3, .59, .11])
         for part in ('frames', 'button', 'primary', 'pick', 'stone'):
-            F = np.asarray(Image.open(AGORA / f'stone-{part}.webp').convert('RGBA'), float); c = F[..., :3]; L = c @ [.3, .59, .11]; sat = c[..., 0] - c[..., 2]; sl = np.asarray(s.c['slate'], float); sl = sl / (sl @ [.3, .59, .11])
-            cool = np.clip((10 - sat) / 8, 0, 1) * np.clip((110 - L) / 30, 0, 1); v = over(c * np.asarray(s.c['stone']), L[..., None] * sl * .8, cool)
-            if part != 'stone': g = np.clip((sat - 34) / 14, 0, 1) * np.clip((190 - L) / 40, 0, 1); v = over(v, L[..., None] / 105 * np.asarray(s.c['gem']) + np.clip(L - 150, 0, 99)[..., None] * .9, blur(g, .8) * .9)
+            F = np.asarray(Image.open(AGORA / f'{sheet}-{part}.webp').convert('RGBA'), float); c = F[..., :3]; L = c @ dot; sat = c[..., 0] - c[..., 2]; red = c[..., 0] - c[..., 1]
+            if part == 'stone': s.save('ui-stone', s.slate(*L.shape), np.ones(L.shape), 90); continue
+            if part == 'frames' and sheet == 'scriptorium': c, F = s.owls(c, F); L = c @ dot; sat = c[..., 0] - c[..., 2]; red = c[..., 0] - c[..., 1]
+            flat = (L < (96 if sheet == 'stone' else 66)) & (sat < (12 if sheet == 'stone' else 62)) & (red < 45) & (F[..., 3] > 200); core = binary_opening(flat, iterations=5); f = blur((binary_dilation(core, iterations=9) & ((L < (112 if sheet == 'stone' else 78)) | core)).astype(float), .8)
+            main = np.zeros(L.shape, bool)
+            if part == 'primary': main[:] = True
+            if part == 'frames': main[890:1160, 1515:2060] = True                                                           # the button that starts the fight
+            rgb = s.dye(c * np.asarray(s.c['stone'])); mean = L[core].mean() if core.any() else 50; grain = np.clip(1 + (L / mean - 1) * s.c.get('vein', 1) * .8, .3, 2.4)[..., None]
+            field = np.asarray(s.c['slate'], float) * grain; press = np.asarray(s.c.get('press', s.c['slate']), float) * grain; v = over(rgb, np.where(main[..., None], press, field), f)
+            if sheet == 'stone':
+                warm = np.clip((sat - 34) / 14, 0, 1) * np.clip((190 - L) / 40, 0, 1); gem = np.where(main & (f < .5) & (part == 'primary'), 0, warm)
+                lit = main & binary_dilation(core, iterations=16) & (warm > .1); gem = gem * ~lit; v = over(v, L[..., None] / 105 * np.asarray(s.c['gem']) + np.clip(L - 150, 0, 99)[..., None] * .9, blur(gem, .8) * .9)
+                v = np.where(lit[..., None], c * .55 + L[..., None] / 105 * np.asarray(s.c['glow']) * .45, v)               # the amber round its field stays amber
             s.save('ui-' + part, v, F[..., 3] / 255, 90)
+
+    def owls(s, c, F):
+        """Agora's manuscript frames have snails at the ends. Here Agora's stone owls sit there instead, gilded."""
+        O = np.asarray(Image.open(AGORA / 'stone-frames.webp').convert('RGBA'), float); r = np.array([(0, 36, 20, 9), (60, 74, 46, 18), (110, 128, 86, 34), (160, 186, 138, 62), (205, 226, 188, 108), (255, 250, 232, 184)], float); L = O[..., :3] @ [.3, .59, .11]
+        gold = np.stack([np.interp(L, r[:, 0], r[:, i]) for i in (1, 2, 3)], -1); m = np.zeros(L.shape)
+        m[0:200, 520:786] = 1; m[0:200, 1597:1860] = 1; m[930:1170, 1500:1636] = 1; m[930:1170, 1938:2070] = 1; m = np.clip(blur(m, 2), 0, 1); a, b = F[..., 3:] * (1 - m[..., None]), O[..., 3:] * m[..., None]; A = a + b
+        return (c * a + gold * b) / np.maximum(A, 1), np.dstack([c, A[..., 0]])
 
     def die(s):
         N = 96; m = np.zeros((N, N)); im, d = canvas(N, N); d.rounded_rectangle((3 * 4, 3 * 4, (N - 3) * 4, (N - 3) * 4), 15 * 4, fill=255); m = take(im, N, N); H = bevel(m, 11)
