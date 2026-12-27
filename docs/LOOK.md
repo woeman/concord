@@ -5,7 +5,7 @@ The place you are playing in dresses every window. Vassalia already had carved f
 | Match | Folder | Colours |
 |---|---|---|
 | 1 | `look/ur` | Glazed lapis and gold, as Iraq has now |
-| 2, Birkleyn | `look/hasankeyf` | Grey stone, silver, snowmelt blue |
+| 2 | `look/hasankeyf` | Grey stone, silver, snowmelt blue |
 | 3 | `look/hegra` | Red sandstone and desert gold |
 | 4 | `look/susa` | Turquoise tile and saffron |
 | 5 | `look/babylon` | Lapis battlements on baked brick, palm green |

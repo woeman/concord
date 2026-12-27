@@ -36,4 +36,4 @@ Choices made without asking, newest last. Any of them can be changed.
 32. **At Susa the water comes to Bushehr first and Khuzestan second.** The other way round, your capital went under in the first flood.
 33. **Every place has its own ending** and its own note on what is true there, in `shell/endings.js`.
 34. **Models are looked at close up before they go in,** with `tests/close.mjs`: front, side and above. New ones are built in code or are free to use, with the source written down.
-35. **One look for all three games in a session.** The place you are playing in dresses every window, in its own colours. It is a trial: the battlement button in the strip turns it off. See `docs/LOOK.md`.
+35. **One look for all three games in a session.** The place you are playing in dresses every window, in its own colours. Will said yes to it on 27 December. The battlement button in the strip turns it off. See `docs/LOOK.md`.
