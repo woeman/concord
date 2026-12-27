@@ -9,7 +9,7 @@ One short battle for each Saga match in the Middle East that has no full one. Th
 | 2 The Drowned Shrine | `shrine` | the gorge of the Tigris Tunnel | lamps that go out; archers can't aim in the dark | ready |
 | 3 The Buried Treasury | `treasury` | Hegra | they come to carry chests away | ready |
 | 4 The Sun Court | `court` | the king's hall at Susa | bronze mirrors | ready |
-| 6 The Confluence | `confluence` | Qurna | the last wave has your own faces; lower the bows | rules done |
+| 6 The Confluence | `confluence` | Qurna | the last wave has your own faces; lower the bows | ready |
 
 ## How it is built
 - `data/` the battles, all numbers and words. `sim/works.js` each battle's own rule. `render/places/` each place.
