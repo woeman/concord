@@ -164,7 +164,7 @@ function ending() {
   // the same water, with only the lamps of the games you won still burning
   $('ending').innerHTML = `<div class="plate"><h2 id="endH">${name}</h2><p>${text}${carried ? ' ' + carried : ''}</p>${guide.first() ? `<p>${guide.first()}</p>` : ''}
     <ul>${S.games.map(g => `<li><b>${GAMES[g].name}</b><span>${esc(row[g](st[g]))}</span></li>`).join('')}</ul><details><summary>What is true here</summary><p>${words.truth}</p></details>
-    <div class="row"><button class="big" data-end="map">Choose another place</button><button class="quiet" data-end="look">Look at the table</button></div></div>`;
+    <div class="row"><button class="big" data-end="map">Set out again</button><button class="quiet" data-end="look">Look at the table</button></div></div>`;
   $('ending').prepend($('relief')); $('ending').hidden = false; relief.light(Object.fromEntries(ORDER.map(g => [g, wins.includes(g)]))); relief.go(S.n); fit(); relief.start(); $('ending').querySelector('button').focus();
 }
 $('ending').onclick = e => { const k = e.target.closest('button')?.dataset.end; if (!k) return; $('ending').hidden = true; relief.stop(); $('title').prepend($('relief')); if (k === 'map') $('home').click(); };
