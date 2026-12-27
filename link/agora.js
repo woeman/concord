@@ -82,7 +82,7 @@
   }
   function stand() {
     if (!playing()) return;
-    C.stand({ round: R ? R.label(G) : '', stage: stage(), hp: Math.max(0, me().hp), full: G.startHp, left: G.players.filter(p => p.hp > 0).length, rank: 1 + G.players.filter(p => p !== me() && p.hp > 0 && p.hp >= me().hp).length, counsel: me().counsel.slice(), over: G.over ? { won: !!G.over.won, place: G.over.place } : null });
+    C.stand({ round: R ? R.label(G) : '', stage: stage(), hp: Math.max(0, me().hp), full: G.startHp, left: G.players.filter(p => p.hp > 0).length, of: G.players.length, rank: 1 + G.players.filter(p => p !== me() && p.hp > 0 && p.hp >= me().hp).length, counsel: me().counsel.slice(), over: G.over ? { won: !!G.over.won, place: G.over.place } : null });
   }
   // ---------- meeting the land when the tide rises (link/meet.js) ----------
   // Held at the first fight of a stage until Vassalia's turn for it has begun. Everything but the fight stays open.
@@ -101,18 +101,11 @@
   setInterval(() => { if (!C.meet?.shown()) return; const h = held(); if (h) return plate(h); C.meet.hide(); if (playing() && !G.over && !G.fight) C.slip('Vassalia has caught up', 'Fight when you are ready', 'wave'); }, 500);
   C.held = held;
 
-  // ---------- what a philosopher would do for the land, on the card you choose from ----------
-  setInterval(() => {
-    const cards = document.querySelectorAll('.sage:not([data-land])'); if (!cards.length || !playing()) return;
-    for (const c of cards) {
-      c.dataset.land = ''; const g = C.GUESTS[c.querySelector('[data-i]')?.dataset.i]; if (!g || me().counsel.length || !C.others().includes('vassalia') || C.standing('vassalia')?.over) continue;
-      const p = document.createElement('p'); p.className = 'sage-land'; p.innerHTML = '<b>In Vassalia:</b> '; p.append(g.does); c.querySelector('.sage-words')?.append(p);
-    }
-  }, 250);
+  C.kinds = k => L && playing() ? L.kindCount(me().board, k) : 0; // how many of a kind stand on your board, for the philosophers' cards (link/sages.js)
 
   wait();
   // starting another match from the last page would leave the session: Concord's own way back is the only one
-  document.head.appendChild(Object.assign(document.createElement('style'), { textContent: '.chron-actions:has([data-a=again]){display:none}.sage .sage-land{margin-top:8px;padding-top:8px;border-top:1px solid #7fd0e666;color:#a9e3f0}.sage .sage-land b{color:#d6f4fb}' }));
+  document.head.appendChild(Object.assign(document.createElement('style'), { textContent: '.chron-actions:has([data-a=again]){display:none}' }));
   C.match = () => G;
   C.ready = true; C.ring('here');
   setInterval(() => { if (G && !G.over) stand(); }, 4000);

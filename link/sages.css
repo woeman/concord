@@ -1,0 +1,22 @@
+/* The philosophers' cards said plainly (sages.js). Colours are the place's own (--l-..., look/look.js), or Agora's without them. */
+.sage[data-plain]:not([data-plain=""]) .sage-art{position:relative}
+.sage .sage-art video{position:absolute;inset:0;margin:auto;height:100%;max-width:100%;aspect-ratio:2/3;object-fit:cover;opacity:0;transition:opacity .45s ease;pointer-events:none}.sage.acting .sage-art video{opacity:1}
+#box .sage[data-plain]:not([data-plain=""]) h3{font-size:21px;opacity:.92}
+.sage-word{display:flex;align-items:center;justify-content:center;gap:12px;margin:8px 0 2px;color:var(--l-shine,#fff0c8)}
+.sage-word svg{flex:none;width:38px;height:38px;fill:none;stroke:var(--l-metal,#ffd98a);stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
+.sage-word strong{font:500 clamp(28px,2.8vw,40px)/1 var(--l-title,'Cinzel',Georgia,serif);letter-spacing:.03em}
+.sage-words .sage-line{margin:4px 0 6px;font-size:17px;line-height:1.3;color:var(--l-letter,#eadfcb)}
+.sage-words .sage-suits{margin:6px 0;font-size:15px;color:var(--l-metal,#ffd98a)}
+.sage-words .sage-land{display:flex;align-items:center;gap:10px;margin:8px 0 2px;padding-top:9px;border-top:1px solid color-mix(in srgb,var(--l-metal,#d8b36c) 40%,transparent);text-align:left;font-size:15px;line-height:1.3;color:var(--l-letter,#e2d8c4)}
+.sage-land svg{flex:none;width:28px;height:28px;fill:none;stroke:var(--l-metal,#ffd98a);stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}.sage-land b{font-weight:600;color:var(--l-shine,#fff0c8)}
+.sage-full{margin-top:4px;cursor:default}.sage-full summary{display:inline-flex;align-items:center;min-height:34px;padding:0 10px;cursor:pointer;font:500 15px/1 var(--ui);color:var(--l-muted,#b9c6dc);list-style:none;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}.sage-full summary::-webkit-details-marker{display:none}
+.sage-full summary:focus-visible{outline:2px solid var(--l-metal,#ffd98a);outline-offset:1px}.sage-full .sage-gift strong{font-size:26px}
+#council .sage-short strong{font-weight:600;color:var(--l-shine,#ffe2a9)}
+@media (prefers-reduced-motion:reduce){.sage .sage-art video{transition:none}}
+/* Said this shortly, all three fit beside each other in half a window, so they can be weighed at a glance. */
+@media (min-width:540px) and (max-width:760px){
+  .sage-row:has(.sage[data-plain]):not(:has(.sage[data-plain=""])){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:4px 10px;overflow:visible}
+  .sage-row .sage[data-plain]{width:auto}.sage[data-plain] .sage-art img{max-height:40dvh}.sage[data-plain] .sage-words{padding:8px 8px 4px}
+  .sage-word{gap:8px}.sage-word svg{width:30px;height:30px}.sage-word strong{font-size:24px}.sage-words .sage-land{gap:8px}
+  #box .sage[data-plain] .btn{margin:6px 4px 8px;padding-inline:4px;font-size:14px}
+}

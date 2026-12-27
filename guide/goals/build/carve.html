@@ -1,0 +1,13 @@
+<!doctype html><meta charset="utf-8"><title>Carving</title><style>body{margin:0;background:#000}canvas{display:block;height:100vh}</style>
+<canvas id="c"></canvas>
+<script>
+// carve.html?scene=take&n=1 ... window.frame(seconds) draws one moment. render.mjs asks for every frame and makes the films.
+const Q = new URLSearchParams(location.search), yew = Q.get('scene') === 'hold';
+window.HERE = new URL('./', location).href; if (yew) document.write('<base href="/yew/">'); // Yew looks for its own files beside its own page
+document.write('<script type="importmap">' + JSON.stringify({ imports: { three: yew ? '/yew/three.module.min.js' : '/Agora/bestiary/js/vendor/three.module.min.js', 'three/addons/': '/Agora/bestiary/js/vendor/addons/' } }) + '<\/script>');
+</script>
+<script type="module">
+const s = Q.get('scene'), m = await import(`${HERE}${s === 'take' || s === 'hold' || s === 'outlast' ? s : 'sages'}.js`);
+const f = await m.make(document.getElementById('c'), Q); window.seconds = f.seconds; window.frame = f.frame; window.ready = true;
+if (Q.has('t')) f.frame(+Q.get('t'));
+</script>

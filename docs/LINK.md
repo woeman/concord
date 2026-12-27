@@ -13,6 +13,8 @@ All three games and Concord live on one web address, so the browser lets their p
 | `link/bus.js` | The post. Each game writes letters (`concord.<session>.ev.<game>`) and how it stands (`concord.<session>.st.<game>`) |
 | `link/links.js` | The table of links: what starts each one, what it gives, its limits. **Change sizes here** |
 | `link/guests.js` | The philosophers who sit in both games, and what each does in Vassalia |
+| `link/words.js` | One verb for each game and one word for each philosopher. **Change those words here** |
+| `link/sages.js`, `sages.css` | The philosophers' cards in Agora, said in one word and acted out |
 | `link/meet.js` | The meeting points: which turn goes with which tide, whether the other window is open, and the strip that says who is waited for |
 | `link/asks.js` | The question for each place, and what each answer does |
 | `link/clear.js`, `clear.css` | **Where notices may stand.** Never on anything you press or read. See below |

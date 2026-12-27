@@ -1,8 +1,8 @@
 // The rivers, the places along them, and what each game opens there. Longitudes and latitudes are the real ones.
 export const GAMES = {
-  vassalia: { name: 'Vassalia', river: 'Euphrates', does: 'Take the land', least: 900, tall: 560 },
-  agora: { name: 'Agora', river: 'Tigris', does: 'Hold the court', least: 700, tall: 720 },
-  yew: { name: 'Yew', river: 'Karun', does: 'Stand at the wall', least: 760, tall: 520 },
+  vassalia: { name: 'Vassalia', river: 'Euphrates', least: 900, tall: 560 },
+  agora: { name: 'Agora', river: 'Tigris', least: 700, tall: 720 },
+  yew: { name: 'Yew', river: 'Karun', least: 760, tall: 520 },
 };
 // Rivers as courses of [longitude, latitude], source to sea. They meet at Qurna and Khorramshahr, and reach the Gulf as one.
 export const RIVERS = {
