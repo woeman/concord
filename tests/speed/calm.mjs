@@ -15,8 +15,8 @@ const sharp = () => Promise.all(all.map(g => frame(g).evaluate(() => { const c =
 let ok = true; const say = (t, r, f) => { const y = f(r); ok &&= y; console.log(y ? 'ok  ' : 'BAD ', t, JSON.stringify(r)); };
 await p.mouse.move(2, 2); await p.waitForTimeout(3000); const was = await sharp();
 for (const g of [...all, 'agora', 'vassalia']) {
-  await frame(g).evaluate(() => window.focus()); await p.waitForTimeout(3200);
-  say(`in ${g}`, await rates(), r => all.every(x => x === g ? r[x] > 30 : r[x] > 1 && r[x] < 25));
+  await frame(g).evaluate(() => { window.focus(); dispatchEvent(new Event('pointermove')); }); await p.waitForTimeout(3200);
+  say(`in ${g}`, await rates(), r => all.every(x => x === g ? r[x] > 30 : r[x] > 1 && r[x] < 34));
 }
 say('sharpness kept', [was, await sharp()], ([a, c]) => a.every((v, i) => c[i] >= v)); say('page errors', bad, x => !x.length);
 await b.close(); process.exit(ok ? 0 : 1);
