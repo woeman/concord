@@ -31,3 +31,11 @@ window.CONCORD.ASKS = {
     ['no', 'No. I am what I hold', 'Each key land you hold at the end is 1 more point. Each one you lose is 1 less.', { keys: 1 }],
     ['later', 'Ask me when it’s gone', 'Your lamp stays bright. Your next good from the court is lost.', { bright: 1, skip: 1 }]] },
 };
+
+// The lands that go under, by map and by the stage Agora has reached. Names are the game's own.
+window.CONCORD.TIDES = {
+  irq: { 2: ['Basra'], 3: ['Dhi Qar', 'Maysan'], 4: ['Wasit'] },
+  tur: { 2: ['Batman'], 3: ['Şırnak', 'Siirt'] },
+  irn: { 2: ['Khuzestan'], 3: ['Bushehr', 'Hormozgan'] },
+  sau: { 2: ['Jeddah'], 3: ['Yanbu', 'Al Qunfudhah'] },
+};
