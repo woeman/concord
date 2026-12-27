@@ -352,7 +352,7 @@ def wasit():  # the gate of Wasit, beside the old bed of the Tigris: a tall bric
 def mudhif():  # a mudhif: the great guest house of the marsh people, all of reed. Bundled columns bent into arches, matting between, lattice at each end
     s = Shape(); R = random.Random(52); ground(s, 1.75, 'grass', .85, n=36, h=.05); W, H, L, N = .52, .78, 2.1, 9; ax = 0; n = 14; prof = lambda k: [(W * k * math.cos(pi * i / n), H * k * math.sin(pi * i / n) ** .82) for i in range(n + 1)]
     s.push(0, .1, .05, .22); P = prof(1); 
-    for a, b in zip(P, P[1:]): s.poly([(a[0], -L / 2, a[1]), (a[0], L / 2, a[1]), (b[0], L / 2, b[1]), (b[0], -L / 2, b[1])][::-1], 'reed', smooth=True)
+    for a, b in zip(P, P[1:]): s.poly([(a[0], -L / 2, a[1]), (a[0], L / 2, a[1]), (b[0], L / 2, b[1]), (b[0], -L / 2, b[1])], 'reed', smooth=True)
     for j in range(N): y = -L / 2 + L * j / (N - 1); s.tube([(a, y, b) for a, b in prof(1.03)], .043, 'reed bound', 8)
     for z in (.18, .36, .54, .7): c = math.asin((z / H / 1.03) ** (1 / .82)); [s.tube([(q * W * 1.045 * math.cos(c), -L / 2, z), (q * W * 1.045 * math.cos(c), L / 2, z)], .011, 'reed bound', 5) for q in (-1, 1)]
     for f in (-1, 1):
@@ -360,7 +360,7 @@ def mudhif():  # a mudhif: the great guest house of the marsh people, all of ree
         for z in (.36, .5, .62): s.tube([(-W * .8, y + f * .015, z), (W * .8, y + f * .015, z)], .012, 'reed bound', 5) if z < .6 else None
     s.pop()
     for x, y, t in ((1.12, .5, .5), (-1.15, -.35, -.3), (1.05, -.5, -.2)):  # smaller reed houses
-        s.push(x, y, .05, t); Q = [(.2 * math.cos(pi * i / 8), .3 * math.sin(pi * i / 8) ** .85) for i in range(9)]; [s.poly([(a[0], -.3, a[1]), (a[0], .3, a[1]), (b[0], .3, b[1]), (b[0], -.3, b[1])][::-1], 'reed', smooth=True) for a, b in zip(Q, Q[1:])]; [s.tube([(a * 1.03, y2, b * 1.03) for a, b in Q], .02, 'reed bound', 6) for y2 in (-.3, 0, .3)]; s.poly([(a, -.3, b) for a, b in Q], 'lattice'); s.poly([(a, .3, b) for a, b in Q[::-1]], 'lattice'); s.box(0, -.31, 0, .1, .02, .2, 'dark'); s.pop()
+        s.push(x, y, .05, t); Q = [(.2 * math.cos(pi * i / 8), .3 * math.sin(pi * i / 8) ** .85) for i in range(9)]; [s.poly([(a[0], -.3, a[1]), (a[0], .3, a[1]), (b[0], .3, b[1]), (b[0], -.3, b[1])], 'reed', smooth=True) for a, b in zip(Q, Q[1:])]; [s.tube([(a * 1.03, y2, b * 1.03) for a, b in Q], .02, 'reed bound', 6) for y2 in (-.3, 0, .3)]; s.poly([(a, -.3, b) for a, b in Q], 'lattice'); s.poly([(a, .3, b) for a, b in Q[::-1]], 'lattice'); s.box(0, -.31, 0, .1, .02, .2, 'dark'); s.pop()
     for x, y, t in ((.3, -1.32, .1), (-.55, -1.36, -.1), (-1.6, .35, 1.4)): boat(s, x, y, .02, .62, R, t, mat='tar')
     people(s, R, 8, -.5, .7, -1.18, -.95, .05, 1.05); [s.turn(-.9 + k * .13, .85 + (k % 2) * .1, .03, [(.05, 0), (.045, .2), (.075, .34), (.004, .36)], 'reed', 7) for k in range(6)]; s.palm(1.45, .1, .02, .7, R, .9, leaves=13); s.palm(-1.35, .75, .02, .8, R, .95, leaves=13); return s
 

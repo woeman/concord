@@ -3,7 +3,7 @@
 // changes only what the 3D board looks like. Where each place and shape comes from: SOURCES.md. How it is built: NOTES.md.
 (() => {
   const ID = 'irq', HERE = typeof document !== 'undefined' && document.currentScript ? new URL('.', document.currentScript.src).href : '';
-  if (!HERE || typeof THREE === 'undefined' || typeof MODELS3D === 'undefined' || typeof SIGHTS === 'undefined' || typeof BIOMES === 'undefined') return;
+  if (!HERE || typeof THREE === 'undefined' || typeof MODELS3D === 'undefined' || typeof SIGHTS === 'undefined' || typeof BIOMES === 'undefined' || typeof CONCORD_GLB === 'undefined') return;
   const T = THREE, M = MODELS3D, KEY = n => `mes-${n}`, here = () => typeof MAPD !== 'undefined' && MAPD.id === ID, lin = h => new T.Color(h).convertSRGBToLinear();
   const noise = seed => { let a = seed >>> 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
 
@@ -36,24 +36,10 @@
   // sights and life: file (the name, if it is ours), footprint in map cells
   const OURS = ['malwiya', 'roundcity', 'citadel', 'nineveh', 'hatra', 'ukhaidir', 'urziggurat', 'uruk', 'hadba', 'hilltown', 'zakho', 'gurgur', 'wasit', 'mudhif', 'basra', 'farm'];
   const FILES = Object.fromEntries([...OURS, ...Object.values(PIECES).flatMap(p => [p[0], p[2]]).filter(Boolean)].map(n => [n, `models/irq-${n}.glb`]));
-  Object.assign(FILES, { pumpjack: 'models/pumpjack.glbz', lamassu: '../iran/models/lamassu.glbz', camel: '../saudi/models/sau-camel.glb', camel2: '../saudi/models/sau-camel2.glb', tent: '../saudi/models/sau-tent.glb', goat: '../saudi/models/sau-goat.glb',
+  Object.assign(FILES, { pumpjack: 'models/pumpjack.glb', lamassu: 'models/lamassu.glb', camel: 'models/camel.glb', camel2: 'models/camel2.glb', tent: 'models/tent.glb', goat: '../saudi/models/sau-goat.glb',
     ishtar: '../babylon/models/bab-ishtar.glb', taqkasra: '../babylon/models/bab-taqkasra.glb', nippur: '../babylon/models/bab-nippur.glb', khan: '../babylon/models/bab-khan.glb', noria: '../babylon/models/bab-noria.glb' });
   const was = { need: M.need, versions: M.versions, get: M.get };
-  const AR = { 5120: Int8Array, 5121: Uint8Array, 5122: Int16Array, 5123: Uint16Array, 5125: Uint32Array, 5126: Float32Array }, TOP = { 5120: 127, 5121: 255, 5122: 32767, 5123: 65535 }, NC = { SCALAR: 1, VEC2: 2, VEC3: 3 };
-  async function load(n) {
-    const r = await fetch(HERE + FILES[n]); if (!r.ok) throw new Error(`${n}: ${r.status}`);
-    const buf = await (/z$/.test(FILES[n]) ? new Response(r.body.pipeThrough(new DecompressionStream('gzip'))) : r).arrayBuffer(), dv = new DataView(buf), jl = dv.getUint32(12, true), j = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 20, jl))), bin = 28 + jl;
-    const read = i => { const a = j.accessors[i], v = j.bufferViews[a.bufferView], A = AR[a.componentType], c = NC[a.type], z = A.BYTES_PER_ELEMENT, at = bin + (v.byteOffset || 0) + (a.byteOffset || 0), step = (v.byteStride || c * z) / z, src = new A(buf.slice(at, at + ((a.count - 1) * step + c) * z)); if (a.type === 'SCALAR') return src;
-      const out = new Float32Array(a.count * c), k = a.normalized ? 1 / TOP[a.componentType] : 1; for (let q = 0; q < a.count; q++) for (let e = 0; e < c; e++) out[q * c + e] = src[q * step + e] * k; return out; };
-    const node = j.nodes.find(q => q.mesh !== undefined), pr = j.meshes[node.mesh].primitives[0], s = node.scale || [1, 1, 1], t = node.translation || [0, 0, 0], g = new T.BufferGeometry(), pos = read(pr.attributes.POSITION);
-    for (let i = 0; i < pos.length; i++) pos[i] = pos[i] * s[i % 3] + t[i % 3];
-    g.setAttribute('position', new T.BufferAttribute(pos, 3)); g.setAttribute('normal', new T.BufferAttribute(read(pr.attributes.NORMAL), 3)); g.setAttribute('uv', new T.BufferAttribute(read(pr.attributes.TEXCOORD_0), 2)); g.setIndex(new T.BufferAttribute(read(pr.indices), 1)); g.computeBoundingBox(); g.computeBoundingSphere();
-    const b = g.boundingBox, w = Math.max(b.max.x - b.min.x, b.max.z - b.min.z); if (Math.abs(w - 1) > 0.02) { g.scale(1 / w, 1 / w, 1 / w); g.computeBoundingBox(); g.computeBoundingSphere(); } // every model one cell wide
-    const im = j.images[0], v = j.bufferViews[im.bufferView], at = bin + (v.byteOffset || 0), url = URL.createObjectURL(new Blob([buf.slice(at, at + v.byteLength)], { type: im.mimeType })), pic = new Image(); pic.src = url;
-    try { await pic.decode(); } finally { URL.revokeObjectURL(url); }
-    const tx = new T.Texture(pic); tx.flipY = false; tx.encoding = T.sRGBEncoding; tx.anisotropy = 8; tx.needsUpdate = true;
-    M.geo[KEY(n)] = g; M.size[KEY(n)] = g.boundingBox.max.y; M.pic[KEY(n)] = tx;
-  }
+  const load = n => CONCORD_GLB(HERE + FILES[n]).then(({ g, tx }) => { M.geo[KEY(n)] = g; M.size[KEY(n)] = g.boundingBox.max.y; M.pic[KEY(n)] = tx; });
   let asked = null; const wide = {}; for (const [n, w, hill] of Object.values(PIECES)) { wide[KEY(n)] = w; if (hill) wide[KEY(hill)] = w; }
   M.need = id => id !== ID ? was.need(id) : asked || (asked = Promise.all(Object.keys(FILES).map(n => load(n).catch(e => { M.failed.push(KEY(n)); console.warn('Iraq model missing', e.message); }))).then(() => { M.done[ID] = true; M.ready = true; if (M.onReady) M.onReady(ID); }));
   M.versions = (id, piece) => id !== ID ? was.versions(id, piece) : [...new Set(Object.keys(PIECES).filter(k => k === piece || k.startsWith(piece + '~')).map(k => KEY(HILLS.has(dressing) && PIECES[k][2] || PIECES[k][0])))];
@@ -85,7 +71,7 @@
     ['dunes', 41.6, 32.0, 7.5, 0.4], ['dunes', 43.0, 31.0, 7.5, 0.5], ['dunes', 45.6, 30.1, 8.0, 0.35], ['dunes', 44.4, 30.3, 7.0, 0.6], ['dunes', 40.4, 32.9, 6.5, 0.3], ['dunes', 42.4, 34.9, 6.0, 0.5], ['tent', 40.6, 33.7, 2.0, 0.3], ['tent', 42.1, 32.6, 2.0, -0.2], ['tent', 45.0, 30.7, 2.0, 0.2], ['tent', 43.7, 30.8, 1.9, 0.5], ['tent', 41.9, 35.6, 1.9, 0.1], ['tent', 46.6, 30.2, 1.9, -0.3]];
   // what stands beside some of them: model, offset in footprints, size, turn
   const LINE = (n, x, z, dx, dz, t, ks = ['camel', 'camel2']) => Array.from({ length: n }, (_, i) => [ks[i % ks.length], x + dx * i, z + dz * i + 0.02 * Math.sin(i * 2.1), 0.16 + 0.012 * (i % 3), t + 0.09 * Math.sin(i * 1.7)]);
-  const WITH = { nineveh: [['lamassu', -0.098, 0.135, 0.105, 0], ['lamassu', 0.098, 0.135, 0.105, 0]], khan: LINE(4, -0.55, 0.62, 0.21, 0.03, 0), gurgur: [['pumpjack', 0.62, 0.32, 0.3, 0.3], ['pumpjack', -0.66, -0.1, 0.3, -0.2]], oil: [['pumpjack', 0.75, 0.15, 0.42, 0.3], ['pumpjack', -0.72, 0.35, 0.42, -0.1], ['pumpjack', 0.42, 0.72, 0.42, 0.1]],
+  const WITH = { nineveh: [['lamassu', -0.098, 0.135, 0.105, 0], ['lamassu', 0.098, 0.135, 0.105, 0]], khan: LINE(4, -0.55, 0.62, 0.21, 0.03, 0), gurgur: [['pumpjack', 0.62, 0.32, 0.3, 0.3], ['pumpjack', -0.66, -0.1, 0.3, -0.2]], oil: [['pumpjack', 0.75, 0.15, 0.42, 0.3], ['pumpjack', -0.72, 0.35, 0.42, -0.1], ['pumpjack', 0.05, 0.95, 0.42, 0.1]],
     tent: [['tent', 1.1, 0.35, 0.85, 0.6], ['tent', -0.55, 1.05, 0.8, -0.5], ...LINE(3, 0.45, 1.3, 0.42, 0.06, 0.4).map(q => [q[0], q[1], q[2], 0.42, q[4]]), ...Array.from({ length: 7 }, (_, i) => ['goat', -0.9 + (i % 4) * 0.2, -0.5 - (i >> 2) * 0.22, 0.14, i * 1.7])], dunes: LINE(6, -0.42, 0.5, 0.155, -0.012, 0.05).map(q => [q[0], q[1], q[2], 0.12, q[4]]) };
 
   let tiles = [], ground = null; const mats = {};
@@ -111,7 +97,7 @@
     }
     return group.apply(this, o);
   };
-  const skins = {}, LIFT = { lamassu: [1.7, 1.56, 1.28], pumpjack: [0.72, 0.95, 0.95], ishtar: [0.74, 0.78, 0.66], urziggurat: [1.02, 0.95, 0.84], hatra: [1.02, 0.96, 0.86] };
+  const skins = {}, LIFT = { mudhif: [0.78, 0.78, 0.68], lamassu: [1.7, 1.56, 1.28], pumpjack: [0.72, 0.95, 0.95], ishtar: [0.74, 0.78, 0.66], urziggurat: [1.02, 0.95, 0.84], hatra: [1.02, 0.96, 0.86] };
   const skin = n => skins[n] || (skins[n] = new T.MeshStandardMaterial({ map: M.pic[KEY(n)], roughness: 0.86, metalness: 0, envMapIntensity: 1.2, color: new T.Color(...(LIFT[n] || [1.2, 1.17, 1.1])) }));
   function tile(mesh) {
     const i = mesh.userData.p, deco = mesh.children.find(c => c.userData.p === i && c.isMesh); mesh.geometry.computeBoundingBox(); tiles[i] = { mesh, deco, top: mesh.geometry.boundingBox.max.y }; if (!deco) return;
@@ -194,22 +180,27 @@
   // ---------- each sight goes to its true place, then steps aside for towns, mountains, water and its neighbours ----------
   function settle(sv, rivers, lakes) {
     const out = []; out.lost = [];
+    // the outermost points of a model, twelve ways round, so that no corner of it leans out over the gap between two lands
+    const rims = {}, rim = n => rims[n] || (rims[n] = (() => { const g = M.geo[KEY(n)], a = g ? g.attributes.position.array : []; return !g ? [] : Array.from({ length: 12 }, (_, i) => { const c = Math.cos(i * Math.PI / 6), q = Math.sin(i * Math.PI / 6); let best = [0, 0], far = -9; for (let j = 0; j < a.length; j += 3) { const d = a[j] * c + a[j + 2] * q; if (d > far) { far = d; best = [a[j], a[j + 2]]; } } return best; }); })());
+    const stands = (n, x, z, k, ry, q) => { const c = Math.cos(ry), s = Math.sin(ry), e = k + 0.7; return rim(n).every(([a, b]) => provAt(x + (a * c + b * s) * e, z + (b * c - a * s) * e) === q); };
     const free = (x, z, r, tall, p, own) => { const q = provAt(x, z); if (q < 0 || own && q !== p) return false; for (let a = 0; a < 8; a++) if (provAt(x + Math.cos(a * 0.785) * r * 0.86, z + Math.sin(a * 0.785) * r * 0.86) !== q) return false;
       if (P.some((c, i) => { const dx = x - c.lx - 0.5, dz = z - c.ly - 0.5; return Math.hypot(dx, dz) < sv.ring[i] * 1.16 + r * 0.9 + (dz > 0 && Math.abs(dx) < r + 1.5 ? tall : 0); })) return false;
       if (sv.peaks.some(m => Math.hypot(x - m[0], z - m[1]) < m[2] * (m[3] ? 0.7 : 1) + r * 0.85) || out.some(o => Math.hypot(x - o.x, z - o.z) < o.r + r + 0.2) || inLake(lakes, x, z, r + 0.2)) return false; return nearRun(rivers, x, z, r + 1) > r * 0.95 + 0.15; };
     const HIGH = { malwiya: 3, hadba: 2.6, hatra: 1.4, nineveh: 1.6, urziggurat: 1.7, citadel: 1.2, gurgur: 1.6, hilltown: 1.8, ishtar: 1.8, taqkasra: 1.6, dunes: 0.4, tent: 0.3, farm: 0.5 };
     for (const [n, lon, lat, k0, ry] of STAND) {
       const [x0, z0] = XY(lon, lat), p = provAt(x0, z0), life = n === 'dunes' || n === 'tent' || n === 'farm' || n === 'oil'; let hit = null;
-      for (const f of life ? [1, 0.8] : [1, 0.9, 0.8, 0.7, 0.6, 0.5]) { const k = k0 * f, r = k * 0.5; for (const own of [true, false]) { for (let d = 0; d < (own ? 11 : 5) && !hit; d += 0.45) for (let a = 0, m = Math.max(1, Math.round(d * 7)); a < m && !hit; a++) { const x = x0 + Math.cos(a / m * 6.283) * d, z = z0 + Math.sin(a / m * 6.283) * d; if (free(x, z, r, (HIGH[n] || 1.1) * f, p, own)) hit = { n, x, z, k, r, ry, p: provAt(x, z), moved: d }; } if (hit) break; } if (hit) break; }
+      for (const sizes of life ? [[1], [0.8]] : [[1, 0.9, 0.8, 0.7], [0.6, 0.5]]) { for (const [own, f] of [true, false].flatMap(o => sizes.map(f => [o, f]))) { const k = k0 * f, r = k * 0.5; // in its own province a little smaller, sooner than next door at full size
+        for (let d = 0; d < (own ? 11 : 5) && !hit; d += 0.45) for (let a = 0, m = Math.max(1, Math.round(d * 7)); a < m && !hit; a++) { const x = x0 + Math.cos(a / m * 6.283) * d, z = z0 + Math.sin(a / m * 6.283) * d; if (free(x, z, r, (HIGH[n] || 1.1) * f, p, own) && stands(n, x, z, k, ry, provAt(x, z))) hit = { n, x, z, k, r, ry, p: provAt(x, z), moved: d }; } if (hit) break; } if (hit) break; }
       if (hit) out.push(hit); else out.lost.push(n);
     }
     return out;
   }
   function put(sights) {
     const by = {};
-    for (const s of sights) for (const [n, dx, dz, k, t] of [[s.n, 0, 0, 1, 0], ...(WITH[s.n] || [])]) { const c = Math.cos(s.ry), q = Math.sin(s.ry), x = s.x + (dx * c + dz * q) * s.k, z = s.z + (dz * c - dx * q) * s.k; if (n !== s.n && provAt(x, z) !== s.p) continue; (by[s.p + ':' + n] = by[s.p + ':' + n] || []).push([x, z, k * s.k, s.ry + t]); }
+    for (const s of sights) for (const [n, dx, dz, k, t] of [[s.n, 0, 0, 1, 0], ...(WITH[s.n] || [])]) { const c = Math.cos(s.ry), q = Math.sin(s.ry), x = s.x + (dx * c + dz * q) * s.k, z = s.z + (dz * c - dx * q) * s.k; const r = 0.5 * k * s.k; if (n !== s.n && [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]].some(([a, b]) => provAt(x + a, z + b) !== s.p)) continue; (by[s.p + ':' + n] = by[s.p + ':' + n] || []).push([x, z, k * s.k, s.ry + t]); }
     const m4 = new T.Matrix4(), q = new T.Quaternion(), up = new T.Vector3(0, 1, 0), v = new T.Vector3(), s3 = new T.Vector3();
-    for (const id in by) { const [p, n] = id.split(':'), t = tiles[p]; if (!M.geo[KEY(n)] || !t.deco) continue; const m = new T.InstancedMesh(M.geo[KEY(n)], skin(n), by[id].length); by[id].forEach(([x, z, k, a], j) => m.setMatrixAt(j, m4.compose(v.set(x, t.top - 0.012 - k * 0.008, z), q.setFromAxisAngle(up, a), s3.set(k, k, k)))); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; m.userData.p = +p; add.call(t.deco, m); }
+    for (const id in by) { const [p, n] = id.split(':'), t = tiles[p]; if (!M.geo[KEY(n)] || !t.deco) continue; if (by[id].length === 1) { const [x, z, k, a] = by[id][0], one = new T.Mesh(M.geo[KEY(n)], skin(n)); one.position.set(x, t.top - 0.012 - k * 0.008, z); one.rotation.y = a; one.scale.setScalar(k); one.castShadow = one.receiveShadow = true; one.userData.p = +p; add.call(t.deco, one); continue; } // on its own it is skipped when it is out of sight
+      const m = new T.InstancedMesh(M.geo[KEY(n)], skin(n), by[id].length); by[id].forEach(([x, z, k, a], j) => m.setMatrixAt(j, m4.compose(v.set(x, t.top - 0.012 - k * 0.008, z), q.setFromAxisAngle(up, a), s3.set(k, k, k)))); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; m.userData.p = +p; add.call(t.deco, m); }
   }
 
   // ---------- sand seas: ridges with a long slope to the wind and a steep one behind, thinning out into the plain ----------
@@ -285,7 +276,8 @@
 
   // ---------- trees by the water: poplars in the north, date palms in the middle, reeds in the south ----------
   function plant(runs, lakes, sights, sv) {
-    if (typeof LOOK3D === 'undefined' || !mats.palm) return; const R = noise(4177), kinds = {}, taken = new Map(), deco = typeof CFG !== 'undefined' && CFG.quality === 'low' ? 0.5 : 1;
+    if (typeof MAPLIGHT !== 'undefined' && MAPLIGHT && mats.palm) mats.palm.geometry = MAPLIGHT.plant('palmfar'); // there are well over a thousand here, so each has fewer leaves
+    if (typeof LOOK3D === 'undefined' || !mats.palm) return; const R = noise(4177), kinds = {}, taken = new Map(), deco = typeof CFG !== 'undefined' && CFG.quality === 'low' ? 0.45 : CFG.quality === 'medium' ? 0.8 : 1;
     const put = (kind, x, z, k, gap = 0.5) => { const p = provAt(x, z); if (p < 0 || !tiles[p].deco || R() > deco) return; if (sv.cost[sv.at(x, z)] > 4 || sights.some(s => Math.hypot(s.x - x, s.z - z) < s.r) || inLake(lakes, x, z, kind === 'reed' ? -0.35 : 0.1)) return; if (kind !== 'reed' && nearRun(runs, x, z, 1) < 0.1) return;
       const c = Math.floor(x) * 1000 + Math.floor(z), L = taken.get(c) || []; if (gap && L.some(t => Math.hypot(t[0] - x, t[1] - z) < gap)) return; L.push([x, z]); taken.set(c, L); const id = p + ':' + kind; (kinds[id] = kinds[id] || []).push([x, z, k * (0.8 + R() * 0.45), R() * 6.28, R()]); };
     const LAND = PROV_LAND[ID];
