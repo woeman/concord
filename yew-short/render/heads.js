@@ -15,6 +15,11 @@ const KINDS = {
   band: (h, g) => { hairOf(face(h, g)); return band(h, 1.742, .020, .0985, .1155, .05, [1.1, 1.1, 1.1], DYED); },
   wound: (h, g) => { hairOf(face(h, g), 1.62); h.sheet(h.round(), h.fine ? 6 : 3, (t, j) => { const u = j / (h.fine ? 6 : 3), r = sin(u * PI / 2) ** .8; return on(t, 1.815 - .06 * u ** 1.7, .097 * r, .114 * r, .006); }, [.50, .46, .38], LINEN); band(h, 1.768, .040, .097, .114, .10, [.46, .42, .34], LINEN, 5); return band(h, 1.738, .040, .098, .115, .11, [.53, .48, .39], LINEN, 4); },
 };
+// The same heads on men in the saddle, for Yew's horses. Ask for these after ourHeads.
+export async function riderHeads(heads) {
+  const { near, far } = await modelOf('Longbow', true), base = heads('Billman')['helm cap'];
+  return Object.keys(KINDS).map(k => ({ ...base, helm: k, geometry: KINDS[k](new Head(true), near).build(true), small: KINDS[k](new Head(false), far).build(true) }));
+}
 export async function ourHeads(heads) {
   const { near, far } = await modelOf('Longbow', true), base = heads('Billman')['helm cap'], joints = null;
   for (const k of Object.keys(KINDS)) { const f = KINDS[k]; KINDS[k] = (h, g) => shawl(f(h, g)); }
