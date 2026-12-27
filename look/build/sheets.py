@@ -15,6 +15,7 @@ from PIL import Image
 HERE = pathlib.Path(__file__).resolve().parents[1]
 ROOT = HERE.parent
 VASSALIA = pathlib.Path(os.environ.get('ANATOLIA', ROOT.parent / 'Anatolia')) / 'assets/ui'
+KEEP = {('babylon', 'w-statue')} # drawn for Concord by the Babylon map, so never made again from Vassalia's
 WALLS = {'w-top', 'w-ledge', 'w-wall', 'w-spl', 'w-spr', 'w-statue'}
 
 # ---------------------------------------------------------------- colour, in OKLCH so that light and shade survive
@@ -136,6 +137,7 @@ for name in sys.argv[1:] or PLACES:
     src, dress = PLACES[name]; out = HERE / name; out.mkdir(exist_ok=True); made = {}
     if dress:
         for f in sorted(src.glob('*.webp')):
+            if (name, f.stem) in KEEP: continue
             im = dress(f.stem, Image.open(f).convert('RGBA'))
             if im: made[f.stem] = im; im.save(out / f.name, quality=90, method=6)
     agora(name, lambda n: made.get(n) or Image.open(src / f'{n}.webp').convert('RGBA'), out)
