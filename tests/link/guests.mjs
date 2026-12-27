@@ -19,7 +19,7 @@ async function guest(id, name) {
   if (id === 'alfarabi') await V.evaluate(() => { S.f[1].ch = 'locke'; S.f[1].cp = 'al-farabi'; });
   // the card in Agora says what each would do for the land
   if (!(await A.evaluate(() => document.querySelectorAll('.sage').length))) await A.click('#shopbar [data-a="fight"]').catch(() => {}); await A.waitForTimeout(1200);
-  if (id === 'alfarabi') { const said = await A.evaluate(() => [...document.querySelectorAll('.sage-land')].map(e => e.textContent)); check('all three cards say what they do in Vassalia', said.length === 3, said.join(' / ')); await A.screenshot({ path: `${out}/guest-cards.png` }); }
+  if (id === 'alfarabi') { const said = await A.evaluate(() => [...document.querySelectorAll('.sage .sage-land')].map(e => e.textContent)); check('all three cards say what they do in Vassalia', said.length === 3, said.join(' / ')); await A.screenshot({ path: `${out}/guest-cards.png` }); }
   const a = await rounds(A, 1, id); check(`${name} invited`, a.counsel[0] === id, a.counsel.join());
   await turn(V); await V.waitForTimeout(500); const v = await V.evaluate(() => ({ guest: S.concord.guest, strip: [...document.querySelectorAll('#councilStrip .cguest')].map(e => e.title), log: S.log.slice(0, 6).map(l => l.s), rival: personOf(1, 'ch').name }));
   check(`${name} sits in Vassalia`, v.guest === id && v.strip.length === 1, v.strip[0]); if (id === 'alfarabi') check('and has left the rival who had him', v.rival !== 'Al-Farabi', 'now ' + v.rival);

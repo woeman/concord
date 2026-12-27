@@ -30,7 +30,7 @@
     #concordMeet svg{width:44px;height:64px;grid-row:1/3}#concordMeet .sea{animation:cmSea 3.2s ease-in-out infinite alternate}
     #concordMeet b{display:block;font-weight:500;font-size:21px;color:#fff3da}#concordMeet p{margin:0;font-size:18px}
     #concordMeet div{grid-column:1/3;display:flex;justify-content:flex-end;gap:6px;margin-top:4px}
-    #concordMeet button{all:unset;box-sizing:border-box;cursor:pointer;min-height:40px;padding:8px 14px;border-radius:3px;color:#9fe3f3;font:inherit}#concordMeet button.go{background:#d8b288;color:#24140b}#concordMeet button[hidden]{display:none}
+    #concordMeet button{all:unset;box-sizing:border-box;cursor:pointer;min-height:40px;padding:8px 14px;border-radius:3px;color:#9fe3f3;font:inherit}#concordMeet button.go{background:#d8b288;color:#24140b}#concordMeet button.now{background:#d8b288;color:#24140b}#concordMeet button[hidden]{display:none}
     #concordMeet button:hover{filter:brightness(1.15);text-decoration:underline}#concordMeet button:focus-visible{outline:3px solid #7fd0e6;outline-offset:2px}
     @keyframes cmIn{from{opacity:0;transform:translate(-50%,-16px)}}@keyframes cmSea{from{transform:translateY(3px)}}
     @media (prefers-reduced-motion:reduce){#concordMeet,#concordMeet .sea{animation:none}}`;
@@ -51,7 +51,7 @@
       else C.ring({ slip: 1, say: title, gain: `Your turn in ${NAMES[C.game]}`, art: 'laurel' });
     }
     const put = (q, t) => { const e = el.querySelector(q); if (e.textContent !== t) e.textContent = t; };
-    const go = el.querySelector('.go'); if (go) go.hidden = here;
+    const go = el.querySelector('.go'); if (go) go.hidden = here; el.querySelector('.skip').classList.toggle('now', here);
     shown = { leave }; put('b', title); put('p', line); put('.skip', skip);
   }
   function hide() { el?.remove(); el = null; shown = null; }

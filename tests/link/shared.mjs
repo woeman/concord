@@ -44,7 +44,8 @@ if (part(2)) {
   await V.evaluate(() => { document.getElementById('concordAsk')?.remove(); S.round = CONCORD.meet.turnFor(4, S.maxRounds) - 1; endTurnNow(); }); const held = () => V.evaluate(() => ({ waits: !!CONCORD.waits, plate: document.querySelector('#concordMeet')?.innerText || '', mine: S.round }));
   let h; for (let i = 0; i < 90; i++) { h = await held(); if (h.waits) break; await nap(500); } ok('the land waits at a tide', h.waits, JSON.stringify(h));
   await A.locator('body').click({ position: { x: 300, y: 30 } }); await A.evaluate(() => { CONCORD.match().over = { won: false, place: 3 }; }); for (let i = 0; i < 20; i++) { h = await held(); if (/risen/i.test(h.plate)) break; await nap(300); }
-  ok('when the court ends, the turn waits for you', h.waits && /risen/i.test(h.plate) && /Begin/i.test(h.plate) && !/Go to/i.test(h.plate), JSON.stringify(h)); if (out) await p.screenshot({ path: out + '/shared-last-turn.png' });
+  ok('when the court ends, the turn waits for you', h.waits && /risen/i.test(h.plate) && /Begin/i.test(h.plate) && !/Go to/i.test(h.plate), JSON.stringify(h)); await nap(3000); const boats = await p.evaluate(() => ['.land', '.court'].map(q => parseFloat(document.querySelector('#tideline ' + q).style.left)));
+  ok('the boats stand where the games are', boats[0] === 75 && boats[1] === 100, JSON.stringify(boats)); if (out) await p.screenshot({ path: out + '/shared-last-turn.png' });
   await V.locator('#concordMeet button:visible').first().click({ timeout: 5000 }).catch(() => {}); await nap(900); ok('and begins when you press', !(await held()).waits, JSON.stringify(await held()));
 }
 if (part(3)) { // at the wall: the water stays out of a wave, and washes over between them
