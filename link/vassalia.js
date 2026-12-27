@@ -37,7 +37,7 @@
   const regions = f => { const was = whole(), r = f(); for (const k of whole()) if (!was.includes(k) && !(mark().told ||= []).includes(k)) { mark().told.push(k); C.send('region', { region: MAPD.reg[k] }); } return r; };
   doClaim = (fi, p) => regions(() => { const ok = claim(fi, p); if (ok && live() && fi === me()) { C.send('settled', at(p)); key(p); } return ok; });
   doMarket = (fi, p) => { const ok = build(fi, p); if (ok && live() && fi === me()) C.send('market', at(p)); return ok; };
-  doAttack = (fi, a, b) => regions(() => { const r = attack(fi, a, b); if (r?.won && live()) { if (fi === me()) { C.send('stormed', at(b)); key(b); } else if (r.def === me()) { C.send('fell', at(b)); if (isKey(b)) mark().lost.push(b); } } return r; });
+  doAttack = (fi, a, b) => regions(() => { const r = attack(fi, a, b); if (r && live() && (fi === me() ? r.lostA : r.def === me() && r.lostD)) mark().hurt = 1; if (r?.won && live()) { if (fi === me()) { C.send('stormed', at(b)); key(b); } else if (r.def === me()) { C.send('fell', at(b)); if (isKey(b)) mark().lost.push(b); } } return r; });
   // the first time you hold each key land that was not yours at the start
   const key = p => { if (isKey(p) && !(mark().keys ||= []).includes(p)) { mark().keys.push(p); C.send('key', at(p)); } };
 
@@ -54,8 +54,43 @@
     if (x.link.id === 'laurels') mark().court = x.e.place;
     if (g.renown) { mark().renown += g.renown; got.push(`${g.renown} point${g.renown === 1 ? '' : 's'} at the end`); }
     if (g.flood) return flood(g.flood);
+    if (g.guest) return welcome(g.guest, x);
     C.slip(x.say, got.join(', '), x.link.art);
   }
+  // ---------- the guest: whoever you invited first at court, in a chair of their own (link/guests.js) ----------
+  const guest = () => C.GUESTS[S?.concord?.guest], isGuest = x => !!guest()?.also.includes(x.name);
+  function welcome(id, x) {
+    const g = C.GUESTS[id]; if (!g) return; mark().guest = id;
+    let say = isGuest(personOf(me(), 'ch')) ? `${g.name} already sits with you` : x.say;
+    // nobody serves two houses: a rival's chancellor of the same name leaves, and someone with the same gift takes over if there is one
+    const from = S.f.findIndex((f, i) => i !== me() && f.alive && isGuest(personOf(f, 'ch')));
+    if (from >= 0) {
+      const f = S.f[from], free = PHIL.filter(p => !isGuest(p) && !S.f.some(o => personOf(o, 'ch').k === p.k)), next = free.find(p => p.id === f.ch) || free.find(p => !p.late && !p.x);
+      if (next) { f.ch = next.id; f.cp = next.k; say = `${g.name} leaves ${COACH.the(f.name)} for you`; }
+    }
+    log(me(), `${say}. ${g.does}`); C.slip(say, g.does, x.link.art);
+  }
+  // Al-Farabi: a little gold for a city that trades. Ibn Sina: one of the fallen is back on their feet.
+  function counselled() {
+    const id = mark().guest, f = S.f[me()], hurt = mark().hurt; mark().hurt = 0;
+    if (id === 'alfarabi') { const n = ownList(me()).filter(p => S.pv[p].mk).length; if (n >= 2) { f.res.G++; log(me(), 'Al-Farabi’s city brings in 1 Gold.'); } }
+    if (id === 'ibnsina' && hurt) { muster(1); log(me(), 'Ibn Sina sends 1 army back to you, healed.'); }
+  }
+  const odds = bonuses; // Al-Ghazali: read by the dice, the odds you are shown and the rivals' own reckoning alike
+  bonuses = (fi, to) => { const r = odds(fi, to); if (live() && mark().guest === 'alghazali' && fi !== me() && S.pv[to].o === me() && (isCap(to) || isKey(to))) r[1]++; return r; };
+  const portrait = g => `<span class="medal"><img src="${new URL(`../Agora/art/h/${g.face}.webp`, C.base).href}" alt=""></span>`;
+  const strip = renderCouncilStrip, house = renderTreasury;
+  renderCouncilStrip = () => {
+    strip(); const g = live() && guest(), el = document.getElementById('councilStrip'); if (!g || el.hidden) return;
+    const mine = [...el.children].find((b, i) => i === 2 && isGuest(personOf(me(), 'ch')));
+    if (mine) { mine.classList.add('cguest'); mine.title += ` · Guest of the court: ${g.does}`; return; }
+    el.insertAdjacentHTML('beforeend', `<button class="cm cguest" data-act="opencouncil" title="Guest of the court: ${g.name} · ${g.does}">${portrait(g)}<span><em>Guest</em>${g.name}</span></button>`); fitDock();
+  };
+  renderTreasury = () => {
+    house(); const g = live() && guest(); if (!g) return;
+    document.querySelector('#treasury .council')?.insertAdjacentHTML('beforeend', `<div class="councilrow cguest">${portrait(g)}<div><span class="seat">Guest of the court</span><b>${g.name}</b><span class="ab">${g.ab}</span><span class="mut small">${g.does}</span></div></div>`);
+  };
+
   // The water. Named lands pay nothing for one round, whoever holds them. Then it goes down, and the silt pays.
   const names = ps => ps.map(p => P[p].n).join(' and ');
   function flood(stage) {
@@ -107,8 +142,9 @@
   beginTurn = () => {
     const t = begin();
     if (live() && S.turn === me() && !S.over) {
+      mark().begun = S.round;
       const rk = ranking(), mine = rk.find(x => x.i === me()).s.total, lead = mine - rk.find(x => x.i !== me()).s.total;
-      ebb();
+      ebb(); counselled();
       const post = C.post('vassalia', mark().seen, { behind: lead <= -3, lead });
       for (const x of post) land(x);
       lampLight(post.fresh);
@@ -118,6 +154,28 @@
       setTimeout(() => { stand(); ask(); }, 0);
     }
     return t;
+  };
+
+  // ---------- meeting the court when the tide rises (link/meet.js) ----------
+  // The turn that comes in with the tide does not begin until Agora has reached that stage. By then the rivals have moved and
+  // your last turn is over, so there is nothing left undone here while you are over there.
+  const stageDue = () => [2, 3, 4].find(s => C.meet.turnFor(s, S.maxRounds) === S.round) || 0;
+  const early = () => {
+    if (!live() || S.over || S.turn !== me() || mark().begun >= S.round) return null;
+    const stage = stageDue(), a = C.standing('agora'); return stage && C.meet.joined() && (a.stage || 1) < stage && (mark().alone || 0) < stage ? { stage, now: a.round } : null;
+  };
+  const run = runTurn;
+  runTurn = async () => {
+    if (live() && !S.over && S.turn === me() && stageDue()) {
+      const game = S; await C.meet.look();
+      if (early()) { renderHeader(); stand({ waits: true }); C.waits = true; }
+      while (S === game && early()) {
+        const h = early(), b = document.querySelector('.endturn span'); if (b) b.textContent = 'Waiting'; C.meet.show('Waiting for the tide', `Agora is at ${h.now || '1-1'}. The tide comes in at ${h.stage}-1.`, 'Don’t wait', () => { mark().alone = h.stage; });
+        await new Promise(r => { const off = C.on(done), t = setTimeout(done, 700); function done() { off(); clearTimeout(t); r(); } });
+      }
+      C.waits = false; C.meet.hide(); if (S !== game) return;
+    }
+    return run();
   };
 
   // ---------- the question ----------
@@ -172,6 +230,7 @@
     b.dataset.lamp = S.concord.sight; b.title = ['The advisers’ lamp is low: hints are vague (H)', 'Show me a good move (H)', 'The advisers’ lamp is bright: hints give their reasons (H)'][S.concord.sight];
   };
   document.head.appendChild(Object.assign(document.createElement('style'), { textContent: `#concordSea{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:2}#concordSea svg{position:absolute;left:0;top:0;width:74px;animation:caSea 3.4s ease-in-out infinite alternate}@keyframes caSea{from{opacity:.72}to{opacity:1}}@media (prefers-reduced-motion:reduce){#concordSea svg{animation:none}}
+  #councilStrip .cguest,#treasury .cguest{position:relative}.cguest .medal{box-shadow:0 0 0 2px #7fd0e6,0 0 14px #2e93b0aa!important;overflow:hidden;border-radius:50%}.cguest .medal img{width:100%;height:100%;object-fit:cover;display:block}#treasury .councilrow.cguest>.medal{width:56px;height:56px}
   #hintBtn[data-lamp="2"]{box-shadow:0 0 0 1px #ffd98a,0 0 22px #ffb84a99}#hintBtn[data-lamp="0"]{filter:saturate(.35) brightness(.78)}
   /* in a window under 860 px the game means its turn buttons to sit at the top, but a later rule stretches them down the board */
   @media (max-width:860px){html[data-campaign] .turnctl{bottom:auto}}
@@ -215,7 +274,9 @@
   // coming back finds it and not a new campaign
   const keep = () => { if (live() && S.over && C.others().some(g => !C.standing(g)?.over)) EASY.save(); };
   const draw = renderAll;
-  let told = 0; renderAll = () => { draw(); lamp(); clearTimeout(told); told = setTimeout(stand, 120); };
+  // the first time you hold the crown, say what it does over there: it is worth fighting for twice
+  const crowned = () => { if (live() && S.crown && S.pv[S.crown.p].o === me() && !mark().crowned && C.others().includes('agora') && !C.standing('agora')?.over) { mark().crowned = 1; C.slip('You hold the crown', 'A free look at every Agora shop', 'crown'); } };
+  let told = 0; renderAll = () => { draw(); lamp(); crowned(); clearTimeout(told); told = setTimeout(stand, 120); };
 
   // the other games may finish after this one: renown still arrives, and can change who won
   C.on(() => {

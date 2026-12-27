@@ -6,15 +6,15 @@
   const game = q.get('game'), session = (q.get('s') || '').replace(/[^\w-]/g, ''), pass = new URLSearchParams();
   const own = f => new URL(f, here).href;
   // scripts Concord adds to a Vassalia map of its own, and where they go
-  const MAPS = { irn: 'iran', sau: 'saudi' };
+  const MAPS = { irn: ['iran'], sau: ['saudi'], tig: ['tigris', 'sights'], ahw: ['marshes', 'other-you'] }; // the folder, then any scripts it has besides map.js and look.js
   const GAMES = {
     vassalia: () => {
-      const map = q.get('map') || 'irq', dir = MAPS[map];
+      const map = q.get('map') || 'irq', [dir, ...more] = MAPS[map] || [];
       if (q.get('watch')) pass.set('watch', map);
       else if (left(map)) resume = true;
       else pass.set('easy', map);
       return { url: 'Anatolia/play/index.html', show: 'Anatolia/play/', put: [
-        ...dir ? [['js/roster.js', [`maps/${dir}/map.js`]], ['js/easy-rules.js', [`maps/${dir}/look.js`]]] : [],
+        ...dir ? [['js/roster.js', [`maps/${dir}/map.js`]], ['js/easy-rules.js', ['look', ...more].map(f => `maps/${dir}/${f}.js`)]] : map === 'irq' ? [['js/easy-rules.js', ['maps/marshes/other-you.js']]] : [], // Iraq's first match is remembered for the last one
         ['js/flourish.js', ['link/tiles.js', 'link/asks.js', 'link/vassalia.js', 'link/watch.js']],
       ] };
     },
@@ -28,6 +28,8 @@
       for (const k of ['seed', 'watch', 'style', 'chapter']) if (q.get(k)) pass.set(k, q.get(k));
       // the Ishtar Gate is Concord's own battle, played with Yew's rules, and has a page of its own
       if (q.get('battle') === 'ishtar') return { url: new URL('yew-mideast/index.html', here).href, put: [], early: ['link/yew.js'] };
+      // and so are the short battles, which share one
+      if (['sundering', 'shrine', 'treasury', 'court', 'confluence'].includes(q.get('battle'))) { pass.set('battle', q.get('battle')); return { url: new URL('yew-short/index.html', here).href, put: [], early: ['link/yew.js'] }; }
       return { url: 'yew/play.html', hash: q.get('battle') || 'agincourt', put: [], early: ['link/yew.js'] };
     },
   };
@@ -61,7 +63,7 @@
     const at = m.index + m[0].length;
     html = html.slice(0, at) + files.map(tag).join('') + html.slice(at);
   }
-  const early = `<script>window.CONCORD=${JSON.stringify({ game, session, resume, base: here.href })};<\/script>` + ['link/early.js', 'look/places.js', 'look/look.js', 'link/bus.js', 'link/links.js', 'link/slip.js', ...g.early || []].map(tag).join('');
+  const early = `<script>window.CONCORD=${JSON.stringify({ game, session, resume, base: here.href })};<\/script>` + ['link/early.js', 'look/places.js', 'look/look.js', 'link/bus.js', 'link/links.js', 'link/slip.js', 'link/guests.js', 'link/meet.js', ...g.early || []].map(tag).join('');
   html = html.replace(/<head[^>]*>/i, m => m + early);
 
   history.replaceState(null, '', new URL(g.show || g.url, root).pathname + (String(pass) && '?' + pass) + (g.hash ? '#' + g.hash : ''));

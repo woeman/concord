@@ -21,8 +21,8 @@
   const font = (family, file, weight, style = 'normal', more = '') => `@font-face{font-family:"${family}";src:url("${vass}fonts/${file}.woff2") format("woff2");font-weight:${weight};font-style:${style};font-display:swap;${more}}`;
   // A face given again only replaces the old one if it has exactly the same weight, so each weight is named.
   const text = (family, more, weights = [400, 500, 600, 700]) => weights.map(w => font(family, `alegreya-sans-latin-${w > 500 ? 700 : w}-normal`, w, 'normal', more)).join('') + weights.map(w => font(family, 'alegreya-sans-latin-400-italic', w, 'italic', more)).join('');
-  const faces = { 'Caesar Dressing': 'caesar-dressing-latin-400-normal', 'Berkshire Swash': 'berkshire-swash-latin-400-normal', 'El Messiri': 'el-messiri-latin-700-normal' };
-  const shared = text('Alegreya Sans') + [400, 500, 600, 700, 800, 900].map(w => font('Cinzel', `cinzel-latin-${w > 600 ? 700 : 600}-normal`, w)).join('') + font(P.face, faces[P.face], '100 900', 'normal', 'unicode-range:U+0020-002F,U+003A-024F,U+2010-2027;');
+  const faces = { 'Caesar Dressing': 'caesar-dressing-latin-400-normal', 'El Messiri': 'el-messiri-latin-700-normal' };
+  const shared = text('Alegreya Sans') + [400, 500, 600, 700, 800, 900].map(w => font('Cinzel', `cinzel-latin-${w > 600 ? 700 : 600}-normal`, w)).join('') + (faces[P.face] ? font(P.face, faces[P.face], '100 900', 'normal', 'unicode-range:U+0020-002F,U+003A-024F,U+2010-2027;') : '');
   const letters = {
     vassalia: '',
     agora: shared + text('Look Text', 'size-adjust:112%;') + text('Georgia', 'size-adjust:112%;') + text('Inter', 'size-adjust:112%;') + text('Cormorant Garamond', '', [400, 500]) + [600, 700].map(w => font('Cormorant Garamond', 'cinzel-latin-600-normal', w, 'normal', 'size-adjust:88%;') + font('Cormorant Garamond', 'alegreya-sans-latin-400-italic', w, 'italic')).join(''),

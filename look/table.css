@@ -1,8 +1,8 @@
 /* Concord's strip in the shared look. The names --l-... are set by table.js for the place. */
-#strip{grid-template-columns:auto 1fr auto auto auto}
+#strip{grid-template-columns:auto 1fr auto auto auto auto}
 #lookBtn{width:42px;height:40px;display:grid;place-items:center;border-radius:3px;margin-right:-14px}#lookBtn:hover{background:#0004}
 #lookBtn svg{width:26px;height:18px;fill:none;stroke:#cdb48f;stroke-width:1.5;stroke-linejoin:round}#lookBtn[aria-pressed=true]{background:#0005}#lookBtn[aria-pressed=true] svg{stroke:var(--glaze2)}
-@media (max-width:980px){#strip{grid-template-columns:auto 1fr auto auto}}
+@media (max-width:980px){#strip{grid-template-columns:auto 1fr auto auto auto}}
 #table[data-look]{background:var(--l-dark);--gilt:var(--l-metal);--glaze2:var(--l-accent);--pale:var(--l-shine)}
 #table[data-look] #strip{background:linear-gradient(rgba(var(--l-shade),.25),rgba(var(--l-shade),.25)),var(--l-top) 50% 0/160px 110px repeat-x;box-shadow:inset 0 -1px 0 var(--l-worn)}
 #table[data-look] #news{color:#fbeed6}#table[data-look] #stands{color:var(--l-muted)}

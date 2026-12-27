@@ -1,0 +1,55 @@
+// 6. The Confluence. Al-Qurnah, where the rivers meet. Night to a misty dawn. The last wave looks like you.
+import { WIDE, base } from './common.js';
+
+export const CONFLUENCE = {
+  ...base(WIDE), id: 'confluence', name: 'The Confluence', title: 'The Confluence', date: 'Al-Qurnah, before dawn', place: 'where the rivers meet',
+  blurb: 'Two rivers meet here and neither of them stops. Across the water is a company that looks like yours.',
+  how: '<p>Across the water stands the one who made every choice you didn’t. They look well.</p><p>First come the reeds. Broadheads cut them.</p><p><b>Then come the others. They shoot when you shoot.</b> There is a button that lowers every bow. You might want to think about it.</p>',
+  goal: '<p>Three waves. The last one can end two ways.</p>',
+  look: 'marsh', arms: undefined,
+  field: { depth: 138, behind: 64, halfWidthNear: 60, halfWidthFar: 72, wetBase: .34, wetNoise: .10, centreWet: .02, flood: false },
+  standard: { x: 0, z: 17, label: 'The fire', fell: 'The fire is out.', guns: true, wounds: 14, household: 14 },
+  routes: {
+    centre: { width: 15, points: [[0, -148], [5, -118], [-5, -90], [4, -62], [0, -36]] },
+    left: { width: 12, points: [[-24, -148], [-44, -120], [-34, -92], [-49, -64], [-42, -38]] },
+    right: { width: 12, points: [[24, -148], [44, -118], [34, -92], [49, -64], [42, -38]] },
+  },
+  hint: 'They cross at the shallow places. The reeds hide the rest.',
+  mirrorUs: { wave: 2, calm: 17, line: -44, near: -15, aim: .2 },
+  act: { id: 'lower', label: 'Lower the bows', key: 'Everyone stops shooting.', wait: '', none: 'Not at these. They are reeds.', done: 'The bows go down.' },
+  foe: { light: 'reed', heavy: 'reed', shield: 'reed', carry: 'bundle', cloth: 'mist' },
+  types: {
+    coutilier: { name: 'Reed men', one: 'Reed man', walk: 2.7, ransom: 4 }, torch: { name: 'Bundle-bearers', one: 'Bundle-bearer', walk: 2.5, ransom: 5, burner: true },
+    footMaa: { name: 'Bound reeds', one: 'Bound reed man', wounds: 3, walk: 2.2, ransom: 16, guard: .55, armour: 'jack' },
+    archer: { name: 'The others', one: 'One of the others', wounds: 4, walk: 1.5, skill: .16, guard: .3, ransom: 0, other: true },
+  },
+  words: { still: 'Across the water', at: 'They are at the fire', lost: 'Keep a company close to the fire. And the others only shoot when you do.', fellHead: 'The fire is out', wonHead: 'The mist lifts', back: 'did not cross', turned: 'Lost in the reeds', tip: 'Broadheads cut reeds. Bodkins go straight through.' },
+  waves: [
+    { name: 'Something in the reeds', herald: 'Reed men on both sides. They are quick and they come apart easily.',
+      history: 'Al-Qurnah is where the Tigris and the Euphrates meet. From here to the sea they are one river, the Shatt al-Arab.',
+      leaders: [{ type: 'coutilier', route: 'right', name: 'Tallest reed', why: 'The rest lean the way he leans.' }],
+      groups: [{ type: 'coutilier', count: 46, route: 'left', from: 6, delay: 0 }, { type: 'coutilier', count: 46, route: 'right', from: 6, delay: 6 }] },
+    { name: 'The bundles', herald: 'Bound reeds in the middle. Bundle-bearers behind them, bringing wet reeds to put out your fire.',
+      history: 'People in these marshes have built halls out of reeds for about 5,000 years. Sumerian carvings show the same arches.',
+      leaders: [{ type: 'footMaa', name: 'The thick one', why: 'He is holding the others together.' }],
+      groups: [{ type: 'footMaa', count: 42, route: 'centre', delay: 0 }, { type: 'torch', count: 32, route: 'left', delay: 6 }, { type: 'torch', count: 28, route: 'right', delay: 12 }] },
+    { name: 'The others', herald: 'They have your bows and your faces. They are in no hurry.',
+      history: 'Ibn Sina asked his readers to imagine a person floating in the dark, touching nothing. He said that person would still know they existed.',
+      leaders: [],
+      groups: [{ type: 'archer', count: 26, route: 'centre', delay: 0 }, { type: 'archer', count: 22, route: 'left', delay: 1 }, { type: 'archer', count: 22, route: 'right', delay: 1 }] },
+  ],
+  choices: { 2: { key: 'self', title: 'Take it all away', text: 'Your land, your army, your name. Is anything left that is still you?', henry: 'Said he would have to check.', options: [
+    { label: 'Yes. I am', effect: 'Your companies are steadier', do: { heart: 1 }, roll: 'You said yes.' },
+    { label: 'No. I am what I hold', effect: 'Three more in every company. Three more in theirs', do: { mend: 3, theirs: 9 }, roll: 'You said no.' },
+    { label: 'Ask me when it’s gone', effect: '40 crowns, and no comment', do: { gold: 40 }, roll: 'You said to ask you later.' },
+  ] } },
+  won: 'You beat them. They looked just as surprised as you would have.',
+  wonCalm: 'Nobody shot. They looked at you for a while. Then the mist lifted, and there was only the river.',
+  film: { cast: [{ type: 'coutilier', at: [0, -126], n: 24, cols: 6, walk: 1.4 }],
+    shots: [
+      { sec: 5.4, say: 'Two rivers meet here, and neither of them stops.', path: [[0, 30, 20, 0, 0, -120], [-10, 26, 0, 0, 0, -130], [-20, 20, -20, 0, 0, -140]] },
+      { sec: 5, say: 'You have been here before. You turned left.', path: [[-30, 2.2, -50, 10, 3, -130], [-22, 2, -54, 12, 3, -130], [-12, 2, -58, 12, 3, -130]] },
+      { sec: 5, say: 'Somebody else turned right.', path: [[12, 1.8, -96, 0, 2, -126], [8, 1.8, -99, 0, 2, -126], [3, 1.9, -102, 0, 2, -126]] },
+    ] },
+  close: { from: [4, 2.4, 4], to: [2, 3.4, 0], look: [0, 2, -90], name: 'The Confluence', line: 'The mist lifts' },
+};

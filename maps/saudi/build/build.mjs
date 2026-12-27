@@ -11,10 +11,10 @@ const [a1, a0] = process.argv.slice(2);
 if (!a1 || !a0) throw new Error('usage: node build.mjs <admin_1.geojson> <admin_0.geojson>');
 const read = f => JSON.parse(fs.readFileSync(f, 'utf8')).features;
 
-const W = 200, MARGIN = 5, HOLY = 3.1; // cells across, cells of margin, radius of a sanctuary in cells
+const W = 214, MARGIN = 12, NORTH = 20, HOLY = 3.1; // cells across, cells of margin (more to the north, where the neighbours are land), radius of a sanctuary in cells
 const BOX = { w: 34.45, e: 55.75, s: 16.25, n: 32.2 }, K = Math.cos((BOX.s + BOX.n) / 2 * Math.PI / 180);
-const cell = (BOX.e - BOX.w) * K / (W - 2 * MARGIN), H = Math.ceil((BOX.n - BOX.s) / cell) + 2 * MARGIN;
-const toXY = ([lon, lat]) => [(lon - BOX.w) * K / cell + MARGIN, (BOX.n - lat) / cell + MARGIN];
+const cell = (BOX.e - BOX.w) * K / (W - 2 * MARGIN), H = Math.ceil((BOX.n - BOX.s) / cell) + MARGIN + NORTH;
+const toXY = ([lon, lat]) => [(lon - BOX.w) * K / cell + MARGIN, (BOX.n - lat) / cell + NORTH];
 
 // ---------- even-odd fill of polygons, sampled at cell centres ----------
 const ringsOf = g => (g.type === 'Polygon' ? [g.coordinates] : g.coordinates).flat();
@@ -39,7 +39,7 @@ for (const f of read(a1)) if (f.properties.adm0_a3 === 'SAU') {
   fill(ringsOf(f.geometry), k => { prov[k] = f.properties.iso_3166_2; });
 }
 
-const lonlat = k => [(k % W + 0.5 - MARGIN) * cell / K + BOX.w, BOX.n - (Math.floor(k / W) + 0.5 - MARGIN) * cell];
+const lonlat = k => [(k % W + 0.5 - MARGIN) * cell / K + BOX.w, BOX.n - (Math.floor(k / W) + 0.5 - NORTH) * cell];
 for (const f of FIXES) { let n = 0; for (let k = 0; k < prov.length; k++) if (prov[k] === f.from) { const [lo, la] = lonlat(k); if (lo > f.box[0] && la > f.box[1] && lo < f.box[2] && la < f.box[3]) { prov[k] = f.to; n++; } } console.log(`fixed ${n} cells: ${f.why}`); }
 for (const [n, lo, la, want] of TOWNS) {
   const [x, y] = toXY([lo, la]).map(Math.floor), near = []; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) near.push(prov[(y + dy) * W + x + dx]);

@@ -12,6 +12,8 @@ All three games and Concord live on one web address, so the browser lets their p
 | `link/early.js` | Runs first. Sends the game's saves to Concord's own copy, lowers the sound when you look away, passes on Concord's keys |
 | `link/bus.js` | The post. Each game writes letters (`concord.<session>.ev.<game>`) and how it stands (`concord.<session>.st.<game>`) |
 | `link/links.js` | The table of links: what starts each one, what it gives, its limits. **Change sizes here** |
+| `link/guests.js` | The philosophers who sit in both games, and what each does in Vassalia |
+| `link/meet.js` | The meeting points: which turn goes with which tide, whether the other window is open, and the strip that says who is waited for |
 | `link/asks.js` | The question for each place, and what each answer does |
 | `link/slip.js` | The strip of paper that says what has arrived |
 | `link/vassalia.js`, `agora.js`, `yew.js` | What each game tells the others, and how gifts land in it |
@@ -27,15 +29,17 @@ Letters wait. If a window is shut or asleep its post is there when it comes back
 | **Agora** | The whole match | Gold, experience, health, items, creatures, free looks | The match lives inside a module. It is caught as it is made, by waiting for the first object given a property called `foes`. Undo is followed too |
 | **Yew** | The whole battle | Crowns, stakes, heart | Yew already hands it out as `window.Yew.b` |
 
+**Knowing if a window is open.** Each game holds a browser lock (`navigator.locks`) named for itself while its page lives, and the browser drops it however the page ends. A timer would not do, because browsers slow the timers of a covered window. Without locks, a game that has said nothing for two minutes counts as shut.
+
 Gifts land at the start of your turn (Vassalia), before the shop is dealt (Agora), or between waves (Yew). Never in the middle of a move.
 
 ## What would break it
 
-- **Vassalia** renames `newGame`, `beginTurn`, `doClaim`, `doAttack`, `doMarket`, `scoreOf`, `produce` or `finish`, or moves `js/flourish.js`.
-- **Agora** stops setting `foes` on a new match, or stops moving `round` on just before it deals the shop.
+- **Vassalia** renames `newGame`, `runTurn`, `beginTurn`, `bonuses`, `renderCouncilStrip`, `renderTreasury`, `doClaim`, `doAttack`, `doMarket`, `scoreOf`, `produce` or `finish`, or moves `js/flourish.js`.
+- **Agora** renames its Fight button (`#shopbar [data-a="fight"]`) or its philosopher cards (`.sage`), stops setting `foes` on a new match, or stops moving `round` on just before it deals the shop.
 - **Yew** stops setting `window.Yew.b`.
 
-`tests/link/sessions.mjs` and `tests/link/wall.mjs` play whole sessions and would show any of these. The small changes that would make each game safe to link are in `patches/`.
+`tests/link/sessions.mjs` and `tests/link/wall.mjs` play whole sessions, and `meet.mjs` and `guests.mjs` try the meeting points and the philosophers. Between them they would show any of these. The small changes that would make each game safe to link are in `patches/`.
 
 ## Saves
 

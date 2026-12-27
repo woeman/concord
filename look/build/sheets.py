@@ -15,7 +15,7 @@ from PIL import Image
 HERE = pathlib.Path(__file__).resolve().parents[1]
 ROOT = HERE.parent
 VASSALIA = pathlib.Path(os.environ.get('ANATOLIA', ROOT.parent / 'Anatolia')) / 'assets/ui'
-KEEP = {('babylon', 'w-statue')} # drawn for Concord by the Babylon map, so never made again from Vassalia's
+KEEP = {('babylon', 'w-statue'), ('qurna', 'w-statue')} # drawn for Concord by the maps of those places, so never made again from Vassalia's
 WALLS = {'w-top', 'w-ledge', 'w-wall', 'w-spl', 'w-spr', 'w-statue'}
 
 # ---------------------------------------------------------------- colour, in OKLCH so that light and shade survive

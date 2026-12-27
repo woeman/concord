@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0b1230">
+<meta name="robots" content="noindex">
+<title>Yew</title>
+<!-- Made by tools/copies.mjs from tools/page.html and the body of Yew's play.html (gh-pages, commit e8e0bb3).
+     Yew's own files, art and sound are read from /yew/. Nothing is written to Yew's saves: see the first script. -->
+<script>
+(() => {
+  // Where this page is, before the base below points everything at Yew.
+  const here = window.GATE_HERE = new URL('.', location.href).href;
+  // Yew keeps its settings and saves under names that begin with "yew". These battles keep their own beside them, so
+  // nothing done here can touch a real game. The player's sound and speed are read from the real ones the first time.
+  const P = Storage.prototype, get = P.getItem, put = P.setItem, cut = P.removeItem, mine = k => /^yew[-.]/.test(k) ? 'concord-' + k : k, SHARED = new Set(['yew-speed', 'yew-mute', 'yew-music']);
+  P.getItem = function (k) { const v = get.call(this, mine(String(k))); return v === null && SHARED.has(String(k)) ? get.call(this, k) : v; };
+  P.setItem = function (k, v) { return put.call(this, mine(String(k)), v); };
+  P.removeItem = function (k) { return cut.call(this, mine(String(k))); };
+})();
+</script>
+<base href="../../yew/">
+<link rel="icon" type="image/png" sizes="192x192" href="./assets/icon/icon-192.png">
+<link rel="stylesheet" href="./style.css">
+<link rel="stylesheet" href="./play.css">
+<link rel="stylesheet" href="./halls.css">
+<link rel="stylesheet" href="./title.css">
+<link rel="stylesheet" href="./opening.css">
+<link rel="stylesheet" href="./ui.css">
+<script>
+for (const f of ['short.css']) document.write('<link rel="stylesheet" href="' + GATE_HERE + f + '">');
+</script>
+</head>
+<body class="short">
+<main id="game">
+  <div id="gauge" role="status" hidden></div>
+  <canvas id="view" aria-label="The field seen from above. Drag to look around, pinch or scroll to zoom."></canvas>
+  <div class="shade"></div>
+  <section id="load" class="screen painted">
+    <img id="load-art" alt="" decoding="async">
+    <div class="load-box">
+      <div class="seal"></div><h1>Yew</h1><p id="loading" role="status">Getting ready</p>
+      <figure id="fact" hidden><figcaption class="overline">On record</figcaption><blockquote id="fact-text"></blockquote><cite id="fact-source"></cite></figure>
+    </div>
+  </section>
+
+  <section id="menu" class="screen" hidden><div id="again"></div></section>
+
+  <section id="td" class="screen" hidden>
+    <header id="top">
+      <button id="pause-btn" aria-label="Pause and menu"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+      <div id="wave"><b id="wave-name"></b><span id="wave-count"></span><div id="wave-bar" hidden><i></i></div></div>
+      <button id="speed-btn" aria-label="Battle speed">2×</button>
+    </header>
+    <div id="stats">
+      <span title="Crowns"><svg viewBox="0 0 24 24"><path d="M4 18h16M4 15l-1-8 5 4 4-6 4 6 5-4-1 8z"/></svg><b id="gold"></b></span>
+      <span title="Arrows left"><svg viewBox="0 0 24 24"><path d="M4 20 19 5M13 5h6v6M4 20l1-5M4 20l5-1"/></svg><b id="arrows"></b></span>
+      <span title="Men standing"><svg viewBox="0 0 24 24"><path d="M5 11a7 7 0 0 1 14 0M3 12h18M8 12v3a4 4 0 0 0 8 0v-3"/></svg><b id="men"></b></span>
+      <span title="Still coming" id="french-chip"><svg viewBox="0 0 24 24"><path d="M6 21V3M6 4h12l-3 4 3 4H6"/></svg><b id="french"></b></span>
+    </div>
+    <div id="breath" hidden><span>Their breath</span><i><b></b></i><em></em></div>
+    <div id="banner" aria-live="polite"><small></small><b></b><p></p></div>
+    <button id="flank-l" class="flank" hidden>‹<span><b></b><br>attacked</span></button>
+    <button id="flank-r" class="flank" hidden><span><b></b><br>attacked</span>›</button>
+    <button id="flank-c" class="flank" hidden><span></span></button>
+    <div id="floats" aria-hidden="true"></div>
+    <div id="leader-pin" hidden><i></i></div>
+    <div id="toast" hidden></div>
+
+    <aside id="council" hidden>
+      <div class="overline" id="council-over"></div>
+      <p id="council-text"></p>
+      <div id="ask" class="ask" hidden></div>
+      <div class="row shop">
+        <button data-buy="arrows">Arrows <small>1,000</small> <em></em></button>
+        <button data-buy="stakes">Stakes <small>+30</small> <em></em></button>
+        <button data-buy="archers">Archers <small>new company</small> <em></em></button>
+        <button data-buy="refill">Fill every rank <small>fresh men for the fallen</small> <em></em></button>
+      </div>
+      <div id="upgrades" class="row"></div>
+    </aside>
+
+    <nav id="deploy" aria-label="Place the army" hidden>
+      <div id="deploy-hint"></div>
+      <div class="row tools">
+        <button data-tool="archers"><span></span>Archers</button>
+        <button data-tool="menAtArms"><span></span>Men-at-arms</button>
+        <button data-tool="cart"><span></span>Carts</button>
+        <button data-tool="stakes"><span></span>Stakes</button>
+      </div>
+      <div class="row">
+        <button id="undo">Undo</button>
+        <button id="remove" disabled>Remove</button>
+        <button id="historical">Set them out for me</button>
+        <button id="ready" class="go">Ready</button>
+      </div>
+    </nav>
+
+    <div id="who" hidden></div>
+    <nav id="tray" aria-label="All orders" hidden>
+      <button data-order="hold">Hold</button>
+      <button data-order="atWill" class="on">At will</button>
+      <button data-order="rapid">Rapid</button>
+      <button id="volley">Aim a volley</button>
+      <button id="charge" disabled>Charge</button>
+      <button id="head" title="Arrowhead">Broadhead</button>
+      <button id="act">Act</button>
+    </nav>
+    <nav id="cmd" aria-label="Orders" hidden>
+      <button id="orders-btn" aria-expanded="false" aria-label="All orders"><svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button>
+      <div id="now" aria-live="polite">
+        <button class="act" hidden><b></b><small></small></button>
+        <button class="act" hidden><b></b><small></small></button>
+      </div>
+      <button id="bow-btn" aria-label="Take a bow"><svg viewBox="0 0 48 48"><path d="M15 5c14 6 20 13 20 19s-6 13-20 19M15 5v38M6 24h32M33 19l6 5-6 5"/></svg><span>Take a bow</span></button>
+    </nav>
+
+    <section id="fp" hidden aria-label="Your own bow">
+      <div id="fp-tag"><b></b><small></small></div>
+      <div id="fp-sight"><i class="ring"></i><i class="dot"></i></div>
+      <div id="fp-hit" aria-live="polite"></div>
+      <div id="fp-streak"></div>
+      <p id="fp-hint">Hold to draw. Loose when the ring turns gold.</p>
+      <div id="fp-bar">
+        <button id="fp-out">‹ Command</button>
+        <span id="fp-quiver"></span>
+        <button id="fp-head">Broadhead</button>
+      </div>
+    </section>
+  </section>
+
+  <section id="road" class="screen" hidden aria-label="The road"></section>
+
+  <section id="card" class="screen" hidden>
+    <article class="panel">
+      <div class="overline" id="card-over"></div>
+      <h2 id="card-title"></h2>
+      <div id="card-text"></div>
+      <div class="buttons">
+        <button class="primary" id="card-go"></button>
+        <button class="plain" id="card-alt" hidden></button>
+        <button class="plain" id="card-alt2" hidden></button>
+        <button class="plain" id="card-alt3" hidden></button>
+      </div>
+    </article>
+  </section>
+  <noscript>Enable JavaScript to play Yew in your browser.</noscript>
+</main>
+<script>
+for (const f of ['loading.js', 'over/play.js']) { const s = document.createElement('script'); s.type = 'module'; s.src = GATE_HERE + f; document.body.append(s); }
+</script>
+</body>
+</html>
