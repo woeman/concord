@@ -1,5 +1,5 @@
 // COPY, made by yew-mideast/tools/copies.mjs. Do not edit it: change tools/changes.mjs and run that again.
-// From woeman/yew, branch gh-pages, commit e8e0bb3, file play.js, with 66 changes for the Ishtar Gate.
+// From woeman/yew, branch gh-pages, commit e8e0bb3, file play.js, with 68 changes for the Ishtar Gate.
 // Yew • Agincourt, the tower defence build. Wires the simulation, the 3D field and the HUD.
 // Screens: title menu → place the army → council before each wave → battle → victory or defeat.
 import { ARCHERY, ENGLISH, ECONOMY, RANKS, SEASONS } from '../../../yew/data/agincourt.js';
@@ -446,7 +446,7 @@ let waveMen = 1, bannerT = 0;
 // A title across the field: the name of a wave as it opens, and how it ended.
 function banner(over, title, line = '', sec = 2.6) {
   const [o, t, p] = $('banner').children;
-  o.textContent = over; t.textContent = title; p.textContent = line; fit(t); $('fp-streak').textContent = '';
+  $('banner').classList.remove('low'); o.textContent = over; t.textContent = title; p.textContent = line; fit(t); $('fp-streak').textContent = '';
   $('banner').classList.add('on'); bannerT = sec;
 }
 
@@ -457,7 +457,7 @@ function openWave() {
   const w = D.waves[b.wave];
   banner(`Wave ${roman(b.wave + 1)}`, w.name, '', 3.2);
   sound.cue(1); buzz(60); battery(); around.waveOpens();
-  cine = { t: 0, for: 3.2, group: null };
+  cine = { t: 0, for: 3.2, group: null }; $('banner').classList.add('low');
 }
 // At Harfleur the great guns speak as each wave opens.
 function battery() {

@@ -102,6 +102,15 @@
     const ev = { dis: ['flood', 'A flash flood pours down a dry valley between cliffs.'], ban: ['raiders', 'Riders wait on a dune at dusk above a caravan road.'], har: ['dates', 'A palm grove heavy with dates beside a stone well.'], tra: ['caravan', 'A long line of camels crosses the dunes.'],
       nabonidus: ['well', 'Date palms around the great stone well at Tayma.'], zubaydah: ['stars', 'A stone pool on the desert road, under the stars.'], coffee: ['harbour', 'Dhows at anchor off a town of tall white houses.'], pearls: ['pearls', 'A pearling boat on a calm sea at dawn.'], lava: ['lava', 'A line of fire cones glows across a plain at night.'], gold: ['title', 'A caravan road below sandstone cliffs.'] };
     for (const [k, [n, alt]] of Object.entries(ev)) ART_REGISTRY[`event:${ID}-${k}`] = { status: 'final', credit, alt, slots: { image: slot(n) }, variants: {} };
+    // the eight houses, and fourteen leaders, each shown by the things they are remembered for rather than an invented face. Made by build/models/scenes.py and leaders.py
+    const made = 'Modelled for Concord, 2026';
+    const homes = [['nabataeans', 'A camel and a goat walk past a tomb cut into a single rock at Hegra.'], ['kinda', 'The caravan city of Qaryat al-Faw at first light: mud houses, palms, and camels coming in to the well.'], ['gerrhaeans', 'Dhows on the Gulf off a sandy shore, with camels and palms.'], ['rashid', 'A mud-brick fort above Hail, below granite mountains.'],
+      ['qedar', 'Black tents and a fire under the stars, with camels at rest.'], ['najranites', 'A tall mud tower house among palms at Najran.'], ['taymanites', 'Palms and wooden wheels around the great well at Tayma.'], ['asir', 'Stone tower houses above green terraces in the Asir highlands.']];
+    homes.forEach(([n, alt], i) => { ART_REGISTRY[`house:${ID}${i}`] = { status: 'final', credit: made, alt, slots: { scene: slot('house-' + n) }, variants: {} }; });
+    const who = { 'nabonidus': 'a king’s stone with the moon, sun and star', 'ghaliyya-al-baqmiyya': 'a curved sword and shield before a town gate', 'samsi': 'a crown on a cushion beside a golden camel', 'imru-al-qays-ibn-amr': 'a crown on a black inscribed stone', 'mavia': 'four spears behind a red shield, and a crown',
+      'antarah-ibn-shaddad': 'a sword, a spear and a poem on a scroll', 'hujr-akil-al-murar': 'a bow and one tied sheaf of arrows', 'aelius-gallus': 'a Roman helmet and an empty water skin', 'al-muqaddasi': 'a map of roads and towns', 'zubaydah': 'a stone pool and a silver jug', 'al-hamdani': 'scales weighing gold against silver',
+      'hatim-al-tai': 'a cooking pot on the fire and bowls for guests', 'zuhayr-ibn-abi-sulma': 'an olive branch across two swords', 'al-asma-i': 'an open word list, a pen and a small camel' };
+    for (const [k, t] of Object.entries(who)) ART_REGISTRY['character:' + k] ??= { status: 'final', credit: made, alt: 'Not a portrait: ' + t + '.', focus: '50% 55%', slots: { avatar: slot('who-' + k) }, variants: {} };
   }
   if (typeof EVART !== 'undefined' && HERE) EVART[ID] = ['caravan', 'flood', 'stars', 'dates', 'harbour'].map(art);
   // if a picture is missing, the game asks for its own small drawing
@@ -143,7 +152,7 @@
   const MINE = 'palm acacia shrub juniper jebel0 jebel1 jebel2 hill0 hill1 stone camel camel2 camel3 goat oryx person farid elephant harrat dunes rajajil castle house house2 house3 town village farm goldmine derrick beacon ruin tent dhow almaa najran balad turaif faw market terraces haddaj pool salt grove roses'.split(' ');
   const onMap = () => typeof MAPD !== 'undefined' && MAPD.id === ID;
   let here = '', list = null, sm = 1; // the territory being dressed, the board's list of copies, and the size of its scenery
-  const drop = o => { if (list) Array.prototype.push.call(list, o); };
+  const drop = (o, afloat) => { if (list) Array.prototype.push.call(list, afloat ? o : adopt(o)); };
   if (typeof MODELS3D !== 'undefined' && MODELS3D.versions && MODELS3D.need && typeof THREE !== 'undefined' && HERE) {
     const M = MODELS3D, versions = M.versions, need = M.need, get = M.get;
     // stand-ins for the board's shapes come in the board's sizes: a tree about this tall, a hill of radius one and height one
@@ -178,22 +187,37 @@
   const DUNES = { gobi: 1, desert: 0.6, arid: 0.35, redrock: 0.2 }; // how much of the low ground is dune and how much is rock
   const SANDS = { redrock: [0.92, 0.7, 0.62], gobi: [1.04, 0.9, 0.74], desert: [1.12, 1.12, 1.0] };
   const landOf = p => { const q = P[p], own = q && PROV_LAND[ID][q.n]; return own || (q && THEMES[ID].biome[q.r]) || 'desert'; };
-  // nothing hangs over a border: a wide piece is moved in from the edge of its territory, and made smaller only if that is not enough
-  const settle = (o, r) => {
-    const out = (x, y) => { const c = x | 0, d = y | 0; return c < 0 || d < 0 || c >= W || d >= H || G[d * W + c] !== o.p + 1; }; let f = 1;
-    for (let t = 0; t < 40; t++) {
-      let dx = 0, dz = 0, n = 0; for (let a = 0; a < 6.28; a += 0.3927) { const c = Math.cos(a), q = Math.sin(a); if (out(o.x + c * r * f, o.z + q * r * f)) { dx -= c; dz -= q; n++; } }
-      if (!n) break; const l = Math.hypot(dx, dz);
-      if (l > 0.3 && t % 10 < 8) { o.x += dx / l * 0.22; o.z += dz / l * 0.22; } else f *= 0.85;
+  // Nothing hangs over a border. Each piece, or each sight with all its parts, is measured as it really stands: moved in from the edge of its own land, and made smaller only if moving is not enough.
+  // The ground is cut back from the border line and rounded at the rim, so EDGE keeps that far inside the line. tests/saudi/footing.mjs checks the result on the board itself.
+  const EDGE = 0.72, REACH = {}, RING = Array.from({ length: 8 }, (_, i) => [Math.cos(i * Math.PI / 4) * EDGE, Math.sin(i * Math.PI / 4) * EDGE]);
+  const reach = key => { // the outermost points of a model, seen from above
+    if (REACH[key]) return REACH[key]; const g = MODELS3D.geo[key]; if (!g) return [];
+    const v = g.attributes.position.array, far = Array.from({ length: 24 }, (_, i) => [Math.cos(i * Math.PI / 12), Math.sin(i * Math.PI / 12), -1e9, 0, 0]);
+    for (let q = 0; q < v.length; q += 3) for (const f of far) { const d = v[q] * f[0] + v[q + 2] * f[1]; if (d > f[2]) { f[2] = d; f[3] = v[q]; f[4] = v[q + 2]; } }
+    return REACH[key] = far.map(f => [f[3], f[4]]);
+  };
+  const stands = o => { const c = Math.cos(o.ry || 0), n = Math.sin(o.ry || 0), kz = o.sz || o.k; return reach(o.key).map(([x, z]) => [x * o.k * c + z * kz * n, -x * o.k * n + z * kz * c]); };
+  const settle = (o, pts) => { // moves o, and says how much smaller it must be
+    const off = (x, y) => { const c = Math.floor(x), d = Math.floor(y); return c < 0 || d < 0 || c >= W || d >= H || G[d * W + c] !== o.p + 1; }; let f = 1;
+    if (off(o.x, o.z)) { // right outside its land, with no edge near enough to feel: step to the nearest ground of its own first
+      let best = 99, bx = o.x, bz = o.z; for (let y = -6; y <= 6; y++) for (let x = -6; x <= 6; x++) { const d = Math.hypot(x, y); if (d < best && !off(o.x + x, o.z + y)) { best = d; bx = o.x + x; bz = o.z + y; } }
+      o.x = bx; o.z = bz;
+    }
+    const x0 = o.x, z0 = o.z;
+    for (let t = 0; t < 130; t++) {
+      let dx = 0, dz = 0, bad = 0; for (const [a, b] of pts) { const x = o.x + a * f, z = o.z + b * f; for (const [c, d] of RING) if (off(x + c, z + d)) { dx -= c; dz -= d; bad++; } }
+      if (!bad) break; const l = Math.hypot(dx, dz);
+      if (l > 0.3 && t < 90 && t % 15 < 12) { o.x += dx / l * 0.15; o.z += dz / l * 0.15; } else { f *= 0.88; if (t % 15 === 14 && Math.hypot(o.x - x0, o.z - z0) > 3) { o.x = x0; o.z = z0; } }
     }
     return f;
   };
-  const WIDE = { castle: 0.5, town: 0.5, village: 0.5, farm: 0.5, pool: 0.5, goldmine: 0.5, market: 0.5 };
+  const shrink = (o, f) => { if (f < 1) { if (o.sy) o.sy *= f; if (o.sz) o.sz *= f; o.k *= f; } return o; };
   const adopt = o => {
     const g = MODELS3D.geo, k = SWAP[o.key], m = /^mt-(\w+)-(\d)$/.exec(o.key);
     if (k && g['sau-' + k]) { o.key = 'sau-' + k; delete o.tint; }
     else if (m && g['sau-jebel0']) { o.key = m[1] === 'hill' ? Math.abs(Math.sin(o.x * 12.99 + o.z * 78.2)) < (DUNES[landOf(o.p)] || 0) ? 'sau-hill1' : 'sau-hill0' : 'sau-jebel' + m[2]; o.tint = ROCKS[landOf(o.p)] || ROCKS.desert; if (m[1] === 'hill') { o.sy *= 1.25; o.ry = o.key === 'sau-hill1' ? 0.5 + (o.ry % 1) * 0.5 : o.ry; if (o.key === 'sau-hill1') o.tint = SANDS[landOf(o.p)] || [1, 1, 1]; else o.tint = o.tint.map(v => v * 0.82); } }
-    const w = m ? 0.92 : WIDE[o.key.slice(4)]; if (w && !o.set) { o.set = 1; const f = settle(o, o.k * w); if (f < 1) { if (o.sy) o.sy *= f; if (o.sz) o.sz *= f; o.k *= f; } }
+    const tree = /palm|acacia|juniper|shrub/.test(o.key); // a tree goes by its trunk, and the palms round the two holy cities stay where they are
+    if (!o.set && o.key.startsWith('sau-') && !(tree && HOLY.some(h => Math.hypot(o.x - h.x - 0.5, o.z - h.y - 0.5) < 4))) { o.set = 1; const f = settle(o, tree ? [[0, 0]] : stands(o)); if (!tree) shrink(o, f); }
     return o;
   };
   // the board keeps its list of copies to itself; asking it for one tree shows us the list, and from then on each new copy passes through adopt()
@@ -217,7 +241,7 @@
       if (hole && hole.gb === this && Math.hypot(x - hole.x, z - hole.z) < hole.r) return;
       hole = null;
       // n: our model, s: the scenery size this figure was drawn at, k: how big ours stands, r: how far the figure reaches, back: how far this first piece sits behind its middle
-      const stand = (n, s, k, r, back = 0, a = ry, down = 0) => { const cx = x + Math.cos(ry) * back * s, cz = z - Math.sin(ry) * back * s; drop({ p: curTile, key: 'sau-' + n, x: cx, y: y - down, z: cz, k: k * s, ry: a }); hole = { gb: this, x: cx, z: cz, r: r * s }; }, like = q => Math.abs(sx / sy - q) < 0.02;
+      const stand = (n, s, k, r, back = 0, a = ry, down = 0) => { const cx = x + Math.cos(ry) * back * s, cz = z - Math.sin(ry) * back * s; drop({ p: curTile, key: 'sau-' + n, x: cx, y: y - down, z: cz, k: k * s, ry: a }, n === 'dhow'); hole = { gb: this, x: cx, z: cz, r: r * s }; }, like = q => Math.abs(sx / sy - q) < 0.02;
       if (g === geo.box && (col === '#c2a070' || col === '#b08c5c')) return stand(col === '#c2a070' ? 'camel' : 'camel2', sz / 0.06, 0.36, 0.2, 0.06);
       if (g === geo.box && (col === '#c79a62' || col === '#b88a55')) return stand('oryx', sz / 0.03, 0.22, 0.12, 0.024);
       if (g === geo.box && (col === '#efe8d6' || col === '#4a3d32') && (like(1.625) || like(1.6))) return stand('goat', sx / 0.13, 0.17, 0.085);
@@ -282,8 +306,11 @@
       const h = kind === AT[api.name][0] && HOLY.find(q => q.n === BESIDE[api.name]); const ground = y;
       if (h) { const { gb, geo } = api; [[3.75, 0.02, '#b08a5e'], [3.0, 0.05, '#8a6a48'], [2.8, 0.06, '#cdb288']].forEach(([r, up, col]) => { for (const q of [0, Math.PI / 8]) gb.add(geo.cyl, h.x + 0.5, 0.1, h.y + 0.5, r, ground - 0.1 + up, r, col, q, 0, 0, 0, 0.02, seed); });
         for (let k = 0; k < 18; k++) { const a = k / 18 * T; api.tree('palm', h.x + 0.5 + Math.cos(a) * 3.35, ground, h.y + 0.5 + Math.sin(a) * 3.35, 1.5, seed + k); } }
-      if (SHOW[kind][3] !== 'sea') { const o = { p: curTile, x, z }; s *= settle(o, SHOW[kind][0] * s * 0.95); x = o.x; z = o.z; }
-      const c = Math.cos(ry), n = Math.sin(ry); for (const [m, dx, dz, k, turn] of SHOW[kind][2]) drop({ p: curTile, key: 'sau-' + m, x: x + (dx * c + dz * n) * s, y: y - 0.015 * s, z: z + (-dx * n + dz * c) * s, k: k * s, ry: ry + turn, ...(m === 'dunes' && { tint: [1.0, 0.84, 0.66] }) });
+      const c = Math.cos(ry), n = Math.sin(ry), sea = SHOW[kind][3] === 'sea';
+      const parts = s => SHOW[kind][2].map(([m, dx, dz, k, turn]) => ({ p: curTile, key: 'sau-' + m, x: (dx * c + dz * n) * s, y: y - 0.015 * s, z: (-dx * n + dz * c) * s, k: k * s, ry: ry + turn, ...(m === 'dunes' && { tint: [1.0, 0.84, 0.66] }) }));
+      if (!sea) { const o = { p: curTile, x, z }; // a building is fitted by itself, so it stays grand, and its visitors then find their own footing
+        s *= settle(o, parts(s).slice(0, /grove|tents|string|derrick/.test(kind) ? 99 : 1).flatMap(q => stands(q).map(([a, b]) => [q.x + a, q.z + b]))); x = o.x; z = o.z; }
+      for (const q of parts(s)) { q.x += x; q.z += z; drop(q, sea); }
     };
   }
 

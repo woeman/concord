@@ -92,6 +92,11 @@ const p = LAND.map((t, i) => {
   return { n: t.n, r: t.r, pr: t.pr, res: t.res, h: t.h, c: '', a: `${t.a} · ${PROVINCES[t.in]}${/Province/.test(PROVINCES[t.in]) ? '' : ' Province'}`, lx: at % W, ly: Math.floor(at / W), adj: [...adj[i].keys()].sort((a, b) => a - b) };
 });
 
+// Vassalia rounds a corner by a quarter of the line beside it, so where long straight lines meet it bites a hole in the ground.
+// At the eastern corner, where Al Ahsa, Rub al Khali and the Emirates meet, one step in each line keeps the bite too small to see.
+{ const A = LAND.findIndex(t => t.n === 'Al Ahsa') + 1, R = LAND.findIndex(t => t.n === 'Rub al Khali') + 1; let y = 0; while (!G.subarray(y * W, y * W + W).includes(R)) y++;
+  for (const d of [2, 6]) { const row = G.subarray((y + d) * W, (y + d + 1) * W); row[row.lastIndexOf(R)] = OUT; if (row[row.indexOf(R) - 1] === A) row[row.indexOf(R)] = A; } }
+
 const bytes = []; for (let k = 0; k < G.length;) { let n = 1; while (n < 255 && k + n < G.length && G[k + n] === G[k]) n++; bytes.push(G[k], n); k += n; }
 const { houses, gens, treas, phil, ev, ...head } = MAP;
 const map = { ...head, W, H, g: Buffer.from(bytes).toString('base64'), reg: REGIONS, p, keys: KEYS.map(n => LAND.findIndex(t => t.n === n)), houses: houses.map((h, i) => ({ id: 'sau' + i, ...h })), gens, treas, phil, ev, sea: [] };

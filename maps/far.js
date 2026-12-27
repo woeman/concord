@@ -84,5 +84,12 @@ const MAPFAR = window.THREE && (() => {
     if (!camera.isPerspectiveCamera || camera.layers.mask === 2 || typeof V3 === 'undefined' || window.__v3?.().scene !== scene) return;
     mend(); try { choose(scene, camera, renderer.domElement.height); if (!renderer.shadowMap.needsUpdate) trim(camera); } catch (e) { mend(); console.warn('Far shapes', e); T.Scene.prototype.onBeforeRender = () => {}; }
   };
+  // On a sharp screen the dots are too small to see a stair in an edge smoothed twice instead of four times, and the canvas
+  // itself needs no smoothing, since the lens has done it. Between them they were a quarter of the work.
+  const fine = () => (window.devicePixelRatio || 1) >= 1.5;
+  if (!off && typeof LOOK3D !== 'undefined') {
+    const lens = LOOK3D.lens; LOOK3D.lens = r => { const L = lens(r); if (!L) return L; const draw = L.render; L.render = (s, c, o) => draw(s, c, r.getPixelRatio() >= 1.25 && o.samples > 2 ? { ...o, samples: 2 } : o); return L; };
+    const P = HTMLCanvasElement.prototype, get = P.getContext; P.getContext = function (t, o) { return get.call(this, t, this.id === 'map3' && o && fine() && typeof qualityNow === 'function' && qualityNow() !== 'low' ? { ...o, antialias: false } : o); };
+  }
   return { coarse, sparse, info: () => list.map(o => [o.userData.key || '', o.count, Math.round(faces(plan(o.geometry.userData.far ? { geometry: o.userData.near, userData: o.userData } : o).g)), Math.round(faces(o.geometry))]) };
 })();

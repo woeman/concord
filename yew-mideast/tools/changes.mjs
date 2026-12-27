@@ -10,6 +10,9 @@ const play = [
   [`import { LOADING_FACTS, pick } from './data/loading.js';`, `import { FACTS as LOADING_FACTS } from '@/data/facts.js';\nimport { gateLink } from '@/link.js';\nconst pick = list => list[Math.floor(Math.random() * list.length)];`],
   [`from './modes.js';`, `from '@/data/modes.js';`],
   [`import { gunsReady, fireGuns } from './sim/guns.js';\n`, ''],
+  // the wave's name is set low, on the paving in front of the men, as in the short battles
+  [`  o.textContent = over; t.textContent = title; p.textContent = line; fit(t);`, `  $('banner').classList.remove('low'); o.textContent = over; t.textContent = title; p.textContent = line; fit(t);`],
+  [`  cine = { t: 0, for: 3.2, group: null };`, `  cine = { t: 0, for: 3.2, group: null }; $('banner').classList.add('low');`],
   [`import { makeTutor, firstLesson, teachAgain } from './tutor.js';`, `const makeTutor = () => undefined, firstLesson = () => false, teachAgain = () => {};`],
   // ---- there is one battle here, always at the level the game was tuned for
   [`  return location.hash.slice(1) || note || '';`, `  return 'ishtar';`],
