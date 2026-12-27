@@ -4,7 +4,7 @@
 // Each row says who won what, what crossed, and any error. Good and poor players take turns.
 import { chromium } from '/opt/node22/lib/node_modules/playwright/index.mjs';
 const many = +process.argv[2] || 6, alone = process.argv[3] === 'unlinked', base = process.env.BASE || 'http://127.0.0.1:8100', mode = process.env.MODE || 'sundering';
-const place = { id: '', n: +process.env.N || 1, games: ['vassalia', 'agora'], map: process.env.MAP || 'irq', house: process.env.HOUSE || 'Sumerians of Ur', head: 0, mode };
+const place = { id: '', n: +process.env.N || 1, games: ['vassalia', 'agora'], map: process.env.MAP || 'irq', house: process.env.HOUSE || 'Sumerians of Ur', head: process.env.HEAD ? +process.env.HEAD : process.env.MAP ? undefined : 0, mode }; // a map's own head start, unless one is given
 const b = await chromium.launch({ args: ['--mute-audio'] }), sums = {};
 async function session(i) {
   const land = process.env.LAND || (i % 2 ? 'builder' : 'hint'), court = i % 4 < 2 ? 'good' : 'poor', id = 'test' + i + Date.now().toString(36), errs = [];
