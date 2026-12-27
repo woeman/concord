@@ -11,4 +11,6 @@ Shahmaran: Agora already had her numbers, words, picture and still figure. Conco
 
 She has one figure at every star, with metal trim at two and three, like Agora's African and Norse champions. Agora's other Middle East champions have three separate figures.
 
-Not checked: Safari, a match saved before she joined, a person playing.
+A match saved before she joined carries on without her: the shop counts an unknown creature as none left. That was read in the code, not played.
+
+Not checked: Safari, a person playing.
