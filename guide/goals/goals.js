@@ -30,7 +30,7 @@ export function makeGoals({ GAMES, get, put, esc, calm, falcon, row, frames }) {
       let next = null, over = false; const own = el;
       const turn = ms => new Promise(ok => { const t = setTimeout(ok, ms); next = () => { clearTimeout(t); ok(); }; });
       const finish = end = () => { if (over) return; over = true; end = null; next?.(); removeEventListener('resize', fit); removeEventListener('keydown', key, true); for (const s of frames.querySelectorAll('.seat')) s.inert = false; own.classList.add('out'); setTimeout(() => { for (const v of Object.values(films)) { v.pause(); v.removeAttribute('src'); v.load(); } own.remove(); }, calm ? 0 : 900); done(); };
-      const key = e => { if (e.key === 'Tab' || e.metaKey || e.ctrlKey || e.altKey) return; e.preventDefault(); e.stopPropagation(); if (e.key === 'Escape' || (/^(Enter| )$/.test(e.key) && document.activeElement?.closest?.('.skip'))) finish(); else next?.(); };
+      const key = e => { if (document.querySelector('dialog[open]') || e.key === 'Tab' || e.metaKey || e.ctrlKey || e.altKey) return; e.preventDefault(); e.stopPropagation(); if (e.key === 'Escape' || (/^(Enter| )$/.test(e.key) && document.activeElement?.closest?.('.skip'))) finish(); else next?.(); };
       addEventListener('keydown', key, true); own.onclick = e => { if (e.target.closest('[data-skip]')) finish(); else next?.(); };
       const run = g => { const v = films[g]; panel[g].classList.add('on', 'lit'); v.play().catch(() => {}); }; // a film that will not play leaves its last picture up
       (async () => {
