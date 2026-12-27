@@ -4,6 +4,8 @@ export const VOICES = {
   agora: { key: 'argument', say: 'The argument', who: 'So say the keepers of Agora.', text: 'Keep the ideas, and you can build the rest again.', do: 'Gather creatures and philosophers. They fight for you.', wins: 'Be the last keeper standing.', waits: 'Waits between fights.' },
   yew: { key: 'others', say: 'Each other', who: 'So say the archers of Yew.', text: 'No land here, no gods, no word of the language. Nobody gets left.', do: 'Place your companies, then hold the line.', wins: 'Beat the last wave.', waits: 'Waits between waves. Look away in a wave and it pauses.' },
 };
+// The house a quick game starts as, for a place that does not choose one (the first in maps/<land>/map.js).
+export const HOUSES = { irn: 'Achaemenids', sau: 'Nabataeans' };
 export const FIRST = { land: 'At the start you said: the land.', argument: 'At the start you said: the argument.', others: 'At the start you said: each other.' };
 
 // What can be tried in the opening. `link` is a row of link/links.js, so the size shown is the size in play.
@@ -20,10 +22,13 @@ export const ON = {
   agora: { won: 'You win more fights than you lose', lost: 'You lose two fights and win none', tide: 'The tide rises', fallen: 'A rival keeper is knocked out', over: 'The match ends', course: 'You finish a part of the gate' },
   yew: { held: 'You beat a wave', whole: 'You beat a wave and no company is lost', over: 'You win the battle' },
 };
+// A row that counts single events where another row counts the balance of a turn.
+export const ROW = { pay: 'You win a fight' };
+export const when = r => ROW[r.id] || ON[r.from]?.[r.on];
 const some = (one, many) => n => n === 1 ? one : many.replace('#', n);
 export const GIVE = {
   gold: n => `${n} gold`, xp: n => `${n} experience`, heal: n => `${n} health`, look: some('A free look at the shop', '# free looks at the shop'), part: some('An item part', '# item parts'),
-  friend: some('A creature joins your bench', '# creatures join your bench'), goods: some('1 of whatever you are shortest of', '# of whatever you are shortest of'), theirs: some('Your nearest rival gets a good', 'Your nearest rival gets # goods'),
+  friend: some('A creature joins your bench', '# creatures join your bench'), goods: some('1 of whatever you are shortest of', '# of whatever you are shortest of'), theirs: some('Your strongest rival gets a good', 'Your strongest rival gets # goods'),
   flood: () => 'Low land pays nothing for a round. Then the silt leaves 2 Food', chair: some('One rival attack does not come', '# rival attacks do not come'), renown: some('1 point at the end', 'Up to # points at the end'),
   crowns: n => `${n} crowns, or bricks at Babylon`, stakes: n => `${n} stakes, or bricks at Babylon`, course: () => 'The same part rises on the wall', heart: () => 'Your most tired company recovers',
 };

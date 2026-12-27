@@ -4,9 +4,9 @@ import { chromium } from '/opt/node22/lib/node_modules/playwright/index.mjs';
 const B = process.env.BASE || 'http://127.0.0.1:8100', b = await chromium.launch({ args: ['--mute-audio'] }), ctx = await b.newContext({ viewport: { width: 1000, height: 700 } });
 const p = await ctx.newPage(), bad = []; p.on('pageerror', e => bad.push(e.message));
 await p.goto(B + '/concord/README.md');
-await p.evaluate(() => { for (const k of ['vassalia.easy.v1', 'anatolia81.v1', 'agora-court', 'agora-saga', 'yew-campaign', 'yew-honours']) localStorage.setItem(k, '{"mine":"' + k + '"}'); localStorage.setItem('anatolia81.view', 'flat'); localStorage.setItem('concord.pick', '{"games":["vassalia","agora","yew"],"n":1}'); localStorage.setItem('concord.view', '"beside"'); });
+await p.evaluate(() => { for (const k of ['vassalia.easy.v1', 'anatolia81.v1', 'agora-court', 'agora-saga', 'yew-campaign', 'yew-honours']) localStorage.setItem(k, '{"mine":"' + k + '"}'); localStorage.setItem('anatolia81.view', 'flat'); localStorage.setItem('concord.pick', '{"games":["vassalia","agora","yew"],"n":1}'); localStorage.setItem('concord.view', '"beside"'); localStorage.setItem('concord.first', '"none"'); });
 const snap = () => p.evaluate(() => JSON.stringify(Object.keys(localStorage).filter(k => !/^concord/.test(k)).sort().map(k => [k, localStorage[k]])));
-const was = JSON.parse(await snap()); await p.goto(B + '/concord/'); await p.click('#set'); await p.click('[data-v=apart]');
+const was = JSON.parse(await snap()); await p.goto(B + '/concord/'); await p.click('#set'); await p.click('#scene [data-begin]'); await p.click('[data-v=apart]');
 const win = {}; for (const g of ['vassalia', 'agora', 'yew']) { const [w] = await Promise.all([ctx.waitForEvent('page'), p.click(`[data-open=${g}]`)]); win[g] = w; w.on('pageerror', e => bad.push(g + ': ' + e.message)); await w.waitForFunction(() => window.CONCORD?.ready, null, { timeout: 60000 }); console.log('own window:', g, w.url()); }
 await win.vassalia.waitForFunction(() => typeof S !== 'undefined' && S?.easy && myTurn(), null, { timeout: 60000 });
 await win.vassalia.evaluate(() => { const q = HINT.pick(S.hi); if (q.p >= 0 && S.pv[q.p].o === -1) doClaim(S.hi, q.p); renderAll(); EASY.save(); endTurnNow(); }); await p.waitForTimeout(5000);

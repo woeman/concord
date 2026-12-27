@@ -1,9 +1,9 @@
 // What Concord is about, told three ways: the opening (a question, answered on the map), the brief (one place, before you
 // play it) and the guide (open at any time). The words are in guide/words.js and story/matches.json. What crosses between the
 // games is read from link/links.js, so the guide cannot fall behind the game.
-import { VOICES, TRY, ON, ALSO, LOOKS, FIRST, UNLESS, limit, gives } from './words.js';
+import { VOICES, TRY, ALSO, LOOKS, FIRST, HOUSES, UNLESS, limit, gives, when } from './words.js';
 
-const FALCON = '<svg viewBox="-60 -44 120 88" aria-hidden="true"><g class="wing l"><path d="M-3-7C-14-19-31-22-57-12c9 2 14 5 18 8-6 0-9 1-12 3 8 0 12 2 16 5-4 0-7 1-9 3 14-1 26 2 41 6z"/></g><g class="wing r"><path d="M3-7C14-19 31-22 57-12c-9 2-14 5-18 8 6 0 9 1 12 3-8 0-12 2-16 5 4 0 7 1 9 3-14-1-26 2-41 6z"/></g><path d="M0-26c4 0 6 4 6 9 2 9 2 21-2 30l6 21c-6 4-14 4-20 0l6-21c-4-9-4-21-2-30 0-5 2-9 6-9z"/><path class="ink" d="M-1.6-25h3.2L0-29zM-5 27h10M-6 31h12M-3-6v12M3-6v12M0-2v12"/></svg>';
+const FALCON = '<svg viewBox="-60 -44 120 88" aria-hidden="true"><defs><linearGradient id="fw" x1="0" y1="0" x2="1" y2=".5"><stop stop-color="#fffdf8"/><stop offset=".6" stop-color="#efe9df"/><stop offset="1" stop-color="#b9b0a6"/></linearGradient><linearGradient id="fb" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#d9d1c6"/><stop offset=".45" stop-color="#fffdf8"/><stop offset="1" stop-color="#cfc6ba"/></linearGradient></defs><path d="M-3 10C-5 20-6 27-6.500 35-2 37 2 37 6.500 35 6 27 5 20 3 10Z" fill="url(#fw)" stroke="#54493f" stroke-width=".7"/><path d="M-5.500 23Q0 25 5.500 23M-6 28Q0 30 6 28M-6.300 32.500Q0 34.500 6.300 32.500" fill="none" stroke="#8b8178" stroke-width="1.100"/><g class="wing r"><path d="M3-13C9-19 17-23 26-22 38-20 49-10 58 8 50 3 45 0 40-1 42 2 43 4 43 7 38 2 33 0 29 0 30 3 31 5 30 8 25 3 18 3 4 6Z" fill="url(#fw)" stroke="#54493f" stroke-width=".7" stroke-linejoin="round"/><path d="M8-15C15-18 24-18 31-14M7-10C15-13 25-12 33-7M6-5C14-8 22-7 29-3M44-6C48-3 51 1 54 5M38-9C42-6 46-2 48 1M33-3C36-2 38 0 40 3" fill="none" stroke="#8b8178" stroke-width=".8" stroke-linecap="round"/><path d="M49-3C53 1 56 5 58 8 54 6 50 3 47 2Z" fill="#6f665e"/></g><g transform="scale(-1 1)"><g class="wing r"><path d="M3-13C9-19 17-23 26-22 38-20 49-10 58 8 50 3 45 0 40-1 42 2 43 4 43 7 38 2 33 0 29 0 30 3 31 5 30 8 25 3 18 3 4 6Z" fill="url(#fw)" stroke="#54493f" stroke-width=".7" stroke-linejoin="round"/><path d="M8-15C15-18 24-18 31-14M7-10C15-13 25-12 33-7M6-5C14-8 22-7 29-3M44-6C48-3 51 1 54 5M38-9C42-6 46-2 48 1M33-3C36-2 38 0 40 3" fill="none" stroke="#8b8178" stroke-width=".8" stroke-linecap="round"/><path d="M49-3C53 1 56 5 58 8 54 6 50 3 47 2Z" fill="#6f665e"/></g></g><path d="M0-28C4-28 5.500-24 5.500-20 7.500-12 7-1 3.500 13 1.500 17-1.500 17-3.500 13-7-1-7.500-12-5.500-20-5.500-24-4-28 0-28Z" fill="url(#fb)" stroke="#54493f" stroke-width=".7"/><path d="M-1.500-27.500Q0-32.500 1.500-27.500Z" fill="#3a3029"/><path d="M-3-6v3M3-6v3M0-1v3M-2.500 4v2.500M2.500 4v2.500M0-11v2.500" stroke="#8b8178" stroke-width="1" stroke-linecap="round"/><path d="M-3.600-24.500l1.200 2M3.600-24.500l-1.200 2" stroke="#3a3029" stroke-width="1" stroke-linecap="round"/></svg>';
 
 export function makeGuide({ relief, refit, GAMES, PLACES, get, put, esc, order, pick, calm }) {
   const $ = id => document.getElementById(id), title = $('title'), low = s => s[0].toLowerCase() + s.slice(1);
@@ -76,7 +76,7 @@ export function makeGuide({ relief, refit, GAMES, PLACES, get, put, esc, order, 
     const s = (await story).find(m => m.n === p.n) || { open: [p.line] }, look = LOOKS[p.n];
     stage('brief'); scene.style.setProperty('--accent', look.accent); scene.innerHTML = ''; lit(games);
     if (!await move({ at: p.at, ...look })) return;
-    const who = { vassalia: p.house ? `You lead the ${p.house}` : `You lead a house of ${p.land}`, agora: p.name, yew: 'The wall' };
+    const who = { vassalia: `You lead the ${p.house || HOUSES[p.map]}`, agora: p.name, yew: 'The wall' };
     show(`<p class="land">${esc(p.land)}</p><h2>${esc(p.place)}</h2><p class="lines">${s.open.map(l => `<span>${esc(l)}</span>`).join(' ')}</p>
       <ul class="aims">${games.map(g => `<li><b>${GAMES[g].name}</b><span>${esc(who[g])}</span><em>${VOICES[g].wins}</em></li>`).join('')}</ul>
       ${s.idea ? `<p class="idea">${esc(s.idea)}</p>` : ''}
@@ -98,12 +98,12 @@ export function makeGuide({ relief, refit, GAMES, PLACES, get, put, esc, order, 
       <p class="foot">None of them is wrong. None of them is enough. When every game you play is won, that is Concord.</p>${at ? '' : '<button class="quiet" data-replay>See the opening again</button>'}`],
     crosses: ['What crosses', () => {
       const games = playing(), g = games.includes(from) ? from : from = games[0], n = at?.n || pick.n;
-      const rows = [...window.CONCORD.LINKS.filter(r => r.from === g && games.includes(r.to) && (r.on !== 'course' || n === 5)).map(r => ({ to: r.to, art: r.art, on: ON[g][r.on], give: gives(r), limit: [limit(r), UNLESS[r.id]].filter(Boolean).join(', ') })), ...ALSO.filter(r => r.from === g && games.includes(r.to))];
+      const rows = [...window.CONCORD.LINKS.filter(r => r.from === g && games.includes(r.to) && (r.on !== 'course' || n === 5)).map(r => ({ to: r.to, art: r.art, on: when(r), give: gives(r), limit: [limit(r), UNLESS[r.id]].filter(Boolean).join(', ') })), ...ALSO.filter(r => r.from === g && games.includes(r.to))];
       const several = new Set(rows.map(r => r.to)).size > 1;
       return `<div class="pickers" role="group" aria-label="When something happens in">${games.map(x => `<button data-from="${x}" aria-pressed="${x === g}">In ${GAMES[x].name}</button>`).join('')}${several || !rows.length ? '' : `<span>and in ${GAMES[rows[0].to].name}</span>`}</div>
         <ul class="rows">${rows.map(r => `<li>${art(r.art)}<b>${r.on}</b><i aria-hidden="true"></i><span>${several ? `<em>${GAMES[r.to].name}</em>` : ''}${esc(r.give)}${r.limit ? `<small>${r.limit}</small>` : ''}</span></li>`).join('')}</ul>`;
     }],
-    sofar: ['So far', () => { const l = log(); return l.length ? `<ul class="rows far">${l.slice().reverse().map(x => `<li>${art(x.art)}<b>${esc(x.say)}</b><i aria-hidden="true"></i><span><em>${GAMES[x.in]?.name || ''}${x.r ? `, round ${x.r}` : ''}</em>${esc(x.gain || '')}</span></li>`).join('')}</ul>` : '<p class="none">Nothing has crossed yet.</p>'; }],
+    sofar: ['So far', () => { const l = log(); return l.length ? `<ul class="rows far">${l.slice().reverse().map(x => `<li>${art(x.art)}<b>${esc(x.say)}</b><i aria-hidden="true"></i><span><em>${GAMES[x.in]?.name || ''}${x.r && x.in === 'vassalia' ? `, round ${x.r}` : ''}</em>${esc(x.gain || '')}</span></li>`).join('')}</ul>` : '<p class="none">Nothing has crossed yet.</p>'; }],
     ways: ['Playing it', () => { const alt = /Mac|iPhone|iPad/.test(navigator.platform) ? 'Option' : 'Alt'; return `<ul class="ways">
       <li><b>Take your time.</b> The games wait for you. Look at the other one whenever you like.</li>
       <li><b>Leave the links alone if you want to.</b> Each game is still a whole game without them.</li>
