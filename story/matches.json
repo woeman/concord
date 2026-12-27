@@ -154,9 +154,9 @@
    "name": "The Ishtar Gate",
    "place": "Babylon, Babil",
    "vassalia": {
-    "map": "irq",
+    "map": "bab",
     "house": "Babylonians",
-    "capital": "Babil"
+    "capital": "Babylon"
    },
    "idea": "A wall is a promise to whoever is behind it.",
    "open": [

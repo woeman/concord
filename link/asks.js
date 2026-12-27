@@ -39,5 +39,6 @@ window.CONCORD.TIDES = {
   tig: { 2: ['Batman'], 3: ['Şırnak', 'Siirt'] },
   ahw: { 2: ['Al-Faw'], 3: ['Basra', 'Abu al-Khasib'], 4: ['Al-Qurnah'] },
   irn: { 2: ['Bushehr'], 3: ['Khuzestan', 'Hormozgan'] },
+  bab: { 2: ['Kut'], 3: ['Diwaniyah', 'Numaniyah'], 4: ['Isin'] },
   sau: { 2: ['Jeddah'], 3: ['Yanbu', 'Al Qunfudhah'] },
 };
