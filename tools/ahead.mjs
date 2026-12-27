@@ -10,7 +10,7 @@ const raw = {}, b = await chromium.launch({ args: ['--use-gl=angle', '--use-angl
 async function one([g, v, k, n]) {
   const c = await b.newContext({ viewport: { width: 700, height: 520 } }), p = await c.newPage(), got = new Map(); // what is drawn makes no difference to what is fetched, so nothing is drawn
   await c.addInitScript(() => { for (const K of [WebGLRenderingContext, WebGL2RenderingContext]) for (const f of ['drawArrays', 'drawElements', 'drawArraysInstanced', 'drawElementsInstanced', 'blitFramebuffer', 'generateMipmap', 'clear']) if (K.prototype[f]) K.prototype[f] = () => {}; });
-  p.on('response', r => { const u = new URL(r.url()); if (u.origin + '/' === B && r.status() === 200) got.set(u.pathname.slice(1), +r.headers()['content-length'] || 0); });
+  p.on('response', r => { const u = new URL(r.url()); if (u.protocol !== 'blob:' && u.origin + '/' === B && r.status() === 200) got.set(u.pathname.slice(1), +r.headers()['content-length'] || 0); });
   await p.goto(B + 'concord/README.md'); await p.evaluate(([n, g, map]) => localStorage.setItem('concord.aheadtest1', JSON.stringify({ id: 'aheadtest1', n, games: [g], map, made: 1 })), [n, g, v]); got.clear();
   await p.goto(`${B}concord/play/?game=${g}&s=aheadtest1&${k}=${v}`); await p.waitForFunction(() => window.CONCORD?.dressed, null, { timeout: 100000, polling: 300 }).catch(() => console.log('  not ready in time:', g, v));
   raw[`${g}:${v}`] = [...got].filter(([f, z]) => z > 1500 && !/\.(mp3|ogg|m4a|wav)$/.test(f) && !/^concord\/play\//.test(f)).map(([f]) => f); console.log(g, v, raw[`${g}:${v}`].length, 'files,', ([...got.values()].reduce((a, z) => a + z, 0) / 1e6).toFixed(1), 'MB in all, ready after', await p.evaluate(() => window.CONCORD?.took), 'ms'); await c.close();
