@@ -17,9 +17,11 @@ const MADE = {
     float run=smoothstep(.60,.78,cn(vec3(p.x*24.,p.y*1.3,p.z*24.)+each*7.))*(1.-gap); c=mix(c,c*1.5+vec3(.020,.036,.044),run); float rime=smoothstep(.52,.66,cn(p*7.+3.)*.45+g*.25+.30*smoothstep(1.18,1.62,vBody.y)); c=mix(c,vec3(.40,.47,.52)*(.75+.4*g2),rime*.72);
     H=-.012*max(gap,cr)+.0065*g+.0030*g2+.006*v+.002*rime; R=mix(mix(.74,.24,run),.62,rime); G=vec3(.010,.022,.030)*pow(1.-seen,3.);`,
   // Desert sand that has kept the beds it was laid in. It blows off at the edges.
-  sand: `float y=p.y+.10*cn(p*2.)+.05*p.x, bed=y*15., v=fract(sin(floor(bed)*91.7)*4375.5), g=cn(p*48.); c=mix(vec3(.34,.130,.060),vec3(.66,.36,.170),v); c=mix(c,vec3(.72,.52,.33),step(.86,v)*.8); c*=(.42+.80*f)*(.80+.40*g); float ln=smoothstep(.0,.16,fract(bed))*smoothstep(1.,.84,fract(bed)); c*=.80+.20*ln; H=.007*ln+.004*v+.003*g; R=.96;`,
+  sand: `float g=cn(p*52.), g2=cn(p*19.), y=p.y+.42*cn(p*1.7+each*7.)+.30*p.x*(each-.5)+.16*p.z, band=cn(vec3(3.,y*5.5+each*20.,1.))*.65+cn(vec3(7.,y*17.,2.))*.35, slip=smoothstep(.44,.72,cn(vec3(p.x*13.,p.y*2.1,p.z*13.)+each*5.)); c=mix(vec3(.275,.105,.050),vec3(.600,.330,.170),smoothstep(.18,.82,band*.62+.38*f)); c=mix(c,vec3(.66,.43,.255),slip*.45); c*=(.50+.66*f)*(.70+.36*g+.28*g2);
+    float hole=smoothstep(.70,.82,cn(p*8.5+each*13.)); c*=1.-.26*hole; H=.005*g+.006*g2+.006*band+.005*slip-.012*hole; R=.97;`,
   // Dressed desert sandstone, darker, cut square, for the guards.
-  tomb: `float a=cn(p*1.6), g=cn(p*26.), st=sin((p.x+p.z+p.y*1.2)*150.); c=mix(vec3(.20,.075,.045),vec3(.50,.235,.125),.22+.62*f)*(.80+.34*a)*(.92+.08*st)*(.88+.2*g); float cr=1.-smoothstep(.0,.035,abs(cn(p*4.+9.)-.5)); c*=1.-.55*cr*step(.45,a); c=mix(c,vec3(.10,.045,.035),smoothstep(.58,.8,cn(vec3(p.x*4.,p.y*.8,p.z*4.)+2.))*.6); H=.0016*st+.003*g-.010*cr*step(.45,a); R=.9;`,
+  tomb: `float a=cn(p*1.9+each*8.), g=cn(p*31.), g2=cn(p*9.), wide=dot(fwidth(p),vec3(1.)), st=sin((p.x+p.z+p.y*1.2)*330.)*(1.-smoothstep(.003,.010,wide)); c=mix(vec3(.17,.075,.048),vec3(.47,.250,.145),.18+.62*f)*(.70+.40*a+.26*g2)*(.90+.05*st)*(.84+.3*g); float cr=smoothstep(.040,.0,abs(cn(p*vec3(5.,3.,5.)+9.+each*17.)-.5))*smoothstep(.38,.6,cn(p*2.6+each*4.)); c*=1.-.6*cr; float worn=smoothstep(.58,.74,cn(p*6.3+each*6.)); c=mix(c,vec3(.52,.335,.215)*(.7+.5*g),worn*.40);
+    c=mix(c,vec3(.10,.045,.035),smoothstep(.58,.8,cn(vec3(p.x*4.,p.y*.8,p.z*4.)+2.))*.6); H=.0006*st+.0035*g+.005*g2-.010*cr-.004*worn; R=.92;`,
   // Black diorite, polished once, with the law cut into every part of it in small wedges.
   stone: `float a=cn(p*1.9), g=cn(p*30.); c=mix(vec3(.022,.023,.027),vec3(.125,.125,.132),.15+.62*f)*(.80+.40*a); vec2 w=vec2(atan(p.x,p.z)*2.6,p.y*17.), id=floor(vec2(w.x*3.1,w.y)), t=fract(vec2(w.x*3.1,w.y))-.5; float v=fract(sin(dot(id,vec2(12.9,78.2)))*43758.5), k=step(v,.80)*smoothstep(.12,.02,abs(t.x+.3*(v-.4))-.20*smoothstep(-.2,.4,t.y))*step(-.34,t.y)*step(t.y,.34); c=mix(c,vec3(.50,.43,.31),k*.62); float chip=smoothstep(.70,.80,cn(p*5.+3.)); c=mix(c,vec3(.17,.165,.16),chip*.6); H=-.004*k-.006*chip+.0015*g; R=mix(.26+.2*g,.8,max(k,chip));`,
   // Reeds bound at every hand's breadth, green at the foot and gold at the head.
@@ -58,9 +60,9 @@ export const isOther = a => !!a.def?.other;
 export function skin(root, kind, spent = false) {
   const whole = kind; const both = HERE.id === 'confluence';
   root.traverse(o => {
-    if (!o.isMesh || !/(far|near|small)$|helm|limb|shield$|(lance|axe|sword|spear|falchion)$/.test(o.name) || whole === 'guard' && /helm/.test(o.name)) return;
+    const bundle = HERE.foe.carry !== 'jar' && /torch$/.test(o.name); if (!o.isMesh || !bundle && !/(far|near|small)$|helm|limb|shield$|(lance|axe|sword|spear|falchion)$/.test(o.name) || whole === 'guard' && /helm/.test(o.name)) return;
     if (/^Billman . (near|far|small)$/.test(o.name) && !done.has(o.geometry)) { done.add(o.geometry); unman(o.geometry); }
-    const kind = /shield$/.test(o.name) ? (HERE.foe.shield === 'reed' ? 'shield_reed' : 'shield_other') : /(lance|axe|sword|spear|falchion)$/.test(o.name) ? 'arms' : whole, limb = /limb/.test(o.name);
+    const kind = /shield$/.test(o.name) ? (HERE.foe.shield === 'reed' ? 'shield_reed' : 'shield_other') : bundle || /(lance|axe|sword|spear|falchion)$/.test(o.name) ? 'arms' : whole, limb = /limb/.test(o.name);
     for (const m of [o.material].flat()) if (!done.has(m)) {
       done.add(m); const own = m.onBeforeCompile, key = m.customProgramCacheKey();
       m.customProgramCacheKey = () => `${key}-short-${kind}-${spent}-${limb}`;
@@ -147,7 +149,7 @@ export function bigShield(kind) {
 export function carried(s) {
   const turn = (list, col, sides = 20) => list.reduce(([y, r], [y2, r2]) => (s.rod(y, y2, r, r2, col, sides), [y2, r2]));
   const JAR = [.34, .17, .085], HIDE = [.12, .065, .035], what = HERE.foe.carry;
-  if (what === 'sack') { turn([[.12, .02], [.15, .10], [.22, .155], [.31, .178], [.40, .165], [.48, .115], [.53, .055], [.56, .042], [.60, .075]], [.36, .25, .15]); return s.rod(.535, .56, .050, .050, HIDE, 14); }
+  if (what === 'sack') { turn([[.14, .02], [.17, .09], [.23, .135], [.31, .150], [.39, .135], [.46, .095], [.51, .050], [.54, .040], [.58, .068]], [.19, .125, .070]); return s.rod(.515, .54, .050, .050, HIDE, 14); }
   if (what === 'bundle') { for (let i = 0; i < 22; i++) { const a = i * 2.4, r = .018 * i ** .62, k = .7 + .5 * (i * 7 % 5) / 5; s.rod(-.38 - .02 * (i % 4), .74 + .04 * (i % 5), .017, .008, [.23 * k, .26 * k, .09 * k], 5, r * cos(a), r * sin(a)); } for (const y of [-.16, .16, .48]) s.rod(y, y + .035, .125, .125, HIDE, 14); return s; }
   turn([[.16, .045], [.20, .09], [.26, .128], [.33, .154], [.41, .165], [.48, .152], [.54, .122], [.585, .086], [.61, .064], [.64, .062], [.665, .086]], JAR);
   return s.rod(.63, .631, .06, .001, [.05, .10, .12], 14).rod(.41, .43, .168, .168, HIDE, 20).bar(JAR, [.066, .63, 0], [.15, .5, 0], .014).bar(JAR, [-.066, .63, 0], [-.15, .5, 0], .014);

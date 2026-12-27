@@ -4,6 +4,12 @@
 import { V } from './build.js';
 
 const { PI, sin, cos, floor, max, min, abs } = Math, W = 300, H = 500, kept = new Map();
+// Any picture in greys, pressed into stone. draw(g, w, h, grey) paints it; the numbers are how high each part stands.
+export function press(mason, name, px, draw, w, h, deep, { cols = 60, rows = 60, soft = 1.1 } = {}) {
+  if (!kept.has(name)) { const [a, b] = px, c = document.createElement('canvas'); c.width = a; c.height = b; const g = c.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, a, b); draw(g, a, b, v => { g.fillStyle = g.strokeStyle = `rgb(${v},${v},${v})`; }); const e = document.createElement('canvas'); e.width = a; e.height = b; const q = e.getContext('2d', { willReadFrequently: true }); q.filter = `blur(${soft}px)`; q.drawImage(c, 0, 0); kept.set(name, [q.getImageData(0, 0, a, b).data, a, b]); }
+  const [d, a, b] = kept.get(name), at = (u, v) => d[(min(b - 1, floor((1 - v) * b)) * a + min(a - 1, floor(u * a))) * 4] / 255;
+  return mason.sheet(cols, rows, (i, j) => { const u = i / cols, v = j / rows, y = at(u, v), rim = i && j && i < cols && j < rows ? 1 : 0; return [V((u - .5) * w, v * h, rim * y * deep - .02), .62 + .42 * y]; });
+}
 export function kingHeights(kind = 0) {
   if (kept.has(kind)) return kept.get(kind);
   const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d', { willReadFrequently: true }), rnd = (i => () => { i = (i * 16807) % 2147483647; return i / 2147483647; })(77 + kind * 31);
