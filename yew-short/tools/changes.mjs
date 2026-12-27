@@ -43,6 +43,13 @@ function autoVolley(want) {`],
     else if (e.type === 'voted') { sound.cue(2); banner('The votes are in', 'They put down their shields', '', 3); }
     else if (e.type === 'parted') { sound.cue(2); banner('The mist lifts', 'There is only the river', '', 4); }
     if (e.type === 'impale') toast(`],
+  // ---- the first sight of a wave: far enough back that the banner they carry stands whole in the picture,
+  // and the wave's name is set low, on the ground in front of them
+  [`  o.textContent = over; t.textContent = title; p.textContent = line; fit(t);`, `  $('banner').classList.remove('low'); o.textContent = over; t.textContent = title; p.textContent = line; fit(t);`],
+  [`  cine = { t: 0, for: 3.2, group: null };`, `  cine = { t: 0, for: 3.2, group: null }; $('banner').classList.add('low');`],
+  [`ahead = D.gate ? 21 : g.mounted ? 26 : 13;`, `ahead = g.mounted ? 27 : 19, flag = g.agents.find(a => a.type === 'banner' && S.isActive(a));`],
+  [`z = cine.z + ahead - u * 2, p = field.at(lead);`, `z = cine.z + ahead - u * 2, p = { ...field.at(lead) };\n      if (flag) p.x += (field.at(flag).x - p.x) * .5;`],
+  [`yaw: Math.atan2(-(cine.lx - x), dz), pitch: -.03,`, `yaw: Math.atan2(-(cine.lx - x), dz), pitch: flag ? .035 : -.03,`],
   // ---- a small gauge: the tide, the lamps, the chests, the vote, the quiet
   [`function refreshCouncil() {`, `function gauge() {
   const g = $('gauge'); let html = '';
