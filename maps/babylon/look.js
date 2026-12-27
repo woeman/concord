@@ -255,6 +255,12 @@
       const m4 = new T.Matrix4(), v = new T.Vector3(), q = new T.Quaternion(), s = new T.Vector3();
       for (const m of parent.children) if (m.isInstancedMesh && m.userData.key) { const tree = m.userData.key.startsWith('tree-'); for (let j = 0; j < m.count; j++) { m.getMatrixAt(j, m4); m4.decompose(v, q, s); mark(v.x, v.z, tree ? 0.4 : s.x * 0.55 + 0.35, tree ? 3 : 40); } }
     }
+    // a lamp at the door of every house and a few in every town, lit as the sun goes down
+    function hearths(root) {
+      if (typeof MAPLIGHT === 'undefined' || !MAPLIGHT) return; const R = noise(1207), m4 = new T.Matrix4(), v = new T.Vector3(), q = new T.Quaternion(), s = new T.Vector3(), list = [];
+      for (const m of root.children) if (m.isInstancedMesh && String(m.userData.key).startsWith(ID + '-')) { const n = /town|castle|village/.test(m.userData.key) ? 4 : 1; for (let j = 0; j < m.count; j++) { m.getMatrixAt(j, m4); m4.decompose(v, q, s); for (let i = 0; i < n; i++) { const a = R() * 6.28, r = s.x * (n > 1 ? 0.12 + R() * 0.32 : 0.30); list.push([v.x + Math.cos(a) * r, v.y + s.x * 0.10, v.z + Math.sin(a) * r, 0.30 + R() * 0.22]); } } }
+      if (list.length) add.call(root, MAPLIGHT.lamps(list));
+    }
     // the shortest ways out from every start at once
     function spread(sv, starts, stop) {
       const { w, n, cost } = sv, dist = new Float64Array(n).fill(1e9), from = new Int32Array(n).fill(-1), heap = [], up = (k, d) => { let i = heap.length; heap.push([d, k]); while (i) { const p = (i - 1) >> 1; if (heap[p][0] <= heap[i][0]) break; [heap[p], heap[i]] = [heap[i], heap[p]]; i = p; } };
@@ -339,7 +345,7 @@
 
     // the ground: long thin fields lying side on to each canal, as they were laid out here for four thousand years
     function paint(runs) {
-      if (!ground) return; const { from, big, tex } = ground, g = big.getContext('2d'), k = big.width / W, R = noise(9091);
+      if (!ground) return; const { from, big, tex } = ground, g = big.getContext('2d'), k = big.width / W, R = noise(9091), lit = typeof MAPLIGHT !== 'undefined' && MAPLIGHT;
       g.globalAlpha = 1; g.drawImage(from, 0, 0, big.width, big.height); g.lineCap = g.lineJoin = 'round';
       const trace = (at, w, c) => { g.lineWidth = w * k; g.strokeStyle = c; g.beginPath(); at.forEach(([x, z], i) => i ? g.lineTo(x * k, z * k) : g.moveTo(x * k, z * k)); g.stroke(); };
       // the green reach of the water, soft at its edge
@@ -349,8 +355,8 @@
         let next = 0.6, i = 0; const at = run.at, end = at[at.length - 1][5];
         const find = l => { while (i < at.length - 2 && at[i + 1][5] < l) i++; const a = at[i], b = at[i + 1], t = Math.max(0, Math.min(1, (l - a[5]) / ((b[5] - a[5]) || 1))); return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t, a[3] + (b[3] - a[3]) * t]; };
         while (next < end - 0.5) {
-          const w = 0.34 + R() * 0.36, a = find(next), b = find(next + w - 0.05); next += w; if (R() < 0.13 || a[2] * b[2] + a[3] * b[3] < 0.985) continue; // a bend is left as grass
-          const o0 = side * (run.wide + 0.34), o1 = side * (run.wide + 0.34 + (run.wide > 0.25 ? 2.6 : run.wide > 0.15 ? 2.1 : 1.6) * (0.65 + R() * 0.55)), Q = [[a, o0], [b, o0], [b, o1], [a, o1]].map(([s, o]) => [(s[0] + s[2] * o) * k, (s[1] + s[3] * o) * k]);
+          const w = 0.34 + R() * 0.36, a = find(next), b = find(next + w - 0.05); next += w; if (R() < (lit ? 0.07 : 0.13) || a[2] * b[2] + a[3] * b[3] < 0.985) continue; // a bend is left as grass
+          const o0 = side * (run.wide + 0.34), o1 = side * (run.wide + 0.34 + (run.wide > 0.25 ? 2.6 : run.wide > 0.15 ? 2.1 : 1.6) * (0.65 + R() * 0.55) * (lit ? 1.55 : 1)), Q = [[a, o0], [b, o0], [b, o1], [a, o1]].map(([s, o]) => [(s[0] + s[2] * o) * k, (s[1] + s[3] * o) * k]);
           const c = CROP[Math.floor(R() * CROP.length)]; g.globalAlpha = 0.86; g.fillStyle = c; g.beginPath(); Q.forEach(([x, z], j) => j ? g.lineTo(x, z) : g.moveTo(x, z)); g.closePath(); g.fill();
           g.globalAlpha = 0.5; g.lineWidth = Math.max(1, 0.05 * k); g.strokeStyle = '#5a4a2a'; g.stroke();
           g.globalAlpha = 0.22; g.lineWidth = Math.max(0.8, 0.035 * k); g.strokeStyle = R() < 0.5 ? '#fff0b8' : '#2c3a16'; const n = Math.max(2, Math.round(w / 0.11)); for (let f = 1; f < n; f++) { const u = f / n; g.beginPath(); g.moveTo(Q[0][0] + (Q[1][0] - Q[0][0]) * u, Q[0][1] + (Q[1][1] - Q[0][1]) * u); g.lineTo(Q[3][0] + (Q[2][0] - Q[3][0]) * u, Q[3][1] + (Q[2][1] - Q[3][1]) * u); g.stroke(); }
@@ -412,7 +418,7 @@
     function finish(root) {
       const t0 = performance.now(), sv = survey(), { w, h, cost } = sv;
       pieces(root, sv, (px, pz, r, c) => { for (let y = Math.max(0, Math.floor((pz - r) * SUB)); y <= Math.min(h - 1, Math.ceil((pz + r) * SUB)); y++) for (let x = Math.max(0, Math.floor((px - r) * SUB)); x <= Math.min(w - 1, Math.ceil((px + r) * SUB)); x++) if (Math.hypot((x + 0.5) / SUB - px, (y + 0.5) / SUB - pz) <= r) cost[y * w + x] += c; });
-      const net = canals(sv); dig(net.runs); plant(net.runs, sv); paint(net.runs); cross();
+      const net = canals(sv); dig(net.runs); plant(net.runs, sv); paint(net.runs); cross(); hearths(root);
       if (!tablet) tablet = clay();
       const slab = new T.Mesh(tablet.geo.clone(), new T.MeshStandardMaterial({ map: tablet.map, bumpMap: tablet.bump, bumpScale: 1.6, roughness: 0.92, color: lin(typeof MAPLIGHT !== 'undefined' && MAPLIGHT ? '#bcae9e' : '#cfc9bd') })); slab.position.set(DISC.x, 0, DISC.z); slab.receiveShadow = slab.castShadow = true; slab.userData.p = -1; add.call(root, slab);
       window.__babLand = { ms: Math.round(performance.now() - t0), runs: net.runs.length };

@@ -6,7 +6,7 @@ Each map has its own colours, in one entry of `LOOKS` at the top of the file, li
 
 | Map | Idea |
 | --- | --- |
-| Babylon (`bab`) | Late sun on a clay tablet. Lapis water, silt banks, date palms. The night sky the Babylonians charted lies all round the tablet |
+| Babylon (`bab`) | Late sun on a clay tablet. Lapis water, silt banks, date palms, fields along every canal, lamps in the towns. The night sky the Babylonians charted lies all round the tablet |
 
 ## How it is loaded
 
@@ -18,8 +18,9 @@ It adds to the game's own shaders by finding a line and building on it. If Vassa
 
 - `MAPLIGHT.stream()` gives moving water for canals and ponds. The mesh needs an attribute `run`: across from -1 to 1, and how far along.
 - `MAPLIGHT.plant('palm')` gives a tree shape: palm, broad, oak, olive, poplar, cypress, reed or scrub.
+- `MAPLIGHT.lamps(list)` gives lamps and hearths in one mesh, from a list of `[x, y, z, size]`. They go out in political colours.
 - Check `MAPLIGHT` exists first, so the map still works without it.
 
 ## What it costs
 
-Measured in cloud Chromium, which draws on the processor because it has no graphics card: about 22% more time for each frame at medium quality on Babylon (660 ms against 543 ms, middle of six frames each). Not measured on a real graphics card. Low quality skips the haze, mist and grade.
+Measured in cloud Chromium, which draws on the processor because it has no graphics card. Babylon at medium quality, old and new frame about in one browser, middle of eight frames each: 16% more time close up (680 ms against 588 ms) and 9% more from far (878 ms against 803 ms). Not measured on a real graphics card. Low quality skips the haze, mist and grade.
