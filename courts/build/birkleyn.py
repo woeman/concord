@@ -152,7 +152,7 @@ def build():
         w = canyon.wall(name, path, rockm, sd, side=sg, **kw); hegra.carve(w, [T]); v = np.zeros(len(w.data.vertices) * 3, F32); w.data.vertices.foreach_get('co', v); v = v.reshape(-1, 3)
         for k_, a in (('flow', smooth(.45 + 1.5 * fbm(v[:, 0] * .22, v[:, 1] * .22, v[:, 2] * .05, 4, sd))), ('snow', smooth((v[:, 1] - 8.5) / 4))): q = w.data.attributes.new(k_, 'FLOAT', 'POINT'); q.data.foreach_set('value', a.astype(F32))
     g = .07 * DRAFT; x = np.arange(-13, 13, g); prof = np.array([(0, 13.5), (5, 12.2), (9.4, 9.2), (11.6, 7.35), (12.5, 6.75), (13.4, 7.3), (14.4, 9.5), (15, 12.5)]); d = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(prof, axis=0).T))]); t = np.arange(0, d[-1], g); X, T = np.meshgrid(x, t, indexing='ij'); Y0, Z0 = np.interp(T, d, prof[:, 0]), np.interp(T, d, prof[:, 1])
-    N = .75 * fbm(X * .35, Y0 * .35, Z0 * .35, 6, 91) + .20 * fbm(X * 1.7, Y0 * 1.7, Z0 * 1.7, 5, 92); sheet('lintel', X, Y0 - .5 * N, Z0 - .9 * N - .026 * X ** 2 + .25, rockm, {'flow': np.full(X.shape, .7), 'snow': smooth((Y0 - 12.8) / .6)})
+    N = .75 * fbm(X * .35, Y0 * .35, Z0 * .35, 6, 91) + .20 * fbm(X * 1.7, Y0 * 1.7, Z0 * 1.7, 5, 92); LY, LZ = Y0 - .5 * N, Z0 - .9 * N - .026 * X ** 2 + .25; edge = np.argmin(LZ, 1); m['lintel'] = x, LY[np.arange(len(x)), edge], LZ[np.arange(len(x)), edge]; sheet('lintel', X, LY, LZ, rockm, {'flow': np.full(X.shape, .7), 'snow': smooth((Y0 - 12.8) / .6)})
     def roof(x0, x1, y0, y1): mesh('roof', [(x0, y0, 13.2), (x1, y0, 13.2), (x1, y1, 13.2), (x0, y1, 13.2)], [(0, 1, 2, 3)], rockm)
     roof(-40, 40, -40, -6.5); roof(-40, -6, -6.5, 15); roof(6, 40, -6.5, 15); roof(-6, 6, 2.5, 15); mesh('behind', [(-40, -18, -2), (40, -18, -2), (40, -18, 14), (-40, -18, 14)], [(0, 1, 2, 3)], rockm)
     for sg in (-1, 1): mesh('side', [(sg * 17, -20, -2), (sg * 17, 16, -2), (sg * 17, 16, 14), (sg * 17, -20, 14)], [(0, 1, 2, 3)], rockm)
@@ -171,7 +171,7 @@ def dress(s, m):
     kit = [canyon.fallen('boulder', 800 + i, stonem, 30) for i in range(5)]
     for o in kit: q = o.data.attributes.new('snow', 'FLOAT', 'POINT'); q.data.foreach_set('value', np.full(len(q.data), .92, F32))
     cold = [canyon.fallen('dry', 820 + i, stonem, 30) for i in range(4)]
-    for i, (x, y, r_) in enumerate(((-7.4, 10.6, .7), (6.4, 11.4, .55), (3.4, 15.2, .9), (-4.6, 16.5, 1.2), (1.2, 18.6, .6), (-2.0, 24, 1.0), (6.5, 21, 1.5), (-8.2, 23, 1.9), (9.5, 30, 2.2), (-6.0, 34, 1.4), (4.2, 38, 1.2), (-15, 32, 3.), (17, 41, 3.4), (-9.3, 13.5, 1.1), (8.9, 13.0, .9))): instance(kit[i % 5], (x, y, max(gz(x, y), WATER - .2) - r_ * .10), (R.normal(0, .2), R.normal(0, .2), i * 1.9), r_)
+    for i, (x, y, r_) in enumerate(((-7.4, 10.6, .7), (6.4, 11.4, .55), (3.4, 15.2, .9), (-4.6, 16.5, 1.2), (1.2, 18.6, .6), (-2.0, 24, 1.0), (6.5, 21, 1.5), (-8.8, 22, .9), (9.5, 30, 2.2), (-6.0, 34, 1.4), (4.2, 38, 1.2), (-15, 32, 3.), (17, 41, 3.4), (-9.3, 13.5, 1.1), (8.9, 13.0, .9))): instance(kit[i % 5], (x, y, max(gz(x, y), WATER - .2) - r_ * .10), (R.normal(0, .2), R.normal(0, .2), i * 1.9), r_)
     for i, (x, y, r_) in enumerate(((-7.6, 3.4, .42), (-6.8, -1.6, .34), (7.0, 1.2, .40), (7.7, -3.2, .5), (-9.6, -3.4, .8), (9.7, 3.6, .7), (9.9, -1.6, .55), (-9.4, 1.0, .5))): instance(cold[i % 4], (x, y, gz(x, y) + r_ * .25), (R.normal(0, .2), R.normal(0, .2), i * 1.9), r_)
 
     # ---- flowstone standing by the walls; ice where the cold gets in
@@ -179,11 +179,11 @@ def dress(s, m):
     k = 0
     for x in np.arange(-7.6, 7.7, .17):                                                         # a fringe of icicles along the lintel
         if R.random() < .16: continue
-        x_ = x + R.normal(0, .05); y = 12.35 + R.normal(0, .25); drip('icicle', (x_, y, 7.25 - .026 * x_ ** 2), (.35 + 1.35 * R.random() ** 2.2) * (1 + .5 * (np.abs(x_) > 4)), R.uniform(.035, .085), icem, 300 + k, True, 12); k += 1
+        x_ = x + R.normal(0, .05); y, z = (float(np.interp(x_, m['lintel'][0], m['lintel'][i])) for i in (1, 2)); drip('icicle', (x_, y + R.normal(0, .05), z + .14), (.35 + 1.35 * R.random() ** 2.2) * (1 + .5 * (np.abs(x_) > 4)), R.uniform(.035, .085), icem, 300 + k, True, 12); k += 1
     for cx, cy, z0, n_ in ((9.25, 9.6, 4.6, 26), (-9.0, 10.6, 4.0, 18)):                       # two frozen falls by the mouth, down to the stream
         for i in range(n_): u = R.uniform(-1.05, 1.05); drip('fall', (cx - np.sign(cx) * (.15 + .35 * (1 - u * u)) + R.normal(0, .06), cy + u, z0 * (1 - .15 * u * u)), z0 * (1 - .15 * u * u) * R.uniform(.55, 1.) + .45, R.uniform(.10, .24), icem, 500 + k, True, 14, waist=.72); k += 1
     E = []                                                                                       # shelves of ice along the streams, thickest at the mouth
-    X, Y = np.meshgrid(np.arange(-12, 12, .05 * DRAFT), np.arange(1, 19, .05 * DRAFT)); d = stream(X, Y); reach = .10 + .62 * smooth((Y - 2.) / 9) + .22 * fbm(X * 1.1, Y * 1.1, octaves=5, seed=33); on = (d < reach) & (d > -.35); camp.sheet('shelf', X, Y, WATER + .030 + .012 * fbm(X * 2, Y * 2, octaves=3, seed=34) + .05 * smooth(-d / .3), icem, keep=on)
+    X, Y = np.meshgrid(np.arange(-10.5, 10.5, .02 * DRAFT), np.arange(1, 19, .02 * DRAFT)); d = stream(X, Y); reach = .10 + .62 * smooth((Y - 2.) / 9) + .22 * fbm(X * 1.1, Y * 1.1, octaves=5, seed=33); on = (d < reach) & (d > -.35); camp.sheet('shelf', X, Y, WATER + .030 + .012 * fbm(X * 2, Y * 2, octaves=3, seed=34) + .05 * smooth(-d / .3), icem, keep=on)
 
     # ---- the altar and its fires
     blocks('altar', [(0, 8.35, .60), (0, 8.35, 1.02)], [(1.7, .74, .32 + .45), (2.0, .98, .17)], way, wear=.018, bump=.010, cuts=(16, 8, 7), seed=12, chip=.9); bronze = metal('bronze', (.42, .27, .11), (.06, .12, .10), .34, .7); coal = glow('coal', (1., .20, .03), 5); clay = stone('clay', (.44, .32, .23), (.24, .16, .11), scale=3, dust=.1, pits=.2, island=0, crack=.15, edge=.1)
