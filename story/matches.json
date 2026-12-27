@@ -154,9 +154,9 @@
    "name": "The Ishtar Gate",
    "place": "Babylon, Babil",
    "vassalia": {
-    "map": "irq",
+    "map": "bab",
     "house": "Babylonians",
-    "capital": "Babil"
+    "capital": "Babylon"
    },
    "idea": "A wall is a promise to whoever is behind it.",
    "open": [
@@ -191,8 +191,8 @@
    "name": "The Confluence",
    "place": "Al-Qurnah, Basra",
    "vassalia": {
-    "map": "irq",
-    "house": "whoever did better for you",
+    "map": "ahw",
+    "house": "Sumerians of Ur",
     "capital": ""
    },
    "idea": "You are also the choices you did not make.",

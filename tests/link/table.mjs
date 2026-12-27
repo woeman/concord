@@ -28,10 +28,10 @@ const court = () => A.evaluate(async () => {
   const see = e => e && e.getClientRects().length && !e.disabled, click = s => { const e = [...document.querySelectorAll(s)].find(see); e?.click(); return !!e; };
   if (window.__g?.over) return 'over'; if (click('#tale.on .begin')) return 'story';
   const R = await import(new URL('js/agora/rules.js', document.baseURI)), G = CONCORD.match?.(); if (!G) return 'wait'; window.__g = G; if (G.over) return 'over';
-  if (document.querySelector('#arena3d.on')) { click('#b3skip, [data-skip]'); return 'fight'; } if (G.fight) return 'fight';
+  if (document.querySelector('#arena3d.on')) { document.querySelector('#b3skip, [data-skip]')?.click(); return 'fight'; } // Skip shows only after a tap if (G.fight) return 'fight';
   if (G.pending.length) { // a god, a law, a thinker: press the first choice on offer, as shown
     const box = document.querySelector('#modal.show') || document.body, e = [...box.querySelectorAll('button, [role=button], [data-id], [tabindex], .pick, .choice')].filter(see).find(x => box === document.body ? /^Invite/i.test(x.textContent.trim()) : x.textContent.trim().length > 12 && getComputedStyle(x).cursor === 'pointer');
-    if (e) { e.click(); return 'chose ' + e.textContent.trim().replace(/\s+/g, ' ').slice(0, 28); } return 'choosing';
+    if (e) { const vote = [...box.querySelectorAll('button')].find(x => /^Cast your vote/i.test(x.textContent.trim())); e.click(); if (vote) { (vote.isConnected ? vote : [...document.querySelectorAll('#modal button')].find(x => /^Cast your vote/i.test(x.textContent.trim())))?.click(); return 'voted'; } return 'chose ' + e.textContent.trim().replace(/\s+/g, ' ').slice(0, 28); } return 'choosing';
   }
   click('#modal.show [data-done], #modal.show .btn');
   R.autoTurn(G); dispatchEvent(new Event('resize')); return click('[data-a="fight"]') ? 'round ' + G.round : 'no button';
