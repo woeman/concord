@@ -85,3 +85,34 @@ def queen_plan():
     return Queen()
 _agora_plan = special_plan
 def special_plan(): return queen_plan() if PLAN == 'queen' else _agora_plan()
+
+# An eagle with two heads. Agora's "winged" plan knows one neck; the second is a chain called "neck2" that answers the first: it looks the
+# other way, and the two take turns to strike.
+_winged_plan = winged_plan
+def winged_plan():
+    P = _winged_plan()
+    if 'neck2' not in CHAINS: return P
+    TWO = CHAINS['neck2'][0]; E = type(P)
+    class TwoHeads(E):
+        def second(s, p, look=0., nod=0., tilt=0., follow=1.):      # copies what the first neck does, mirrored, and adds its own
+            p.extra = getattr(p, 'extra', {}); n = len(TWO); ex = [e if isinstance(e, tuple) else (0, 0, 0) for e in (p.extra.get(b, (0, 0, 0)) for b in NECK + ['head'])]; h = getattr(p, 'head', (0, 0, 0)); nk = getattr(p, 'neck', (0, 0, 0))
+            up = follow * (sum(e[0] for e in ex) + h[0] + nk[0]) + nod; side = -follow * (sum(e[1] for e in ex) + h[1] + nk[1]) + look; lean = -follow * (sum(e[2] for e in ex) + h[2] + nk[2]) + tilt
+            for i, b in enumerate(TWO): k = (.25, .30, .45)[min(i, 2)] if n > 2 else 1 / n; p.extra[b] = (up * k, side * k, lean * k)
+            return p
+        def idle(s, t): return s.second(super().idle(t), .16 * math.sin(TAU * t - 1.), .05 * math.sin(TAU * 2 * t + .6), .08 * math.sin(TAU * t))
+        def walk(s, t): return s.second(super().walk(t), .05 * math.sin(TAU * t))
+        def watch(s, t): return s.second(super().watch(t))
+        def taunt(s, t): r = keys(t, (0, 0), (.22, 1), (.74, 1), (1, 0)); return s.second(super().taunt(t), 0, .22 * r + .08 * spin(t, 5, r))
+        def display(s, t): r = keys(t, (0, 0), (.32, 1), (.70, 1), (1, 0)); p = super().display(t); p.head = add(p.head, (.10 * r, .20 * r, 0)); return s.second(p)
+        def salute(s, t): return s.second(super().salute(t))
+        def stab(s, t): return s.second(super().stab(t), -.10 * bump(t, .1, .8), .15 * bump(t, .1, .8), 0, .3)
+        def stab2(s, t):      # the other head's turn
+            p = super().stab2(t); return s.second(p, 0, -.25 * bump(t, .28, .6), 0, 1.)
+        def buffet(s, t): return s.second(super().buffet(t))
+        def talons(s, t): return s.second(super().talons(t))
+        def cast(s, t):       # both ways at once: the heads swing apart and scream at either end of the line
+            r = keys(t, (0, 0), (.18, 0), (.38, 1), (.76, 1), (1, 0)); p = super().cast(t); p.head = add(p.head, (.10 * r, .42 * r, .05 * r)); return s.second(p)
+        def hit(s, t): return s.second(super().hit(t), 0, 0, 0, .8)
+        def hit2(s, t): return s.second(super().hit2(t), 0, 0, 0, .8)
+        def death(s, t): n = keys(t, (0, 0), (.36, 0), (.82, 1), (1, 1)); return s.second(super().death(t), -.5 * n, -.75 * n, -.35 * n, 1 - n)
+    return TwoHeads()
