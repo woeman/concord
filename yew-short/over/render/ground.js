@@ -1,5 +1,5 @@
 // COPY, made by yew-short/tools/copies.mjs. Do not edit it: change tools/changes.mjs and run that again.
-// From woeman/yew, branch gh-pages, commit e8e0bb3, file render/ground.js, with 11 changes for the short battles.
+// From woeman/yew, branch gh-pages, commit e8e0bb3, file render/ground.js, with 21 changes for the short battles.
 // Yew • the ground itself. Each field is painted once, while the loading screen is up, into two pictures of the
 // whole field seen from above: its colours, and its relief with the shadows of everything that stands on it.
 // From then on the ground costs little to draw, however much there is on it: worn roads and cart ruts,
@@ -9,13 +9,16 @@ import * as T from '../../../../yew/three.module.min.js';
 import { bend } from '../../../../yew/render/ridge.js';
 import { AIR, makeAir } from '../../../../yew/render/wind.js';
 import { MOAT } from '../../../../yew/render/harfleur.js';
+import { LAND } from '../../render/land.js';
+import { SKY, SKY_GLSL } from '../../render/heavens.js';
+import { WATER_GLSL } from '../../render/water.js';
 import { LANDS, PAINTS } from '../../render/lands.js';
 
 const { abs, max, min } = Math;
 const sat = x => max(0, min(1, x));
 const smooth = x => x * x * (3 - 2 * x);
 const v3 = a => new T.Vector3(...a);
-export const SUN = v3([-.25, .54, -1]).normalize();      // where the light in battle3d.js comes from
+export const SUN = v3(LAND?.sun || [-.25, .54, -1]).normalize();      // where the light in battle3d.js comes from
 export const RIVER = { from: 29, to: 58, way: 2.6 };     // the Somme and its marsh lie behind the English at Béthencourt
 
 // ---------------------------------------------------------------- the lie of the land
@@ -281,7 +284,7 @@ export function makeGround(scene, renderer, b, clock, noise, look, grain) {
     area: { value: area }, grid: { value: new T.Vector4(-f.half, f.zMin, f.cols * f.cell, f.rows * f.cell) },
     fogTint: { value: scene.fog.color }, fogNear: { value: scene.fog.near }, fogFar: { value: scene.fog.far },
     key: { value: live.key }, shade: { value: live.shade }, skyLow: { value: live.low }, skyHigh: { value: live.high }, day: { value: live.day },
-    mud: { value: v3(g.mud || g.soil1) }, damp: { value: g.damp || 0 }, sun: { value: SUN }, tide,
+    mud: { value: v3(g.mud || g.soil1) }, damp: { value: g.damp || 0 }, ...SKY, sheen: { value: LAND?.sheen || 0 }, calmer: { value: LAND?.calm ?? .5 }, wash: { value: v3(LAND?.wash || [.03, .05, .05]) }, sun: { value: SUN }, tide,
   };
   const mat = new T.ShaderMaterial({
     uniforms,
@@ -290,12 +293,13 @@ export function makeGround(scene, renderer, b, clock, noise, look, grain) {
       void main(){ xyz=vec3(position.x,position.y+ridge(position.z),position.z); N=normal; rise=position.y; gl_Position=projectionMatrix*viewMatrix*vec4(xyz,1.); }`,
     fragmentShader: `
       varying vec3 xyz,N; varying float rise; uniform float tide;
-      uniform sampler2D paintA,paintB,grainL,grainN,churn; uniform vec4 area,grid; uniform vec3 fogTint,key,shade,mud,skyLow,skyHigh,sun; uniform float day,t,fogNear,fogFar,damp;${AIR}
+      uniform sampler2D paintA,paintB,grainL,grainN,churn; uniform vec4 area,grid; uniform vec3 fogTint,key,shade,mud,skyLow,skyHigh,sun; uniform float day,t,fogNear,fogFar,damp;${AIR}${SKY_GLSL}${WATER_GLSL} uniform float sheen,calmer; uniform vec3 wash;
       float hash_(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
       float cloud_(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hash_(i),hash_(i+vec2(1,0)),f.x),mix(hash_(i+vec2(0,1)),hash_(i+vec2(1,1)),f.x),f.y); }
+      ${LAND?.close || 'void closeUp(vec2 p,float far,inout vec3 colour,inout vec2 slope,inout float wet,float rise_){}'}
       void main(){
         vec2 p=xyz.xz, uv=(p-area.xy)/area.zw;
-        vec4 A=texture2D(paintA,uv), B=texture2D(paintB,uv);
+        vec4 A=texture2D(paintA,uv), B=texture2D(paintB,uv); { float past=smoothstep(-.012,.004,max(-uv.x,uv.x-1.)); A=mix(A,textureLod(paintA,uv,7.),past); B=mix(B,vec4(.5,.5,0.,.25),past); }
         // The grain is laid twice, large and small and turned, so that the eye finds no repeat.
         const mat2 TURN=mat2(.809,-.588,.588,.809);
         vec2 a=p*.37, c=TURN*p*.087;
@@ -322,10 +326,10 @@ export function makeGround(scene, renderer, b, clock, noise, look, grain) {
         vec3 base=A.rgb*A.rgb;
         vec3 turned=mud*(.72+.6*l2.g); base=mix(base,turned,churned*.72);
         vec3 colour=base*mix(vec3(.20,.24,.30),vec3(1.46,1.36,1.16),grain);
-        colour*=1.-.40*wet;
+        colour*=1.-.40*wet; vec2 finer=vec2(0.); closeUp(p,distance(cameraPosition,xyz),colour,finer,wet,rise);
 
         vec2 near_=mix(n1.zw,n1.xy,green), far_=mix(n2.zw,n2.xy,green); far_=vec2(dot(far_,vec2(.809,-.588)),dot(far_,vec2(.588,.809)));
-        vec2 slope=(B.rg-.5)*2.*1.7+near_*1.5+far_*1.3;
+        vec2 slope=(B.rg-.5)*2.*1.7+(near_*1.5+far_*1.3)*(finer==vec2(0.)?1.:.35)+finer;
         vec3 U=normalize(N+vec3(-slope.x,0.,-slope.y)*(1.-.5*pool)), V=normalize(cameraPosition-xyz);
         float light=clamp(dot(U,sun),0.,1.);
         // Cloud shadow drifting over the field.
@@ -335,6 +339,8 @@ export function makeGround(scene, renderer, b, clock, noise, look, grain) {
         colour*=shade*(1.-.22*B.b)*(.80+.20*cloud)+light*key*lit*1.05;
         colour+=pow(clamp(dot(U,normalize(V+sun)),0.,1.),46.)*(.010+.055*wet)*key*lit*(1.-pool);
 
+        // A film of water on wet ground: at a low angle it is a mirror, broken by every ripple in the mud.
+        { float film=sheen*wet*(1.-pool)*(1.-.8*green), thin_=1.-max(.02,dot(V,U)); vec3 Q=reflect(-V,normalize(vec3(-slope.x*.55,1.,-slope.y*.55))); Q.y=abs(Q.y); colour=mix(colour,skyAt(Q,2.6)*(1.-.45*B.b),clamp(film*(.17+.83*thin_*thin_*thin_*thin_),0.,.9)); }
         // Standing water: the sky in it, brighter towards the horizon, and the sun's track.
         float close=1./(1.+distance(cameraPosition,xyz)*.05);
         if(pool>.004){
@@ -355,6 +361,7 @@ export function makeGround(scene, renderer, b, clock, noise, look, grain) {
         // A lit lip where the water meets the mud.
         colour*=1.-.35*smoothstep(.30,.46,deep)*(1.-pool)*step(.02,wetness.g);
         water+=(1.-smoothstep(.0,.35,abs(pool-.5)))*.035*(shade+key)*step(.05,wetness.g);
+        water=waterLook(xyz,deep<.2?.55:max(.03,(deep-.30)*1.9),B.b,calmer,tide>-9000.&&deep>.2?wash:mud*.42,mud*(.62+.5*l2.g),key,shade,sun,t,1.);
         colour=mix(colour,water,pool);
         }
         // From high above, the field is lifted out of the dusk so men stand out against it.

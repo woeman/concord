@@ -11,7 +11,7 @@ const own = [
   [`} else if (e.type === 'lampOut') {`, `} else if (e.type === 'melt') {\n        fx.burst('slop', e.x, .4, e.z, 3, 1.2); fx.burst('water', e.x, .5, e.z, 2, .9);\n      } else if (e.type === 'lampOut') {`],
   [`fx.burst('drop', w.x + .3 * big, 1.5 * big, w.z + .2, 1, .5);`, `{ fx.burst('drop', w.x + .3 * big, 1.5 * big, w.z + .2, 1, .5); if (Math.random() < .5) fx.mark(3, w.x, w.z, .35 * big, .5, 0, 0); }`],
 ], found = new Set();
-const turn = rows => rows.map(([from, to, all]) => { for (const [a, b] of own) if (to.includes(a)) { found.add(a); to = to.replace(a, () => b); } return [from, to.replaceAll(`'@/`, `'@/../yew-short/`).replaceAll(`'#/`, `'@/`), all]; });
+const turn = rows => rows.map(([from, to, all]) => { for (const [a, b] of own) if (to.includes(a)) { found.add(a); to = to.replace(a, () => b); } return [from, to.replaceAll(`'@/`, `'@/../yew-short/`).replaceAll(`'#/`, `'@/`).replaceAll('../yew-short/render/land.js', 'render/land.js'), all]; });
 // The riders sit bareheaded on plain horses: no visors, and no knights' cloth.
 const riders = [
   [`MAXH, old, helms?.rider()),`, `MAXH, old, await riderHeads(heads)),`],

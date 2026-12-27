@@ -1,6 +1,9 @@
 // What the short battles change in Yew's own files. Most of it is what the Ishtar Gate already changes, so this starts
 // from that list, leaves out what belongs to the gate alone, and adds its own. '@/x' is a file of ours in yew-short/.
 import { CHANGES as GATE } from '../../yew-mideast/tools/changes.mjs';
+import { light } from './light.mjs';
+
+const LIGHT = light('@/render');
 
 const has = (...bits) => row => bits.some(b => row[0].includes(b));
 const without = (file, ...bits) => GATE[file].filter(row => !has(...bits)(row));
@@ -132,6 +135,7 @@ const battle3d = [
   [`if (a.type === 'torch' && a.state !== 'rout' && Math.random() < dt * 16) fx.burst('fire', w.x + .4 * big, 1.75 * big, w.z + .3, 1, .55);`, `if (a.type === 'torch' && HERE.foe.carry === 'jar' && a.state !== 'rout' && Math.random() < dt * 5) fx.burst('drop', w.x + .3 * big, 1.5 * big, w.z + .2, 1, .5);`],
   [`dry: { agincourt: .1, river: .35, fields: .6, siege: .85, ridge: .75 }[look.name] ?? .5`, `dry: { flats: .15, gorge: .3, hegra: 1, court: .95, marsh: .2 }[look.name]`],
   [`      } else if (e.type === 'impale') {`, `      } else if (e.type === 'lampOut') {\n        fx.burst('smoke', e.x, 2.6, e.z, 3, .8); fx.burst('steam', e.x, 2.4, e.z, 6, 1.6);\n      } else if (e.type === 'chestBack') {\n        fx.burst('chip', e.x, .5, e.z, 8, .7);\n      } else if (e.type === 'shieldDown') {\n        if (Math.random() < .5) fx.burst('chip', e.x, .8, e.z, 3, .8);\n      } else if (e.type === 'impale') {`],
+  ...LIGHT['render/battle3d.js'],
 ];
 
 const arms = [
@@ -147,9 +151,9 @@ const arms = [
   [`torch: s => s.rod(-.35, .5, .016, .02, OAK).rod(.42, .68, .034, .05, PITCH, 6),`, `torch: s => carried(s),`],
 ];
 const scenery = [
-  [`import { makeFarLand, makeLand, makeWater } from './horizon.js';`, `import { makeFarLand, makeLand, makeWater } from './horizon.js';\nimport { LANDS } from '@/render/lands.js';\nimport { build } from '@/render/places.js';`],
+  [`import { makeFarLand, makeLand, makeWater } from './horizon.js';`, `import { makeFarLand, makeLand, makeWater } from './horizon.js';\nimport { LANDS } from '@/render/lands.js';\nimport { build } from '@/render/places.js';\nimport { makeWater as ourWater } from '@/render/water.js';`],
   [`export const lookOf = data =>`, `for (const k in LANDS) LOOKS[k] = LANDS[k].look;\nexport const lookOf = data =>`],
-  [`const land = makeLand(`, `if (LANDS[look.name]) return build({ scene, b, look, r, ground, fx, clock, noise, makeLand, makeFarLand, makeWater, camera: null });\n  const land = makeLand(`],
+  [`const land = makeLand(`, `if (LANDS[look.name]) return build({ scene, b, look, r, ground, fx, clock, noise, makeLand, makeFarLand, makeWater: ourWater, camera: null });\n  const land = makeLand(`],
 ];
 const ground = [
   [`import { MOAT } from './harfleur.js';`, `import { MOAT } from './harfleur.js';\nimport { LANDS, PAINTS } from '@/render/lands.js';`],
@@ -164,15 +168,18 @@ const ground = [
   [`varying vec3 xyz,N; varying float rise;\n`, `varying vec3 xyz,N; varying float rise; uniform float tide;\n`],
   [`float flooded=smoothstep(.44,.54,deep);`, `float flooded=smoothstep(.44,.54,deep);
         if(tide>-9000.){ float e=tide-xyz.z+3.4*sin(xyz.x*.083+1.)+2.2*sin(xyz.x*.21)+(B.a-.46)*22.+(l1.g-.5)*7.+(l2.g-.5)*3.; flooded=smoothstep(-.4,.9,e)*(1.-smoothstep(.16,.24,rise+(l1.g-.5)*.18)); deep=flooded*(.32+.40*smoothstep(0.,26.,e)); }`],
+  ...LIGHT['render/ground.js'],
 ];
 const horizon = [
   ...without('render/horizon.js', 'river: (x, z) => {'),
   [`import { AIR } from './wind.js';`, `import { AIR } from './wind.js';\nimport { LANDS } from '@/render/lands.js';`],
   [`uniforms: { ...ground.uniforms, green1: { value: v(p.green1) },`, `uniforms: { ...ground.uniforms, wild: { value: LANDS[look.name]?.wild || 0 }, snowAt: { value: LANDS[look.name]?.snow ?? 999 }, green1: { value: v(p.green1) },`],
   [`uniform float woods,day,fogNear,fogFar,t; uniform sampler2D grainL;`, `uniform float woods,day,fogNear,fogFar,t,wild,snowAt; uniform sampler2D grainL;`],
-  [`        col=mix(col,vec3(.13,.12,.08)*(.7+.6*cloth),smoothstep(.6,-.5,p.y));`, `        if(wild>0.){ float a=n(p.xz*.011)*.6+n(p.xz*.05+9.)*.4, st=smoothstep(.93,.74,normalize(N).y); col=mix(mix(green1,green2,smoothstep(.3,.7,a)),straw,smoothstep(.5,.75,n(p.xz*.028+5.)))*(.70+.62*cloth);
-          vec3 rock=mix(soil,wood,.5+.5*sin(p.y*.55+a*7.))*(.65+.7*n(p.xz*.12+p.y*.3)); col=mix(col,rock,st); col=mix(col,vec3(.72,.77,.86),smoothstep(snowAt,snowAt+26.,p.y+40.*(a-.5))*smoothstep(.50,.62,normalize(N).y*.55+n(p.xz*.045+p.y*.05)*.26+n(p.xz*.19+7.)*.18+n(p.xz*.63)*.12)); }
+  [`        col=mix(col,vec3(.13,.12,.08)*(.7+.6*cloth),smoothstep(.6,-.5,p.y));`, `        vec3 N2=normalize(N); if(wild>0.){ float up=smoothstep(14.,60.,p.y); N2=normalize(N2+up*vec3(crag(p.xz)-crag(p.xz+vec2(4.,0.)),0.,crag(p.xz)-crag(p.xz+vec2(0.,4.)))*.11); float a=n(p.xz*.011)*.6+n(p.xz*.05+9.)*.4, st=smoothstep(.93,.74,N2.y); col=mix(mix(green1,green2,smoothstep(.3,.7,a)),straw,smoothstep(.5,.75,n(p.xz*.028+5.)))*(.70+.62*cloth);
+          vec3 rock=mix(soil,wood,.5+.5*sin(p.y*.55+a*7.))*(.65+.7*n(p.xz*.12+p.y*.3)); col=mix(col,rock,st); col=mix(col,vec3(.50,.55,.63),smoothstep(snowAt,snowAt+26.,p.y+40.*(a-.5))*smoothstep(.44,.62,N2.y*.55+n(p.xz*.045+p.y*.05)*.26+n(p.xz*.19+7.)*.18+n(p.xz*.63)*.12)); }
         col=mix(col,vec3(.13,.12,.08)*(.7+.6*cloth),smoothstep(.6,-.5,p.y));`],
+  [`      void main(){\n        vec2 q=mat2(.94`, `      float crag(vec2 p){ p+=vec2(n(p*.02),n(p*.02+9.))*30.; return (1.-abs(n(p*.017)*2.-1.))*44.+(1.-abs(n(p*.047+5.)*2.-1.))*17.+n(p*.13)*6.; }\n      void main(){\n        vec2 q=mat2(.94`],
+  [`float light=max(0.,dot(normalize(N),sun))`, `float light=max(0.,dot(N2,sun))`], [`round = 128, rings = 22,`, `round = 384, rings = 44,`],
   [`  }[look.name];`, `  }[look.name] || ((x, z) => LANDS[look.name].far(x, z, roll(x, z), step));`],
 ];
 const mood = [[`import * as T from '../three.module.min.js';`, `import * as T from '../three.module.min.js';\nimport { LANDS } from '@/render/lands.js';`], [`const RAIN = {`, `for (const k in LANDS) MOODS[k] = LANDS[k].moods;\nconst RAIN = {`]];
@@ -189,4 +196,4 @@ const sim = [
   [`  const active = b.agents.some(a => isActive(a) && a.state !== 'rout');`, `  const active = b.agents.some(a => isActive(a) && (a.state !== 'rout' || a.loot));`],
   [`function loseMen(b, c, n, cause) {`, `export const hurt = (...a) => loseMen(...a), wound = (...a) => woundMan(...a);\nfunction loseMen(b, c, n, cause) {`],
 ];
-export const CHANGES = { 'sim/battle.js': sim, 'play.js': play, 'render/battle3d.js': battle3d, 'render/arms.js': arms, 'render/scenery.js': scenery, 'render/ground.js': ground, 'render/horizon.js': horizon, 'render/mood.js': mood };
+export const CHANGES = { 'render/fx.js': LIGHT['render/fx.js'], 'sim/battle.js': sim, 'play.js': play, 'render/battle3d.js': battle3d, 'render/arms.js': arms, 'render/scenery.js': scenery, 'render/ground.js': ground, 'render/horizon.js': horizon, 'render/mood.js': mood };

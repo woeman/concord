@@ -28,6 +28,18 @@ const ROCKS = [
 
 export const HEGRA = {
   place: 3, wild: 3,
+  sun: [-.62, .36, -1], weather: [.40, 1.5, .9, .5], sheen: 0,
+  finish: { haze: [.0013, 13, .75], glow: .28, shafts: .20, contrast: 1.17, colour: 1.02, dark: [.86, .95, 1.16], light: [1.05, 1.0, .92], exposure: 1.22 },
+  // Close to, the sand is combed by the wind into fine sharp ripples, with small stones lying on it that each throw a shadow.
+  close: `
+    void closeUp(vec2 p,float far,inout vec3 colour,inout vec2 slope,inout float wet,float rise_){
+      float on=smoothstep(130.,30.,far), wide=smoothstep(420.,120.,far); if(wide<.01) return; float n1=cloud_(p*.045+5.), n2=cloud_(p*.42+11.), n3=cloud_(p*41.);
+      float a=p.x*.93+p.y*.36+(n1-.5)*9.+(n2-.5)*1.1, w=a*6.2832/.42, calm_=smoothstep(.30,.56,cloud_(p*.075+31.)), r_=sin(w)+.35*sin(w*2.+1.2); float W2=a*6.2832/9.+n2*1.5;
+      slope+=vec2(.93,.36)*(cos(w)*.34*on*calm_+cos(W2)*.13*wide); colour*=1.+.09*r_*on*calm_; colour=mix(colour,colour*vec3(1.16,1.08,.98),(.5+.5*sin(W2))*.5*wide);
+      colour*=mix(1.,.80+.40*n3,on); slope+=(vec2(n3,cloud_(p*41.+50.))-.5)*.32*on;
+      vec2 g=p*1.7, id=floor(g), f=fract(g)-.5-(vec2(hash_(id+5.),hash_(id+9.))-.5)*.6; float s=.05+.15*pow(hash_(id+17.),3.), d=length(f*vec2(1.,1.25)), there=step(.72,hash_(id+21.)+.25*(1.-calm_))*on, st=smoothstep(s,s*.75,d)*there, sh=smoothstep(s*1.5,s*.6,length((f-vec2(.10,.07)*(1.+s*4.))*vec2(1.,1.25)))*there*(1.-st);
+      colour*=1.-.55*sh; colour=mix(colour,mix(vec3(.17,.075,.045),vec3(.52,.36,.24),hash_(id+33.))*(.8+.4*n3),st*.9); slope+=st*f/s*.75;
+    }`,
   look: { fog: [190, 1150], season: 'summer', wide: 20, ground: { green1: [.420, .225, .115], green2: [.330, .165, .082], straw: [.510, .315, .175], soil1: [.300, .130, .066], soil2: [.460, .235, .120], leaf: [.2, .12, .06], mud: [.250, .125, .070], wood: [.200, .080, .045], damp: .02, woods: .99 } },
   bank(x, z, { hw, n }) { const out = ease(hw - 4, hw + 22, abs(x)), drift = n(20 + x * .035, 40 - z * .028), behind = ease(40, 66, z); return max(out, behind) * (4.2 * drift * drift + .5) + out * .8 * n(9 + x * .12, z * .12); },
   fine: () => false,
@@ -42,12 +54,12 @@ export const HEGRA = {
     float scrub=smoothstep(.66,.74,fbm(o*.19+44.)); col=mix(col,vec3(.24,.20,.09)*(.6+.8*rough),scrub*.30);
     grass=scrub*.30; hollow=.08; high=.055*rp*rpOn*(1.-bare)+.05*peb*bare+.05*quick-.02*trod;`,
   moods: [
-    // An hour of sun left.
-    M({ low: [1.02, .74, .44], high: [.155, .285, .47], dark: [.26, .235, .27], horizon: [.80, .56, .36], glow: [1.10, .70, .30], blush: [.17, .085, .045] }, [.62, .47, .36], [0xe6dcd2, 0x9a6650, 1.45], [0xffd9a0, 2.6], [0xffcf98, 2.35], { key: [1.24, .98, .68], shade: [.54, .50, .56] }),
+    // An hour of sun left. Gold on the rock, and the shadows already blue.
+    M({ low: [.92, .74, .52], high: [.060, .225, .40], dark: [.19, .23, .31], horizon: [.72, .60, .46], glow: [1.10, .70, .30], blush: [.12, .065, .045] }, [.50, .44, .40], [0xbcd4ee, 0x9a6650, 1.45], [0xffd29a, 3.3], [0xffcf98, 2.2], { key: [1.95, 1.36, .84], shade: [.44, .52, .70] }),
     // It touches the rock.
-    M({ low: [1.10, .50, .22], high: [.16, .16, .31], dark: [.21, .13, .18], horizon: [.80, .36, .20], glow: [1.20, .50, .16], blush: [.30, .095, .045] }, [.56, .30, .205], [0xe8b8a0, 0x8a4c3a, 1.6], [0xffa058, 3.0], [0xff9f66, 2.2], { key: [1.55, .82, .42], shade: [.58, .42, .50] }),
+    M({ low: [1.10, .54, .27], high: [.075, .150, .31], dark: [.15, .13, .22], horizon: [.78, .39, .26], glow: [1.25, .52, .17], blush: [.32, .100, .070] }, [.46, .29, .26], [0xaab6e4, 0x8a4c3a, 1.5], [0xff9c58, 3.5], [0xff9f66, 2.0], { key: [2.15, 1.04, .50], shade: [.42, .43, .68] }),
     // It has gone, and the sky has not noticed yet.
-    M({ low: [.74, .27, .20], high: [.055, .060, .17], dark: [.085, .060, .12], horizon: [.44, .18, .19], glow: [.90, .30, .14], blush: [.20, .055, .075] }, [.27, .140, .165], [0xa39cc4, 0x5a3a40, 1.5], [0xff9a6c, 1.5], [0xcfa09c, 1.55], { key: [.80, .50, .44], shade: [.36, .32, .50] }),
+    M({ low: [.80, .30, .24], high: [.030, .060, .16], dark: [.055, .060, .12], horizon: [.44, .20, .22], glow: [1.0, .34, .15], blush: [.24, .062, .090] }, [.215, .135, .185], [0xa0a8dc, 0x7a5450, 1.95], [0xffa080, 2.6], [0xcfa09c, 1.4], { key: [1.65, .86, .66], shade: [.44, .44, .72] }),
   ],
   async build({ scene, b, look, r, ground, clock, noise, makeLand, makeFarLand }) {
     const land = makeLand(b, look, ground.bank, noise), y = land.at, f = b.field, site = new Site(scene, ground.air.uniforms), sheet = plantSheet(r);
@@ -86,7 +98,7 @@ export const HEGRA = {
     // ---- the outcrops. Wind has rounded them; the fronts are cut back into them, dead flat, with rough shoulders left standing.
     const put = []; let seed = 0; for (const R of ROCKS) {
       const e = 2.6, plan = t => { const c = abs(cos(t)), s = abs(sin(t)); return (c ** e + s ** e) ** (-1 / e); }, k = seed * 3.7 + 1, g0 = min(0, y(R.x, R.z)) - 1;
-      const skin = (t, u) => { const wall = .70, h = u < wall ? u / wall * R.h * .80 : R.h * (.80 + .20 * sin((u - wall) / (1 - wall) * PI / 2)), in_ = u < wall ? 1 - .05 * u : (1 - .035) * cos((u - wall) / (1 - wall) * PI / 2) ** .62; let s = plan(t) * in_, x = cos(t) * R.a * s, z = sin(t) * R.b * s; const q = [(R.x + x) * .07 + k, h * .10, (R.z + z) * .07], big = (f3(...q, 3) - .5) * 9, cut = -3.4 * ease(.075, 0, abs(f3((R.x + x) * .05 + k, h * .02, (R.z + z) * .05, 3) - .5)) * (u < .9 ? 1 : 0), beds = .9 * (n3(k, h * .55 + big * .1, 1) - .5) + .5 * (n3(k + 4, h * 1.7, 1) - .5), small = 1.3 * (f3((R.x + x) * .32, h * .36, (R.z + z) * .32 + k, 3) - .5), foot = -1.2 * ease(3.5, 0, h) * ease(0, .6, h); const o = (big + cut + beds + small + foot) * (u > .96 ? .3 : 1), l = hypot(x, z) || 1; x += x / l * o; z += z / l * o; return [x, h + (u > wall ? 2.4 * (f3((R.x + x) * .11, k, (R.z + z) * .11, 3) - .5) : 0), z]; };
+      const skin = (t, u) => { const wall = .70, h = u < wall ? u / wall * R.h * .80 : R.h * (.80 + .20 * sin((u - wall) / (1 - wall) * PI / 2)), in_ = u < wall ? 1 - .05 * u : (1 - .035) * cos((u - wall) / (1 - wall) * PI / 2) ** .62; let s = plan(t) * in_, x = cos(t) * R.a * s, z = sin(t) * R.b * s; const q = [(R.x + x) * .07 + k, h * .10, (R.z + z) * .07], big = (f3(...q, 3) - .5) * 9, cut = -3.4 * ease(.075, 0, abs(f3((R.x + x) * .05 + k, h * .02, (R.z + z) * .05, 3) - .5)) * (u < .9 ? 1 : 0), beds = .9 * (n3(k, h * .55 + big * .1, 1) - .5) + .5 * (n3(k + 4, h * 1.7, 1) - .5), small = 1.3 * (f3((R.x + x) * .32, h * .36, (R.z + z) * .32 + k, 3) - .5), foot = -1.2 * ease(3.5, 0, h) * ease(0, .6, h); const o = (big + cut + beds + small + foot) * ease(1, .84, u), l = hypot(x, z) || 1; x += x / l * o; z += z / l * o; return [x, h + (u > wall ? 2.4 * (f3((R.x + x) * .11, k, (R.z + z) * .11, 3) - .5) : 0), z]; };
       const cuts = R.cut.map(c => { const nx = sin(c.yaw), nz = cos(c.yaw), tx = cos(c.yaw), tz = -sin(c.yaw); let near = 99; for (let i = 0; i < 90; i++) for (const u of [.05, .25, .45]) { const [x, , z] = skin(i / 90 * 2 * PI, u), a = x * tx + z * tz, d = x * nx + z * nz; if (d > 0 && abs(a - c.s) < c.w * .5) near = min(near, d); } return { ...c, nx, nz, tx, tz, d: near - .6, H: c.w * 1.52 }; });
       const cols = floor(2 * PI * hypot(R.a, R.b) / 1.42 / (R.z < -200 || abs(R.x) > 100 ? 1.6 : .62)), rows = 64;
       site.of('sandstone').dye(r(.94, 1.06)).sheet(cols, rows, (i, j) => { let [x, h, z] = skin(-i / cols * 2 * PI, j / rows), dim = 1; for (const c of cuts) { const a = x * c.tx + z * c.tz - c.s, d = x * c.nx + z * c.nz; if (d > c.d - 5 && abs(a) < c.w / 2 + .9 && h < c.H + 1.6 && (!c.open || h > c.H * .27)) { const w = max(ease(c.w / 2 + .35, c.w / 2 + .9, abs(a)), ease(c.H + .5, c.H + 1.6, h), c.open ? ease(c.H * .31, c.H * .27, h) : 0), to = mix(c.d - .28 - 1.15 * ease(c.H * .60 + c.w * .30, c.H * .60 + c.w * .34, h), d, w) - d; x += c.nx * to; z += c.nz * to; dim = min(dim, .50 + .50 * w); } } return [V(R.x + x, g0 + h, R.z + z), dim * (.62 + .38 * ease(0, 3.5, h))]; }, { wrap: true });

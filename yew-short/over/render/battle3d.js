@@ -1,5 +1,5 @@
 // COPY, made by yew-short/tools/copies.mjs. Do not edit it: change tools/changes.mjs and run that again.
-// From woeman/yew, branch gh-pages, commit e8e0bb3, file render/battle3d.js, with 33 changes for the short battles.
+// From woeman/yew, branch gh-pages, commit e8e0bb3, file render/battle3d.js, with 41 changes for the short battles.
 // Yew • the 3D battlefield for the tower defence view. It reads the simulation
 // (sim/battle.js) and never changes it. World units are metres; the English
 // face -z, the French come from far -z.
@@ -9,7 +9,7 @@ import { makeSalvo } from '../../../../yew/salvo.js?v=6';
 import { sky, storm, noiseMap, sampler } from '../../../../yew/world.js?v=5';
 import { loadAsset } from '../../../../yew/assets.js';
 import { companySlots, isActive } from '../sim/battle.js';
-import { makeFx, MAN, HORSE, LYING } from '../../../../yew/render/fx.js';
+import { makeFx, MAN, HORSE, LYING } from './fx.js';
 import { setGrade } from '../../../../yew/render/grade.js';
 import { makeRain } from '../../../../yew/render/rain.js';
 import { armsMaterial, makeBanners } from '../../../../yew/render/banners.js';
@@ -28,6 +28,10 @@ import { AT, Kit } from '../../../../yew/render/plants.js';
 import { cart } from '../../../../yew/render/camp.js';
 import { makeMood } from './mood.js';
 import { lift, setHill, slope } from '../../../../yew/render/ridge.js';
+import { LAND } from '../../render/land.js';
+import { heavens } from '../../render/heavens.js';
+import { makeFinish } from '../../render/finish.js';
+import { SUN } from './ground.js';
 import { GROUND } from '../../../../yew/fps/ballistics.js';
 import { helmOf, loadHelms } from '../../../../yew/render/helms1346.js';
 import { ancientArms, banners1346, coat1346, genoeseCoat, heater, houseOf, lordsAtlas, makeReins, paintTrapper } from '../../../../yew/render/arms1346.js';
@@ -98,7 +102,7 @@ function makePits(scene, max) {
 // ---------------------------------------------------------------- the scene
 export async function makeBattlefield(canvas, b) {
   setHill(b.data.hill); GROUND.lift = lift;
-  const renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', alpha: false });
+  const renderer = new T.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', alpha: false });
   renderer.outputColorSpace = T.SRGBColorSpace;
   setGrade(renderer);
   renderer.toneMappingExposure = 1.3;
@@ -109,7 +113,7 @@ export async function makeBattlefield(canvas, b) {
   const camera = new T.PerspectiveCamera(45, 1, .5, 1600);
   scene.add(camera);
   const hemi = new T.HemisphereLight(0xd3c9e7, 0x74515c, 1.53);
-  const corona = new T.DirectionalLight(0xffbf8f, 3.24); corona.position.set(-.25, .54, -1);
+  const corona = new T.DirectionalLight(0xffbf8f, 3.24); corona.position.copy(SUN);
   const fill = new T.DirectionalLight(0xffeedd, 2.7); fill.position.set(.54, .52, 1);
   function daylight() {
     const m = mood.live;
@@ -131,7 +135,7 @@ export async function makeBattlefield(canvas, b) {
   grain.generateMipmaps = false; grain.minFilter = T.LinearFilter;
   const clock = { value: 0 }, noise = noiseMap();
   // No eclipse over the battle: the black sun is a painted mood, not an event of the day.
-  sky(scene, clock, noise.tex, { eclipse: 0, tone: mood.live });
+  const over = heavens(scene, renderer, clock, noise.tex, mood.live, SUN, LAND.weather); over.tick(1);
   const rain = storm(scene, glow, sampler(1326), 0), shower = makeRain(scene, clock, mood.live);      // the crows, and the rain
   const terrain = makeGround(scene, renderer, b, clock, noise.n, look, grain);
   const stakes = b.data.pits ? makePits(scene, 500) : makeStakes(scene, 400, await stakeModel);
@@ -174,7 +178,7 @@ export async function makeBattlefield(canvas, b) {
     ]);
     skin(pair[0].mesh, HERE.foe.heavy); skin(pair[1].mesh, HERE.foe.light); skin(pair[2].mesh, 'guard');
     const wings = new T.Group(); for (const c of pair) wings.add(c.mesh);
-    await warm(renderer, wings, camera, scene);
+    stage_.begin(); const ready = warm(renderer, wings, camera, scene); stage_.end(); await ready;
     scene.add(...pair.map(c => c.mesh)); [knightsNear, lightNear, guardNear] = pair;
   }
   const nearest = new Set(), byDistance = [];
@@ -672,7 +676,7 @@ export async function makeBattlefield(canvas, b) {
     if (!api.fp) camera.fov = w / h < .9 ? 55 : 42;
     camera.updateProjectionMatrix();
   }
-  const pacer = makePacer(() => size());
+  let stage_ = null; const pacer = makePacer(() => size());
   let mudT = 0, airT = 0;
   function render(b, dt, t, real = dt) {
     pacer.tick(real);
@@ -708,14 +712,14 @@ export async function makeBattlefield(canvas, b) {
     rain.tick(t, dt, camera);
     mudT -= dt;
     if (mudT <= 0) { terrain.upload(); mudT = .5; }
-    renderer.render(scene, camera);
+    over.tick(dt); stage_.render(t, pacer.sharpness);
   }
   // between: how far the drawing stands between the sim's last two steps. shot: a set camera, or null.
   const api = { look, scenery: place3d, renderer, scene, camera, render, size, view: goal, ground, showZone, overlay, fx, screen, fly, at: between,
     fp: null, shot: null, hideSlot: null, beforeCamera: null, between: 1, turn: 1, shake: 0, quake: { ground: 0, still: 1 }, settled: true };
   size();
   api.pacer = pacer;
-  await warm(renderer, scene, camera);
+  stage_ = makeFinish(renderer, scene, camera, mood.live, SUN, LAND.finish); stage_.begin(); await warm(renderer, scene, camera); stage_.end();
   loadNear().catch(() => { /* the distant models serve */ });
   return api;
 }
