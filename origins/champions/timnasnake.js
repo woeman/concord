@@ -59,7 +59,7 @@ const signature={
 export default {
   id:'timnasnake',model:'models/timnasnake.glb',sound:'sounds/timnasnake.mp3',card:'art/timnasnake-1.jpg',icon:'art/timnasnake-spell.webp',focus:[55,40],stance:{size:[1.30,1.14,1.08],light:1.05},
   forms:[['Raw Copper, Gone Green',50,50],['The Gold Head and the Striped Cloth',50,40],['Out of the Smelter',55,30]],
-  data:{name:'The Copper Snake of Timna',cost:2,realm:'israel',kinds:['serpent'],role:'trapper',range:2,vellum:'',look:['#e08a48','#ffcf5a'],
+  data:{name:'The Copper Snake of Timna',cost:2,realm:'israel',kinds:['serpent'],role:'trapper',range:2,hpMul:.95,atkMul:.95,vellum:'',look:['#e08a48','#ffcf5a'],
     myth:'Diggers found a small copper snake with a gold head in a miners\' shrine at Timna, in the Negev desert. It was left there more than 3,100 years ago, along with scraps of red and yellow cloth.',
     ab:{name:'Bright Bite',type:'cleave',p:160,poison:36,txt:'Slashes the target and those beside it for {p} damage each, and leaves green rust that goes on biting for 3 seconds.'}},
   lore:['Label, small case, room four','Snake. Copper, with gold leaf. Length twelve centimetres. Purpose unknown. The night guard asks that it be placed facing the wall, and gives no reason.'],

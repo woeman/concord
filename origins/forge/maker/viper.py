@@ -5,15 +5,17 @@
 from laid import *
 from gear import tube
 class Viper:
-    def __init__(s,FG,faces=(5200,2100),colour=None,squash=(.86,.90,1.02),name='head',mat='hide|head',n=768,size=512,rough=(.30,.30),cell=(.036,.040),seed=4,grid=.0095,seam=1.):
+    def __init__(s,FG,faces=(5200,2100),colour=None,squash=(.86,.90,1.02),name='head',mat='hide|head',n=768,size=512,rough=(.30,.30),cell=(.036,.040),seed=4,grid=.0095,seam=1.,carve=None,label=''):      # carve(skull, under): shapes the bare head further, under a label of its own
         s.FG=FG;s.mat=mat;s.SQ=A_(squash);src=open(os.path.join(HERE,'illuyanka.py')).read();ns=dict(np=np,smooth=smooth,ell=ell,join=join,cut=cut,path=path,f4=f4,STAR=1);exec(src[src.index('def fold(p)'):src.index("_c=f'/tmp/")],ns);s.lip=ns['lip'];sk=ns['skull'];skull=lambda p:join(sk(p),ell(p,(0,.088,.185),(.075,.058,.120)),.035)      # Illuyanka has a pit between the brows; here it is filled
-        s.lip=ns['lip'];key=f'/tmp/viper-{faces[0]}-{faces[1]}-{grid}.pkl';import pickle
+        s.lip=ns['lip'];under=ns['under']
+        if carve:skull,under=carve(skull,under)
+        key=f'/tmp/viper-{label}-{faces[0]}-{faces[1]}-{grid}.pkl';import pickle
         if os.path.exists(key):hv,hf,jv,jf=pickle.load(open(key,'rb'))
-        else:hv,hf=mesh(skull,(-.36,-.30,-.42),(.36,.30,.74),grid,faces[0]);jv,jf=mesh(ns['under'],(-.30,-.36,-.26),(.30,-.02,.68),grid,faces[1]);pickle.dump((hv,hf,jv,jf),open(key,'wb'))
-        s.paint(hv,hf,jv,jf,colour,name,n,size,rough,cell,seed,seam);s.bosses={}
-    def paint(s,hv,hf,jv,jf,colour,name,n,size,rough,cell,seed,seam=1.):
+        else:hv,hf=mesh(skull,(-.36,-.30,-.42),(.36,.30,.74),grid,faces[0]);jv,jf=mesh(under,(-.30,-.36,-.26),(.30,-.02,.68),grid,faces[1]);pickle.dump((hv,hf,jv,jf),open(key,'wb'))
+        s.paint(hv,hf,jv,jf,colour,name,n,size,rough,cell,seed,seam,carve);s.bosses={}
+    def paint(s,hv,hf,jv,jf,colour,name,n,size,rough,cell,seed,seam=1.,carve=None):
         N1,N2=Noise(5+seed),Noise(13+seed);lip=s.lip;Vs=np.vstack([hv,jv]);Fs=np.vstack([hf,jf+len(hv)]);Nn=np.vstack([normals(hv,hf),normals(jv,jf)]);m,i,uv=unwrap(Vs,Fs,n);isj=(np.arange(len(Vs))>=len(hv))*1.;Q,ok=spread(raster(uv,i,np.c_[Vs[m],Nn[m],isj[m]],n));p=Q[...,:3].reshape(-1,3);nr=n_(Q[...,3:6].reshape(-1,3));jw=Q[...,6].ravel()>.5;ax=np.abs(p[:,0]);z=p[:,2];y=p[:,1];lp=lip(ax,z)
-        c_=np.stack([0*z,np.full_like(z,-.105),np.clip(z,-.05,.50)],1);inn=((nr*(c_-p)).sum(1)>.015)&(np.where(jw,y>-.19,y<.06))&(ax<np.interp(z,[-.1,.3,.55,.62],[.115,.108,.080,.02]))&(z<.60)&(jw|(nr[:,1]<.25)|(z<.06));inn=nd.gaussian_filter(inn.reshape(n,n).astype('f4'),1.).ravel();A=[];r=np.random.default_rng(seed)
+        c_=np.stack([0*z,np.full_like(z,-.105),np.clip(z,-.05,.50)],1);inn=((nr*(c_-p)).sum(1)>.015)&(np.where(jw,y>-.19,y<(.06 if not carve else .0)))&(ax<np.interp(z,[-.1,.3,.55,.62],[.115,.108,.080,.02]))&(z<.60)&(jw|(nr[:,1]<.25)|(z<.06));inn=nd.gaussian_filter(inn.reshape(n,n).astype('f4'),1.).ravel();A=[];r=np.random.default_rng(seed)
         for V_,F_,jj in ((hv,hf,0),(jv,jf,1)):
             q=scatter(V_,F_,np.ones(len(V_)),.024,5+jj)[0];q=q[~((abs(q[:,1]-lip(abs(q[:,0]),q[:,2]))<.056)&(q[:,2]>-.14))];gap=cell[0]+cell[1]*smooth(q[:,1],.02,.14)*smooth(q[:,2],-.22,.05)+.016*jj;T=cKDTree(q);dead=np.zeros(len(q),bool)
             for k in range(len(q)):
