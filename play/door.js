@@ -25,7 +25,8 @@
       pass.set('saves', '1'); // Agora keeps a match only when asked; early.js gives it Concord's own place to keep it
       for (const k of ['seed', 'auto', 'tut', 'flat', 'story']) if (q.get(k)) pass.set(k, q.get(k));
       const ships = !!q.get('letters'); // the sea trade trial, only ever opened from its own page (ten/letters/)
-      return { url: 'Agora/bestiary/modes/agora.html', put: ships ? [['../js/ui-style.js', ['ten/letters/harbour.mjs']]] : [], early: ['link/first.js', 'link/agora.js', 'link/sages.js', 'link/watch.js'], courts: true, swap: ships && { './js/agora/rules.js': 'ten/letters/rules.js' } };
+      // origins/again: Concord's new bodies for the Simurgh and Girtablilu
+      return { url: 'Agora/bestiary/modes/agora.html', put: [['../js/ui-style.js', ['origins/again.mjs', ...ships ? ['ten/letters/harbour.mjs'] : []]]], early: ['link/first.js', 'link/agora.js', 'link/sages.js', 'link/watch.js', 'origins/again.js'], courts: true, swap: ships && { './js/agora/rules.js': 'ten/letters/rules.js' } };
     },
     yew: () => {
       for (const k of ['seed', 'watch', 'style', 'chapter']) if (q.get(k)) pass.set(k, q.get(k));
