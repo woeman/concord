@@ -58,7 +58,7 @@ const signature={
 export default {
   id:'sherihurri',model:'models/sherihurri.glb',sound:'sounds/sherihurri.mp3',card:'art/sherihurri-1.jpg',icon:'art/sherihurri-spell.webp',focus:[50,35],stance:{size:[1.0,1.06,1.46],light:.95},
   forms:[['The Clay Bull',50,35],['The Yoked Pair',50,35],['Day and Night',50,35]],
-  data:{name:'Sheri and Hurri',cost:3,realm:'mesopotamia',kinds:['beast','juggernaut'],role:'juggernaut',range:1,vellum:'mesopotamian',look:['#8a2f1c','#ffc45e'],
+  data:{name:'Sheri and Hurri',cost:3,realm:'hittites',kinds:['beast','juggernaut'],role:'juggernaut',range:1,vellum:'mesopotamian',look:['#8a2f1c','#ffc45e'],
     myth:'Two bulls who pull the chariot of the storm god. Their names may mean day and night. Potters at the Hittite capital made pairs of them in red clay, with ropes painted on their faces.',
     ab:{name:'Storm Chariot',type:'stampede',p:240,stun:1,txt:'Charges down its column: {p} to every rival in the line and a 1 second stun.'}},
   lore:['A potter at Hattusa','I made them as a pair, because nobody has ever seen one without the other. When the thunder starts I turn their faces to the door, so they know I am ready.'],

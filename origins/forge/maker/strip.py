@@ -10,6 +10,7 @@ for p in M['parts']:
   k=p['key'].split('|');x=M['tex'].get(k[1],{});t=bpy.data.materials.new('t');t.use_nodes=True;n=t.node_tree;b=n.nodes['Principled BSDF'];ln=n.links.new;ca=m.color_attributes.new('c','FLOAT_COLOR','POINT');ca.data.foreach_set('color',np.c_[C,np.ones(len(C))].ravel().astype('f4'));uv=m.uv_layers.new();uv.data.foreach_set('uv',np.c_[U[F.ravel()][:,0],1-U[F.ravel()][:,1]].ravel().astype('f4'))
   vc=n.nodes.new('ShaderNodeVertexColor');vc.layer_name='c';mix=n.nodes.new('ShaderNodeMix');mix.data_type='RGBA';mix.blend_type='MULTIPLY';mix.inputs[0].default_value=1;ln(vc.outputs[0],mix.inputs[7]);mix.inputs[6].default_value=(1,1,1,1)
   if x.get('c'):q=n.nodes.new('ShaderNodeTexImage');q.image=bpy.data.images.load(os.path.abspath(x['c']),check_existing=True);ln(q.outputs[0],mix.inputs[6])
+  if x.get('c') and x.get('mask'):g=n.nodes.new('ShaderNodeMath');g.operation='GREATER_THAN';g.inputs[1].default_value=.45;ln(q.outputs[1],g.inputs[0]);ln(g.outputs[0],b.inputs['Alpha'])
   ln(mix.outputs[2],b.inputs['Base Color']);b.inputs['Roughness'].default_value=.4 if k[0]=='metal' else .7;b.inputs['Metallic'].default_value=.8 if k[0]=='metal' else 0
   if x.get('glow'):b.inputs['Emission Strength'].default_value=1.5;b.inputs['Emission Color'].default_value=(*x['glow'],1)
   m.materials.append(t);O.append((m,V,jn,w))

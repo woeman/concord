@@ -167,9 +167,66 @@ class ullikummi:
         return hall_(mix((0, 1.2, blade), (0, 1, crack(r, 2200, .04, 0)), (.14, .75, s.grind(r, .72, 24, 95) * np.linspace(.2, 1, n_(.72))), (.3, .5, rumble(r, 1.4, 160) * swell(1.4, .42, 1.3, 1.5)), fall, (.9, .9, s.chips(r, .95, 34, 380, 1600))), r, .3, .55)
 
 
+class gallu:
+    """An officer of the dead. Clay that walks: a dry scrape and a dull knock, and behind the pressed eyes several low voices that say
+    the same thing at the same time. No breath in it, because he takes none. He is never angry. He goes back to mud."""
+
+    def many(s, r, d, *f0, vowel=(('o', 0), ('u', 1))): return norm(fit(mix(*[(i * .013, g, voice(r, d - .04, curve(d - .04, *[(u, f * k) for u, f in f0]), vowel, 1.12, .34, .30, .05, .10, 26, 1.7, .006)) for i, (k, g) in enumerate(((1, 1.), (.749, .8), (1.189, .5)))]), d))
+    def pot(s, r, f=240, ring=.07): return mix((0, 1, modal(r, 'stone', f, ring, .6)), (0, .45, modal(r, 'bone', f * 1.9, ring * .6, .3)))
+    def scrape(s, r, d, a, b): return hollow(lp(slips(r, d, curve(d, (0, a), (1, b)), .6), 3000), (310, 720, 1500), .02, .3)
+    def crumble(s, r, d, n, lo=420, hi=1700): return norm(scatter(r, d, n, lambda q: s.pot(q, np.exp(q.uniform(np.log(lo), np.log(hi))), q.uniform(.02, .05)), lambda u: (1 - u) ** 1.4))
+    def rings(s, r, d, n): return norm(scatter(r, d, n, lambda q: s.pot(q, q.choice([610, 700, 815, 930]), .05), lambda u: 1 - u * .5))
+
+    def strike(s, r, v):
+        return hall_(mix((0, 1.2, thump(r, 88 + 8 * v, .16, 1.9, .7, 1400)), (0, 1.3, s.pot(r, 230 + 50 * v, .09)), (0, .8, crack(r, 1500, .035, .5)), (.01, .7, s.scrape(r, .24, 170, 60) * env(.24, .004, .05, 1.8)), (.04, .5, s.rings(r, .26, 5))), r, .14)
+
+    def hit(s, r, v):
+        return mix((0, 1.2, s.pot(r, 330 + 90 * v, .08)), (0, .7, crack(r, 2100 - 400 * v, .03, .2)), (.015, .8, s.crumble(r, .30, 11)), (.02, .45, s.many(r, .24, (0, 132 - 16 * v), (1, 96)) * env(.24, .01, .04, 1.8)))
+
+    def cast(s, r):
+        L = CAST['gallu']; up = np.linspace(.1, 1, n_(L)) ** 1.6
+        call = s.many(r, L + .05, (0, 92), (.7, 98), (1, 123), vowel=(('m', 0), ('o', .5), ('a', 1))) * env(L + .05, .08, L * .8, 1.2)
+        close = mix(*[(L + t, g, mix((0, 1, crack(r, 1800, .03, .4)), (0, .9, modal(r, 'bone', f, .05, .5)))) for t, g, f in ((0, 1.2, 330), (.035, .8, 410), (.075, .9, 370), (.12, .6, 480), (.17, .5, 440))])   # the reeds, one after another
+        return hall_(mix((0, .9, call), (0, .45, s.scrape(r, L, 40, 210) * up), (L, 1.3, thump(r, 70, .32, 2.3, .8, 1500)), (0, 1.2, close), (L + .05, .7, s.rings(r, .55, 13)), (L + .16, .75, s.many(r, .7, (0, 104), (.3, 98), (1, 78), vowel=(('a', 0), ('o', .4), ('m', 1))) * env(.7, .03, .3, 1.5))), r, .3, .5)
+
+    def death(s, r):
+        out = s.many(r, 1.05, (0, 118), (.2, 110), (1, 52), vowel=(('a', 0), ('o', .5), ('u', 1))) * env(1.05, .015, .4, 1.4)
+        fall = mix(*[(t, g, mix((0, 1, thump(r, 74, .24, 2.1, .8, 1100)), (0, .7, s.pot(r, f, .08)))) for t, g, f in ((.52, .8, 260), (1.16, 1.5, 190), (1.28, .6, 300))])
+        return hall_(mix((0, .9, crack(r, 1400, .04, .7)), (0, .9, out), fall, (.55, .5, s.scrape(r, .6, 120, 30)), (1.18, .9, s.crumble(r, .75, 34)), (1.2, .35, rumble(r, .7, 150) * env(.7, .02, .2, 1.6))), r, .28, .5)
+
+
+class asag:
+    """The sickness in the mountain. Boulders grinding on wet boulders, water hissing off them, and a throat as wide as a valley that has
+    only ever had other stones to talk to. His children answer him: small quick knocks, all round."""
+
+    def grind(s, r, d, a, b): return hollow(lp(slips(r, d, curve(d, (0, a), (1, b)), .7), 2600) + .03 * pink(r, d), (150, 260, 520, 980), .04, .3)
+    def rock(s, r, f=180, ring=.10): return mix((0, 1, modal(r, 'stone', f, ring, .7)), (0, .6, modal(r, 'stone', f * 1.37, ring * .8, .4)), (0, .5, thump(r, f * .45, ring * 1.6, 2., .6, 1100)))
+    def steam(s, r, d, f=4200): return hiss(r, d, curve(d, (0, f), (.3, f * 1.15), (1, f * .6)), .8, .2, 23)
+    def maw(s, r, d, *f0, vowel=(('u', 0), ('o', .4), ('a', 1))): return voice(r, d, curve(d, *f0), vowel, 1.9, .75, .5, .25, .55, 17, 1.8, .03)
+    def small(s, r, d, n): return norm(scatter(r, d, n, lambda q: modal(q, 'stone', np.exp(q.uniform(np.log(700), np.log(2300))), q.uniform(.025, .06), .4), lambda u: (1 - u) ** 1.2))
+
+    def strike(s, r, v):
+        return hall_(mix((0, 1.6, s.rock(r, 150 + 30 * v, .15)), (0, .9, thump(r, 58, .34, 2.5, .8, 1300)), (0, .7, crack(r, 1000, .05, .7)), (.03, .8, s.small(r, .34, 12)), (.02, .45, s.steam(r, .34) * env(.34, .01, .06, 1.8)), (.03, .5, s.grind(r, .30, 60, 24) * env(.30, .01, .06, 1.7))), r, .2, .4)
+
+    def hit(s, r, v):
+        return mix((0, 1.3, s.rock(r, 240 + 70 * v, .10)), (0, .5, crack(r, 1500, .03, .3)), (.02, .7, s.small(r, .30, 10)), (.02, .55, s.steam(r, .28, 4800 - 700 * v) * env(.28, .008, .04, 2)), (.02, .5, s.maw(r, .26, (0, 78 - 10 * v), (1, 52)) * env(.26, .01, .05, 1.8)))
+
+    def cast(s, r):
+        L = CAST['asag']; up = np.linspace(.1, 1, n_(L)) ** 1.4
+        rain = mix(*[(L + t, g, s.rock(r, f, .13)) for t, g, f in ((0, 1.7, 130), (.11, .9, 210), (.19, 1.1, 165), (.31, .7, 250), (.42, .8, 190), (.58, .45, 280))])
+        return hall_(mix((0, 1., s.maw(r, L + .1, (0, 48), (.6, 58), (1, 84)) * env(L + .1, .1, L * .8, 1.2)), (0, .6, s.grind(r, L, 16, 70) * up), (0, .5, s.steam(r, L) * up), (L, 1.2, thump(r, 48, .5, 2.7, .8, 1200)), (0, 1., rain), (L + .05, .8, s.small(r, .95, 36)), (L, .5, rumble(r, 1.0, 130) * env(1.0, .01, .3, 1.5))), r, .3, .6)
+
+    def death(s, r):
+        fall = mix(*[(t, g, s.rock(r, f, .15)) for t, g, f in ((.34, .7, 220), (.62, .9, 180), (.80, 1.1, 150), (.98, 1.6, 115), (1.12, .8, 200), (1.27, .6, 260), (1.45, .4, 310))])
+        return hall_(mix((0, 1., s.maw(r, .95, (0, 88), (.2, 80), (1, 34), vowel=(('a', 0), ('o', .5), ('u', 1))) * env(.95, .015, .35, 1.4)), (0, .8, crack(r, 800, .06, .9)), (.1, .5, s.grind(r, .9, 70, 20)), (0, 1., fall), (.98, .7, thump(r, 46, .5, 2.6, .8, 1000)), (.7, .7, s.steam(r, 1.2, 3800) * swell(1.2, .3, 1.2, 1.6)), (1.0, .8, s.small(r, .9, 40))), r, .3, .6)
+
+
 def hall_(x, r, wet=.2, size=.3): return room(x, r, wet, size, 4200)
-CAST.update(shahmaran=.56, karakoncolos=.55, twineagle=.58, vishap=.60, tepegoz=.48, ullikummi=.62)     # seconds into each spell when it lands
-OURS = {c: globals()[c] for c in ('shahmaran', 'karakoncolos', 'twineagle', 'vishap', 'tepegoz', 'ullikummi') if not WHO or c in WHO}
+CAST.update(shahmaran=.56, karakoncolos=.55, twineagle=.58, vishap=.60, tepegoz=.48, ullikummi=.62, gallu=.75, asag=.80)     # seconds into each spell when it lands
+EXTRA = []      # a champion made since has a file of its own in voices/, so builders do not meet in this one
+for f in sorted(os.listdir(os.path.join(HERE, 'voices'))):
+    if f.endswith('.py'): exec(compile(open(os.path.join(HERE, 'voices', f)).read(), f, 'exec'))
+OURS = {c: globals()[c] for c in ('shahmaran', 'karakoncolos', 'twineagle', 'vishap', 'tepegoz', 'ullikummi', 'gallu', 'asag', *EXTRA) if not WHO or c in WHO}
 others = {c: {p: print_of(x) for p, x in render(c, k).items()} for c, k in books().items()}
 for cid, cls in OURS.items():
     parts = render(cid, cls); at = .05; line = [np.zeros(n_(at))]; entry = {}

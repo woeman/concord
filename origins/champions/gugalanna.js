@@ -1,5 +1,5 @@
 // The Bull of Heaven, sent down against Uruk. It ate the pasture, snapped the palms and drank the river (Gilgamesh and the Bull of Heaven,
-// ETCSL 1.8.1.2). The lapis beard and gold horns are from the bull lyres of the Royal Cemetery at Ur. A SAMPLE, waiting to be judged (28 Dec 2026).
+// ETCSL 1.8.1.2). The lapis beard and gold horns are from the bull lyres of the Royal Cemetery at Ur.
 import {Vector3} from 'three';
 import {bump} from '../../../Agora/bestiary/js/signatures/moves.js';
 import {TAU,on,near,joint,bend,falling,shed,clamp,ease} from './kit.js';
@@ -57,9 +57,9 @@ const signature={
 export default {
   id:'gugalanna',model:'models/gugalanna.glb',sound:'sounds/gugalanna.mp3',card:'art/gugalanna-1.jpg',icon:'art/gugalanna-spell.webp',focus:[50,35],stance:{size:[1.06,1.18,1.32],light:.95},
   forms:[['The Wild Bull',50,35],['The Bull of Heaven',50,35],['The Stars of Taurus',50,35]],
-  data:{name:'Bull of Heaven',cost:4,realm:'mesopotamia',kinds:['beast','devourer'],role:'devourer',range:1,vellum:'mesopotamian',look:['#2c3a78','#ffc45e'],
+  data:{name:'Bull of Heaven',cost:4,realm:'sumer',kinds:['beast'],role:'devourer',range:1,hpMul:1.08,atkMul:1.05,vellum:'mesopotamian',look:['#2c3a78','#ffc45e'],
     myth:'Sent down from the sky against Uruk. It ate the pasture, snapped the palms and drank the river in great slurps, until Gilgamesh and Enkidu met it.',
-    ab:{name:'Drink the River',type:'devour',p:330,exec:.22,txt:'Drinks the river dry, then bites for {p}; a rival under 22% health is swallowed.'}},
+    ab:{name:'Drink the River',type:'devour',p:360,exec:.22,txt:'Drinks the river dry, then bites for {p}; a rival under 22% health is swallowed.'}},
   lore:['A shepherd at Uruk','It drank, and there was a bank where the water had been. It drank again, and I could see the far side. Nobody spoke. Then it looked up.'],
   spell:[blue,null,null,1.0],signature,
   sounds:{strike0:[0.05,0.3757],strike1:[0.5157,0.3893],hit0:[0.995,0.2428],hit1:[1.3278,0.2407],cast:[1.6585,1.6497],death:[3.3982,1.8951],lands:0.62},

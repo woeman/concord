@@ -27,12 +27,20 @@ function reeds(){const R=[],rows=60;for(let i=0;i<=rows;i++){const u=i/rows,b=[.
   for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),y=p.getY(i),b=[.06,.24,.45,.66,.87].some(v=>Math.abs(y-v)<.022),w=b?1:1+.10*Math.abs(Math.cos(Math.atan2(z,x)*6))-.05;p.setX(i,x*w);p.setZ(i,z*w);const s=b?.50:.62+.5*Math.abs(Math.cos(Math.atan2(z,x)*6));c.push(s*(b?1.5:1),s*(b?.9:1),s*(b?.4:1))}
   g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.computeVertexNormals();return g}
 function hoop(){const g=new T.TorusGeometry(1,.27,14,40);g.rotateY(Math.PI/2);g.translate(0,1,0);return g}
+// A root torn up out of the floor: five strands wound round each other, thick at the foot, bent over toward +x at the tip. One unit tall.
+function root(){const pos=[],col=[],uv=[],ids=[],N=16,M=7,path=u=>{const a=1.75*u*u;return [.56*u*u*u,u-.30*u*u*u*u,a]};
+  for(let k=0;k<5;k++){const a0=k/5*Math.PI*2,at=pos.length/3,end=k?.72+.055*k:1;
+    for(let i=0;i<=N;i++){const u=i/N*end,[cx,cy,t]=path(u),taper=(1-(i/N)**1.6*.94),off=k?.070*(1-.5*u)*(1+.9*(1-u)**7):0,w=a0+u*6.5+Math.sin(u*9+k*2)*.25,r=(k?.040:.052)*taper*(1+.20*Math.sin(u*31+k*1.7))*(1+.35*(1-u)**8),ox=Math.cos(w)*off,oz=Math.sin(w)*off,c=Math.cos(t),s=Math.sin(t);
+      for(let j=0;j<=M;j++){const b=j/M*Math.PI*2,x=ox+Math.cos(b)*r,z=oz+Math.sin(b)*r;pos.push(cx+x*c,cy-x*s,z);uv.push(u*2.2+k*.3,j/M*.6);const g=(.62+.38*Math.cos(b-w))*(.80+.28*Math.sin(j*2.4+k*3+Math.sin(u*14+j)))*(.55+.6*u);col.push(g*1.12,g,g*.86)}}
+    for(let i=0;i<N;i++)for(let j=0;j<M;j++){const a=at+i*(M+1)+j;ids.push(a,a+M+1,a+1,a+1,a+M+1,a+M+2)}}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(ids);g.computeVertexNormals();return g}
 function build(){
   const map=grain(),mat=o=>new T.MeshStandardMaterial({color:0xffffff,...o});
   const all={column:[column(),mat({map,bumpMap:map,bumpScale:1.2,roughness:.82,flatShading:true})],chip:[chip(),mat({map,roughness:.9,flatShading:true})],
     fang:[fang(),mat({roughness:.38})],feather:[feather(),mat({roughness:.5,metalness:.15,side:T.DoubleSide,vertexColors:true})],
+    root:[root(),mat({map,bumpMap:map,bumpScale:2.5,roughness:.92,vertexColors:true})],
     reeds:[reeds(),mat({roughness:.7,vertexColors:true})],hoop:[hoop(),mat({roughness:.34,metalness:.75})]};
-  const out={};for(const [k,[g,m]] of Object.entries(all)){const i=new T.InstancedMesh(g,m,LIMIT);i.setColorAt(0,K.set(0xffffff));i.count=0;i.visible=false;i.frustumCulled=false;i.castShadow=k==='column'||k==='reeds';i.instanceMatrix.setUsage(T.DynamicDrawUsage);i.name='Headwaters · '+k;out[k]=i}
+  const out={};for(const [k,[g,m]] of Object.entries(all)){const i=new T.InstancedMesh(g,m,LIMIT);i.setColorAt(0,K.set(0xffffff));i.count=0;i.visible=false;i.frustumCulled=false;i.castShadow=k==='column'||k==='reeds'||k==='root';i.instanceMatrix.setUsage(T.DynamicDrawUsage);i.name='Headwaters · '+k;out[k]=i}
   return out;
 }
 // Called before every frame of the board: last frame's pieces are put away. They are only made once a move asks for one.
@@ -44,4 +52,6 @@ function put(kind,color){
 export function stand(kind,x,y,z,r,h,turn,lean,color){P.set(x,y,z);Q.setFromEuler(E.set(lean*Math.cos(turn*3),turn,lean*Math.sin(turn*3)));M.compose(P,Q,S.set(r,h,r));put(kind,color)}
 const E=new T.Euler();
 export function lay(kind,at,x,y,z,len,width,color){B.makeBasis(x,y,z);M.copy(B).scale(S.set(len,width,width)).setPosition(at);put(kind,color)}
+// A root at x,z, h tall and w as thick as it is tall, bent over toward the angle `way`.
+export function sprout(x,z,h,w,way,tip,color){P.set(x,-.03,z);Q.setFromEuler(E.set(0,-way,-tip,'YXZ'));E.order='XYZ';M.compose(P,Q,S.set(h*(.7+.3*w),h,h*w));put('root',color)}
 export function toss(kind,at,r,a,b,c,color){Q.setFromEuler(E.set(a,b,c));M.compose(at,Q,S.setScalar(r));put(kind,color)}
