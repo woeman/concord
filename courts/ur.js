@@ -4,6 +4,7 @@
 // with the same calls, so the match, its saves and its philosophers never know. If our pictures can't be reached, Agora's own opens.
 import * as T from 'three';
 import { filmSet } from '../../Agora/bestiary/js/saga/film.js';
+import { lift } from './lift.js';
 import { reducedMotion } from '../../Agora/bestiary/js/display.js';
 import { veil } from '../../Agora/bestiary/js/fight-camera.js';
 import { stand } from './framing.js';
@@ -80,7 +81,7 @@ function rush(up, volume) {
 
 export const makeArena = agora ? agora.makeArena : function makeArena(board, level, volume) {
   const R = board.R, root = new T.Group(), hour = { value: 0 }, beat = { value: 0 }; root.name = 'Ur';
-  let now = null, at = level, ended = false, arrived = false, given = 0, cutting = false; const pose = C => SETS[now].cameraPose(C);
+  let now = null, at = level, ended = false, arrived = false, given = 0, cutting = false; const pose = lift(C => SETS[now].cameraPose(C));
   stand.at = pose;
   const made = [], keep = o => { made.push(o); return o; };
   const material = (vertexShader, fragmentShader, uniforms, more) => new T.ShaderMaterial({ vertexShader, fragmentShader, uniforms, transparent: true, depthWrite: false, toneMapped: false, ...more });
