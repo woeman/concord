@@ -8,7 +8,7 @@ MA=np.vstack([CRK[0][0],CRK[1][0]]);side=lambda s:s[:,0]-np.interp(-s[:,1],-MA[:
 W=np.zeros((len(fv),len(P.B)));sh=(side(fv)>0).astype(float);j1,j2=CRK[4][0],CRK[5][0];y=fv[:,1];lo=np.interp(-y,-j1[:,1],j1[:,0]);hi=np.interp(-y,-j2[:,1],j2[:,0]);x=fv[:,0]
 a_,b_=g.teeth(ab(fv));low=(b_<.0012)&(fv[:,2]>.05)&(y<g.mid(np.abs(x))+.001);jw=(((y<g.lb(np.abs(x))+.0012)&(x>lo)&(x<hi)&(y<.722))|low)&(sh<1);W[:,BI['jaw']]=jw;W[:,BI['shard']]=sh*(1-jw);W[:,BI['head']]=1-W.sum(1);pc=W.argmax(1)      # which piece each corner belongs to: no skin is left between them
 def painted():_clay.unwrap=laid_front(fv,ff);m,i,uv=coat(FG,'face',fv,ff,np.zeros((len(fv),1)),fn,clayed(g,fv,ff,fn,CRK,HAIR,SPL),PX,1024,768,rough=.78,cav=0,q=86);_clay.unwrap=_unwrap;return m,i,uv,FG.tex['face']
-m,i,uv,FG.tex['face']=kept('paint',painted) if KEEP>1 else painted();keep_=(pc[m][i]==pc[m][i][:,:1]).all(1);i=i[keep_];FG.put('hide|face',fig(fv[m]),i,uv,W[m],V3(.80,.77,.72),fn[m]);now('face painted')
+m,i,uv,FG.tex['face']=kept('paint',painted) if KEEP>1 else painted();keep_=(pc[m][i]==pc[m][i][:,:1]).all(1);i=i[keep_];FG.put('hide|face',fig(fv[m]),i,uv,W[m],V3(.82,.79,.76),fn[m]);now('face painted')
 # the sheet: real cloth, let fall on a swell of air
 def wave(x,z):return .085*np.sin(x*4.6+.9*z+.7)+.050*np.sin(x*2.1-z*5.2+1.9)+.10*x+.030*np.sin(x*9.5+z*4.+.4)*(z>-.2)
 def fallen():

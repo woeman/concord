@@ -63,7 +63,7 @@ class Grin:
             sh=0. if up else .5;v=u+sh if not up else u;ff=v-np.floor(v);bw=1-np.abs(2*ff-1)**3.4;gap=(.5-np.abs(ff-.5))*w0*.8
             if up:lo_=(g.mid(x)+.0006 if not f else g.up[0,1]-.0125+.0060*(x/.04)**2)+.0012*(1-bw);hi_=np.interp(x,*g.up.T)+.0045
             else:hi_=(g.mid(x)-.0006 if not f else g.lo[0,1]+.0105+.0100*(x/.04)**2)-.0010*(1-bw);lo_=np.interp(x,*g.lo.T)-.0045
-            m=(lo_+hi_)/2;hh=(hi_-lo_)/2;fc=z-(za+.0028*bw-.0014*np.abs((y-m)/hh)**3-(0 if up else .0014));e=np.maximum(np.maximum(fc,za-.0085-z),np.abs(y-m)-hh);e=np.maximum(e,.0004-gap);d.append(np.maximum(e,x-g.MW-.001))
+            m=(lo_+hi_)/2;hh=(hi_-lo_)/2;fc=z-(za+.0028*bw-.0014*np.abs((y-m)/hh)**3-(0 if up else .0014));e=np.maximum(np.maximum(fc,za-.0085-z),np.abs(y-m)-hh);e=np.maximum(e,.0004-gap) if not g.small else e;d.append(np.maximum(e,x-g.MW-.001))
         return d
     def sdf(g,s):
         q=ab(s);x,y,z=q.T;b=np.exp(-((x/.020)**2+((y-.7500)/.015)**2))*smf(z,.128,.142);d=g.sk(s-np.c_[0*x,.0060*b,0*x]);      z0=g.zf(s[:,0],y);fr=smf(z,.045,.085)*np.clip(1-np.maximum(z0-z-.02,0)/.02,0,1);c=np.array([g.EX,g.EY-.001,g.zf(g.EX,g.EY)-.0175]);d=join(d,ell(q,c,[.0200,.0165,.0185]),.006);d=d-g.lift(x,y,fr);k=np.sqrt(np.clip(1-np.clip((g.zb-z)/g.zd,0,1)**2,1e-3,1));w=np.interp(.775+(y-.775)/k,*g.W)*k;d=cut(d,-(x-w)*.8,.006)
