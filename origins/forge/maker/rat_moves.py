@@ -14,7 +14,7 @@ class Rat(Prowler):
         up,sd=v['wag'];k=float(v['grip'][0]);root=X['hips']+G['hips']@(J['tail_1']-J['hips']);X['tail_1']=root;drop=np.degrees(np.arctan2(root[1]-J['tail_1'][1],.55));R=Rt.from_euler('YX',[sd,-np.clip(drop,-40,55)+up],degrees=True).as_matrix();G['tail_1']=R;return G,X
 CH=[dict(bones=[f'tail_{i}' for i in range(2,6)],tip=tuple(Bn['tip']),k=[620,440,320,240],c=12,g=0,lim=[26,34,42,50])]
 if STAR==3:CH.append(dict(bones=['wall'],tip=tuple(J['wall']+[0,.7,0]),k=[1500],c=20,g=0,lim=[3]))
-gape={1:0,2:13,3:3}[STAR];Mv=Rat(P,CH,dict(head=(0,0,0),jaw=(gape,),FR=(0,.02,0,0),FL=(0,-.05,0,0),HR=(0,-.03,0,0),HL=(0,.05,0,0)))
+gape={1:0,2:6,3:1}[STAR];Mv=Rat(P,CH,dict(head=(0,0,0),jaw=(gape,),FR=(0,.02,0,0),FL=(0,-.05,0,0),HR=(0,-.03,0,0),HL=(0,.05,0,0)))
 def sniff(n,a=1.,sway=1):      # quick small breaths at the nose, slow ones in the flanks
     def f(u,v):b=S_(tau*u*2);v['hips']=v['hips']+[0,-.007*(1+b),0];v['spine']=v['spine']+[1.1*b,0,0];v['head']=v['head']+[a*1.5*S_(tau*u*n),a*.5*S_(tau*u*n*.5),0];v['jaw']=v['jaw']+.8*(1+S_(tau*u*n));v['wag']=v['wag']+[0,7*S_(tau*u*sway)]
     return f
