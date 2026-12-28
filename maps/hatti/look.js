@@ -7,23 +7,23 @@
   const ID = 'hat';
 
   // ---------- the quick game ---------- (tuned with tests/iran/balance.mjs)
-  if (typeof EASY_RULES !== 'undefined') { EASY_RULES.ROUNDS[ID] = 8; EASY_RULES.HEAD[ID] = -1; }
+  if (typeof EASY_RULES !== 'undefined') { EASY_RULES.ROUNDS[ID] = 8; EASY_RULES.HEAD[ID] = 0; }
   if (typeof ALTN !== 'undefined') ALTN[ID] = 'Name today';
 
   // ---------- the land: pale steppe, blue-grey heights, dark northern woods, white tuff, a lake of salt and a green southern plain ----------
   if (typeof BIOMES !== 'undefined') Object.assign(BIOMES, {
     hatsteppe: { a: '#b9a878', b: '#d6c79c', trees: { poplar: 0.7, broad: 0.3 }, dens: 0.08, hills: 0.3 },
-    hatfield:  { a: '#b3a263', b: '#d9bf77', trees: { poplar: 0.8, broad: 0.2 }, dens: 0.12, hills: 0.15 },
+    hatfield:  { a: '#b0a474', b: '#d3c391', trees: { poplar: 0.8, broad: 0.2 }, dens: 0.12, hills: 0.15 },
     hathigh:   { a: '#858c84', b: '#b3b3a2', trees: { conifer: 0.7, broad: 0.3 }, dens: 0.2, hills: 0.8 },
     hatwood:   { a: '#4e6f52', b: '#7b8e5e', trees: { conifer: 0.75, broad: 0.25 }, dens: 0.62, hills: 0.7 },
     hatcoast:  { a: '#728a55', b: '#a3a86b', trees: { broad: 0.6, conifer: 0.4 }, dens: 0.4, hills: 0.4 },
-    hatsouth:  { a: '#8b9a56', b: '#bfae6c', trees: { olive: 0.5, broad: 0.3, cypress: 0.2 }, dens: 0.28, hills: 0.2 },
+    hatsouth:  { a: '#87945f', b: '#b5ab78', trees: { olive: 0.5, broad: 0.3, cypress: 0.2 }, dens: 0.28, hills: 0.2 },
     hattuff:   { a: '#d3bba4', b: '#ecdcc8', trees: { poplar: 0.8, broad: 0.2 }, dens: 0.08, hills: 0.4 },
     hatsalt:   { a: '#cfc6b0', b: '#ece8df', trees: { poplar: 1 }, dens: 0.03, hills: 0 },
   });
   if (typeof THEMES !== 'undefined') THEMES[ID] = {
     biome: { HAT: 'hatsteppe', NOR: 'hatwood', UPP: 'hathigh', LOW: 'hatsteppe', WES: 'hatsteppe', SOU: 'hatsouth' },
-    build: 'hatmud', landmark: 'dome', accent: '#8f3b25', accent2: '#d8a83e', sea: ['#10303f', '#2b6478', '#8fc3c4'],
+    build: 'hatmud', landmark: 'ziggurat', accent: '#8f3b25', accent2: '#d8a83e', sea: ['#10303f', '#2b6478', '#8fc3c4'],
   };
   if (typeof BUILD !== 'undefined') BUILD.hatmud = { wall: '#dcc6a0', roof: '#bfa681', roof2: '#a98f6b', tower: '#d2ba92', top: 'crenel', stone: '#8e98a3', flat: 1, walls: ['#dcc6a0', '#ebdcbd', '#c9a878'] };
   if (typeof PROV_LAND !== 'undefined') PROV_LAND[ID] = {
@@ -31,7 +31,7 @@
     Samuha: 'hathigh', Sarissa: 'hathigh', 'Upper Land': 'hathigh', Kummanni: 'hathigh', Melid: 'hatfield', Nenassa: 'hattuff', 'Salt Lake': 'hatsalt', Purushanda: 'hatsteppe', Ikkuwaniya: 'hatfield', Tuwanuwa: 'hathigh', Pitassa: 'hatsteppe',
     Ankara: 'hatsteppe', Gordion: 'hatsteppe', Dorylaion: 'hatsteppe', Hapalla: 'hathigh', 'Eflatunpınar': 'hathigh', Parha: 'hatsouth', Tarhuntassa: 'hathigh', Tarsa: 'hatsouth', Adaniya: 'hatsouth', Marqas: 'hatsouth', Carchemish: 'hatsteppe',
   };
-  if (typeof PROD_FX !== 'undefined') PROD_FX.push(['orchard', /apricots|oranges|hazelnuts/i], ['fish', /river fish|fishing/i], ['flowers', /cotton|honey/i]);
+  if (typeof PROD_FX !== 'undefined') PROD_FX.push(['orchard', /apricots|oranges|hazelnuts/i], ['fish', /river fish|fishing/i]);
 
   // ---------- the frames, tiles and buttons (ui/, made by ../iran/build/ui.mjs) and the colours of the panels ----------
   if (typeof document !== 'undefined' && document.currentScript && document.head) {
@@ -193,15 +193,15 @@
     { w: 1.35, p: [[38.3, 39.8], [37.4, 39.8], [36.6, 39.55], [36.0, 39.1], [35.4, 38.86], [34.75, 38.74], [34.0, 39.05], [33.5, 39.5], [33.45, 40.0], [33.9, 40.45], [34.35, 40.75], [34.6, 41.05], [35.3, 41.15], [35.8, 41.35], [35.95, 41.72]] }, // the Marassantiya, the Red River
     { w: 0.95, p: [[30.6, 39.3], [31.4, 39.4], [32.0, 39.7], [31.7, 40.1], [30.8, 40.3], [30.4, 40.6], [30.4, 41.1]] }, // the Sangarius
     { w: 1.2, p: [[38.9, 38.75], [38.5, 38.45], [38.4, 37.9], [38.0, 37.3], [38.02, 36.8], [38.1, 36.0]] }, // the Euphrates
-    { w: 0.7, p: [[37.9, 40.2], [37.0, 40.35], [36.2, 40.5], [36.4, 41.0], [36.7, 41.35]] }, { w: 0.6, p: [[36.6, 38.4], [36.2, 37.9], [35.9, 37.5], [35.55, 37.1], [35.4, 36.6]] }, { w: 0.6, p: [[37.2, 38.3], [36.9, 37.7], [36.4, 37.2], [35.9, 36.95], [35.6, 36.75]] },
+    { w: 0.7, p: [[37.9, 40.2], [37.0, 40.35], [36.2, 40.5], [36.4, 41.0], [36.7, 41.35]] }, { w: 0.6, p: [[36.6, 38.4], [36.2, 37.9], [35.9, 37.5], [35.55, 37.1], [35.4, 36.6]] }, { w: 0.6, p: [[37.2, 38.3], [36.9, 37.7], [36.4, 37.2], [35.9, 36.95], [35.6, 36.75], [35.5, 36.45]] },
     { w: 0.5, p: [[33.2, 37.0], [33.6, 36.6], [33.95, 36.35]] },
   ].map((r, j) => { const q = r.p.map(LL), o = []; let d = j * 7; for (let i = 0; i + 1 < q.length; i++) { const [a, b] = q[i], [c, e] = q[i + 1], l = Math.hypot(c - a, e - b), n = Math.max(1, Math.round(l / 1.1)); for (let k = i ? 1 : 0; k <= n; k++) { const t = k / n, w = Math.sin((d + l * t) * 0.55) * 0.62 + Math.sin((d + l * t) * 1.35 + j) * 0.36; o.push([a + (c - a) * t - (e - b) / l * w, b + (e - b) * t + (c - a) / l * w]); } d += l; } return { w: r.w * 0.82, p: o }; }); // rivers wander
   const RIDGES = [
-    { r: 6.4, p: [[31.0, 37.45], [31.9, 37.05], [32.7, 36.75], [33.5, 36.9], [34.2, 37.25], [34.75, 37.5], [35.2, 37.85]] }, { r: 6.6, p: [[35.6, 37.8], [36.1, 38.25], [36.5, 38.65], [37.2, 38.6], [38.0, 39.05]] }, // Taurus, Anti-Taurus
+    { r: 6.4, p: [[31.0, 37.45], [31.9, 37.05], [32.7, 36.75], [33.5, 36.9], [34.2, 37.25], [34.75, 37.5], [35.2, 37.85]] }, { r: 6.6, p: [[35.6, 37.8], [36.1, 38.25], [36.5, 38.65], [37.0, 38.6]] }, // Taurus, Anti-Taurus
     { r: 6, p: [[36.6, 40.75], [37.4, 40.45], [38.3, 40.4], [39.0, 40.35]] }, { r: 4.6, p: [[32.2, 41.35], [33.1, 41.65], [34.0, 41.55], [34.7, 41.4]] }, { r: 4.4, p: [[38.0, 39.4], [38.9, 39.5]] }, { r: 4.6, p: [[35.45, 38.53], [35.52, 38.5]] }, // Pontic, Ilgaz, the Upper Land, Erciyes
   ].map(r => ({ r: r.r, p: r.p.map(LL) }));
   const ROADS = [[[34.45, 40.0], [35.0, 39.45], [35.65, 38.8], [35.1, 38.2], [34.7, 37.7], [34.75, 37.2], [35.4, 37.05], [36.5, 37.2], [38.0, 36.85]], [[34.45, 40.0], [35.3, 40.35], [35.85, 40.0], [36.4, 39.65], [37.0, 39.15], [38.1, 38.4]], [[35.65, 38.8], [34.7, 38.55], [33.8, 38.2], [32.7, 37.9], [31.75, 37.8]], [[34.45, 40.0], [33.5, 40.0], [32.8, 39.9], [31.8, 39.65], [30.6, 39.7]]].map(p => p.map(LL));
-  const LAKES = [{ at: [33.38, 38.76], rx: 5.6, ry: 9.4, salt: 1 }, { at: [31.42, 37.76], rx: 2.0, ry: 5.0 }, { at: [30.86, 38.05], rx: 1.7, ry: 4.4 }].map(l => ({ ...l, c: LL(l.at) }));
+  const LAKES = [{ at: [32.87, 39.02], rx: 5.8, ry: 8.4, salt: 1 }, { at: [31.42, 37.76], rx: 2.0, ry: 5.0 }, { at: [30.86, 38.05], rx: 1.7, ry: 4.4 }].map(l => ({ ...l, c: LL(l.at) }));
   if (typeof THREE !== 'undefined' && typeof document !== 'undefined') {
     const T = THREE, here = () => typeof MAPD !== 'undefined' && MAPD && MAPD.id === ID, Texture = T.CanvasTexture, hash = (i, j) => { const v = Math.sin(i * 127.1 + j * 311.7) * 43758.5453; return v - Math.floor(v); };
     const soft = (x, y) => { const i = Math.floor(x), j = Math.floor(y), e = t => t * t * (3 - 2 * t), a = e(x - i), b = e(y - j), p = hash(i, j), q = hash(i + 1, j), r = hash(i, j + 1), s = hash(i + 1, j + 1); return p + (q - p) * a + (r - p) * b + (p - q - r + s) * a * b; };
@@ -222,7 +222,7 @@
           put(o, 176, 184, 188, clamp((soft(X * 0.9 + 31, Y * 0.9) * 0.6 + soft(X * 2.7, Y * 2.7 + 8) * 0.4 - 0.60) * 6) * 0.55 * K);
         }
         if (L === 'hatfield' || L === 'hatsouth') { // strips of barley, fallow and plough land
-          const u = X * 0.94 + Y * 0.34, w = Y * 0.94 - X * 0.34, B = Math.floor(w / 5.6), i = Math.floor(u * 1.25 + hash(B, 3) * 9), P = L === 'hatfield' ? [[222, 192, 112], [184, 168, 96], [156, 118, 82], [234, 212, 146], [150, 150, 84], [204, 174, 104]] : [[116, 142, 66], [206, 184, 96], [92, 120, 62], [160, 164, 82], [150, 104, 66], [226, 222, 200]], c = P[Math.floor(hash(i, B) * 6)], f = Math.abs(((u * 1.25 + hash(B, 3) * 9) % 1 + 1) % 1 - 0.5) * 2, g2 = Math.abs(((w / 5.6) % 1 + 1) % 1 - 0.5) * 2;
+          const u = X * 0.94 + Y * 0.34, w = Y * 0.94 - X * 0.34, B = Math.floor(w / 5.6), i = Math.floor(u * 1.25 + hash(B, 3) * 9), P = L === 'hatfield' ? [[216, 196, 138], [178, 168, 116], [150, 122, 96], [228, 214, 168], [142, 146, 98], [196, 176, 126]] : [[116, 136, 78], [198, 182, 118], [94, 116, 72], [154, 158, 98], [140, 106, 80], [214, 208, 182]], c = P[Math.floor(hash(i, B) * 6)], f = Math.abs(((u * 1.25 + hash(B, 3) * 9) % 1 + 1) % 1 - 0.5) * 2, g2 = Math.abs(((w / 5.6) % 1 + 1) % 1 - 0.5) * 2;
           put(o, c[0], c[1], c[2], 0.60 * town * clamp((soft(X * 0.13, Y * 0.13 + 4) - 0.26) * 5)); if (f > 0.90 || g2 > 0.965) put(o, 104, 96, 62, 0.30 * town);
         }
         if (L === 'hattuff') { // white tuff cut by dry valleys, banded rose and ochre
@@ -230,16 +230,16 @@
         }
         if (/hatsteppe/.test(L)) put(o, 236, 226, 190, clamp((soft(X * 0.32 + 12, Y * 0.32) - 0.55) * 4) * 0.42 * town); // grass bleached by the sun
         for (const l of LAKES) { const a = Math.atan2((Y - l.c[1]) / l.ry, (X - l.c[0]) / l.rx), d = Math.hypot((X - l.c[0]) / l.rx, (Y - l.c[1]) / l.ry) * (1 + 0.16 * Math.sin(a * 3 + 1) + 0.10 * Math.sin(a * 5)) + (n - 0.5) * 0.12;
-          if (l.salt) { if (d < 1.5) { put(o, 246, 243, 240, clamp((1.5 - d) * 3) * 0.95); if (d < 0.8) put(o, 224, 176, 178, clamp((0.8 - d) * 5) * 0.75); if (d < 0.5) put(o, 160, 176, 186, clamp((0.5 - d) * 4) * 0.7); const cr = Math.abs(soft(X * 0.8, Y * 0.8) - 0.5); put(o, 196, 186, 184, clamp(1 - cr * 24) * 0.45 * clamp((1.4 - d) * 3)); } }
+          if (l.salt) { if (d < 1.5) { put(o, 250, 247, 244, clamp((1.5 - d) * 4)); if (d < 1) put(o, 226, 168, 170, clamp((1 - d) * 9) * 0.8); if (d < 0.84) put(o, 98, 146, 164, clamp((0.84 - d) * 8) * 0.9); if (d < 0.5) put(o, 58, 112, 138, clamp((0.5 - d) * 4) * 0.7); const cr = Math.abs(soft(X * 0.8, Y * 0.8) - 0.5); if (d > 1) put(o, 196, 186, 184, clamp(1 - cr * 24) * 0.45 * clamp((1.4 - d) * 3)); } }
           else if (d < 1.14) { put(o, 222, 220, 196, clamp((1.14 - d) * 9) * 0.8); if (d < 1) put(o, 47, 122, 144, clamp((1 - d) * 14)); if (d < 0.7) put(o, 24, 84, 112, clamp((0.7 - d) * 4) * 0.7); } }
-        if (/hathigh|hatwood|hatsouth|hatsteppe/.test(L)) for (const r of RIDGES) { const d = near(r.p, X, Y); if (d < r.r) { const a = clamp((n + 0.66 * (1 - d / r.r) - 0.62) * 6) * (0.35 + 0.65 * town); put(o, 236, 242, 250, a * 0.93); } }
+        if (/hathigh|hatwood|hatsouth|hatsteppe/.test(L)) for (const r of RIDGES) { const d = near(r.p, X, Y); if (d < r.r) { const a = clamp((n + 0.66 * (1 - d / r.r) - 0.84) * 6) * (0.35 + 0.65 * town); put(o, 236, 242, 250, a * 0.93); } }
       }
       q.putImageData(im, 0, 0); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(m, 0, 0, cv.width, cv.height);
       g.save(); g.lineCap = g.lineJoin = 'round';
       // the donkey roads, worn pale
       for (const [w, c, d] of [[0.62, 'rgba(92,78,58,.34)', []], [0.40, 'rgba(238,224,190,.62)', []], [0.16, 'rgba(120,98,70,.55)', [0.5, 0.7]]]) for (const p of ROADS) { g.strokeStyle = c; g.lineWidth = w * R; g.setLineDash(d.map(v => v * R)); g.beginPath(); flow({ p })(g, R); g.stroke(); } g.setLineDash([]);
 
-      for (const [w, c] of [[1.9, 'rgba(108,124,74,.5)'], [1.24, 'rgba(222,212,184,.78)'], [0.94, '#1f5a6e'], [0.62, '#3f8b9c'], [0.15, 'rgba(222,246,246,.5)']]) RIVERS.forEach((r, i) => { g.strokeStyle = !i && c === '#1f5a6e' ? '#6e4a3a' : !i && c === '#3f8b9c' ? '#a87058' : c; g.beginPath(); flow(r)(g, R); g.lineWidth = w * r.w * R; g.stroke(); }); // the Red River runs red with clay
+      for (const [w, c] of [[1.9, 'rgba(108,124,74,.5)'], [1.24, 'rgba(222,212,184,.78)'], [0.94, '#1f5a6e'], [0.62, '#3f8b9c'], [0.15, 'rgba(222,246,246,.5)']]) RIVERS.forEach((r, i) => { g.strokeStyle = !i && c === '#1f5a6e' ? '#6e4a3a' : !i && c === '#3f8b9c' ? '#a87058' : c; const n = r.p.length, cut = [0, 0.06, 0.12, 0.2, 1].map(t => Math.round(t * (n - 1))); [0.3, 0.55, 0.8, 1].forEach((k, j) => { g.beginPath(); flow({ p: r.p.slice(Math.max(0, cut[j] - 1), cut[j + 1] + 1) })(g, R); g.lineWidth = w * r.w * R * k; g.stroke(); }); }); // the Red River runs red with clay
       g.restore();
     };
     T.CanvasTexture = function (cv, ...rest) { if (here() && cv && cv.width > MAPD.W * 3 && cv.width / MAPD.W === cv.height / MAPD.H) paint(cv); return new Texture(cv, ...rest); };
@@ -258,7 +258,7 @@
     };
     // The land goes on. The game trims every neighbour to a rim and lays water beyond it, which would put a sea where the Aegean hills,
     // Armenia and Syria are, so the high steppe is carried on past the edge of the board, in the same colours as the rim.
-    const steppe = (X, Y) => { const n = cloud(X * 0.42, Y * 0.42), m = soft(X * 0.05 + 40, Y * 0.05), f = soft(X * 1.9, Y * 1.9 + 60), t = clamp((n - 0.3) * 1.9), u = clamp((m - 0.46) * 4), v = Math.abs(soft(X * 0.09 + 70, Y * 0.09 + 13) + (n - 0.5) * 0.35 - 0.5), wadi = clamp(1 - v * 14) * 0.24, rock = clamp((soft(X * 0.14 + 5, Y * 0.14 + 90) - 0.52) * 4) * clamp((f - 0.3) * 3) * 0.62; return [[170 + t * 40 - u * 34, 96, 132], [154 + t * 38 - u * 16, 112, 142], [112 + t * 36 - u * 18, 70, 154]].map(([c, w, r]) => { c += (w - c) * wadi; c += (r - c) * rock; return c * (0.86 + 0.2 * f); }); }; // streams with a little scrub, and grey rock
+    const steppe = (X, Y) => { const n = cloud(X * 0.42, Y * 0.42), m = soft(X * 0.05 + 40, Y * 0.05), f = soft(X * 1.9, Y * 1.9 + 60), t = clamp((n - 0.3) * 1.9), u = clamp((m - 0.46) * 4), v = Math.abs(soft(X * 0.09 + 70, Y * 0.09 + 13) + (n - 0.5) * 0.35 - 0.5), wadi = clamp(1 - v * 14) * 0.24, rock = clamp((soft(X * 0.14 + 5, Y * 0.14 + 90) - 0.52) * 4) * clamp((f - 0.3) * 3) * 0.62; const cold = clamp((X - 150) / 60) * clamp((150 - Y) / 40) * (1 - clamp((46 - Y) / 26)) * 0.7, wood = clamp((46 - Y) / 26) * 0.9, warm = clamp((Y - 150) / 40) * 0.55; return [[164 + t * 36 - u * 30, 96, 132, 84, 142, 142], [158 + t * 34 - u * 16, 112, 142, 104, 148, 150], [128 + t * 34 - u * 12, 70, 154, 70, 92, 146]].map(([c, w, r, f1, s1, h1]) => { c += (f1 * (0.8 + t * 0.4) - c) * wood; c += (s1 * (0.85 + t * 0.3) - c) * warm; c += (h1 * (0.8 + t * 0.45) - c) * cold; c += (w - c) * wadi; c += (r - c) * rock; return c * (0.86 + 0.2 * f); }); }; // streams with a little scrub, and grey rock
     const beyond = (x0, x1, z0, z1) => {
       const W = MAPD.W, H = MAPD.H, k = 2.4, cv = document.createElement('canvas'), G = [], cells = atob(MAPS[ID].g); for (let i = 0; i < cells.length; i += 2) for (let j = 0, v = cells.charCodeAt(i), n = cells.charCodeAt(i + 1); j < n; j++) G.push(v);
       const land = (x, z) => { const out = Math.max(-x, x - W, 0), dn = Math.max(z - H, 0), zz = z + out * (soft(x * 0.03 + 5, 2) - 0.5) * 0.9 + (z < H / 2 ? -out * 0.10 : 0), xx = x - dn * 0.24 + dn * (soft(z * 0.05, 9) - 0.5) * 0.5, a = Math.max(0, Math.min(W - 1, xx | 0)), b = Math.max(0, Math.min(H - 1, zz | 0)); return z < 0 && z < -out * 0.5 ? 0 : G[b * W + a] ? 1 : 0; };
@@ -313,8 +313,8 @@
 
   // ---------- voices ----------
   if (typeof VOICES !== 'undefined') VOICES[ID] = {
-    ev: [{ n: 'Snowmelt', t: 'The Red River is high and brown, and the low fields drink.', fx: { G: 1 } }, { n: 'A letter from Assur', t: 'The merchants’ wives have sent more cloth, and several complaints.', fx: { G: 2 } }, { n: 'Raiders in the woods', t: 'A Kaska band has taken some cattle and a patrol’s good boots.', fx: { a: -1 } },
-      { n: 'An old tablet', t: 'A scribe has found the shelf where the last king put the maps.', fx: { rp: 1 } }, { n: 'The autumn festival', t: 'The king has visited eleven towns in thirty-eight days, and eaten in all of them.', fx: { G: 1 } }],
+    ev: [{ n: 'Snowmelt', t: 'The Red River is high and brown, and the low fields drink.', fx: { G: 1 } }, { n: 'A letter from Assur', t: 'The merchants’ wives have sent more cloth, and one very sharp reply.', fx: { G: 2 } }, { n: 'Raiders in the woods', t: 'A Kaska band has taken some cattle and a patrol’s good boots.', fx: { a: -1 } },
+      { n: 'An old tablet', t: 'A scribe has found the shelf where the last king put the maps.', fx: { rp: 1 } }, { n: 'The crocus festival', t: 'Spring again. The king has gone from town to town for more than a month, and eaten in all of them.', fx: { G: 1 } }],
     msg: { win: 'The storm god took a side. We would like to thank him, and the men with the spears.', loss: 'Our chariots were the finest in the land, until the land became marshy.', draw: 'Both armies have gone home to carve a victory. There may be a shortage of cliffs.' },
     tips: ['The Red River bends almost all the way round the Land of Hatti. Hold the bend and you hold the middle of the board.', 'The high country is hard to take and hard to feed. The Lower Land has the grain.', 'The Cilician Gates are the only easy road from the plateau to the warm south.'],
     treaty: ['Both kings swear by a thousand gods. If one god is busy, the oath still counts.', 'Any runaway shall be sent back unharmed, and with his shoes.', 'The words shall be cut in silver, copied in clay, and read aloud once a year whether anyone listens or not.'],

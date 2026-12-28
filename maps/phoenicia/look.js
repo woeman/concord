@@ -20,7 +20,7 @@
   });
   if (typeof THEMES !== 'undefined') THEMES[ID] = {
     biome: { ISL: 'pheisle', NOR: 'phecoast', MID: 'phecoast', SOU: 'pheolive', MTN: 'phewood', VAL: 'phefield' },
-    build: 'phestone', landmark: 'dome', accent: '#6a2a86', accent2: '#d8b15a', sea: ['#0d2458', '#1c5f9e', '#63c4cf'],
+    build: 'phestone', landmark: 'ziggurat', accent: '#6a2a86', accent2: '#d8b15a', sea: ['#0d2458', '#1c5f9e', '#63c4cf'],
   };
   if (typeof BUILD !== 'undefined') BUILD.phestone = { wall: '#efe7d6', roof: '#cdb894', roof2: '#b9a27c', tower: '#dfd0ae', top: 'crenel', stone: '#d8c8a4', flat: 1, walls: ['#efe7d6', '#e0b982', '#d9a08a'] };
   if (typeof PROV_LAND !== 'undefined') PROV_LAND[ID] = {

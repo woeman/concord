@@ -55,7 +55,7 @@ def sarissa():
     """Sarissa: a hill town with four gates and four dams, and its sacred pool on the mountain, where the king came to pray"""
     m = Model('sarissa'); m.hill(0, .22, .84, .30, 'dry', 27, 46, 8, .75, .10, .66); T = .292; P = [(-.40, -.10), (.0, -.20), (.42, -.08), (.52, .26), (.26, .60), (-.24, .62), (-.52, .28)]; ring(m, P, .14, .055, .5, T - .02, .11, .23); court(m, 0, .30, T, .38, .32, .16, .1, storey=1.6); [house(m, *p, T, .12, .11, .09, i, 'mudwash', i, ladder=False) for i, p in enumerate(((-.30, .10), (.30, .08), (.32, .38), (-.28, .44)))]
     m.prism(oval(.30, .17, 22, 0, -.40, -.70, .06, 3), 0, .03, 'cut', 'cutpale', k=.3); m.prism(oval(.255, .135, 22, 0, -.40, -.70, .04, 3), .026, .012, 'cutpale', 'melt', k=.3)
-    for i in range(7): a = .2 + i * .45; m.slab([(0, 0)] * 0 or [(-.022, 0), (.022, 0), (.018, .10), (0, .115), (-.018, .10)], [], .018, 'relief', k=.1) if False else m.box(-.40 + cos(a) * .32, -.70 + sin(a) * .20, 0, .036, .022, .10 + .03 * rnd(i), 'relief', k=.1, turn=a + pi / 2, taper=.8)
+    for i in range(7): a = .2 + i * .45; m.box(-.40 + cos(a) * .32, -.70 + sin(a) * .20, 0, .036, .022, .10 + .03 * rnd(i), 'relief', k=.1, turn=a + pi / 2, taper=.8)
     with m.at(.42, -.66, 0): m.box(0, 0, 0, .56, .07, .09, 'cyclopsmall', k=.2, taper=.95); m.water([(-.26, .035), (.26, .035), (.20, .20), (-.20, .20)], .06, 'melt'); m.prism([(-.28, .03), (.28, .03), (.22, .215), (-.22, .215)], 0, .052, 'cut', k=.2)
     person_row(m, [(-.12, -.62), (-.14, -.78), (.42, -.78), (.02, -.44), (-.66, -.88)], .09); [sheep(m, .05 + i * .10, -.90 - .04 * (i % 2), 0, i, .9) for i in range(4)]; [pine(m, [-.86, -.74, .84, .90, -.94][i], [-.3, -.44, -.30, .1, .1][i], 0, .30 + .1 * rnd(i), i) for i in range(5)]; return m, 1024
 
@@ -108,13 +108,13 @@ def gordion():
     for i, (x, w) in enumerate(((-.40, .22), (-.12, .24), (.17, .24), (.44, .22))):
         with m.at(x, .24, T): m.box(0, 0, 0, w, .40, .14, 'mudpale', k=.3); [m.box(0, 0, .02 + .05 * j, w * 1.01, .404, .010, 'timber', k=.15) for j in range(3)]; roofed(m, w, .40, .14, 'thatch' if i % 2 else 'redtile'); m.box(0, -.204, 0, .05, .012, .09, DARK, k=.1); m.ring(0, -.21, .115, .012, .010, .006, 10, 'gold', .1)
     with m.at(0, -.72, 0, .2):
-        m.box(-.02, 0, .055, .20, .13, .014, 'timber', k=.12); [m.box(-.02, q * .06, .069, .20, .010, .045, 'pale', k=.1) for q in (-1, 1)]; [m.lathe(-.02 + 0, 0, 0, [(0, 0), (0, .001)], 3, 'pale')] if False else None
+        m.box(-.02, 0, .055, .20, .13, .014, 'timber', k=.12); [m.box(-.02, q * .06, .069, .20, .010, .045, 'pale', k=.1) for q in (-1, 1)]
         for q in (-1, 1):
             with m.at(-.02, q * .078, .055, 0, 1, pi / 2): m.lathe(0, 0, -.007, [(.055, 0), (.055, .014), (0, .014)], 16, 'pale', k=.1); m.lathe(0, 0, -.010, [(.014, 0), (.014, .020), (0, .020)], 8, 'bronze', k=.1)
         m.tube([(.08, 0, .062), (.32, 0, .072)], .008, 'timber', 6); m.box(.32, 0, .066, .014, .15, .014, 'pale', k=.1); [m.ring(.27 + .008 * i, 0, .062 + .003 * (i % 2), .012, .006, .010, 9, '#d8b45a', .1) for i in range(5)]; [m.bush(.28, .012 * q, .078, .014, '#d8b45a', q, seg=7) for q in (-1, 0, 1)]
     ox(m, .46, -.74, 0, .3, 1.45); ox(m, .44, -.63, 0, .3, 1.45); person_row(m, [(-.24, -.72), (-.18, -.84), (.06, -.90), (0, -.46, T)], .10); [tuft(m, cos(i * .8) * .96, .2 + sin(i * .8) * .92, 0, .05, i) for i in range(8)]; return m, 1024
 def roofed(m, w, d, h, mat):
-    a, b, R = w / 2 + .02, d / 2 + .02, w * .42; m.face([(-a, -b, h), (0, -b, h + R), (0, b, h + R), (-a, b, h)][::-1], mat, k=.22); m.face([(a, -b, h), (a, b, h), (0, b, h + R), (0, -b, h + R)], mat, k=.22); [m.both([(-w / 2, q * d / 2, h), (w / 2, q * d / 2, h), (0, q * d / 2, h + R * .92)], 'mudpale', .2) for q in (-1, 1)]; m.tube([(0, -b, h + R), (0, b, h + R)], .010, 'timber', 5); m.box(0, 0, h - .006, w + .03, d + .03, .008, 'timber', k=.2)
+    a, b, R = w / 2 + .02, d / 2 + .02, w * .42; m.face([(-a, -b, h), (0, -b, h + R), (0, b, h + R), (-a, b, h)], mat, k=.22); m.face([(a, -b, h), (a, b, h), (0, b, h + R), (0, -b, h + R)], mat, k=.22); [m.both([(-w / 2, q * d / 2, h), (w / 2, q * d / 2, h), (0, q * d / 2, h + R * .92)], 'mudpale', .2) for q in (-1, 1)]; m.tube([(0, -b, h + R), (0, b, h + R)], .010, 'timber', 5); m.box(0, 0, h - .006, w + .03, d + .03, .008, 'timber', k=.2)
 
 def column(m, x, y, z, h, r, mat='marble', broken=False):
     m.lathe(x, y, z, [(r * 1.5, 0), (r * 1.5, r * .5), (r * 1.1, r * .8), (r, r * 1.1), (r * .88, h * (.6 if broken else 1) - r * 2)] + ([(0, h * .55)] if broken else []), 12, mat, k=.25, plan=lambda a: 1 - .05 * abs(cos(a * 5)))
@@ -159,7 +159,7 @@ def marqas():
         with m.at(-.10, 0, .06, -pi / 2): lion(m, 0, 0, 0, 1.35, 0, '#6d7079')
         for q in (-1, 1): m.tube([(.20, q * .05, .22), (.23, q * .055, .13), (.20, q * .055, .07)], .036, '#6d7079', 8); [m.box(.02 + .024 * a, q * .083, .20 + .022 * b, .013, .012, .011, '#d5d2c6', k=.05) for a in range(8) for b in range(4)]
         m.tube([(.28, 0, .26), (.34, 0, .18), (.31, 0, .08)], .014, '#6d7079', 6)
-    for i in range(6): m.box(-.22 + .02 * i, -.66 + .075 * i, 0, .16, .08, T * (i + .8) / 6, 'cut', k=.2)
+    for i in range(6): m.box(-.22 + .015 * i, -.73 + .068 * i, 0, .16, .09, T * ((i + 1) / 6) ** .75 + .012, 'cut', k=.2)
     person_row(m, [(.02, -.72), (.34, -.84), (-.46, -.76), (.58, -.82)], .10); [m.tube([(-.86 + .01 * i, -.30 + .06 * i, .16), (-.86 + .01 * i, -.30 + .06 * i, .05)], .012, '#b8231f', 5, r1=.003) for i in range(6)]; m.tube([(-.86, -.32, .165), (-.80, .04, .165)], .004, '#c9b98c', 4); [m.tube([(-.86 + .06 * i, -.32 + .36 * i, 0), (-.86 + .06 * i, -.32 + .36 * i, .175)], .008, 'timber', 5) for i in range(2)]; [oak(m, [.84, .90, -.80][i], [-.10, .24, .30][i], 0, .24, i) for i in range(3)]; return m, 1024
 
 def carchemish():
@@ -202,8 +202,8 @@ def mine():
     """a copper mine with its spoil heap and a smelting fire"""
     m = Model('mine')
     def rock(u, v):
-        a = pi * (1.02 - 1.04 * u) + pi; n = fbm(cos(a) * 1.8 + 3, sin(a) * 1.8 + v * 1.5, 2, 31, 5); r = (1 - v) ** .72 * (1 + .30 * n); return (cos(a) * .52 * r - .02, .20 + sin(a) * (.36 if sin(a) < 0 else .40) * r, .46 * v ** .9 * (1 + .22 * n) + .02 * sin(v * 24) * (1 - v))
-    m.mesh(lambda u, v: rock(u * 1.923, v * .985), 56, 22, 'crag', k=.5)
+        a = pi * (.5 + 2 * u); n = fbm(cos(a) * 1.8 + 3, sin(a) * 1.8 + v * 1.5, 2, 31, 5); r = (1 - v) ** .72 * (1 + .30 * n); return (cos(a) * .52 * r - .02, .20 + sin(a) * (.36 if sin(a) < 0 else .40) * r, .46 * v ** .9 * (1 + .22 * n) + .02 * sin(v * 24) * (1 - v))
+    m.mesh(rock, 56, 22, 'crag', k=.5)
     with m.at(-.12, -.165, 0): m.box(0, 0, 0, .15, .02, .13, DARK, k=.1); [m.tube([(q * .08, -.014, 0), (q * .07, -.014, .14)], .012, 'timber', 6) for q in (-1, 1)]; m.tube([(-.10, -.014, .145), (.10, -.014, .145)], .014, 'timber', 6)
     [boulder(m, .36 + .09 * cos(i * 2.4) * (i > 0), -.32 + .08 * sin(i * 2.4) * (i > 0), .03 * (i == 0), .075 - .006 * i, ['#4d8f7c', '#6f8f84', 'crag'][i % 3], i) for i in range(7)]; m.lathe(-.40, -.32, 0, [(.075, 0), (.05, .12), (.035, .15), (.026, .15), (0, .13)], 14, 'mudbrick', k=.2); m.lathe(-.40, -.32, .13, [(.022, 0), (.012, .04), (0, .07)], 7, '#f58a2a', k=.1); [m.lathe(.0 + i * .09, -.34, 0, [(.026, 0), (.036, .034), (0, .03)], 9, 'thatch', k=.1) for i in range(2)]; person_row(m, [(-.10, -.26), (.18, -.26), (-.28, -.34)], .085); return m, 768
 def stall():

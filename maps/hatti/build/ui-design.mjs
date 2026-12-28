@@ -1,8 +1,8 @@
 // Hatti's frames and tiles, for ../../iran/build/ui.mjs. Drawn from: the bronze sun discs of the royal graves at Alaca, the twisted
 // band that Hittite seal cutters loved, the rounded battlements of a clay model tower, the parabolic gates, mountain gods and lightning.
 import path from 'node:path';
-const disc = '(C(0, 0, 9) + P("M-8-4H8M-9 0H9M-8 4H8M-4-8V8M0-9V9M4-8V8", 1) + [-60, -30, 0, 30, 60].map(a => G("rotate(" + a + ")", P("M0-9V-13", 1.4) + C(0, -14.4, 1.7))).join(""))';
-const discL = '(C(0, 0, 9) + L("M-8-4H8M-9 0H9M-8 4H8M-4-8V8M0-9V9M4-8V8", 1) + [-60, -30, 0, 30, 60].map(a => G("rotate(" + a + ")", L("M0-9V-13", 1.4) + C(0, -14.4, 1.7))).join(""))';
+const disc = '(P("M-9 0A9 9 0 1 0 9 0A9 9 0 1 0-9 0Z", 1.9) + P("M-8-4H8M-9 0H9M-8 4H8M-4-8V8M0-9V9M4-8V8", 1) + [-60, -30, 0, 30, 60].map(a => G("rotate(" + a + ")", P("M0-9V-13", 1.4) + C(0, -14.4, 1.7))).join(""))';
+const discL = '(L("M-9 0A9 9 0 1 0 9 0A9 9 0 1 0-9 0Z", 1.9) + L("M-8-4H8M-9 0H9M-8 4H8M-4-8V8M0-9V9M4-8V8", 1) + [-60, -30, 0, 30, 60].map(a => G("rotate(" + a + ")", L("M0-9V-13", 1.4) + C(0, -14.4, 1.7))).join(""))';
 // the corner of the view: a range of snow peaks with the storm behind it
 const peaks = [[320, 0], [300, 16], [282, 10], [252, 44], [228, 32], [196, 70], [178, 60], [138, 104], [118, 98], [96, 138], [70, 142], [58, 178], [36, 180], [26, 214], [10, 218], [0, 236]];
 const ridge = k => peaks.map(([x, y], i) => `${i ? 'L' : 'M'}${(x * k).toFixed(1)} ${(y * k).toFixed(1)}`).join('');

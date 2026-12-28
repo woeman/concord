@@ -144,7 +144,7 @@ def logcabin(m, x, y, z, w, d, h, turn=0, roof='thatch'):
         n = 6; r = h / n / 2
         for i in range(n):
             for q in (-1, 1): m.tube([(-w / 2 - .02, q * d / 2, r + i * 2 * r), (w / 2 + .02, q * d / 2, r + i * 2 * r)], r * 1.06, 'timber', 6, k=.2); m.tube([(q * w / 2, -d / 2 - .02, r * 1.9 + i * 2 * r * .97), (q * w / 2, d / 2 + .02, r * 1.9 + i * 2 * r * .97)], r * 1.04, 'timber', 6, k=.2)
-        a, b, R = w / 2 + .035, d / 2 + .05, w * .52; m.face([(-a, -b, h), (0, -b, h + R), (0, b, h + R), (-a, b, h)][::-1], roof, k=.2); m.face([(a, -b, h), (a, b, h), (0, b, h + R), (0, -b, h + R)], roof, k=.2); m.face([(-a, -b, h - .012), (0, -b, h + R - .016), (0, b, h + R - .016), (-a, b, h - .012)], 'timber', k=.2); m.face([(a, -b, h - .012), (a, b, h - .012), (0, b, h + R - .016), (0, -b, h + R - .016)][::-1], 'timber', k=.2)
+        a, b, R = w / 2 + .035, d / 2 + .05, w * .52; m.face([(-a, -b, h), (0, -b, h + R), (0, b, h + R), (-a, b, h)], roof, k=.2); m.face([(a, -b, h), (a, b, h), (0, b, h + R), (0, -b, h + R)], roof, k=.2); m.face([(-a, -b, h - .012), (0, -b, h + R - .016), (0, b, h + R - .016), (-a, b, h - .012)][::-1], 'timber', k=.2); m.face([(a, -b, h - .012), (a, b, h - .012), (0, b, h + R - .016), (0, -b, h + R - .016)][::-1], 'timber', k=.2)
         for q in (-1, 1): m.both([(-w / 2, q * d / 2, h), (w / 2, q * d / 2, h), (0, q * d / 2, h + R * .93)], 'pale', .2); m.tube([(-a, q * b, h - .006), (0, q * b, h + R), (a, q * b, h - .006)], .008, 'timber', 5)
         m.box(0, -d / 2 - r * 1.1, 0, .045, .012, h * .7, 'pale', k=.1); m.box(0, -d / 2 - r * 1.2, h * .7, .06, .014, .010, 'timber', k=.1)
 

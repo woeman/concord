@@ -6,7 +6,7 @@ export default {
   blurb: '33 lands of storm, rock and bronze, ruled from a city of lions in the bend of the Red River.',
   reg: { HAT: 'The Land of Hatti', NOR: 'The Northern Woods', UPP: 'The Upper Lands', LOW: 'The Lower Land', WES: 'The Western Marches', SOU: 'The Warm South' },
   p: {
-    'Hattusa': ['HAT', 'Clay tablets', 'G', 1, 'Boğazkale', 'Çorum'],
+    'Hattusa': ['HAT', 'Clay tablets', 'G', 0, 'Boğazkale', 'Çorum'],
     'Sapinuwa': ['HAT', 'Royal letters', 'G', 0, 'Ortaköy', 'Çorum'],
     'Tapikka': ['HAT', 'Barley', 'F', 0, 'Maşat Höyük', 'Tokat'],
     'Ankuwa': ['HAT', 'Winter grain', 'F', 0, 'Alişar Höyük', 'Yozgat, a likely site'],
@@ -64,7 +64,7 @@ export default {
   ],
   treas: [
     ['ricardo', 'Pushu-ken', 'A merchant from Assur who lived at Kanesh about 1880 BC. Some of his letters home still survive.', 'Tin for silver', 'Pushu-ken', 0],
-    ['interest', 'Lamassi', 'Wife of Pushu-ken. In Assur she ran the weaving, sent him cloth to sell, and wrote to complain when the money was late.', 'Letters from Assur', 'Lamassi', 0],
+    ['interest', 'Lamassi', 'Wife of Pushu-ken. In Assur she ran the weaving, sent him cloth to sell, and wrote back sharply when he found fault with it.', 'Letters from Assur', 'Lamassi', 0],
     ['granary', 'Himuili', 'Governor at Tapikka in the 1300s BC. The king’s letters to him about grain, soldiers and the frontier were found there.', 'Letters about grain', 'Himuili', 0],
     ['tax', 'Midas of Phrygia', 'King at Gordion in the 700s BC. In Greek stories everything he touched turned to gold, even his dinner.', 'The golden touch', 'Midas', 0],
     ['catchup', 'Gordias', 'In legend, a poor farmer who drove into town in his ox cart and was made king. The knot on that cart became famous.', 'The ox cart', 'Gordias', 0],
