@@ -55,7 +55,7 @@ def cw(a,t):      # which strands of the cloak carry a place on it
     W[:,bix('spine_03')]+=top;return W
 def around(a,t,e=.01):p=cloak(a,t);dn=n_(cloak(a,t+e)-cloak(a,t-e));da=n_(cloak(a+e,t)-cloak(a-e,t));nr=n_(np.cross(dn,da));nr*=np.sign((nr*(p-[0,0,CZ])*[1,.0,1]).sum(-1,keepdims=True)+1e-9);return p,dn,nr
 GAP=lambda t:np.interp(t,[0,.12,.3,1],[.34,.22,.24,.36])      # how far the cloak stands open in front, in radians
-FEA=G_(74,60,50);FEB=G_(128,98,70)
+FEA=G_(27,26,30);FEB=G_(66,56,49)
 SET=[(.075,.20,.082,.0),(.15,.23,.090,.0),(.235,.27,.098,.0),(.32,.32,.108,.0),(.41,.37,.116,.0),(.50,.42,.124,.02),(.59,.46,.130,.03),(.68,.50,.136,.05),(.77,.52,.140,.07),(.86,.50,.142,.09)]
 for i,(t,L,w,lf) in enumerate(SET):
     q=np.linspace(0,2*np.pi,400);p=cloak(q,t);k=tidy(p);n=int(k[-1]/(w*.50));a=np.interp((np.arange(n)+.5*(i%2))/n*k[-1],k,q);a=a[(np.minimum(a,2*np.pi-a)>GAP(t))];r=np.random.default_rng(i);t_=t+r.normal(size=len(a))*.014;p,dn,nr=around(a,t_);out=np.minimum(np.abs(np.sin(a)),1);edge=np.exp(-((np.minimum(a,2*np.pi-a)-GAP(t))/.10)**2);dn=n_(dn+nr*(.05+.10*t*out)[:,None]);feathers(p+nr*(.012+.004*(i%2)),dn,nr,L*(1+.10*out+.06*edge),w,cw(a,np.minimum(t_+.12,1)),FEA*(1.+.05*i)*.9+FEB*.10*i/9,i,5 if i<4 else 6,.04+lf)
@@ -74,7 +74,7 @@ def frontw(y):
     y=np.asarray(y);W=np.zeros((len(y),len(P.B)));up=smooth(y,1.10,1.28);lo=smooth(-y,-1.02,-.80);W[:,bix('spine_03')]=up;W[:,bix('hips')]=(1-up)*(1-lo);W[:,bix('cloak_0_1')]=0;W[:,bix('hips')]+=lo*.25;W[:,bix('cloak_0_2')]+=lo*.75;return W
 for i,y in enumerate(np.arange(.80,1.40,.082)):
     wd=np.interp(y,[.8,1.1,1.46],[.31,.27,.20]);n=max(3,int(2*wd/.058));x=np.linspace(-wd,wd,n)+(.029 if i%2 else 0);z=fz(np.full(n,y))-.28*x**2*3.2;nr=n_(np.c_[x*2.1,np.full(n,.1),np.ones(n)]);feathers(np.c_[x,np.full(n,y),z],np.tile([0,-1.,.05],(n,1)),nr,np.interp(y,[.8,1.4],[.34,.20]),.088,frontw(np.full(n,y-.08)),FEA*1.02,50+i,5,.03,.05)
-GD=G_(182,124,58);ys=np.linspace(1.43,.36,40);wd=np.interp(ys,[.36,.48,1.2,1.36,1.43],[.030,.046,.052,.066,.100]);X=[];u=np.linspace(-1,1,7)
+GD=G_(150,104,52);ys=np.linspace(1.43,.36,40);wd=np.interp(ys,[.36,.48,1.2,1.36,1.43],[.030,.046,.052,.066,.100]);X=[];u=np.linspace(-1,1,7)
 for y,w_ in zip(ys,wd):
     for x in u:X.append([x*w_,y,fz(y)+.050+(.012*(1-x*x))+.010*(abs(x)>.9)])
 X=np.array(X);F=np.array([q for i in range(39) for j in range(6) for q in ((i*7+j,i*7+7+j,i*7+j+1),(i*7+j+1,i*7+7+j,i*7+8+j))]);N=normals(X,F);W_=frontw(X[:,1]);FG.put('metal|engraved',X,F,np.c_[np.tile(u*.10,40),np.repeat(ys,7)*2.],W_,GD,N)
@@ -115,7 +115,7 @@ def block_(o,ax,u,v,s,W,tone):
     c=np.array([[x,y,z] for x in (-1,1) for y in (0,1) for z in (-1,1)],float);X=o+c[:,0:1]*s[0]*u+c[:,1:2]*s[1]*ax+c[:,2:]*s[2]*v;f=orient(X,[(0,1,3),(0,3,2),(4,6,7),(4,7,5),(0,4,5),(0,5,1),(2,3,7),(2,7,6),(0,2,6),(0,6,4),(1,5,7),(1,7,3)]);T=X[f].reshape(-1,3);i=np.arange(len(T)).reshape(-1,3);n=np.repeat(n_(np.cross(T[i[:,1]]-T[i[:,0]],T[i[:,2]]-T[i[:,0]])),3,0);FG.put('metal|metal',T,i,(T[:,:2]+T[:,2:])*4,W,tone,n)
 wp=W1('spine_03')
 for m in (-1,1):
-    o=np.array([m*.44,1.12,-.27]);ax=n_(np.array([m*.075,1.,-.045]));u=n_(np.array([1.,0,0])-ax*ax[0]);v=np.cross(u,ax);Hh=1.10;slab(o,ax,u,v,[(0,.092),(Hh,.108)],(0.10,Hh),wp,np.ones(3))
+    o=np.array([m*.44,1.12,-.27]);ax=n_(np.array([m*.075,1.,-.045]));u=n_(np.array([1.,0,0])-ax*ax[0]);v=np.cross(u,ax);Hh=1.10;slab(o,ax,u,v,[(0,.092),(Hh,.108)],(0.10,Hh),wp,np.array([.62,.60,.58]))
     for a,hw,hh in ((.40,.110,.034),(.60,.113,.034),(.90,.117,.034),(Hh,.130,.060)):block_(o+ax*(a-hh/2),ax,u,v,(hw,hh,hw),wp,GD*1.0)
     for x,z in ((-1,-1),(1,-1),(-1,1),(1,1),(0,-1.),(0,1.),(-1,0),(1,0)):
         c=o+ax*(Hh+.025)+u*x*.102+v*z*.102;h=.085 if x and z else .05;block_(c,ax,u,v,(.034,h,.034),wp,GD*(1.1 if x and z else .92))

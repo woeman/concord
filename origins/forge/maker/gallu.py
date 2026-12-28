@@ -90,6 +90,7 @@ def skirt(top,nU,nV,folds,over=.42,flare=.10,rag=.21,seed=1,frames=24):
     ln=(top-HEM)*(1-rag*np.clip(.15*g(9)+tear,-.2,2.2))+.05*np.cos(TH-.5);out=smooth(TH,2*np.pi-.45,2*np.pi-.05)*.022;X=[]
     ys=np.linspace(0,1,nV)
     base=[((lambda q:(lambda D:((q[:,[0,2]]+[0,.005])@D.T).max(0))(np.c_[np.sin(TH),np.cos(TH)]))(leg[np.abs(leg[:,1]-(top-(top-HEM)*v))<.035])) for v in ys];base=np.maximum.accumulate(nd.gaussian_filter1d(np.array(base),1.5,axis=0),axis=0)*.35+np.array(base)*.65
+    cone=base[1]+ys[:,None]*nd.gaussian_filter1d(np.max((base-base[1])[6:]/ys[6:,None],axis=0),9);base=base*(1-smooth(ys,.1,.45)[:,None])+cone*smooth(ys,.1,.45)[:,None]      # it falls straight from the hip, not round the calf
     for v,b in zip(ys,base):rr=b+.018+out+flare*v+.024*(np.sin(fo)*.5+.5)*smooth(v,.02,.35);X.append(np.c_[np.sin(TH)*rr,top-ln*v,np.cos(TH)*rr-.005])
     X=np.array(X).reshape(-1,3);F=np.array([q for i in range(nV-1) for j in range(nU-1) for q in ((i*nU+j,i*nU+nU+j,i*nU+j+1),(i*nU+j+1,i*nU+nU+j,i*nU+nU+1+j))]);v=np.repeat(ys,nU);u=np.tile(np.linspace(0,1,nU),nV);lf=TR[(bv[TR][:,:,1].max(1)<1.12)];X=drape(X,F,(v<.07)*1.,[(bv,lf)],frames=frames,thick=.009,stiff=14.);N=normals(X,F)
     if (N*(X*[1,0,1])).sum()<0:F=F[:,::-1];N=-N
