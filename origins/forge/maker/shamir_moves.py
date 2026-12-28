@@ -45,12 +45,12 @@ def put(v,G,X):
     G['hips']=np.eye(3);X['hips']=J['hips'].copy();T=eu(v['tip']);M=v['move']
     for b in P.B:
         if b!='root':G[b]=T@G[b];X[b]=T@X[b]+M
-Mv=Loose(P,dict(hd=(0,0,0),look=(0,0,0),jaw=(3,),wave=(0,0),side=(0,),fly=(0,),lie=(0,),hop=(0,0),twist=(0,),fall=(0,),spin=(0,),gap=(0,),tip=(0,0,0),move=(0,0,0)),put)
+Mv=Loose(P,dict(hd=(0,0,0),look=(0,0,0),jaw=(0,),wave=(0,0),side=(0,),fly=(0,),lie=(0,),hop=(0,0),twist=(0,),fall=(0,),spin=(0,),gap=(0,),tip=(0,0,0),move=(0,0,0)),put)
 F={1:.62,2:1.,3:1.18}[STAR];C={};SPIN={1:0,2:0,3:26}[STAR];T_=[1.]
-def H(hd=(0,0,0),look=(0,0,0),jaw=3,**q):return dict(hd=tuple(np.array(hd)*F),look=look,jaw=(jaw,),**{k:(x if isinstance(x,tuple) else (x,)) for k,x in q.items()})
+def H(hd=(0,0,0),look=(0,0,0),jaw=0,**q):return dict(hd=tuple(np.array(hd)*F),look=look,jaw=(jaw,),**{k:(x if isinstance(x,tuple) else (x,)) for k,x in q.items()})
 def alive(n=1,a=1.):
     def f(u,v):
-        w=sn(tau*u*n);z=sn(tau*u*n-1.1);v['hd']=v['hd']+A_([.018*sn(tau*u*n-.6),.022*w,.014*z])*F*a;v['look']=v['look']+A_([2.*z,2.5*sn(tau*u*n-1.6),1.5*w])*a;v['jaw']=v['jaw']+2.5*a*(1+w);v['wave']=v['wave']+[r_*.10*a,0];v['wave'][1]=tau*u*n
+        w=sn(tau*u*n);z=sn(tau*u*n-1.1);v['hd']=v['hd']+A_([.018*sn(tau*u*n-.6),.022*w,.014*z])*F*a;v['look']=v['look']+A_([2.*z,2.5*sn(tau*u*n-1.6),1.5*w])*a;v['jaw']=v['jaw']+.9*a*(1+w);v['wave']=v['wave']+[r_*.10*a,0];v['wave'][1]=tau*u*n
         if STAR==3:v['spin']=v['spin']+SPIN*T_[0]*u*0+8*sn(tau*u*n);v['hop']=A_([.012*a+v['hop'][0],tau*u*n]);v['twist']=v['twist']+1.0*a
         if STAR==2:v['hop']=A_([v['hop'][0],tau*u*n])
     return f
