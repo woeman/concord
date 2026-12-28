@@ -43,7 +43,7 @@ if rival:
         shirt = white & ~turban; base = np.where(shirt[..., None], dye((.66, .61, .53), lum / .84, 1.4), base)
         base = np.where(turban[..., None], dye((.115, .108, .122), np.where(white, lum / .80, wool), 2.0), base)
     m = soft(cloth, .8); C = mix(C, base, m)
-    # tiraz: the band of gold writing on the upper sleeve that marked a man of the court
+    # tiraz: the gold band on the upper sleeve that marked a man of the court
     IB = {}
     acc_ = j['accessors'][j['skins'][0]['inverseBindMatrices']]; bv = j['bufferViews'][acc_['bufferView']]; M = np.frombuffer(B, np.float32, acc_['count'] * 16, bv.get('byteOffset', 0) + acc_.get('byteOffset', 0)).reshape(-1, 4, 4)
     for i, n in enumerate(names): IB[n] = np.linalg.inv(M[i].T)[:3, 3]
@@ -51,9 +51,9 @@ if rival:
         a, e = IB[s + 'Arm'], IB[s + 'ForeArm']; ax = e - a; Ln = np.linalg.norm(ax); ax /= Ln; q = was - a; t = q @ ax; o = q - t[..., None] * ax; an = np.arctan2(o @ np.cross(ax, [0, 0, 1.]), o[..., 2]) * .075
         on = cloth & (np.sign(x) == np.sign(a[0])) & (np.linalg.norm(o, axis=-1) < .19) & (abs(x) > abs(a[0]) + .02) & (y > .9); v = (t - Ln * .56) / .026
         band = on & (abs(v) < 1); edge = on & (abs(v) > .78) & (abs(v) < 1)
-        # strokes like kufic seen from across a room: uprights on a line, joined at the foot. Not a text
-        k = np.floor(an / .0075); rnd = np.modf(np.sin(k * 12.9898 + (s == 'Left') * 4.1) * 43758.5453)[0] % 1; u = (an / .0075) % 1
-        ink = band & (((u < .42) & (v < .55) & (v > -.55 + .75 * (rnd < .45))) | ((v > .32) & (v < .55) & (rnd > .15)))
+        # real ones carried an inscription. Ours is a chain of diamonds, so nothing pretends to be writing
+        u = (an / .024) % 1; d = abs(u - .5) * 2 + abs(v) / .66
+        ink = band & (((d < 1) & (d > .66)) | (d < .3))
         C[band] = np.array([.20, .024, .030]) * (.7 + .6 * ao[band])[:, None]; gold = edge | ink; C[gold] = np.array([.72, .50, .20]) * (.65 + .5 * ao[gold])[:, None]; metal[gold] = .35; rough[band] = .6
 else:
     # linen that has been washed, not paper
