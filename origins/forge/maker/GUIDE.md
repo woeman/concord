@@ -77,3 +77,10 @@ Then the champion is joined and looked at once more, and its one line goes in `f
 - `KEEP=1` reuses the painted skin in `/tmp`. Leave it out after changing the body or the skin.
 - No Urartu, Dilmun, Elam or Akkad. No name for a figure that history leaves nameless.
 - Agora, Anatolia and Yew are read only. The Saga lock stays: test in `mode=quick`. No paid credits. Finished champions go live through the gate (Will, 28 December); builders push to their own branch only.
+
+## Room on the live site
+
+- GitHub allows a published site 1 GB. Concord's main is about 150 MB (29 December 2026) and all 42 new champions bring it to about 400 MB, so they fit. The limit of 300 MB that was going round is not GitHub's.
+- Aim for 5.5 MB a champion, everything together (three figures, cards, icon, cut-out, voice). The gate refuses more than 7.5.
+- What takes the room: shape is about half, pictures a quarter, movement and joint names the rest. Fewer faces and fewer joints save more than smaller pictures do.
+- Every version of a model that is pushed stays in the repository for ever. Push the three figures when they are finished, not after each try.
