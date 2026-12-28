@@ -38,7 +38,7 @@ export const NUMBERS = {
  whitediv: 0.89,
  tomblion: 0.84,
  roc: 0.96,
- cherub: 1.36,
+ wanderrocks: 1.36,
  incense: 1.13,
  phoenix: 1.01,
  shihan: 1.09,
