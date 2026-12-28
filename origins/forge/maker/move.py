@@ -119,4 +119,4 @@ def run(tag,Mv,C,only=None,slide=()):     # every clip at once, one a core
     import multiprocessing as mp
     global _one
     def _one(n):T,k,e,l=C[n];return n,Mv.clip(T,k,e,l)
-    with ProcessPoolExecutor(4,mp_context=mp.get_context('fork')) as ex:write(tag,C,dict(ex.map(_one,only or list(C))),Mv.J,slide=slide)
+    with ProcessPoolExecutor(int(__import__("os").environ.get("N","4")),mp_context=mp.get_context("fork")) as ex:write(tag,C,dict(ex.map(_one,only or list(C))),Mv.J,slide=slide)

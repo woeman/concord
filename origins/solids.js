@@ -34,13 +34,18 @@ function root(){const pos=[],col=[],uv=[],ids=[],N=16,M=7,path=u=>{const a=1.75*
       for(let j=0;j<=M;j++){const b=j/M*Math.PI*2,x=ox+Math.cos(b)*r,z=oz+Math.sin(b)*r;pos.push(cx+x*c,cy-x*s,z);uv.push(u*2.2+k*.3,j/M*.6);const g=(.62+.38*Math.cos(b-w))*(.80+.28*Math.sin(j*2.4+k*3+Math.sin(u*14+j)))*(.55+.6*u);col.push(g*1.12,g,g*.86)}}
     for(let i=0;i<N;i++)for(let j=0;j<M;j++){const a=at+i*(M+1)+j;ids.push(a,a+M+1,a+1,a+1,a+M+1,a+M+2)}}
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(ids);g.computeVertexNormals();return g}
+// One leaf of a stone door, hung on the line x=0: a slab with a raised frame and a bar across it. One unit wide and one tall.
+function door(){const pos=[],nor=[],uv=[],col=[];
+  for(const [x,y,w,h,d,c] of [[.5,.5,1,1,.10,.72],[.07,.5,.14,1,.17,1],[.93,.5,.14,1,.17,1],[.5,.045,.74,.09,.17,1],[.5,.955,.74,.09,.17,1],[.5,.52,.74,.07,.16,.94]]){const g=new T.BoxGeometry(w,h,d).toNonIndexed(),q=g.attributes;for(let i=0;i<q.position.count;i++){const a=q.position.getX(i)+x,b=q.position.getY(i)+y;pos.push(a,b,q.position.getZ(i));nor.push(q.normal.getX(i),q.normal.getY(i),q.normal.getZ(i));uv.push(a*.8,b*1.3);col.push(c,c,c)}}
+  const g=new T.BufferGeometry();for(const [n,a,k] of [['position',pos,3],['normal',nor,3],['uv',uv,2],['color',col,3]])g.setAttribute(n,new T.Float32BufferAttribute(a,k));return g}
 function build(){
   const map=grain(),mat=o=>new T.MeshStandardMaterial({color:0xffffff,...o});
   const all={column:[column(),mat({map,bumpMap:map,bumpScale:1.2,roughness:.82,flatShading:true})],chip:[chip(),mat({map,roughness:.9,flatShading:true})],
     fang:[fang(),mat({roughness:.38})],feather:[feather(),mat({roughness:.5,metalness:.15,side:T.DoubleSide,vertexColors:true})],
     root:[root(),mat({map,bumpMap:map,bumpScale:2.5,roughness:.92,vertexColors:true})],
+    door:[door(),mat({map,bumpMap:map,bumpScale:2,roughness:.9,vertexColors:true})],
     reeds:[reeds(),mat({roughness:.7,vertexColors:true})],hoop:[hoop(),mat({roughness:.34,metalness:.75})]};
-  const out={};for(const [k,[g,m]] of Object.entries(all)){const i=new T.InstancedMesh(g,m,LIMIT);i.setColorAt(0,K.set(0xffffff));i.count=0;i.visible=false;i.frustumCulled=false;i.castShadow=k==='column'||k==='reeds'||k==='root';i.instanceMatrix.setUsage(T.DynamicDrawUsage);i.name='Headwaters · '+k;out[k]=i}
+  const out={};for(const [k,[g,m]] of Object.entries(all)){const i=new T.InstancedMesh(g,m,LIMIT);i.setColorAt(0,K.set(0xffffff));i.count=0;i.visible=false;i.frustumCulled=false;i.castShadow=k==='column'||k==='reeds'||k==='root'||k==='door';i.instanceMatrix.setUsage(T.DynamicDrawUsage);i.name='Headwaters · '+k;out[k]=i}
   return out;
 }
 // Called before every frame of the board: last frame's pieces are put away. They are only made once a move asks for one.

@@ -40,7 +40,7 @@ TextureLoader.prototype.load=function(url,...a){const id=/\/?art\/([\w-]+)\.webp
 const stance=new Map([...added,...again].filter(c=>c.stance).map(c=>[c.id,c.stance])),swap=Board.prototype.swap;
 Board.prototype.swap=function(f){
   const s=stance.get(f.cid),m=s&&this.models[f.modelKey||f.cid],body=m?.scene?.children[0];
-  if(body&&!m.stood){const size=[s.size||1].flat(),k=size[Math.min(f.star||1,size.length)-1];m.stood=true;body.scale.multiplyScalar(k);body.position.multiplyScalar(k);body.position.z+=s.z||0;if('y' in s)body.position.y=s.y;
+  if(body&&!m.stood){const size=[s.size||1].flat(),k=size[Math.min(f.star||1,size.length)-1];m.stood=true;body.scale.multiplyScalar(k);body.position.multiplyScalar(k);body.position.z+=s.z||0;if(s.turn)body.rotation.y+=s.turn;if('y' in s)body.position.y=s.y;
     const seen=new Set();body.traverse(o=>{for(const t of [o.material].flat())if(t?.color&&!seen.has(t)){seen.add(t);t.color.multiplyScalar(s.light||1)}})}
   const out=swap.call(this,f);
   // Some of ours put on more as they gain stars: a part named at2 or at3 is worn from that star on
@@ -50,6 +50,9 @@ Board.prototype.swap=function(f){
   if(s?.settle)for(const n of ['idle','flight']){const a=f.acts?.[n];if(a)a.fadeIn=t=>Object.getPrototypeOf(a).fadeIn.call(a,Math.max(t,s.settle)),a.fadeOut=t=>Object.getPrototypeOf(a).fadeOut.call(a,Math.max(t,f.active?t:s.settle))}
   return out;
 };
+// A healing spell of ours is told who was healed, at the moment Agora shows the number.
+const num=Board.prototype.num,healers=added.map(c=>c.signature?.cast).filter(c=>c?.healed);
+Board.prototype.num=function(f,text,kind){if(kind==='he')for(const c of healers)c.healed(this,f);return num.apply(this,arguments)};
 // The solid pieces of their moves are drawn afresh in every frame.
 const paint=Board.prototype.paintFrame;
 Board.prototype.paintFrame=function(...a){begin(this.S);return paint.apply(this,a)};

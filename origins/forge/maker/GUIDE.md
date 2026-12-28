@@ -44,7 +44,7 @@ Build in a work folder outside the repository (`~/w`): every script writes its p
 4. `origins/champions/<id>.js`: its strikes, spell, hit, death and data. Copy the nearest one. Then add the id once to each list: the import and `samples` in `playable.js`, both sets in `early.js`. One line each, so branches join easily. It stays behind `concord.samples`.
 5. Cards: crop the painting to 512 by 512 for `art/<id>-1.jpg` to `-3.jpg`, face in the upper half.
 
-Tools by body: `person.py`, `skin.py`, `gear.py`, `move.py` (people, armour, cloth, springs); `beast.py`, `prowl.py` (four legs; bend `body` and `head` into other animals); `../flesh/sculpt.py` (carve any smooth solid from formulas: use it for serpents, roots and shells); `watcher_gate.py` (large carved stone).
+Tools by body: `person.py`, `skin.py`, `gear.py`, `move.py` (people, armour, cloth, springs); `beast.py`, `prowl.py` (four legs; bend `body` and `head` into other animals); `../flesh/sculpt.py` (carve any smooth solid from formulas: use it for serpents, roots and shells); `watcher_gate.py` (large carved stone); `bird.py`, `flock.py` (birds: a carved body with painted feathers, wings of real great feathers that fold, open and bend, and how they beat; `eagle.py` shows it used). Paint the body feathers on. Feathers laid over the body leave dark holes at board distance, and thick wing arms read as a man in a bird suit.
 
 ## Before you call it done
 
@@ -80,7 +80,7 @@ Then the champion is joined and looked at once more, and its one line goes in `f
 
 ## Room on the live site
 
-- GitHub allows a published site 1 GB. Concord's main is about 150 MB (29 December 2026) and all 42 new champions bring it to about 400 MB, so they fit. The limit of 300 MB that was going round is not GitHub's.
+- Will set Concord's limit at 600 MB on 29 December 2026 (it was 300; GitHub itself allows 1 GB). Main is about 150 MB and all 42 new champions bring it to about 400, so they fit.
 - Aim for 5.5 MB a champion, everything together (three figures, cards, icon, cut-out, voice). The gate refuses more than 7.5.
 - What takes the room: shape is about half, pictures a quarter, movement and joint names the rest. Fewer faces and fewer joints save more than smaller pictures do.
 - Every version of a model that is pushed stays in the repository for ever. Push the three figures when they are finished, not after each try.
