@@ -63,5 +63,5 @@ export default {
     ab:{name:'One Wing on Earth',type:'silence',p:300,stun:.6,txt:'Takes its target’s power and throws it over his shoulder: {p} damage, a short stun, and all of its mana gone.'}},
   lore:['Palace laundry list','One robe, red. One sash, gold. Stockings, fourteen pairs, with a note: wash these apart from the rest, and do not ask. The queen asks every week. The king says that he feels the cold.'],
   spell:[power,null,null,.70],signature,
-  sounds:{strike0:[.05,.5954],strike1:[.7354,.5955],hit0:[1.4209,.226],hit1:[1.7368,.2302],cast:[2.057,2.1],death:[4.247,2.1],lands:.7},
+  sounds:{feel:['force','flesh','dark_','demon'],strike0:[.05,.5954],strike1:[.7354,.5955],hit0:[1.4209,.226],hit1:[1.7368,.2302],cast:[2.057,2.1],death:[4.247,2.1],lands:.7},
 };
