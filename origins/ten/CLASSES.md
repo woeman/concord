@@ -1,7 +1,7 @@
 # The eleven classes
 
 Ready for the live game, with today's champions and three homelands. They also work with the ten origins, which are still a trial.
-Every champion has its people (a homeland, see `BALANCE.md` for the ten) and two classes: its kind and its calling. The names and effects are ours.
+Every champion has its people (a homeland) and two classes: its kind and its calling. The names and effects are ours.
 
 Every class grows the same way, so a player learns it once. **Two** makes its own creatures better. **Three** gives the whole side a share. **Four** makes something new happen. **Five** is the rule you remember. The first two also grow stronger with each step.
 

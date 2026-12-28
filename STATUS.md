@@ -89,3 +89,4 @@ Each release below was tested as a whole. To go back, `git revert` what came aft
 | 29 Dec, 12:01 am | `c42c5c9` | No American Capitol beside the key towns: stepped temples in Iraq, small mosques in Saudi Arabia |
 | 29 Dec, 12:24 am | `53fc770` | Agora's courts at Ur (match 1, with its flood) and Susa (match 4); your back row stays clear of the bench in every painted court |
 | 29 Dec, 12:34 am | `c6a17bb` | New bodies for Kusarikku, Humbaba and the Karkadann in Agora (origins/again.*) |
+| 29 Dec, 12:50 am | `894cf01` | Eleven deep classes in Agora (origins/ten/, the word deep in play/door.js) |
