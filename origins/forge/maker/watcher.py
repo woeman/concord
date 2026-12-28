@@ -33,7 +33,7 @@ if STAR>1:
         for k in range(4):P.add(f'cloak_{i}_{k+1}','spine_03' if k==0 else f'cloak_{i}_{k}',[x*(1+.10*k),1.40-.30*k,z-.035*k-.02])
     P.add('crest_1','head',P.hd([0,1.02,-.03]));P.add('crest_2','crest_1',J['crest_1']+[0,-.02,-.13]);P.add('crest_3','crest_2',J['crest_2']+[0,-.15,-.05])
 if STAR>2:P.add('gate','spine_03',[0,1.36,-.16])
-FG=Figure(f'w{STAR}',P.B,P.J);SM=Smith(FG,P.B);stuffs(FG.tex,tarnish={1:1.,2:.6,3:.28}[STAR],tag=FG.tag+'-');FG.tex['gilt']=dict(n='horn-n.png',s=FG.tag+'-metal-s.png',metal=1,rough=.8,size=256);W1=lambda n:FG.bone(n,1)[0];pick=lambda n,k:np.repeat(W1(n)[None],k,0);T_=time.time()
+FG=Figure(f'w{STAR}',P.B,P.J);SM=Smith(FG,P.B);stuffs(FG.tex,tarnish={1:1.,2:.45,3:.08}[STAR],tag=FG.tag+'-');FG.tex['gilt']=dict(n='horn-n.png',s=FG.tag+'-metal-s.png',metal=1,rough=.8,size=256);W1=lambda n:FG.bone(n,1)[0];pick=lambda n,k:np.repeat(W1(n)[None],k,0);T_=time.time()
 import pickle;_c=f'/tmp/skin{STAR}.pkl'
 if os.environ.get('KEEP') and os.path.exists(_c):FG.p,_t,P.eye=pickle.load(open(_c,'rb'));FG.tex.update(_t)
 else:
