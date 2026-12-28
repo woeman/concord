@@ -4,6 +4,8 @@
 // Run it against the games' built sites (ANATOLIA and AGORA in serve.mjs), because their files sit elsewhere in the repos.
 import { createRequire } from 'node:module'; import fs from 'node:fs'; const { chromium } = createRequire(import.meta.url)('playwright');
 const B = process.env.BASE || 'http://127.0.0.1:8100/', F = new URL('../shell/ahead.json', import.meta.url), old = fs.existsSync(F) ? JSON.parse(fs.readFileSync(F)) : {};
+// Concord's own new champions are left out too: each match draws its own twenty, so any one of them may not be there
+const DRAWN = new RegExp(`concord/origins/(art|models|ranks)/(${[...fs.readFileSync(new URL('../origins/finished.js', import.meta.url), 'utf8').matchAll(/champions\/(\w+)\.js/g)].map(m => m[1]).join('|')})[.-]`);
 const PLACES = [['irq', 'sundering'], ['tig', 'shrine'], ['sau', 'treasury'], ['irn', 'court'], ['bab', 'ishtar'], ['ahw', 'confluence']];
 // Agora's later encounters are locked until a player opens them there, so only its first is listed, beside its quick game: what the two share, every match needs
 const runs = [['agora', 'saga', 'mode', 1], ['agora', 'quick', 'mode', 1], ...PLACES.flatMap(([map, battle], i) => [['vassalia', map, 'map', i + 1], ['yew', battle, 'battle', i + 1]])].filter(r => !process.env.ONLY || process.env.ONLY.split(',').includes(r[0] + ':' + r[1]));
@@ -14,7 +16,7 @@ async function one([g, v, k, n]) {
   p.on('response', r => { const u = new URL(r.url()); if (u.protocol !== 'blob:' && u.origin + '/' === B && r.status() === 200) got.set(u.pathname.slice(1), +r.headers()['content-length'] || 0); });
   await p.goto(B + 'concord/README.md'); await p.evaluate(([n, g, map]) => localStorage.setItem('concord.aheadtest1', JSON.stringify({ id: 'aheadtest1', n, games: [g], map, made: 1 })), [n, g, v]); got.clear();
   await p.goto(`${B}concord/play/?game=${g}&s=aheadtest1&${k}=${v}`); await p.waitForFunction(() => window.CONCORD?.dressed, null, { timeout: 100000, polling: 300 }).catch(() => console.log('  not ready in time:', g, v));
-  raw[`${g}:${v}`] = [...got].filter(([f, z]) => z > 1500 && !/\.(mp3|ogg|m4a|wav)$/.test(f) && !/^concord\/play\//.test(f) && !/\/film\/.*\.webp$|ur-deep/.test(f)).map(([f]) => f); console.log(g, v, raw[`${g}:${v}`].length, 'files,', ([...got.values()].reduce((a, z) => a + z, 0) / 1e6).toFixed(1), 'MB in all, ready after', await p.evaluate(() => window.CONCORD?.took), 'ms'); await c.close();
+  raw[`${g}:${v}`] = [...got].filter(([f, z]) => z > 1500 && !/\.(mp3|ogg|m4a|wav)$/.test(f) && !/^concord\/play\//.test(f) && !/\/film\/.*\.webp$|ur-deep/.test(f) && !DRAWN.test(f)).map(([f]) => f); console.log(g, v, raw[`${g}:${v}`].length, 'files,', ([...got.values()].reduce((a, z) => a + z, 0) / 1e6).toFixed(1), 'MB in all, ready after', await p.evaluate(() => window.CONCORD?.took), 'ms'); await c.close();
 }
 const line = [...runs]; await Promise.all([0, 1, 2, 3].map(async () => { while (line.length) await one(line.shift()); })); await b.close();
 // what every place needs is listed once, under the game's own name
