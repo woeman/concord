@@ -10,10 +10,23 @@ import asag from './champions/asag.js';
 import bee from './champions/bee.js';
 import haftvad from './champions/haftvad.js';
 import allatlion from './champions/allatlion.js';
+import sherihurri from './champions/sherihurri.js';
+import tombface from './champions/tombface.js';
+import ramthicket from './champions/ramthicket.js';
+import tyredog from './champions/tyredog.js';
+import shamir from './champions/shamir.js';
+import eagle from './champions/eagle.js';
+import phoenix from './champions/phoenix.js';
+import ziz from './champions/ziz.js';
+import og from './champions/og.js';
+import timnasnake from './champions/timnasnake.js';
+import ibex from './champions/ibex.js';
+import shihan from './champions/shihan.js';
+import reem from './champions/reem.js';
 import gallu from './champions/gallu.js';
 import incense from './champions/incense.js';
 
-export const finished=[asag,bee,haftvad,allatlion,gallu,incense,baaras,illuyanka,kingsgate,seahorse,gugalanna,tomblion]; // the last three are in every match (newcomers.js)
+export const finished=[reem,shihan,ibex,timnasnake,og,ziz,phoenix,eagle,shamir,tyredog,ramthicket,tombface,sherihurri,asag,bee,haftvad,allatlion,gallu,incense,baaras,illuyanka,kingsgate,seahorse,gugalanna,tomblion]; // newest first: the first three are in every match (newcomers.js)
 // Most of their own lands are still to come. Until then each stands with the nearest land the Middle East already has, and its
 // card says who its people were. When a land arrives, take its line out here.
 const until={headwaters:'mesopotamia',sumer:'mesopotamia',hittites:'mesopotamia',phoenicia:'mesopotamia',moab:'mesopotamia',palmyra:'mesopotamia',israel:'mesopotamia',babylon:'mesopotamia',nabataeans:'arabia',sheba:'arabia'};
