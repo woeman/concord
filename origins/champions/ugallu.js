@@ -66,5 +66,5 @@ export default {
     ab:{name:'Great Storm-beast',type:'blink',p:230,txt:'Leaps into the back row with his dagger raised and brings the lightning down on a rival for {p}.'}},
   lore:['House rules, by the door','Wipe your feet. State your name. If you are a fever, a debt or a bad dream, kindly read the small clay gentleman on your left. He does not need to read you. He has been standing here since before the house was built, and he has never once sat down.'],
   spell:[blue,'blink',null,.86],signature,
-  sounds:{strike0:[.05,.4731],strike1:[.6131,.4988],hit0:[1.2018,.2321],hit1:[1.524,.2332],cast:[1.8472,2.0691],death:[4.0062,2.0997],lands:.86},
+  sounds:{feel:['blade','flesh','storm_','lion'],strike0:[.05,.4731],strike1:[.6131,.4988],hit0:[1.2018,.2321],hit1:[1.524,.2332],cast:[1.8472,2.0691],death:[4.0062,2.0997],lands:.86},
 };
