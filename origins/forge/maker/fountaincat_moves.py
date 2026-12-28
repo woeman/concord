@@ -4,7 +4,8 @@
 import sys,os,json;sys.path[:0]=[os.path.dirname(os.path.abspath(__file__))]
 from prowl import *
 from leopard import MOUTH as M_,TALL
-MOUTH=TALL(M_)
+from snarl import Fierce
+MOUTH=TALL(Fierce(12.,.40).mouth if '2' in sys.argv[1] else M_)
 STAR=int(sys.argv[1]);tag=f'w{STAR}';P=figure(tag);J=P.J;S_=np.sin;tau=2*np.pi;ease=lambda x,a,b:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1));FALL=[b for b in P.B if b.startswith('fall_')];OPEN={1:22,2:24,3:26}[STAR]
 class Cat(Prowler):
     BASE=dict(Prowler.BASE,lash=(0,0),run=(1,),pace=(0,))
