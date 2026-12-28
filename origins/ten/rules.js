@@ -5,6 +5,12 @@ import {pairsLit} from './battle.js';
 import {TRAITS} from '../../../Agora/bestiary/js/data.js';
 import {ORIGINS, PAIRS} from './origins.js';
 export * from '../../../Agora/bestiary/modes/js/agora/rules.js?own';
+// The first match should be the kindest. With the ten origins it was won less often than today's, so you begin it with a little more gold.
+export const FIRST_GOLD = 4;
+export function newGame(setup) {
+  const G = own.newGame(setup); if (setup.saga && (setup.sagaMap || 1) === 1 && !G.boss) own.you(G).gold += FIRST_GOLD;
+  return G;
+}
 export function trade(G) {
   for (const p of G.players) {
     if (p.hp <= 0 || p.boss || !TRAITS.phoenicia) continue;

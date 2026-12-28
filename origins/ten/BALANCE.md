@@ -1,7 +1,7 @@
 # Ten origins: bonuses, pairs and numbers
 
 A trial for Will to judge. Nothing loads this folder yet, so nothing in the game has changed, and leaving it out is how to go back to six.
-The champions are in `list.json`, from the thread that wrote the list. The bonuses' effects are ours; what each is named after is history.
+The champions are in `list.json`, from the thread that wrote the list. The bonuses' effects are ours; what each is named after is history. The eleven classes that go with the origins are in `CLASSES.md`.
 
 | Origin | Country | Bonus | With 2 | With 4 and 6 |
 |---|---|---|---|---|
@@ -37,7 +37,7 @@ Looked up: Mesha, the siege, the highway. The rest is general knowledge and shou
 
 ## How many origins should a match open?
 
-1,200 simulated matches each way: a scripted player against Agora's rivals, 120 for each of the ten matches.
+Measured before the new classes; `CLASSES.md` has the matches with them. 1,200 simulated matches each way: a scripted player against Agora's rivals, 120 for each of the ten matches.
 
 | Shop | You win | Three-star creatures a match | Origins at four or more |
 |---|---|---|---|
@@ -50,14 +50,14 @@ Looked up: Mesha, the siege, the highway. The rest is general knowledge and shou
 **Three open a match**: its own people, the other half of their pair, and a visitor (`OPEN` in `origins.js`). A win rate over 1,200 is good to about 3 points; over the 120 of one match, to about 9.
 
 - The finale opens four. With three it was won 15%, against 31% today. With four, 26% of 270 matches.
-- The first match is won 58%, against 71% today. Changing the visitor does not help (53 to 61%). Fewer items for the rivals would be the thing to try.
+- The first match was won 58%, against 71% today. Changing the visitor did not help (53 to 61%), and the rivals already get no items there. You now begin it with 4 more gold, and with the new classes it is won 74%.
 - Matches 5 to 9 have no layer of their own in Agora yet. They were played with match 2's rules, so their numbers will move.
 
 ## How even are they?
 
-- **Bonuses**: the same team against itself, one side with the bonus. Nine of the ten win 61 to 72% with two, 76 to 89% with four, 89 to 99% with six. Agora's own three win 63 to 82, 72 to 98 and 89 to 100. Phoenicia gives gold and does nothing in a fight.
-- **Pairs**: four win 69 to 77%. The King's Highway gives gold.
-- **Champions**: `numbers.js` evens all 64 out against others of their cost, Agora's own included. Measured on fresh fights they win 43 to 61%.
+- **Bonuses**: the same team against itself, one side with the bonus. With the new classes, nine of the ten win 57 to 69% with two, 72 to 87% with four, 88 to 98% with six. Sumer is the lowest at two and four. Agora's own three win 63 to 82, 72 to 98 and 89 to 100. Phoenicia gives gold and does nothing in a fight.
+- **Pairs**: four win 71 to 78%. The King's Highway gives gold.
+- **Champions**: `numbers.js` evens all 64 out against others of their cost, Agora's own included. Measured on fresh fights they win 41 to 56%.
 - In whole matches a pair lights about once in six at the end. The scripted player does not aim for them; a person would.
 
 ## To repeat it
