@@ -12,7 +12,7 @@ for p in M['parts']:
   if x.get('c'):q=n.nodes.new('ShaderNodeTexImage');q.image=bpy.data.images.load(os.path.abspath(x['c']),check_existing=True);ln(q.outputs[0],mix.inputs[6])
   if x.get('c') and x.get('mask'):g=n.nodes.new('ShaderNodeMath');g.operation='GREATER_THAN';g.inputs[1].default_value=.45;ln(q.outputs[1],g.inputs[0]);ln(g.outputs[0],b.inputs['Alpha'])
   ln(mix.outputs[2],b.inputs['Base Color']);b.inputs['Roughness'].default_value=.4 if k[0]=='metal' else .7;b.inputs['Metallic'].default_value=.8 if k[0]=='metal' else 0
-  if x.get('glow'):b.inputs['Emission Strength'].default_value=1.5;b.inputs['Emission Color'].default_value=(*x['glow'],1)
+  if x.get('glow') and not x.get('e'):b.inputs['Emission Strength'].default_value=1.5;b.inputs['Emission Color'].default_value=(*x['glow'],1)
   m.materials.append(t);O.append((m,V,jn,w))
 m=bpy.data.meshes.new('g');m.from_pydata([(-3,-3,0),(3,-3,0),(3,3,0),(-3,3,0)],[],[(0,1,2,3)]);g=bpy.data.objects.new('g',m);sc.collection.objects.link(g);t=bpy.data.materials.new('g');t.use_nodes=True;t.node_tree.nodes['Principled BSDF'].inputs[0].default_value=(.03,.05,.11,1);m.materials.append(t)
 sc.render.engine='CYCLES';sc.cycles.samples=6;sc.cycles.use_denoising=True;sc.cycles.max_bounces=3;sc.render.use_persistent_data=True;w=bpy.data.worlds.new('w');sc.world=w;w.use_nodes=True;b=w.node_tree.nodes['Background'];b.inputs[0].default_value=(.4,.45,.55,1);b.inputs[1].default_value=.9
