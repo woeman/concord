@@ -24,8 +24,8 @@
       pass.set('mode', kept() ? 'resume' : q.get('mode') || 'quick');
       pass.set('saves', '1'); // Agora keeps a match only when asked; early.js gives it Concord's own place to keep it
       for (const k of ['seed', 'auto', 'tut', 'flat', 'story']) if (q.get(k)) pass.set(k, q.get(k));
-      const ships = !!q.get('letters'); // the sea trade trial, only ever opened from its own page (ten/letters/)
-      return { url: 'Agora/bestiary/modes/agora.html', put: ships ? [['../js/ui-style.js', ['ten/letters/harbour.mjs']]] : [], early: ['link/first.js', 'link/agora.js', 'link/sages.js', 'link/watch.js'], courts: true, swap: ships && { './js/agora/rules.js': 'ten/letters/rules.js' } };
+      const ships = !!q.get('letters'), own = heads(); // ships: the sea trade trial, only ever opened from its own page (ten/letters/). own: Concord's own champions (origins), ready before Agora counts who is playable
+      return { url: 'Agora/bestiary/modes/agora.html', put: ships || own ? [['../js/ui-style.js', [...ships ? ['ten/letters/harbour.mjs'] : [], ...own ? ['origins/agora.mjs'] : []]]] : [], early: ['link/first.js', 'link/agora.js', 'link/sages.js', 'link/watch.js', ...own ? ['origins/early.js'] : []], courts: true, swap: (ships || own) && { ...ships ? { './js/agora/rules.js': 'ten/letters/rules.js' } : {}, ...own ? { '../js/sim.js': 'origins/sim.js', '../js/rank-forms.js': 'origins/forms.js' } : {} } };
     },
     yew: () => {
       for (const k of ['seed', 'watch', 'style', 'chapter']) if (q.get(k)) pass.set(k, q.get(k));
@@ -38,6 +38,9 @@
   };
   // a Vassalia game this session left half way
   function left(map) { try { const o = JSON.parse(localStorage.getItem(`concord.${session}.save.vassalia.easy.v1`)); return !!o?.concord && o.map === map; } catch { return false; } }
+  // Concord's own champions (origins/) wait to be approved: only a browser that has turned them on at origins/ sees them, and a
+  // match begun with them keeps them. To give them to everyone, return true.
+  function heads() { try { return localStorage.getItem('concord.headwaters') === '1' || localStorage.getItem('concord.samples') === '1' || Object.keys(localStorage).some(k => k.startsWith(`concord.${session}.save.agora-court`) && 'karakoncolos' in JSON.parse(localStorage.getItem(k)).game.pool); } catch { return false; } }
   // an Agora match this session left half way: Agora picks it up itself
   function kept() { try { return Object.keys(localStorage).some(k => k.startsWith(`concord.${session}.save.agora-court`) && !JSON.parse(localStorage.getItem(k)).game.over); } catch { return false; } }
   let resume = false, play = null;
