@@ -54,14 +54,14 @@ def bark():   # one turn of a root across, .35 m down. The side that faces the b
     n=1024;u=(np.arange(n)+.5)/n;X,Y=np.meshgrid(u,u);fib=rnoise(n,15,1.6,1)*.6+rnoise(n,38,3,2)*.4;big=rnoise(n,6,1.3,3);ring=rnoise(n,1.6,9,4)*smooth(rnoise(n,2,2,6),-.6,1.);knot=rnoise(n,4,4,5);h=.0017*fib+.0034*np.abs(big)**.8*np.sign(big)*.6+.0016*np.clip(ring,-1.6,1.2)+.0012*knot
     split=np.exp(-(np.abs(big+.35*fib)/.14)**2)*smooth(knot,-.4,.9);h-=.0040*split
     t=np.clip(.50+.17*fib+.22*big+.09*ring,0,1)[...,None];a,b,c={1:(G_(48,33,24),G_(128,92,62),G_(196,158,116)),2:(G_(54,28,16),G_(148,88,50),G_(222,166,108)),3:(G_(46,23,14),G_(124,68,38),G_(192,130,80))}[STAR];col=np.where(t<.5,a+(b-a)*t*2,b+(c-b)*(t*2-1));col=col*(1-.55*split[...,None])
-    un=smooth(-np.sin(2*np.pi*X)+.22*big+.16*fib,-.02 if STAR>1 else .35,.95);e=np.clip(un*1.05+split*(.75 if STAR>1 else .0)*smooth(rnoise(n,3,3,8),-.2,.8),0,1)*GLOW;col=col*(1-.45*un[...,None])+np.array([.80,.30,.07])*(.45*un*min(1,GLOW*1.3))[...,None]
-    save(np.clip(col,0,1),tag+'-bark-c.png');save(tile_normal(h,.16*s_,.35*s_),tag+'-bark-n.png');save(np.stack([e*(.95),e*(.20+.34*e),e*(.02+.13*e)],-1)*e[...,None]**.35,tag+'-bark-e.png');FG.tex['bark']=dict(c=tag+'-bark-c.png',n=tag+'-bark-n.png',e=tag+'-bark-e.png',rough=.86,metal=0,size=1024,bumps=768,bump=1.1,q=86)
+    un=smooth(-np.sin(2*np.pi*X)+.22*big+.16*fib,-.22 if STAR>1 else .35,.95);e=np.clip(un*1.05+split*(.75 if STAR>1 else .0)*smooth(rnoise(n,3,3,8),-.2,.8),0,1)*GLOW;col=col*(1-.45*un[...,None])+np.array([.80,.30,.07])*(.45*un*min(1,GLOW*1.3))[...,None]
+    col=col*{1:.95,2:.74,3:.74}[STAR];e=np.clip(e*{1:1.,2:1.75,3:1.55}[STAR],0,1);save(np.clip(col,0,1),tag+'-bark-c.png');save(tile_normal(h,.16*s_,.35*s_),tag+'-bark-n.png');save(np.stack([e*(.95),e*(.20+.34*e),e*(.02+.13*e)],-1)*e[...,None]**.35,tag+'-bark-e.png');FG.tex['bark']=dict(c=tag+'-bark-c.png',n=tag+'-bark-n.png',e=tag+'-bark-e.png',rough=.86,metal=0,size=1024,bumps=768,bump=1.1,q=86)
 def coals():
     n=512;a=rnoise(n,9,3,11);b=rnoise(n,24,7,12);t=smooth(a+.35*b,-1.2,2.6)[...,None];e=(EMB*.62*(1-t)+HOT*.95*t)*(.40+.60*t)*GLOW;save(e,tag+'-coal-e.png',256);save(np.clip(np.array([.23,.07,.03])*(1-t)+np.array([.62,.22,.05])*t,0,1),tag+'-coal-c.png');FG.tex['coal']=dict(c=tag+'-coal-c.png',e=tag+'-coal-e.png',rough=.9,metal=0,size=256)
 def leaves():   # four leaves on one sheet, stalk at the bottom
     from PIL import ImageDraw as ID
     n=1024;S=512;out=np.zeros((n,n,4));em=np.zeros((n,n,3));r=np.random.default_rng(9);nz1=rnoise(S,5,5,21);nz2=rnoise(S,22,22,22);y,x=np.mgrid[0:S,0:S]/S;v=1-y;u=x-.5
-    PAL={1:[(74,82,34),(120,104,44),(98,66,34),(132,92,48)],2:[(158,26,10),(204,66,12),(126,16,10),(222,104,20)],3:[(170,24,8),(222,78,10),(134,16,8),(240,128,24)]}[STAR]
+    PAL={1:[(84,72,30),(116,86,38),(94,58,30),(122,78,40)],2:[(158,26,10),(204,66,12),(126,16,10),(222,104,20)],3:[(170,24,8),(222,78,10),(134,16,8),(240,128,24)]}[STAR]
     for k in range(4):
         t=np.clip((v-.06)/.90,0,1);w=.40*np.sin(np.pi*t**.82)**.8*(1-.25*t)
         if STAR==3 or k%2:lob=.5+.5*np.cos((t-.55*np.abs(u)/(w+1e-3)*.25)*2*np.pi*(4.2+.5*k));w=w*(.50+.55*lob**.7)
@@ -69,7 +69,7 @@ def leaves():   # four leaves on one sheet, stalk at the bottom
         w=w+.012*nz1*(t<.95);inside=(np.abs(u)<w)&(v>.06)&(v<.965);stem=(np.abs(u+.01*np.sin(v*9))<.011)&(v<.2);A=(inside|stem)
         mid=np.exp(-(np.abs(u)/.012)**2);vein=np.zeros_like(u);q=np.modf(np.abs((t-np.abs(u)*.75)*9))[0];vein=np.exp(-((q-.5)/.085)**2)*inside;c=np.array(PAL[k])/255.;c2=np.array(PAL[(k+1)%4])/255.;m=smooth(nz1+1.3*(np.abs(u)/(w+.01))-.7,-.4,1.2)[...,None];col=(c*(1-m)+c2*m)*(1+.10*nz2[...,None])*(1-.0*mid[...,None]);col=col*(1+.40*np.maximum(mid,vein*.45)[...,None]);edge=smooth(np.abs(u)/(w+1e-3),.80,1.)[...,None]
         col=col*(1-(.35 if STAR==1 else .0)*edge)*{1:.85,2:.8,3:.8}[STAR];e=np.zeros_like(col)
-        if STAR>1:g=np.clip(.16+.9*np.maximum(mid,vein*.75)*smooth(1-t,.0,.9)+.55*edge[...,0]*smooth(nz1,-.2,1.)*(STAR==3)+.35*smooth(nz1,.2,1.6),0,1)*{2:.42,3:.95}[STAR];e=np.stack([g,g*(.16+.42*g),g*g*.16],-1)
+        if STAR>1:g=np.clip(.16+.9*np.maximum(mid,vein*.75)*smooth(1-t,.0,.9)+.55*edge[...,0]*smooth(nz1,-.2,1.)*(STAR==3)+.35*smooth(nz1,.2,1.6),0,1)*{2:.85,3:1.25}[STAR];e=np.stack([g,g*(.16+.42*g),g*g*.16],-1)
         a,b=(k//2)*S,(k%2)*S;i=nd.distance_transform_edt(~A,return_distances=False,return_indices=True);out[a:a+S,b:b+S,:3]=col[i[0],i[1]];out[a:a+S,b:b+S,3]=A;em[a:a+S,b:b+S]=e[i[0],i[1]]
     save(np.clip(out,0,1),tag+'-leaf-c.png');save(em,tag+'-leaf-e.png');FG.tex['leaf']=dict(c=tag+'-leaf-c.png',rough=.97,metal=0,size=512,mask=True,two=False,cut=.45,**(dict(e=tag+'-leaf-e.png') if STAR>1 else dict(lift=.10)))
 bark();coals();leaves();FG.tex['earth']=dict(rough=1.,metal=0);now('stuffs')

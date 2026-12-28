@@ -63,7 +63,7 @@ else:
             for k in range(8):
                 p=J[f'root_{k}_1'];d=n_(p*[1,0,1]);ax=np.cross([0,1.,0],d);w=float(v['roots'][0])*(.55+.45*S_(tau*float(v['wave'][0])+k*2.1));flat=part(G['hips'].T,.75);put(f'root_{k}_1',G['hips']@flat@Rt.from_rotvec(-ax*np.radians(9*w)).as_matrix());put(f'root_{k}_2',G[f'root_{k}_1']@Rt.from_rotvec(ax*np.radians(24*w)).as_matrix())
             for k in range(4):
-                f=float(v['fly'][0]);G[f'orbit_{k}']=eu((9*S_(tau*(f*2+k*.27))*1.,f*360 if k%2==0 else f*360,7*S_(tau*(f*2+k*.4))));X[f'orbit_{k}']=J[f'orbit_{k}'].copy();put(f'spirit_{k}',G[f'orbit_{k}']@eu((10*S_(tau*(f*3+k*.3)),0,12*S_(tau*(f*2+k*.6)))))
+                f=float(v['fly'][0]);G[f'orbit_{k}']=eu((9*S_(tau*(f*2+k*.27))*1.,f*360+48,7*S_(tau*(f*2+k*.4))));X[f'orbit_{k}']=J[f'orbit_{k}'].copy();put(f'spirit_{k}',G[f'orbit_{k}']@eu((10*S_(tau*(f*3+k*.3)),0,12*S_(tau*(f*2+k*.6)))))
             for n in s.kids:
                 if n not in G:put(n,G[s.UP[n]])
             return G,X
