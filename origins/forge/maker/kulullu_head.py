@@ -16,8 +16,12 @@ for lay,n in enumerate(NL):
 for sg in (-1,1):
     for i in range(4):
         root,no=snap(P.hd([sg*(.004+.008*i),.7655-.001*i,.165]),.003);e=P.hd([sg*(.028+.011*i),.722-.014*i*(1 if STAR<3 else 1.8),.158-.006*i]);C=bez([root-no*.003,root+no*.014+v3(sg*.018,-.002,0),e+v3(0,.03,.016),e],10);t=np.linspace(0,1,10);R.lock(C,.0105*(1.1 if STAR<3 else 1.2)*(.5+.75*np.sin(np.pi*np.clip(t*.75+.15,0,1)))*(1-.92*smooth(t,.6,1)),HAIR*r.uniform(.8,1.12),beardw(t*.12),6,.65,seed=i)
-    for i in range(3):
-        at_=P.hd([sg*(.012+.013*i),.84,.155]);at_[1]=Y+.034+.002*i;root,no=snap(at_,.002);e=root+v3(sg*.022,.004-.004*i,-.004);C=bez([root-no*.003,root+no*.006+v3(sg*.008,.001,0),e+no*.003],6);R.lock(C,.0056*np.array([.6,1,1.05,.9,.6,.1]),HAIR*.85,pick('head',6),5,.7,seed=i)
+    def onface(x,y,o=0.):h=HEADT.ray_cast((x,y,P.hd([0,0,.045])[2]+.4),(0,0,-1),.5);return np.array(h[0])+np.array(h[1])*o
+    q=np.linspace(0,1,17);bx=sg*P.hd([1,0,0])[0]*np.linspace(.0085,.0530,17);by=Y+np.interp(q,[0,.3,.65,1],[.0185,.0255,.0300,.0205])      # a brow: one full soft band lying along the ridge over his eye
+    C=nd.gaussian_filter1d(np.array([onface(a,b) for a,b in zip(bx,by)]),1.2,axis=0,mode='nearest');X,F,U,N=tube(C,np.interp(q,[0,.10,.35,.7,1],[.0030,.0078,.0088,.0066,.0010]),12,None,.38,u0=v3(0,1,0));FG.put('silk|hair',X,F,U*[.9,.8],'head',HAIR*.80,N)
+    g=np.random.default_rng(7+sg)
+    for i in range(44):      # and fine hairs over it: standing up by the nose, lying outward along the rest
+        t0=g.uniform(-.02,.80);k=np.linspace(0,1,5);u=t0+k*g.uniform(.12,.20);up=np.interp(t0,[0,.3,.8],[.0085,.0030,-.0010]);x=np.interp(u,q,bx);y=np.interp(u,q,by)+g.uniform(-.0060,.0050)*(1-.5*max(t0,0))+up*k;R.lock(np.array([onface(a,b,.0026+.0010*np.sin(np.pi*w)) for a,b,w in zip(x,y,k)]),.0011*g.uniform(.8,1.3)*np.array([.5,1,1,.7,.1]),HAIR*g.uniform(.75,1.25),pick('head',5),4,.7,seed=i)
 def hang(n,ln,sweep,lays,wd,tone,top_=.080):      # hair laid from the brow back over the skull and down the neck
     for i in range(n):
         a=np.pi+(i+.5-n/2)/n*sweep+r.normal()*.05;lay=i%len(lays);y=Y+lays[lay];d=v3(np.sin(a),0,np.cos(a));h=HEADT.ray_cast(tuple(P.hd([0,0,.045])*[1,0,1]+[0,y,0]+d*.4),tuple(-d),.4)
