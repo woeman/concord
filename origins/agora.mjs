@@ -9,6 +9,8 @@ import {spells} from '../../Agora/bestiary/js/nocturne-combat.js';
 import {signatures} from '../../Agora/bestiary/js/signatures.js';
 import {SOUNDS} from '../../Agora/bestiary/js/creature-sounds.js';
 import kusarikku from './champions/kusarikku.js';
+import simurgh from './champions/simurgh.js';
+import girtablilu from './champions/girtablilu.js';
 import {begin} from './solids.js';
 import {atlas} from '../../Agora/bestiary/modes/js/agora/equipment.js';
 import {cardCatalogue} from '../../Agora/bestiary/modes/js/portraits.js';
@@ -20,7 +22,8 @@ for(const c of added){
   atlas.set(c.id,['own-'+c.id,0]);css.push(`.relic-art[data-sheet="own-${c.id}"]{background-image:url("${here(c.icon)}");background-size:100% 100%!important;background-position:0 0!important}`);
 }
 // Agora's own champions, carved again: only what is named here changes, and the rest stays Agora's.
-for(const c of [kusarikku])signatures[c.id]={...signatures[c.id],...c.moves};
+const again=[kusarikku,simurgh,girtablilu];
+for(const c of again)signatures[c.id]={...signatures[c.id],...c.moves};
 // The Headwaters' crest: Agora's own sheets have no place for it, so it is asked for by the number of a sheet that isn't there.
 css.push(`.trait-art[data-crest="-1"]{background-image:url("${here('art/headwaters.webp')}");background-size:100% 100%!important;background-position:0 0!important}`);
 document.head.append(Object.assign(document.createElement('style'),{textContent:css.join('\n')}));
@@ -32,12 +35,15 @@ mend(document);new MutationObserver(l=>{for(const m of l)for(const n of m.addedN
 const own=new Set(added.filter(c=>c.data).map(c=>c.id)),load=TextureLoader.prototype.load;
 TextureLoader.prototype.load=function(url,...a){const id=/\/?art\/([\w-]+)\.webp$/.exec(url)?.[1];return load.call(this,own.has(id)?here(`art/${id}.webp`):url,...a)};
 // How each stands on its square: Agora fits every figure to the same box, which makes a long serpent small and wide wings enormous.
-const stance=new Map(added.filter(c=>c.stance).map(c=>[c.id,c.stance])),swap=Board.prototype.swap;
+const stance=new Map([...added,...again].filter(c=>c.stance).map(c=>[c.id,c.stance])),swap=Board.prototype.swap;
 Board.prototype.swap=function(f){
   const s=stance.get(f.cid),m=s&&this.models[f.modelKey||f.cid],body=m?.scene?.children[0];
-  if(body&&!m.stood){m.stood=true;body.scale.multiplyScalar(s.size||1);body.position.multiplyScalar(s.size||1);body.position.z+=s.z||0;
+  if(body&&!m.stood){const size=[s.size||1].flat(),k=size[Math.min(f.star||1,size.length)-1];m.stood=true;body.scale.multiplyScalar(k);body.position.multiplyScalar(k);body.position.z+=s.z||0;if('y' in s)body.position.y=s.y;
     const seen=new Set();body.traverse(o=>{for(const t of [o.material].flat())if(t?.color&&!seen.has(t)){seen.add(t);t.color.multiplyScalar(s.light||1)}})}
-  return swap.call(this,f);
+  const out=swap.call(this,f);
+  // Agora changes from standing to flying in a sixth of a second; a bird this size needs longer to open or fold her wings.
+  if(s?.settle)for(const n of ['idle','flight']){const a=f.acts?.[n];if(a)a.fadeIn=t=>Object.getPrototypeOf(a).fadeIn.call(a,Math.max(t,s.settle)),a.fadeOut=t=>Object.getPrototypeOf(a).fadeOut.call(a,Math.max(t,f.active?t:s.settle))}
+  return out;
 };
 // The solid pieces of their moves are drawn afresh in every frame.
 const paint=Board.prototype.paintFrame;
