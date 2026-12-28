@@ -224,6 +224,11 @@ class asag:
 def hall_(x, r, wet=.2, size=.3): return room(x, r, wet, size, 4200)
 CAST.update(shahmaran=.56, karakoncolos=.55, twineagle=.58, vishap=.60, tepegoz=.48, ullikummi=.62, gallu=.75, asag=.80)     # seconds into each spell when it lands
 OURS = {c: globals()[c] for c in ('shahmaran', 'karakoncolos', 'twineagle', 'vishap', 'tepegoz', 'ullikummi', 'gallu', 'asag') if not WHO or c in WHO}
+CAST.update(shahmaran=.56, karakoncolos=.55, twineagle=.58, vishap=.60, tepegoz=.48, ullikummi=.62)     # seconds into each spell when it lands
+EXTRA = []      # a champion made since has a file of its own in voices/, so builders do not meet in this one
+for f in sorted(os.listdir(os.path.join(HERE, 'voices'))):
+    if f.endswith('.py'): exec(compile(open(os.path.join(HERE, 'voices', f)).read(), f, 'exec'))
+OURS = {c: globals()[c] for c in ('shahmaran', 'karakoncolos', 'twineagle', 'vishap', 'tepegoz', 'ullikummi', *EXTRA) if not WHO or c in WHO}
 others = {c: {p: print_of(x) for p, x in render(c, k).items()} for c, k in books().items()}
 for cid, cls in OURS.items():
     parts = render(cid, cls); at = .05; line = [np.zeros(n_(at))]; entry = {}
