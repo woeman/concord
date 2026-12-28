@@ -140,7 +140,7 @@ function seatIn(world,h,id,rival) {
       group.rotation.set(deep?.025*Math.sin(t*.43+p):0,0,deep?.03*Math.sin(t*.37+p):0);
     };
   }
-  h.terrace.visible=true;
+  h.terrace.visible=false; // the seat shows once its philosopher is ready to sit in it, never empty
   h.settle(world.still?0:world.clock?.elapsedTime||0);
   lightSeat(world,h,rival);
   const come=async m=>{
@@ -149,6 +149,7 @@ function seatIn(world,h,id,rival) {
     const guest=skinClone(m.scene);
     guest.traverse(o=>{if(o.isMesh)o.castShadow=true});
     h.guest.clear();h.guest.add(guest);
+    h.terrace.visible=true;
     h.sitter??={g:h.terrace,body:h.guest};
     shed(h.sitter);wear(h.sitter,guest,m.detail);
     // the book's two pages, seen from inside the model
