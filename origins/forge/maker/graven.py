@@ -6,10 +6,11 @@ from person import Person,man
 from kit import tris as tri_
 FACE={'nose/nose-hump-incr':.5,'nose/nose-scale-vert-incr':.45,'nose/nose-scale-depth-incr':.35,'nose/nose-width1-incr':.35,'eyebrows/eyebrows-trans-forward':.7,'eyebrows/eyebrows-trans-down':.15,'eyebrows/eyebrows-angle-down':.25,'cheek/*-cheek-bones-incr':.6,'cheek/*-cheek-volume-decr':.25,'head/head-rectangular':.4,'head/head-age-incr':.35,'eyes/*-eye-scale-incr':.55,'mouth/mouth-laugh-lines-in':.4,'mouth/mouth-lowerlip-volume-incr':.4,'chin/chin-width-incr':.4}
 class Graven:
-    def __init__(s,curl=.0124):
+    def __init__(s,curl=.0124,soft=.0032,lid=0.):
+        s.lid=lid
         P=Person(man(.55,.35,(.9,.1,0),FACE));V=P.S;F=np.array(tri_([[c[0] for c in q] for q in P.F['body']]));c=V[F].mean(1);F=F[(c[:,1]>.640)&(np.abs(c[:,0])<.12)]
         lip=(V[F].mean(1)[:,2]<.140)&(np.abs(V[F].mean(1)[:,1]-.75)<.02)&(np.abs(V[F].mean(1)[:,0])<.03)      # not the inside of the mouth
-        s.f=flesh(V,F[~lip],n=200000,soft=.0032);s.eyes=[]
+        s.f=flesh(V,F[~lip],n=200000,soft=soft);s.eyes=[]
         for q in 'lr':E=V[np.unique([k[0] for g in P.F[f'helper-{q}-eye'] for k in g])];s.eyes.append(((E.max(0)+E.min(0))/2,(E.max(0)-E.min(0)).max()/2))
         # the beard: rows of curls from ear to ear, and a long squared fall in front
         C=[];st=curl*1.46
@@ -42,6 +43,8 @@ class Graven:
         q=np.asarray(q,f4);sh=q.shape[:-1];d=s.f(q.reshape(-1,3).astype(float)).reshape(sh).astype(f4);d=np.maximum(d,ell(q,(0,.80,.035),(.16,.150,.21)))      # the neck stops inside his shoulders
        
         g=q.copy();g[...,0]=np.abs(g[...,0]);c=np.abs(s.eyes[0][0]);d=join(d,ell(g,(0,.752,.140),(.026,.012,.020)),.004);b=ell(g,c+[.0015,-.0005,.0035],(.0200,.0112,.0165));d=np.minimum(cut(d,ell(g,c+[.0015,-.0005,.016],(.0215,.0128,.012)),.003),b)      # wide blank eyes, each in a cut rim
+        if s.lid:      # and a clear lid above and below
+            o=c+[.0015,-.0005,.0155];d=join(d,path(g,[o+[x,.0100-.0125*(x/.0200)**2-.0006,-.0004*0-9.*x*x] for x in np.linspace(-.0205,.0205,7)],[.0016,.0026,.0031,.0033,.0031,.0026,.0016]),.0010);d=join(d,path(g,[o+[x,-.0092+.0105*(x/.0200)**2,-9.*x*x-.001] for x in np.linspace(-.0195,.0195,7)],[.0012,.0018,.0021,.0022,.0021,.0018,.0012]),.0010)
         return join(join(d,s.hair(q),.004),s.beard(q),.004)
     def look(s,q):
         """0..1 relief drawn on: a drilled spiral on every curl, combed strands on the crown. And how much of a place is hair"""
