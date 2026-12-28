@@ -69,7 +69,7 @@ def look(p,n):
             a=np.array(L);x=np.interp(y,a[::-1,1],a[::-1,0]);u=(y-a[-1,1])/(a[0,1]-a[-1,1]);jag=.0050*NZ[3](p*[0,1,0],22.,2);t=w_*np.sqrt(np.clip(4*u*(1-u),0,1))+1e-5;c2=np.maximum(c2,np.exp(-((p[:,0]-x-jag)/t)**4)*(u>0)*(u<1)*(n[:,2]>-.1)*bd)
     crack=np.maximum(crack,c2)
     h=.00055*g1*(1-.4*face)+.00022*g2+.0009*med*(1-.7*face)*bd+.0004*ring*bd-.0065*crack+.0012*big*(k==2)-.0014*np.exp(-(g3/.10)**2)*(k==2)
-    c=WOOD*(1+.13*g1+.05*g2+.07*g3+.05*big)[:,None]*(1-.10*ring*(k!=1))[:,None]*np.where(k==1,.84,1)[:,None]*np.where(k==4,1.06,1)[:,None]
+    c=WOOD*(1+.17*g1+.08*g2+.07*g3+.05*big)[:,None]*(1-.10*ring*(k!=1))[:,None]*np.where(k==1,.84,1)[:,None]*np.where(k==4,1.06,1)[:,None]
     pale=smooth(.6*med+.4*big+1.1*form,.4,1.7)[:,None]*.42;c=c*(1-pale)+G_(132,94,60)*pale;red=smooth(NZ[2](p,8.,2),.2,1.4)[:,None]*.22*bd[:,None];c=c*(1-red)+G_(128,62,38)*red
     # paint: chalk ground first, then red and blue laid in tongues down the kilt, and both of them coming away along the grain
     lo=smooth(HEM+.24-y,0,.22);fl=NZ[3](st(1,.30),30.,3);rag=NZ[1](st(1,.35),75.,2)
@@ -85,14 +85,14 @@ def look(p,n):
     c=c*(1+.34*np.clip(form,0,1.3)-.62*np.clip(-form,0,1.0))[:,None]**np.array([.9,1.05,1.15]);c=c*(1-.86*crack)[:,None]
     hq=(k<2)&(y>J['neck_01'][1]-.25)
     if hq.any():      # the gouge ran between every lock and the next, and left fine lines along each
-        s=back(p[hq]);b1,i1,m1=BEARD.seam(s);b2,i2,m2=HAIR.seam(s);sel=m1<m2;sm=np.where(sel,b1,b2);on=smooth(-np.minimum(m1,m2),-.0032,-.0010);gr=np.exp(-(sm/.0013)**2)*on;fine=np.sin(sm/.0052*2*np.pi)*on*smooth(sm,.001,.003);c[hq]=c[hq]*(1-.60*gr)[:,None]*(1+.13*fine+.20*on*smooth(sm,.002,.0075))[:,None];h[hq]=h[hq]-.0042*gr+.0006*fine
+        s=back(p[hq]);b1,i1,m1=BEARD.seam(s);b2,i2,m2=HAIR.seam(s);sel=m1<m2;sm=np.where(sel,b1,b2);on=smooth(-np.minimum(m1,m2),-.0032,-.0010);gr=np.exp(-(sm/.0013)**2)*on;fine=np.sin(sm/.0052*2*np.pi)*on*smooth(sm,.001,.003);c[hq]=c[hq]*(1-.52*gr)[:,None]**np.array([.85,1.05,1.2])*(1+.16*fine+.22*on*smooth(sm,.002,.0075))[:,None];h[hq]=h[hq]-.0042*gr+.0006*fine
     m=(k==0)&(face>.12)
     if m.any():      # teeth paler than lips, eyes worn smooth, dark between
         s=back(p[m]);x=np.abs(s[:,0]);yy=s[:,1]-SM_(x);op=np.sqrt(np.clip(1-(x/MW)**2,0,1))*.0135;te=smooth(op-np.abs(yy),-.0008,.0010)*(s[:,2]>.127)*(x<MW);z0=.1475-7.5*x*x;dp=smooth(s[:,2],z0-.004,z0+.0018)*te;wx=np.where(yy>-.0004,.0088,.0078);gap=np.exp(-((np.abs((x/wx)%1-.5)-.5)*wx/.0007)**2)+np.exp(-((yy+.0006)/.0007)**2);tc=G_(206,172,122)*(1+.06*g1[m])[:,None];cm=c[m]*(1-.80*te*(1-dp))[:,None];cm=cm*(1-dp[:,None])+tc*dp[:,None]*(1-.75*np.clip(gap,0,1))[:,None]
-        e=np.hypot((x-ex)/.0150,(s[:,1]-ey+.001)/.0078);b_=smooth(-e,-1.0,-.80);cm=cm*(1-b_[:,None])+G_(178,140,96)*b_[:,None]*(1+.10*g1[m])[:,None];rim=np.exp(-((e-1.04)/.13)**2);cm=cm*(1-.68*rim)[:,None];ir=np.hypot((x-ex)/.0058,(s[:,1]-ey-.0005)/.0058);cm=cm*(1-.45*np.exp(-((ir-1)/.16)**2)*b_-.62*smooth(-ir,-.62,-.48)*b_)[:,None];c[m]=cm
+        e=np.hypot((x-ex)/.0155,(s[:,1]-ey+.001)/.0066);b_=smooth(-e,-1.0,-.80);cm=cm*(1-b_[:,None])+G_(158,120,80)*b_[:,None]*(1+.10*g1[m])[:,None];rim=np.exp(-((e-1.04)/.13)**2);cm=cm*(1-.68*rim)[:,None];ir=np.hypot((x-ex)/.0058,(s[:,1]-ey-.0005)/.0058);cm=cm*(1-.30*smooth(-ir,-1.1,-.9)*b_-.45*smooth(-ir,-.55,-.40)*b_)[:,None];c[m]=cm
     return c,h,None
 def closer(V):q=np.concatenate([np.full(len(z[0]),1.) for z in PC]);k=smooth(V[:,1],J['neck_01'][1]-.04,J['neck_01'][1]+.04)*(AW[:,IX('head')]>.5);return V+(V-J['head'])*(k*.62)[:,None]
-SZ={1:(1024,1024),2:(1024,1024),3:(896,896)}[STAR]
+SZ={1:(1280,1024),2:(1280,1024),3:(896,896)}[STAR]
 s_=f'/tmp/pat-skin{STAR}.pkl'
 if KEEP>1 and os.path.exists(s_):(m_,bi_,buv),FG.tex['wood_']=pickle.load(open(s_,'rb'))
 else:m_,bi_,buv=coat(FG,'wood_',AV,AF,AW,AN,look,2048,*SZ,boost=closer,rough=.80,cav=70,q=80);pickle.dump(((m_,bi_,buv),FG.tex['wood_']),open(s_,'wb'))
@@ -103,14 +103,14 @@ FG.put('hide|wood_',AV[m_],bi_[seen],buv,AW[m_],np.ones(3),AN[m_]);now(f'painted
 if STAR>1:
     def bronze(r,g):n=512;ty=smooth(g(30)*.8+g(9)*.5,.1,1.5)[...,None];ru=smooth(g(22)+.4*g(6),.5,1.7)[...,None];pit=smooth(g(2.2),1.5,2.4)[...,None];c=G_(172,120,60)*(1+.05*g(3)+.07*g(14))[...,None];c=c*(1-ty*.85)+G_(84,112,84)*ty*.85;c=c*(1-ru*.7)+G_(116,58,28)*ru*.7;return c*(1-.55*pit),(1.2*g(9)-3*pit[...,0]+.5*g(2))
     tile('p-bronze',FG.tex,bronze,512,384,.42,.10);FG.tex['bronze']={**FG.tex.pop('p-bronze'),'metal':.9,'bumps':256}
-    c_h=lambda q:hd(q);ang=np.linspace(0,2*np.pi,57);rows=[];hs=[(-.014,1.0),(-.010,1.045),(-.003,1.055),(.004,1.035),(.006,1.0)]+[(.090*np.sin(t),np.cos(t)**.82) for t in np.linspace(.09,np.pi/2-.02,16)]
-    for h_,q in hs:rows.append(np.c_[.1040*q*np.sin(ang),np.full(57,ey+.039+h_)-.010*np.cos(ang)*0+.012*np.cos(ang)*(1-h_/.092)*(h_<.09),.030+.140*q*np.cos(ang)])
+    c_h=lambda q:hd(q);ang=np.linspace(0,2*np.pi,57);rows=[];hs=[(-.014,1.0),(-.010,1.045),(-.003,1.055),(.004,1.035),(.006,1.0)]+[(.104*np.sin(t),np.cos(t)**.82) for t in np.linspace(.09,np.pi/2-.02,16)]
+    for h_,q in hs:rows.append(np.c_[.0990*q*np.sin(ang),np.full(57,ey+.039+h_)-.010*np.cos(ang)*0+.012*np.cos(ang)*(1-h_/.092)*(h_<.09),.030+.136*q*np.cos(ang)])
     X=hd(np.vstack(rows));m=57;F=np.array([z for i in range(len(hs)-1) for j in range(56) for z in ((i*m+j,i*m+j+1,i*m+m+j),(i*m+j+1,i*m+m+j+1,i*m+m+j))]);N=normals(X,F);cc=hd([[0,ey+.05,0]])[0]
     if ((X-cc)*N).sum()<0:F=F[:,::-1];N=-N
     for i in range(len(hs)):N[i*m]=N[i*m+56]=n_(N[i*m]+N[i*m+56])
     hy_=np.repeat([h for h,_ in hs],m);U=np.c_[np.tile(np.linspace(0,3,57),len(hs)),hy_*11];tn=np.repeat([.55,.95,1.12,.85,.62]+[1.]*16,m)[:,None]*(1+.10*NZ[4](X,14.,2))[:,None];FG.put('metal|bronze',X,F,U,'head',tn,N)
     Xi=X[m:2*m];ins=np.vstack([X[:m],X[:m]*[.9,1,.9]+[0,.03,0]]);FG.put('metal|bronze',ins,np.array([z for j in range(56) for z in ((j,m+j,j+1),(j+1,m+j,m+j+1))]),np.zeros((2*m,2))+.3,'head',np.ones(3)*.18)
-    for a in np.linspace(0,2*np.pi,15)[:-1]:p=hd([[.1040*1.05*np.sin(a),ey+.0395+.012*np.cos(a),.030+.140*1.05*np.cos(a)]])[0];v,f=boss(.0085,40,.7);FG.put('metal|bronze',p+v,f,v[:,:2]*9,'head',np.ones(3)*1.12)
+    for a in np.linspace(0,2*np.pi,15)[:-1]:p=hd([[.0990*1.05*np.sin(a),ey+.0395+.012*np.cos(a),.030+.136*1.05*np.cos(a)]])[0];v,f=boss(.0085,40,.7);FG.put('metal|bronze',p+v,f,v[:,:2]*9,'head',np.ones(3)*1.12)
 if STAR==3:prow_dress()
 now('dressed')
 if not os.environ.get('QUICK'):settle(FG,skip=())
