@@ -2,7 +2,7 @@
 // that it changes hands without starting again, and that off and the loudness are shared.
 //   YEW=<yew gh-pages> node tools/serve.mjs &  then  node tests/link/score.mjs
 import { chromium } from '/opt/node22/lib/node_modules/playwright/index.mjs';
-const base = process.env.BASE || 'http://127.0.0.1:8100', b = await chromium.launch({ args: ['--mute-audio', '--autoplay-policy=user-gesture-required'] });
+const base = process.env.BASE || 'http://127.0.0.1:8100', b = await chromium.launch({ args: ['--mute-audio', '--autoplay-policy=document-user-activation-required'] });
 const ctx = await b.newContext({ viewport: { width: 700, height: 600 } }), s = 'score' + Date.now().toString(36), errs = []; let bad = 0;
 const ok = (is, what, more = '') => { if (!is) bad++; console.log(is ? 'ok  ' : 'BAD ', what, more); };
 await ctx.addInitScript(() => { window.__el = new Set(); const p = HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play = function () { if (!window.__clicked) return Promise.reject(new DOMException('no click yet', 'NotAllowedError')); window.__el.add(this); return p.call(this); }; }); // as Chrome and Safari refuse it before a click; this test browser would not

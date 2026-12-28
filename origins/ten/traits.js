@@ -17,3 +17,6 @@ export function openTraits(o) {
   watch?.disconnect(); own.openTraits(o); mend(o.box);
   watch = new MutationObserver(() => o.box.querySelector('.trait-book') ? mend(o.box) : watch.disconnect()); watch.observe(o.box, {childList: true, subtree: true});
 }
+// For the list that is always in sight (traits/): what a step does, and the four parts of a class, each at every step it is there for.
+export const effect = (k, i) => CLASSES[k] ? words(k, i + 1) : own.effect(k, i);
+export const parts = k => { const c = CLASSES[k], up = s => s[0].toUpperCase() + s.slice(1); return c && [[1, 2, 3, 4].map(t => `${c.name} ${c.own(c.v[t])}`), [2, 3, 4].map(t => up(c.all(c.side[t]))), [c.four], [c.five]]; };
