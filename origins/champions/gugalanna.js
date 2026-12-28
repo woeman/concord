@@ -30,16 +30,16 @@ const signature={
       if(after<.1){
         const run=clamp(pre*1.7),fade=1-ease((pre-.86)/.14),n=k.lite?4:7;
         for(let i=0;i<n;i++){ // rivers, each with bends of its own
-          const j=seed+i*5.3,b=way+(i-(n-1)/2)*.62+(k.rand(j)-.5)*.3,L=(1.1+.75*k.rand(j+1))*size,bw=(.10+.07*k.rand(j+2))*size,wob=.16*size;
-          for(const [w,c,a] of [[1,blue,.8],[.34,pale,1.2]])k.curve((at,v)=>{const u=1-v*run*.98,r=L*u,o=wob*sin(u*7+j+s*5)*u*(1-.4*u);return at.set(A.x+cos(b)*r-sin(b)*o,.055+(mouthY-.055)*(1-u)**5,A.z+sin(b)*r+cos(b)*o)},bw*w*(.55+.45*sin(pre*PI)),c,a*fade*Math.min(1,pre*5),18);
-          for(let q=0;q<2;q++){const u=1-((s*1.9+k.rand(j+q*3))%1),r=L*u,o=wob*sin(u*7+j+s*5)*u*(1-.4*u);M.set(A.x+cos(b)*r-sin(b)*o,.09,A.z+sin(b)*r+cos(b)*o);if(run>1-u)k.gleam(M,.10*size,k.pearl,.9*fade)}
+          const j=seed+i*5.3,b=way+(i-(n-1)/2)*.62+(k.rand(j)-.5)*.3,L=(1.1+.75*k.rand(j+1))*size,bw=(.20+.10*k.rand(j+2))*size,lie=.8*bw,wob=.16*size;
+          for(const [w,c,a,kind] of [[1,0x2a6cf0,.95,6],[.8,0x123a9c,.8,0]])k.curve((at,v)=>{const u=1-v*run*.98,r=L*u,o=wob*sin(u*7+j+s*5)*u*(1-.4*u);return at.set(A.x+cos(b)*r-sin(b)*o,lie+(mouthY-lie)*(1-u)**5,A.z+sin(b)*r+cos(b)*o)},bw*w*(.55+.45*sin(pre*PI)),c,a*fade*Math.min(1,pre*5),18,kind,s+i);
+          for(let q=0;q<2;q++){const u=1-((s*1.9+k.rand(j+q*3))%1),r=L*u,o=wob*sin(u*7+j+s*5)*u*(1-.4*u);M.set(A.x+cos(b)*r-sin(b)*o,.09,A.z+sin(b)*r+cos(b)*o);if(run>1-u)k.gleam(M,.13*size,pale,.6*fade)}
         }
         M.set(A.x,mouthY,A.z);k.gleam(M,.42*size,blue,.7*pre*fade);k.floor(M,(.9-.5*(pre*3%1))*size,pale,.45*(pre*3%1)*fade,8,s);
       }
       if(after<0)return;
       const f=(1-clamp(after/.55))**1.3;C.copy(to).setY(.55*size);k.gleam(C,1.0*size,blue,f*.9);
       for(let i=0;i<(k.lite?8:14);i++){const j=seed+i*3.7,b=i/14*TAU,r=(.35+1.0*ease(after*2.6))*size*(.8+.4*k.rand(j)),h=Math.max(.05,.35+1.7*after*(1.2+k.rand(j+1))-4.4*after*after);M.set(to.x+cos(b)*r,h,to.z+sin(b)*r);k.gleam(M,.12*size,i%3?pale:k.pearl,1.2*f)}
-      C.setY(.08);k.floor(C,(.4+1.4*ease(after/.4))*size,blue,.9*f,7,after);if(after<.5)k.cracks(C,after/.5,seed,1.0*size,amber,k.lite?4:6);
+      C.setY(.08);k.floor(C,(.4+1.4*ease(after/.4))*size,blue,.9*f,7,after);if(after<.5)k.cracks(C,after/.5,seed,.8*size,amber,k.lite?3:4);
     },
     mark(k,e,t){const p=near(k,e.p),{size,seed}=e;gore(k,p,1.35*size,.5,t,gold);gore(k,p,1.35*size,PI-.5,t,gold);k.gleam(p,.7*size,blue,(1-t)**1.4);k.sparks(p,t*.6,seed,pale,.9,k.lite?6:10)}
   },
@@ -55,7 +55,7 @@ const signature={
   }
 };
 export default {
-  id:'gugalanna',model:'models/gugalanna.glb',sound:'sounds/gugalanna.mp3',card:'art/gugalanna-1.jpg',icon:'art/gugalanna-spell.webp',focus:[50,35],stance:{size:[1.06,1.22,1.42],light:.95},
+  id:'gugalanna',model:'models/gugalanna.glb',sound:'sounds/gugalanna.mp3',card:'art/gugalanna-1.jpg',icon:'art/gugalanna-spell.webp',focus:[50,35],stance:{size:[1.06,1.18,1.32],light:.95},
   forms:[['The Wild Bull',50,35],['The Bull of Heaven',50,35],['The Stars of Taurus',50,35]],
   data:{name:'Bull of Heaven',cost:4,realm:'mesopotamia',kinds:['beast','devourer'],role:'devourer',range:1,vellum:'mesopotamian',look:['#2c3a78','#ffc45e'],
     myth:'Sent down from the sky against Uruk. It ate the pasture, snapped the palms and drank the river in great slurps, until Gilgamesh and Enkidu met it.',

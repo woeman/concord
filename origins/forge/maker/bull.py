@@ -8,8 +8,8 @@ for i,p in enumerate([(0,-.10,.23),(0,-.26,.27),(0,-.40,.27)] if STAR>1 else [])
 if STAR==3:
     C.add('moon','head',H+[0,.66,.02])
     for S,m in (('L',1),('R',-1)):C.add(f'crack_F{S}','root',(m*.196,0,.40));C.add(f'crack_H{S}','root',(m*.186,0,-.56))
-C.lines();FG=Figure(f'b{STAR}',C.B,C.J);X_=Hide(FG,C);SM=Smith(X_,C.B,1.5);stuffs(FG.tex,seed=5,tarnish={1:1,2:.4,3:.2}[STAR],tag=FG.tag+'-');GOLD=G_(200,140,62)
-if STAR>1:pictures(FG,blue=(30,58,150) if STAR==2 else (34,58,160),kinds=('hornband','rose','curl','plate') if STAR==2 else ('hornband','curl'))
+C.lines();FG=Figure(f'b{STAR}',C.B,C.J);X_=Hide(FG,C);SM=Smith(X_,C.B,1.5);stuffs(FG.tex,seed=5,tarnish={1:1,2:.4,3:.2}[STAR],tag=FG.tag+'-');GOLD=G_(236,174,80)
+if STAR>1:pictures(FG,gold=(238,176,80),blue=(30,58,150) if STAR==2 else (34,58,160),kinds=('hornband','rose','curl','plate') if STAR==2 else ('hornband','curl'))
 # ---------------------------------------------------------------- the hide
 def star_places():
     r=np.random.default_rng(9);T=dict(Aldebaran=(68.98,16.5),theta=(67.2,15.9),gamma=(64.95,15.6),delta=(65.7,17.5),eps=(67.15,19.2),lam=(60.2,12.5),Elnath=(81.6,28.6),zeta=(84.4,21.1),Pleiades=(56.9,24.1),omi=(51.2,9.0));P={k:np.array([.92+(d-17)*.021,.12+(a-68)*.031]) for k,(a,d) in T.items()};return P
@@ -34,11 +34,11 @@ def paint(p,n,kind):
     top=smooth(n[:,1],.25,.9);bony=np.clip(N2(p,3.1)*.5+.5,0,1);nose=np.exp(-((hl[:,2]-.42)/.055)**2)*(hl[:,1]>-.16)*(hl[:,2]>.30)*skin+(kind==2)*smooth(hl[:,2],.28,.36);eye=np.exp(-(np.linalg.norm((np.abs(hl)-[.095,.010,.150])/[.034,.026,.034],axis=1))**2)*(hl[:,1]>-.1)*skin;leg=smooth(-y,-.62,-.34);dark=smooth(N1(p,2.3)+.5*N2(p,6.1),-.8,1.2)
     if STAR==1:
         c=np.ones((len(p),3))*G_(118,82,56);c=mixc(c,G_(74,50,37),dark*.9);c=mixc(c,G_(84,58,42),smooth(hl[:,1],.0,.05)*smooth(hl[:,2],.40,.05)*(hl[:,2]>-.05)*skin*.55);c=mixc(c,G_(170,128,88),smooth(N3(p,3.3)+.4*N1(p,9),.2,1.6)*.55);ridge=smooth(y,1.02,1.16)*(1-leg)*.75;c=mixc(c,G_(62,42,31),ridge*(hl[:,2]<.02));c=mixc(c,G_(176,134,94),top*.18);c=mixc(c,G_(88,60,44),leg*.45)
-        mud=smooth(.27+.05*N1(p,7)+.03*N2(p,19)-y,-.02,.05);spl=smooth(N2(p,26)+.35*N1(p,60),1.15,1.5)*smooth(-y,-.95,-.4);mk=np.clip(mud+spl*.8,0,1);c=mixc(c,G_(74,53,37)*1.0,mk*.92);h+=mk*(.0042+.0030*N1(p,42)+.0022*N3(p,90));c=mixc(c,G_(128,98,70),mk*smooth(N3(p,15),.3,1.3)*.45);c=mixc(c,G_(58,40,33),np.clip(nose,0,1)*.75);c=mixc(c,G_(44,29,23),np.clip(eye,0,1)*.75)
+        mud=smooth(.27+.05*N1(p,7)+.03*N2(p,19)-y,-.02,.05);spl=smooth(N2(p,26)+.35*N1(p,60),1.15,1.5)*smooth(-y,-.95,-.4);mk=np.clip(mud+spl*.8,0,1);c=mixc(c,G_(74,53,37)*1.0,mk*.92);h+=mk*(.0042+.0030*N1(p,42)+.0022*N3(p,90));c=mixc(c,G_(128,98,70),mk*smooth(N3(p,15),.3,1.3)*.45);c=mixc(c,G_(58,40,33),np.clip(nose,0,1)*.75);c=mixc(c,G_(44,29,23),np.clip(eye,0,1)*.75);c=np.clip(c*1.42,0,1)
     elif STAR==2:
         c=np.ones((len(p),3))*G_(36,44,84);c=mixc(c,G_(22,25,50),dark*.75);c=mixc(c,G_(58,72,128),smooth(N3(p,4.3)+.4*N1(p,11),.2,1.6)*.5);wear=smooth(N2(p*[22,60,40],1.)*.6+.7*N1(p,24)+.25*N2(p,5),.75,1.6);c=mixc(c,G_(122,92,66),wear*.42);c=mixc(c,G_(72,62,72),leg*.35);c=mixc(c,G_(118,92,72),smooth(.20-y+.03*N1(p,9),-.03,.05)*.5);c=mixc(c,G_(30,30,48),np.clip(nose,0,1)*.8);c=mixc(c,G_(16,16,28),np.clip(eye,0,1)*.7)
     else:
-        neb=lambda s_,a,b,o=0:smooth(N1(p+o,s_)+.55*N2(p+o,s_*2.3)+.3*N3(p+o,s_*5.1),a,b);c=np.ones((len(p),3))*G_(11,11,29);c=mixc(c,G_(28,48,138),neb(1.9,-.1,1.7)*.85);c=mixc(c,G_(78,40,132),neb(1.7,.0,1.6,3.3)*.80);c=mixc(c,G_(70,120,214),neb(2.7,.9,2.1,7.7)*.65);c=mixc(c,G_(150,84,64),neb(3.1,1.2,2.3,5.1)*.45);c=mixc(c,G_(5,5,14),neb(3.6,.5,1.7,1.4)*.75);c=c*(1-.45*np.clip(nose+eye,0,1))[:,None]
+        neb=lambda s_,a,b,o=0:smooth(N1(p+o,s_)+.55*N2(p+o,s_*2.3)+.3*N3(p+o,s_*5.1),a,b);c=np.ones((len(p),3))*G_(11,11,29);c=mixc(c,G_(28,48,138),neb(1.9,.1,1.8)*.66);c=mixc(c,G_(78,40,132),neb(1.7,.2,1.7,3.3)*.55);c=mixc(c,G_(70,120,214),neb(2.7,1.,2.2,7.7)*.5);c=mixc(c,G_(150,84,64),neb(3.1,1.3,2.4,5.1)*.2);c=mixc(c,G_(5,5,14),neb(3.6,.5,1.7,1.4)*.75);c=c*(1-.45*np.clip(nose+eye,0,1))[:,None]
         if skin.any():
             dim=1-.75*np.clip(nose+eye,0,1)
             for num,sz,sd,br in ((150000,.0024,4,.8),(42000,.0040,5,1.),(9000,.0070,6,1.)):d,b,t=stars(p,num,0,sd);g=np.exp(-(d/(sz*(.55+.7*b)))**2)*br*dim;col=np.where((t<.45)[:,None],G_(255,206,128),np.where((t<.8)[:,None],G_(214,226,255),G_(255,160,96)));c=c*(1-g[:,None])+col*g[:,None];c+=col*(.10*np.exp(-(d/(sz*3.4))**2)*dim)[:,None]*(sz>.003)
@@ -73,7 +73,7 @@ TR=X_.tree()
 HF=np.vstack([hd[0],hd[0]*[-1,1,1]]);HFf=np.vstack([hd[1],hd[1][:,::-1]+len(hd[0])]);HN=np.vstack([hd[2],hd[2]*[-1,1,1]]);HW=np.vstack([wh,C.mirror(wh)]);BF=np.vstack([b[0],b[0]*[-1,1,1]]);BFf=np.vstack([b[1],b[1][:,::-1]+len(b[0])]);BN=np.vstack([b[2],b[2]*[-1,1,1]]);BW=np.vstack([wb,C.mirror(wb)])
 # eyes
 for m in (1,-1):
-    c=C.o((m*.086,.012,.151));r_=C.k['hk']*.0185;q,qf=boss(r_,260,1.);zz=(q/r_)@n_(np.array([m*.72,.05,.70]));glow={1:None,2:[.30,.11,.01],3:[1.,.52,.12]}[STAR];FG.tex['eye']=dict(rough=.12,metal=0,**({'glow':glow} if glow else {}));X_.put('silk|eye',c+q,qf,None,'head',np.where((zz>.90)[:,None],G_(12,8,6),np.where((zz>.52)[:,None],G_(196,120,44),G_(70,42,28))) if STAR<3 else np.ones(3)*G_(255,176,70))
+    c=C.o((m*.086,.012,.151));r_=C.k['hk']*.0225;q,qf=boss(r_,260,1.);zz=(q/r_)@n_(np.array([m*.72,.05,.70]));glow={1:None,2:[.85,.36,.05],3:[1.,.52,.12]}[STAR];FG.tex['eye']=dict(rough=.12,metal=0,**({'glow':glow} if glow else {}));X_.put('silk|eye',c+q,qf,None,'head',np.where((zz>.90)[:,None],G_(12,8,6),np.where((zz>.52)[:,None],G_(196,120,44),G_(70,42,28))) if STAR<3 else np.ones(3)*G_(255,176,70))
 # ---------------------------------------------------------------- hair: the ridge from brow to loin, the forelock, the tuft
 DK={1:G_(74,50,36),2:G_(34,42,92),3:G_(38,30,92)}[STAR];TP={1:G_(132,94,60),2:G_(62,78,150),3:G_(96,74,176)}[STAR]
 ridge=smooth(BN[:,1],.35,.7)*smooth(.13+.10*C.k['hump']*3-np.abs(BF[:,0]),0,.05)*smooth(BF[:,2],{1:-.20,2:-.05,3:-.10}[STAR],{1:.10,2:.2,3:.15}[STAR])*(BF[:,1]>.95);back=lambda p:np.array([np.sign(p[0])*.35,.10,-1.])
@@ -106,7 +106,7 @@ if STAR==1:
 if STAR>1:
     big={2:1.,3:1.06}[STAR];jpts=[C.o(v) for v in [(.125,-.040,.050),(.122,-.085,.12),(.110,-.125,.19),(.090,-.140,.26),(.058,-.135,.325),(0,-.132,.365)]];jpts=jpts+[p*[-1,1,1] for p in jpts[-2::-1]];arc=curve(jpts,201);deep={2:.37,3:.40}[STAR]
     def hang(u,v):      # the face of the beard: u from ear to ear, v downward
-        a=arc[int(np.clip(u,0,1)*200)];w=1-abs(2*u-1);L=.17+(deep-.17)*smooth(w,.0,.95)**1.2;t=v*L/deep;return np.array([a[0]*(1.14-.52*smooth(t,.15,1.05)),a[1]-.018-v*L,a[2]+w*(.050*np.sin(np.pi*min(1,t*1.1))-.03*t)-(1-w)*.02*v]),w,L
+        a=arc[int(np.clip(u,0,1)*200)];w=1-abs(2*u-1);L=.17+(deep-.17)*smooth(w,.0,.95)**1.2;t=v*L/deep;return np.array([a[0]*(1.36-.56*smooth(t,.15,1.05)),a[1]-.018-v*L,a[2]+w*(.050*np.sin(np.pi*min(1,t*1.1))-.03*t)-(1-w)*.02*v]),w,L
     def wt(p,w,d):
         jm=smooth(w,.25,.6);W=X_.bone('head',1)[0]*(1-jm)+X_.bone('jaw',1)[0]*jm;g=d/.12-.3;low=smooth(g,0,.6)*jm
         if low>0:kk=np.clip(g,0,1.99);i0=int(kk);fr=kk-i0;W=W*(1-low)+low*(X_.bone(f'beard_{i0+1}',1)[0]*(1-fr)+X_.bone(f'beard_{i0+2}',1)[0]*fr)
