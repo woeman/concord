@@ -45,3 +45,7 @@ For Ur, `DEEP=1 python3 ur.py …` paints the drowned quay, and it is baked as `
 
 - **5, Babylon: leave it.** Agora's court already is the Ishtar Gate, blue brick, dragons and bulls. It is the most recognisable of the six.
 - **6, the meeting of the rivers: leave it for now.** It is a journey, not a place: its five acts are played on the ground of the five matches before it, so it gains Ur, Birkleyn, Hegra and Susa without any work, in the order the water runs. The one thing it never shows is Qurna itself. If anything is added, it should be a last act in the reeds where the two rivers meet, and it should wait until somebody has played that far and says the ending needs it.
+
+## Clear of the buttons
+
+With two games side by side Agora's window is taller than wide and its bench lies along the foot of the screen, over your back row. `lift.js` tips the camera down, from the very spot the picture was painted from, until the floor clears the bench. It uses only as much of the picture as was painted (`tx` and `ty` in the film's `.json`), so a new court should leave some floor below the board in its phone picture. The Ishtar Gate is Agora's own picture and has the same tip (`ishtar.js`).

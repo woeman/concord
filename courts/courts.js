@@ -9,4 +9,5 @@ export const COURTS = {
   'sanctuary.js': 'birkleyn.js',        // II, the Drowned Shrine: the cave at Birkleyn where the Tigris comes out of the mountain
   'buried-treasury.js': 'hegra.js',     // III, the Buried Treasury: the tombs of Hegra
   'sun-court.js': 'susa.js',            // IV, the Sun Court: the temple court at Susa, where the stone of the law was carried
+  'ishtar-gate.js': 'ishtar.js',        // V, the Ishtar Gate: Agora's own room; only the camera is ours
 };
