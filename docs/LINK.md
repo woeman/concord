@@ -20,6 +20,7 @@ All three games and Concord live on one web address, so the browser lets their p
 | `link/clear.js`, `clear.css` | **Where notices may stand.** Never on anything you press or read. See below |
 | `link/slip.js` | The strip of paper that says what has arrived |
 | `link/vassalia.js`, `agora.js`, `yew.js` | What each game tells the others, and how gifts land in it |
+| `traits/list.mjs`, `list.css` | Agora's team traits, always in sight, with a card beside each; and its seldom-used buttons under one. Taking `traits/list.mjs` out of `play/door.js` puts Agora's own back |
 | `lab/` | A bare page showing every letter as it is sent. It can send test ones |
 
 Letters wait. If a window is shut or asleep its post is there when it comes back, and each letter is read once.
@@ -54,6 +55,7 @@ Every notice in the three games, and Concord's own, follows one rule in `link/cl
 ## What would break it
 
 - **Vassalia** renames `newGame`, `runTurn`, `beginTurn`, `bonuses`, `renderCouncilStrip`, `renderTreasury`, `doClaim`, `doAttack`, `doMarket`, `scoreOf`, `produce` or `finish`, or moves `js/flourish.js`.
+- **Agora** renames `#traits`, `#tools`, `#shopbar`, `.bond` or `data-bond`: the traits list and the short row of buttons go back to Agora's own, or lose their words.
 - **Agora** renames its Fight button (`#shopbar [data-a="fight"]`) or its philosopher cards (`.sage`), stops setting `foes` on a new match, or stops moving `round` on just before it deals the shop.
 - **Yew** stops setting `window.Yew.b`.
 
