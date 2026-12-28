@@ -1,0 +1,26 @@
+// Runs Agora in Node with the ten origins in place. LANDS: origins the shop opens, or 'match' for the plan in origins.js. LIST: which champions.
+import {registerHooks} from 'node:module';
+import fs from 'node:fs';
+const A = p => new URL('../../../../Agora/bestiary/' + p, import.meta.url).href, T = p => new URL('../' + p, import.meta.url).href;
+const swap = {[A('js/sim.js')]: T('battle.js'), [A('modes/js/agora/rules.js')]: T('rules.js')};
+// origins/trial/play.mjs plays the matches; ALSO is asked at the end of each one for what only this trial counts
+registerHooks({load(u, c, n) { const r = n(u, c); return u.endsWith('/origins/trial/play.mjs') ? {...r, source: String(r.source).replace('function measure(G){', 'function measure(G){globalThis.ALSO?.(G,M,R);')} : r; }, resolve(s, c, n) { if (s === 'three') return n(A('js/vendor/three.module.min.js'), c); const r = n(s, c); return swap[r.url] && !s.endsWith('?own') ? {...r, url: swap[r.url]} : r; }});
+const {OPEN, ORIGINS, PAIRS} = await import('../origins.js'), {join} = await import('../join.js');
+if (process.env.V) for (const [k, o] of Object.entries(JSON.parse(process.env.V))) Object.assign(ORIGINS[k] || PAIRS.find(p => p.id === k), o); // try other numbers
+const at = process.argv.indexOf('--home'), home = at > 0 ? +process.argv[at + 1] : 1, want = process.env.LANDS || 'all';
+export const list = JSON.parse(fs.readFileSync(process.env.LIST || new URL('../list.json', import.meta.url)));
+export const open = want === 'all' ? Object.keys(ORIGINS) : want === 'match' ? OPEN[home] : want.split(',');
+if (process.env.JOIN !== '0') join(list, open);
+
+if (process.env.JOIN !== '0') {
+  const {traitCounts, tierOf} = await import('../../../../Agora/bestiary/js/sim.js'), {pairsLit} = await import('../battle.js');
+  globalThis.ALSO = (G, M, R) => {
+    M.pairs ??= {}; M.gold ??= 0; M.rank ??= {}; M.seen ??= {}; M.names ??= {}; M.tiers ??= [0, 0, 0];
+    const rank = G.players.slice().sort((a, b) => b.hp - a.hp);
+    for (const p of G.players) {
+      const me = p === R.you(G), field = me ? p.board : R.fieldOf ? R.fieldOf(p) : p.roster.slice().sort((a, b) => b.star - a.star).slice(0, p.lvl), n = traitCounts(field);
+      if (me) { for (const x of pairsLit(n)) M.pairs[x.id] = (M.pairs[x.id] || 0) + 1; M.gold += p.traded || 0; for (const u of field) M.names[u.cid] = (M.names[u.cid] || 0) + 1; continue; }
+      for (const k in ORIGINS) if (tierOf(k, n[k] || 0) > 1) { M.seen[k] = (M.seen[k] || 0) + 1; M.rank[k] = (M.rank[k] || 0) + (rank.filter(q => q !== R.you(G)).indexOf(p) + 1); } // rivals only: every rival plays the same way, so who leads says whose bonus is strong
+    }
+  };
+}

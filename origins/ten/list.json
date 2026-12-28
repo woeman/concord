@@ -1,0 +1,1410 @@
+[
+ {
+  "id": "gallu",
+  "name": "The Gallu",
+  "cost": 1,
+  "realm": "sumer",
+  "kind": "deathless",
+  "role": "trapper",
+  "range": 1,
+  "ab": {
+   "name": "Take Her Away",
+   "type": "web",
+   "txt": "seizes its target and the rival beside it, who cannot move"
+  },
+  "made": "new",
+  "sure": "told",
+  "source": "Officers of the underworld who hem Inana in like a reed fence. They eat nothing, drink nothing, take no gifts, and carry people off from their families. Inana's Descent, ETCSL 1.4.1",
+  "stars": [
+   "A thin grey clay man, face blank but for two pressed eye-holes, holding a reed",
+   "Taller, black clay cracked with ember light, a mace at his hip and a sceptre, a chain of clay rings",
+   "Four of him moving as one body, faces turned four ways, cloaked in black feathers like the dead, underworld gate-posts on his back"
+  ]
+ },
+ {
+  "id": "ramthicket",
+  "name": "The Goat in the Thicket",
+  "cost": 2,
+  "realm": "sumer",
+  "kind": "beast",
+  "role": "mystic",
+  "range": 3,
+  "ab": {
+   "name": "Golden Leaves",
+   "type": "heal",
+   "txt": "heals the two most hurt allies"
+  },
+  "made": "new",
+  "sure": "shown",
+  "source": "Gold and lapis goat standing in a flowering tree, from the Royal Cemetery at Ur, about 2500 BC. British Museum and Penn Museum. Its meaning is unknown",
+  "stars": [
+   "A small goat of bare wood and bitumen, a few flakes of gold, a dry twig",
+   "Gold face and legs, lapis horns and fleece, a gold tree with rosettes",
+   "Tree grown into a wide crown over him, leaves ringing with light, fleece of shell and lapis flames, horns twice as long"
+  ]
+ },
+ {
+  "id": "kusarikku",
+  "name": "Kusarikku",
+  "cost": 2,
+  "realm": "sumer",
+  "kind": "guardian",
+  "role": "brawler",
+  "range": 1,
+  "ab": {
+   "name": "Bull Rush",
+   "type": "charge",
+   "txt": "charges and stuns its target"
+  },
+  "made": "old",
+  "sure": "told",
+  "source": "The bull-man who guards doorways, on Sumerian seals from about 2600 BC",
+  "stars": [
+   "A young man with small horns and hoofs",
+   "Broad horns, thick beard, bronze bands",
+   "A great shaggy bull-man, vast horns, gate-posts rising when he charges"
+  ]
+ },
+ {
+  "id": "humbaba",
+  "name": "Humbaba",
+  "cost": 3,
+  "realm": "sumer",
+  "kind": "guardian",
+  "role": "juggernaut",
+  "range": 1,
+  "ab": {
+   "name": "Seven Auras",
+   "type": "stomp",
+   "txt": "hurts everything beside him and makes them fight him"
+  },
+  "made": "old",
+  "sure": "told",
+  "source": "Huwawa, guard of the Cedar Forest, face like coiled gut. Gilgamesh and Huwawa, ETCSL 1.8.1.5",
+  "stars": [
+   "Moss-green giant with a coiled stone face",
+   "Cedar roots over his shoulders, gold skulls at his neck",
+   "Mouth open and red, seven lights burning in the coils, a cedar crown in leaf"
+  ]
+ },
+ {
+  "id": "gugalanna",
+  "name": "The Bull of Heaven",
+  "cost": 4,
+  "realm": "sumer",
+  "kind": "beast",
+  "role": "devourer",
+  "range": 1,
+  "ab": {
+   "name": "Drink the River",
+   "type": "devour",
+   "txt": "bites hard, and swallows a rival who is nearly beaten"
+  },
+  "made": "new",
+  "sure": "told",
+  "source": "Sent down against Uruk. It ate the pasture, snapped the palms and drank the river in great slurps. Gilgamesh and the Bull of Heaven, ETCSL 1.8.1.2",
+  "stars": [
+   "A huge dusty wild bull, ribs showing, mud to the knee",
+   "Lapis beard and gold horns like the bull lyres of Ur, night-blue hide",
+   "Hide turned to starry sky with the stars of Taurus lit in it, horns holding a crescent of light, cracks opening under each hoof"
+  ]
+ },
+ {
+  "id": "asag",
+  "name": "Asag",
+  "cost": 4,
+  "realm": "sumer",
+  "kind": "deathless",
+  "role": "sorcerer",
+  "range": 3,
+  "ab": {
+   "name": "Army of Stones",
+   "type": "storm",
+   "txt": "brings rocks down on its target and those beside it"
+  },
+  "made": "new",
+  "sure": "told",
+  "source": "The demon whose children are stones, so ugly that fish boil. Ninurta's Exploits (Lugal-e), ETCSL 1.6.2",
+  "stars": [
+   "A hunched thing of river stones and steam",
+   "Three legs of stacked boulders, one great eye-hole, red-hot seams, small stone children at his feet",
+   "A walking cliff with many mouths, stones circling him like planets, water boiling away round him"
+  ]
+ },
+ {
+  "id": "anzu",
+  "name": "Anzu",
+  "cost": 5,
+  "realm": "sumer",
+  "kind": "winged",
+  "role": "hexer",
+  "range": 1,
+  "ab": {
+   "name": "Stolen Tablet",
+   "type": "silence",
+   "txt": "takes its target's power"
+  },
+  "made": "old",
+  "sure": "told",
+  "source": "Lion-headed storm bird who stole the Tablet of Destinies",
+  "stars": [
+   "Copper-maned lion-man with folded wings and a gold book",
+   "Black mane, blue lightning, book alight",
+   "White mane under a black sun, gold wings wide, storm of pages"
+  ]
+ },
+ {
+  "id": "bee",
+  "name": "Hannahanna's Bee",
+  "cost": 1,
+  "realm": "hittites",
+  "kind": "trickster",
+  "role": "hunter",
+  "range": 3,
+  "ab": {
+   "name": "Wake Up",
+   "type": "multi",
+   "txt": "stings the two nearest rivals"
+  },
+  "made": "new",
+  "sure": "told",
+  "source": "The little bee who found the missing god Telipinu, stung his hands and feet and cleaned him with wax. CTH 324",
+  "stars": [
+   "A single brown bee the size of a dog, wings dusty",
+   "Gold and amber, wax plates like armour, honey on the sting",
+   "A queen crowned in comb, small golden bees streaming round her in a spiral, wings like leaded glass"
+  ]
+ },
+ {
+  "id": "twineagle",
+  "name": "The Double-headed Eagle",
+  "cost": 2,
+  "realm": "hittites",
+  "kind": "winged",
+  "role": "hunter",
+  "range": 1,
+  "ab": {
+   "name": "Both Ways",
+   "type": "multi",
+   "txt": "each head strikes a different rival"
+  },
+  "made": "ours",
+  "sure": "shown",
+  "source": "Carved on the Sphinx Gate at Alaca Höyük with a hare in each claw, about 1400 to 1200 BC",
+  "stars": [
+   "Slate-grey eagle with two plain heads",
+   "Bronze-edged feathers, a stone hare in each claw",
+   "White and gold, four wings, a crown over each head, stone gate wings behind"
+  ]
+ },
+ {
+  "id": "kingsgate",
+  "name": "The Watcher at the King's Gate",
+  "cost": 3,
+  "realm": "hittites",
+  "kind": "guardian",
+  "role": "brawler",
+  "range": 1,
+  "ab": {
+   "name": "Hold the Gate",
+   "type": "cleave",
+   "txt": "strikes his target and those beside it, who must fight him"
+  },
+  "made": "new",
+  "sure": "shown",
+  "source": "Armed figure carved at the King's Gate, Hattusa, 1300s to 1200s BC, now in Ankara. Horned helmet, patterned skirt, axe, curved sword",
+  "stars": [
+   "Bare chest, bronze helmet, one plain axe, grey stone still on his shoulders",
+   "Bronze scale shirt, crested helmet, axe and curved sword, wool cloak",
+   "Broken gate arch on his back, gilded scale, helmet with six horns and a plume, lion-mouthed axe, storm light"
+  ]
+ },
+ {
+  "id": "sherihurri",
+  "name": "Sheri and Hurri",
+  "cost": 3,
+  "realm": "hittites",
+  "kind": "beast",
+  "role": "juggernaut",
+  "range": 1,
+  "ab": {
+   "name": "Storm Chariot",
+   "type": "stampede",
+   "txt": "charge down the column, stunning all in it"
+  },
+  "made": "new",
+  "sure": "told",
+  "source": "The two bulls who pull the storm god's chariot. Pair of clay bull vessels in Ankara, 1500s BC. Their names may mean day and night",
+  "stars": [
+   "One red clay bull with a rope halter",
+   "Two bulls yoked, one white, one black, bronze nose rings",
+   "Day and night: one bull burning gold, one dark with stars, a broken chariot of cloud and lightning behind them"
+  ]
+ },
+ {
+  "id": "illuyanka",
+  "name": "Illuyanka",
+  "cost": 4,
+  "realm": "hittites",
+  "kind": "serpent",
+  "role": "devourer",
+  "range": 1,
+  "ab": {
+   "name": "Stolen Heart",
+   "type": "drain",
+   "txt": "takes life and power from his target"
+  },
+  "made": "new",
+  "sure": "told",
+  "source": "The serpent who beat the storm god and took his heart and eyes. CTH 321, and a relief at Malatya, 1050 to 850 BC",
+  "stars": [
+   "A bare green-black serpent rising from broken rock",
+   "Twice the coils, stone spines, a snapped rope of gold at his neck",
+   "Two stolen blue eyes in his brow, a heart of lightning beating in his chest, rain running off him"
+  ]
+ },
+ {
+  "id": "ullikummi",
+  "name": "Ullikummi",
+  "cost": 5,
+  "realm": "hittites",
+  "kind": "guardian",
+  "role": "bulwark",
+  "range": 1,
+  "ab": {
+   "name": "An Acre a Month",
+   "type": "taunt",
+   "txt": "grows, shields himself and draws every rival near"
+  },
+  "made": "ours",
+  "sure": "told",
+  "source": "A blind, deaf man of stone who grows until he reaches heaven. Song of Ullikummi, CTH 345",
+  "stars": [
+   "A child-faced block of basalt",
+   "Broad, half carved, green copper veins, a small shrine on his shoulder",
+   "A mountain in the shape of a man, cloud round his chest, the giant Upelluri's hand under his feet"
+  ]
+ },
+ {
+  "id": "peri",
+  "name": "Peri",
+  "cost": 1,
+  "realm": "persia",
+  "kind": "winged",
+  "role": "assassin",
+  "range": 1,
+  "ab": {
+   "name": "Bright Wings",
+   "type": "blink",
+   "txt": "flits behind a rival and strikes"
+  },
+  "made": "old",
+  "sure": "later",
+  "source": "Winged spirits of Persian legend",
+  "stars": [
+   "Green silk and pale moth wings",
+   "Peacock silk, jewelled wings, gold headdress",
+   "White brocade, rose-gold wings, blossom falling"
+  ]
+ },
+ {
+  "id": "haftvad",
+  "name": "The Worm of Haftvad",
+  "cost": 1,
+  "realm": "persia",
+  "kind": "serpent",
+  "role": "devourer",
+  "range": 1,
+  "ab": {
+   "name": "Bigger Every Day",
+   "type": "drain",
+   "txt": "bites, heals and grows"
+  },
+  "made": "new",
+  "sure": "told",
+  "source": "A girl found a worm in an apple. It grew as big as an elephant, with horns and a mane, and made a city rich. Shahnameh",
+  "stars": [
+   "A fat pale worm curling out of a red apple",
+   "Big as a horse, small horns, silk thread wound round it",
+   "Big as an elephant, mane and gold horns, a little fort on its back, spinning wheels turning on its silk"
+  ]
+ },
+ {
+  "id": "huma",
+  "name": "Huma",
+  "cost": 2,
+  "realm": "persia",
+  "kind": "winged",
+  "role": "mystic",
+  "range": 3,
+  "ab": {
+   "name": "Shadow of Kings",
+   "type": "haste",
+   "txt": "allies attack faster"
+  },
+  "made": "old",
+  "sure": "later",
+  "source": "The bird that never lands. Whoever its shadow touches will be king",
+  "stars": [
+   "Violet and gold, slim, one crest",
+   "Longer train, wings doubled in gold",
+   "White gold, ribbons of light, a crown in the shape of its shadow"
+  ]
+ },
+ {
+  "id": "manticore",
+  "name": "Manticore",
+  "cost": 3,
+  "realm": "persia",
+  "kind": "beast",
+  "role": "hunter",
+  "range": 3,
+  "ab": {
+   "name": "Tail Spines",
+   "type": "multi",
+   "txt": "hits the three nearest rivals"
+  },
+  "made": "old",
+  "sure": "later",
+  "source": "The \"man-eater\" that Ctesias, a Greek at the Persian court, wrote of about 400 BC",
+  "stars": [
+   "Lean red lion with a man's face",
+   "Heavy mane, long tusks, spined tail",
+   "Bone crown like a cathedral, white mane, tail fanned with spears"
+  ]
+ },
+ {
+  "id": "karkadann",
+  "name": "Karkadann",
+  "cost": 4,
+  "realm": "persia",
+  "kind": "beast",
+  "role": "juggernaut",
+  "range": 1,
+  "ab": {
+   "name": "Horn of the Steppe",
+   "type": "stampede",
+   "txt": "charges down its column"
+  },
+  "made": "old",
+  "sure": "later",
+  "source": "One-horned beast of Persian and Arab tales",
+  "stars": [
+   "Shaggy rust-coloured rhino",
+   "Turquoise enamelled armour",
+   "Black plate over fire, horn burning gold"
+  ]
+ },
+ {
+  "id": "whitediv",
+  "name": "Dīv-e Sepīd",
+  "cost": 4,
+  "realm": "persia",
+  "kind": "deathless",
+  "role": "hexer",
+  "range": 1,
+  "ab": {
+   "name": "Blinding Spell",
+   "type": "blind",
+   "txt": "every rival misses half its blows"
+  },
+  "made": "old",
+  "sure": "told",
+  "source": "White demon of Mazandaran, killed by Rostam. Shahnameh",
+  "stars": [
+   "Bare white giant with ram horns",
+   "Fur armour, split horns, great club",
+   "Eclipse held between his horns, violet cape, blades of black stone"
+  ]
+ },
+ {
+  "id": "simurgh",
+  "name": "Simurgh",
+  "cost": 5,
+  "realm": "persia",
+  "kind": "winged",
+  "role": "mystic",
+  "range": 3,
+  "ab": {
+   "name": "Healing Feather",
+   "type": "heal",
+   "txt": "heals the three most hurt allies"
+  },
+  "made": "old",
+  "sure": "told",
+  "source": "The great healing bird who raised Zal. Shahnameh",
+  "stars": [
+   "Grey-blue bird, folded train",
+   "Green and copper, longer train, dog's face clear",
+   "Standing tall, train open like a peacock, gold and emerald, feathers burning softly"
+  ]
+ },
+ {
+  "id": "ghoul",
+  "name": "Algol, the Ghoul",
+  "cost": 1,
+  "realm": "nabataeans",
+  "kind": "deathless",
+  "role": "assassin",
+  "range": 1,
+  "ab": {
+   "name": "False Traveller",
+   "type": "blink",
+   "txt": "slips behind a rival and strikes"
+  },
+  "made": "old",
+  "sure": "later",
+  "source": "Shape-shifting desert fiend of Arabian tales, and the star named after it. Not Nabataean",
+  "stars": [
+   "Mask of a smiling face over a dark body, red shawl",
+   "Mask in hand, true face showing, robes in rags",
+   "Broken gold masks circling a huge grin, star wheel behind"
+  ]
+ },
+ {
+  "id": "tombface",
+  "name": "The Face over the Door",
+  "cost": 2,
+  "realm": "nabataeans",
+  "kind": "deathless",
+  "role": "hexer",
+  "range": 3,
+  "ab": {
+   "name": "No Trespass",
+   "type": "silence",
+   "txt": "its stare drains a rival's power"
+  },
+  "made": "new",
+  "sure": "shown",
+  "source": "Human faces and imaginary beings are carved over tomb doors at Hegra. Written curses there warn off anyone who opens a tomb",
+  "stars": [
+   "A worn sandstone face with two snakes for hair",
+   "Whole face, six snakes, a tomb door as its body",
+   "A full tomb front that walks: pillars for legs, stepped crown, snakes of living rock, light under the door"
+  ]
+ },
+ {
+  "id": "tomblion",
+  "name": "The Lion of the Tombs",
+  "cost": 3,
+  "realm": "nabataeans",
+  "kind": "beast",
+  "role": "brawler",
+  "range": 1,
+  "ab": {
+   "name": "Out of the Cliff",
+   "type": "leap",
+   "txt": "leaps to the furthest rival and brings rock down"
+  },
+  "made": "new",
+  "sure": "shown",
+  "source": "Winged lions on tomb IGN 39 at Hegra, and the Temple of the Winged Lions at Petra",
+  "stars": [
+   "Half still rock, chisel marks, wings only outlined",
+   "Fully cut and polished rose stone, wings free, rosette collar",
+   "Bands split open with gold light, stepped wings, tomb front crowning his shoulders, sand pouring from his mane"
+  ]
+ },
+ {
+  "id": "djinn",
+  "name": "Djinn",
+  "cost": 3,
+  "realm": "nabataeans",
+  "kind": "trickster",
+  "role": "sorcerer",
+  "range": 3,
+  "ab": {
+   "name": "Smokeless Fire",
+   "type": "chain",
+   "txt": "fire leaps between three rivals"
+  },
+  "made": "old",
+  "sure": "later",
+  "source": "Beings of smokeless fire in Arabian tradition",
+  "stars": [
+   "Blue man with a flame in one hand",
+   "Hair of smoke, fire in both hands, silver belt",
+   "Four arms, rings of night sky, black sun over his head"
+  ]
+ },
+ {
+  "id": "marid",
+  "name": "Marid",
+  "cost": 3,
+  "realm": "nabataeans",
+  "kind": "trickster",
+  "role": "sorcerer",
+  "range": 3,
+  "ab": {
+   "name": "Tidal Wave",
+   "type": "row",
+   "txt": "a wave down its target's row"
+  },
+  "made": "old",
+  "sure": "later",
+  "source": "Proudest of the jinn, tied to the sea",
+  "stars": [
+   "Grey-green sea giant with a shell necklace",
+   "Pearl collar, coral crown, water at his fingers",
+   "Crown of the deep, robe of waves, white hair like foam"
+  ]
+ },
+ {
+  "id": "bahamut",
+  "name": "Bahamut",
+  "cost": 4,
+  "realm": "nabataeans",
+  "kind": "guardian",
+  "role": "juggernaut",
+  "range": 1,
+  "ab": {
+   "name": "Holds Up the World",
+   "type": "stomp",
+   "txt": "heaves the ground and shields allies"
+  },
+  "made": "old",
+  "sure": "later",
+  "source": "The fish that carries the bull that carries the world, in medieval Arabic books of wonders",
+  "stars": [
+   "Dark armoured fish, small bull, ruby",
+   "Silver fish with veil fins, blue bull",
+   "Black and crimson, white bull with gold horns round a blazing ruby"
+  ]
+ },
+ {
+  "id": "roc",
+  "name": "Roc",
+  "cost": 5,
+  "realm": "nabataeans",
+  "kind": "winged",
+  "role": "devourer",
+  "range": 1,
+  "ab": {
+   "name": "Elephant Hunter",
+   "type": "devour",
+   "txt": "carries off a rival who is nearly beaten"
+  },
+  "made": "old",
+  "sure": "later",
+  "source": "The bird that hunts elephants, from Sinbad's voyages",
+  "stars": [
+   "Brown eagle, huge",
+   "Darker, cream ruff, gold-tipped wings",
+   "Burning sun behind her, wings edged in fire, an elephant's tusk in one claw"
+  ]
+ },
+ {
+  "id": "pataikos",
+  "name": "The Pataikos",
+  "cost": 1,
+  "realm": "phoenicia",
+  "kind": "trickster",
+  "role": "bulwark",
+  "range": 1,
+  "ab": {
+   "name": "Good Luck Aboard",
+   "type": "shield",
+   "txt": "shields himself and the allies beside him"
+  },
+  "made": "new",
+  "sure": "told",
+  "source": "Little carved figures the Phoenicians set on the prows of their warships. Herodotus 3.37",
+  "stars": [
+   "A stubby carved wooden man, paint worn off, grinning",
+   "Bright paint, bronze cap, oar for a club",
+   "Rides the whole carved prow of a warship, eyes painted on its sides, purple sail behind"
+  ]
+ },
+ {
+  "id": "tyredog",
+  "name": "The Dog of Tyre",
+  "cost": 2,
+  "realm": "phoenicia",
+  "kind": "beast",
+  "role": "assassin",
+  "range": 1,
+  "ab": {
+   "name": "Purple Bite",
+   "type": "blink",
+   "txt": "darts behind a rival and marks it"
+  },
+  "made": "new",
+  "sure": "later",
+  "source": "Melqart's dog bit a sea snail and its mouth turned purple, and so the dye was found. Told by Pollux, 100s AD",
+  "stars": [
+   "Lean sand-coloured hound with a purple muzzle",
+   "Purple up to the shoulders, bronze collar of shells",
+   "Whole coat deep purple, cloak of dyed cloth, spiny murex armour down the spine"
+  ]
+ },
+ {
+  "id": "seahorse",
+  "name": "The Sea-horse of Byblos",
+  "cost": 2,
+  "realm": "phoenicia",
+  "kind": "winged",
+  "role": "hunter",
+  "range": 2,
+  "ab": {
+   "name": "Purple Wake",
+   "type": "row",
+   "txt": "surges down its target's row"
+  },
+  "made": "new",
+  "sure": "shown",
+  "source": "Winged sea-horse above a murex shell on silver coins of Byblos, 365 to 360 BC",
+  "stars": [
+   "Grey, small folded wing, weed in the mane",
+   "Silver scales, purple mane and wing, bronze strap",
+   "Carved prow and eye on his chest, mane breaking to foam, purple wing full"
+  ]
+ },
+ {
+  "id": "cherub",
+  "name": "The Throne Sphinx",
+  "cost": 3,
+  "realm": "phoenicia",
+  "kind": "guardian",
+  "role": "mystic",
+  "range": 3,
+  "ab": {
+   "name": "Beside the Throne",
+   "type": "shield",
+   "txt": "shields the ally in most danger and those near it"
+  },
+  "made": "new",
+  "sure": "shown",
+  "source": "Winged sphinxes carry the king's throne on the coffin of Ahiram, Byblos, about 1000 BC",
+  "stars": [
+   "Pale limestone, seated, wings folded",
+   "Ivory and gold leaf, blue glass in the wings",
+   "Two joined as a throne, cedar and ivory, four wings raised, lamp burning on the empty seat"
+  ]
+ },
+ {
+  "id": "grinmask",
+  "name": "The Grinning Mask",
+  "cost": 4,
+  "realm": "phoenicia",
+  "kind": "deathless",
+  "role": "hexer",
+  "range": 3,
+  "ab": {
+   "name": "Last Laugh",
+   "type": "scream",
+   "txt": "rivals near it hit softer"
+  },
+  "made": "new",
+  "sure": "shown",
+  "source": "Clay masks with a fixed grin, laid in Punic graves to frighten evil. San Sperate, Sardinia, 300s BC. Made by Phoenicia's western colonies",
+  "stars": [
+   "A cracked clay mask floating over a thin shroud",
+   "Glazed eyes, scars and spirals, long hands of smoke",
+   "Dozens of masks forming one huge laughing face, purple shroud, fire behind the teeth"
+  ]
+ },
+ {
+  "id": "litan",
+  "name": "Litan",
+  "cost": 5,
+  "realm": "phoenicia",
+  "kind": "serpent",
+  "role": "devourer",
+  "range": 1,
+  "ab": {
+   "name": "Seven Heads",
+   "type": "hydra",
+   "txt": "bites more rivals each time"
+  },
+  "made": "new",
+  "sure": "told",
+  "source": "The twisting serpent with seven heads, killed by Baal. Baal Cycle, from Ugarit in today's Syria, 1200s BC. Canaanite, older than Phoenicia",
+  "stars": [
+   "Sea serpent with one great head and three buds",
+   "Four heads, salt and shell on the scales",
+   "Seven heads, each with a crest like a wave, sea light down the throats, broken ship in the coils"
+  ]
+ },
+ {
+  "id": "nasnas",
+  "name": "Nasnas",
+  "cost": 1,
+  "realm": "sheba",
+  "kind": "trickster",
+  "role": "assassin",
+  "range": 1,
+  "ab": {
+   "name": "Other Half",
+   "type": "clone",
+   "txt": "his other half joins the fight"
+  },
+  "made": "old",
+  "sure": "later",
+  "source": "Half a person who hops through Yemen and Hadramawt, in Arab geographies",
+  "stars": [
+   "Half a man in ochre rags",
+   "Purple turban, bells, shadow side showing",
+   "Crescent crown, his missing half a robe of stars"
+  ]
+ },
+ {
+  "id": "incense",
+  "name": "The Incense Serpents",
+  "cost": 1,
+  "realm": "sheba",
+  "kind": "winged",
+  "role": "hunter",
+  "range": 3,
+  "ab": {
+   "name": "Guard the Grove",
+   "type": "multi",
+   "txt": "spit venom at the two nearest rivals"
+  },
+  "made": "new",
+  "sure": "told",
+  "source": "Small winged snakes of many colours guard the frankincense trees, says Herodotus 3.107. A Greek report",
+  "stars": [
+   "One small ochre serpent round a twig",
+   "Three colours twined on a branch that weeps resin",
+   "Crown of seven round a burning altar, wings like stained glass, smoke curling up"
+  ]
+ },
+ {
+  "id": "ifrit",
+  "name": "Ifrit",
+  "cost": 2,
+  "realm": "sheba",
+  "kind": "trickster",
+  "role": "brawler",
+  "range": 1,
+  "ab": {
+   "name": "Smokeless Fire",
+   "type": "cleave",
+   "txt": "burns its target and those beside it"
+  },
+  "made": "old",
+  "sure": "later",
+  "source": "Strong and cunning jinn. In later Arabian tradition one offers to carry off Sheba's throne",
+  "stars": [
+   "Dark red giant with cracks of fire",
+   "Broken chains, longer horns, gold belt",
+   "Wings of flame, chest split with light, four horns"
+  ]
+ },
+ {
+  "id": "damrat",
+  "name": "The Rat of the Dam",
+  "cost": 3,
+  "realm": "sheba",
+  "kind": "trickster",
+  "role": "devourer",
+  "range": 1,
+  "ab": {
+   "name": "Through the Wall",
+   "type": "devour",
+   "txt": "gnaws through shields and finishes a weak rival"
+  },
+  "made": "new",
+  "sure": "later",
+  "source": "Large rats gnawed through the great dam at Marib, says the legend. The dam was real, and last broke about 570 to 575 AD",
+  "stars": [
+   "A big brown rat with chalky teeth",
+   "Iron teeth, stone dust, dam blocks for a collar",
+   "Big as an ox, whole broken wall on its back with water bursting through, eyes like lamps"
+  ]
+ },
+ {
+  "id": "ibex",
+  "name": "The Ibex of Almaqah",
+  "cost": 4,
+  "realm": "sheba",
+  "kind": "beast",
+  "role": "juggernaut",
+  "range": 1,
+  "ab": {
+   "name": "High Ground",
+   "type": "charge",
+   "txt": "charges and knocks its target down"
+  },
+  "made": "new",
+  "sure": "shown",
+  "source": "Ibex heads in rows on Sabaean temples and incense burners",
+  "stars": [
+   "Brown mountain ibex, chipped horns",
+   "Alabaster horns ringed with bronze, carved collar",
+   "Pure alabaster lit from inside, horns sweeping to a full moon, temple frieze for armour, smoke at the feet"
+  ]
+ },
+ {
+  "id": "phoenix",
+  "name": "The Phoenix of Arabia",
+  "cost": 5,
+  "realm": "sheba",
+  "kind": "deathless",
+  "role": "sorcerer",
+  "range": 3,
+  "ab": {
+   "name": "Egg of Myrrh",
+   "type": "storm",
+   "txt": "bursts into flame, burning all near its target"
+  },
+  "made": "new",
+  "sure": "told",
+  "source": "Red and gold bird that flies from Arabia with its father in an egg of myrrh. Herodotus 2.73",
+  "stars": [
+   "Eagle-shaped, dull red, an egg of resin in its claws",
+   "Gold and crimson, nest of cinnamon sticks, sparks",
+   "A bird made of flame and scented smoke, old bird and new in one body, wings filling the frame"
+  ]
+ },
+ {
+  "id": "ghassul",
+  "name": "The Masked Dancer",
+  "cost": 1,
+  "realm": "moab",
+  "kind": "trickster",
+  "role": "mystic",
+  "range": 3,
+  "ab": {
+   "name": "Star on the Wall",
+   "type": "heal",
+   "txt": "heals the most hurt ally"
+  },
+  "made": "new",
+  "sure": "shown",
+  "source": "Masked figures round an eight-pointed star, painted on a house wall at Teleilat el-Ghassul, about 4500 to 3500 BC. Far older than Moab",
+  "stars": [
+   "Bare plaster figure, plain white mask",
+   "Red, black and yellow robe, horned mask, painted hands",
+   "The star of Ghassul open behind like a wheel, mask with many eyes, paint lifting into the air"
+  ]
+ },
+ {
+  "id": "fountaincat",
+  "name": "The Fountain Leopard",
+  "cost": 2,
+  "realm": "moab",
+  "kind": "trickster",
+  "role": "assassin",
+  "range": 1,
+  "ab": {
+   "name": "From Still Water",
+   "type": "leap",
+   "txt": "springs at the furthest rival"
+  },
+  "made": "new",
+  "sure": "shown",
+  "source": "Spotted big cats carved as fountains at Qasr al-Abd, Iraq al-Amir, 200 to 175 BC. The builders were the Tobiads, not Moabites",
+  "stars": [
+   "Rough pink and white stone cat, dry mouth",
+   "Living stone, real spots, water running from the jaws",
+   "Body half clear water, half marble, palace wall frieze on its shoulders, pool round its feet"
+  ]
+ },
+ {
+  "id": "twins",
+  "name": "The Twins of Ain Ghazal",
+  "cost": 2,
+  "realm": "moab",
+  "kind": "deathless",
+  "role": "bulwark",
+  "range": 1,
+  "ab": {
+   "name": "Never Blink",
+   "type": "taunt",
+   "txt": "shield themselves and hold every stare"
+  },
+  "made": "new",
+  "sure": "shown",
+  "source": "Two-headed plaster figures with bitumen eyes, about 6500 BC, Amman. Nine thousand years old, and among the oldest large statues known",
+  "stars": [
+   "One plaster body, one head, reeds showing through",
+   "Two heads, black-rimmed eyes, painted stripes",
+   "A row of joined figures sharing one broad body, eyes shining, buried earth falling away"
+  ]
+ },
+ {
+  "id": "shihan",
+  "name": "The Warrior of Shihan",
+  "cost": 3,
+  "realm": "moab",
+  "kind": "guardian",
+  "role": "hunter",
+  "range": 3,
+  "ab": {
+   "name": "Long Spear",
+   "type": "strike",
+   "txt": "hurls his spear at one rival, who is stunned"
+  },
+  "made": "new",
+  "sure": "shown",
+  "source": "Broken basalt slab from between Shihan and Dhiban, about 1200 to 1150 BC, now in the Louvre (AO 5055). A warrior in a kilt with a spear, probably a god of Moab, with an animal beside him that may be a bird of prey",
+  "stars": [
+   "Black basalt relief of a man, half free of the slab, stone spear",
+   "Bronze spear, kilt and long plait, stone hawk at his heel",
+   "Basalt veined with gold, spear as tall as a tree, slab broken into wings of stone behind him"
+  ]
+ },
+ {
+  "id": "baaras",
+  "name": "The Baaras Root",
+  "cost": 4,
+  "realm": "moab",
+  "kind": "deathless",
+  "role": "trapper",
+  "range": 3,
+  "ab": {
+   "name": "Do Not Pull",
+   "type": "roots",
+   "txt": "holds its target and those beside it"
+  },
+  "made": "new",
+  "sure": "told",
+  "source": "A flame-coloured root near Machaerus that glows at dusk and kills whoever pulls it up. Josephus, Jewish War 7.180 to 185",
+  "stars": [
+   "A small root shaped like a man, faint glow",
+   "Tall as a man, flame-coloured leaves, a snapped dog rope",
+   "A tree of fire with a face in the trunk, roots like hands, spirits fleeing from the light"
+  ]
+ },
+ {
+  "id": "og",
+  "name": "Og, the Last Giant",
+  "cost": 5,
+  "realm": "moab",
+  "kind": "deathless",
+  "role": "juggernaut",
+  "range": 1,
+  "ab": {
+   "name": "The Mountain",
+   "type": "storm",
+   "txt": "drops a mountain on his target"
+  },
+  "made": "new",
+  "sure": "told",
+  "source": "Last of the giants. His iron bed was shown at Rabbah, now Amman (Deuteronomy 3:11). The Talmud (Berachot 54b) has him lift a mountain",
+  "stars": [
+   "Huge ragged man, a boulder on his shoulder",
+   "Iron bed-frame worn as armour, tree for a club",
+   "Carries a whole mountain with its forest and birds, beard to his knees, clouds at his waist"
+  ]
+ },
+ {
+  "id": "camel",
+  "name": "The Caravan Camel",
+  "cost": 1,
+  "realm": "palmyra",
+  "kind": "beast",
+  "role": "mystic",
+  "range": 3,
+  "ab": {
+   "name": "Next Well",
+   "type": "haste",
+   "txt": "allies move and strike faster"
+  },
+  "made": "new",
+  "sure": "shown",
+  "source": "Camels and their loads are carved all over caravan Palmyra, 100s to 200s AD",
+  "stars": [
+   "A dusty camel with one water skin",
+   "Woven saddle, bells, bales of silk",
+   "Silk canopy, lamps and gold tassels, star map glowing on the saddle cloth, a line of ghostly camels behind"
+  ]
+ },
+ {
+  "id": "ginnaye",
+  "name": "The Ginnaye",
+  "cost": 2,
+  "realm": "palmyra",
+  "kind": "guardian",
+  "role": "brawler",
+  "range": 1,
+  "ab": {
+   "name": "Village Guard",
+   "type": "cleave",
+   "txt": "strike together at all in front"
+  },
+  "made": "new",
+  "sure": "shown",
+  "source": "Kindly guardian spirits of desert villages, in a row of armed men. Relief of Beth Phasiel, 191 AD, Damascus. The name is kin to jinn",
+  "stars": [
+   "One lean spearman, desert robe, round shield",
+   "Three side by side, matching shields, woven trousers",
+   "Six as one line with a single great shield, sun rays behind their heads, robes blowing into sand"
+  ]
+ },
+ {
+  "id": "allatlion",
+  "name": "The Lion of Al-Lat",
+  "cost": 3,
+  "realm": "palmyra",
+  "kind": "guardian",
+  "role": "bulwark",
+  "range": 1,
+  "ab": {
+   "name": "No Blood Here",
+   "type": "shield",
+   "txt": "shields himself and the allies beside him"
+  },
+  "made": "new",
+  "sure": "shown",
+  "source": "Limestone lion 3.5 metres tall, a gazelle safe between his paws. An inscription blesses whoever sheds no blood there. Broken in 2015, restored by 2017",
+  "stars": [
+   "Cracked limestone, some pieces missing, gazelle asleep",
+   "Mended with gold seams, full curled mane",
+   "Towering, mane like rays, temple columns at his sides, gazelle awake and shining"
+  ]
+ },
+ {
+  "id": "scorpionbird",
+  "name": "The Scorpion Bird-man",
+  "cost": 3,
+  "realm": "palmyra",
+  "kind": "serpent",
+  "role": "trapper",
+  "range": 1,
+  "ab": {
+   "name": "Gate Sting",
+   "type": "web",
+   "txt": "poisons and holds two rivals"
+  },
+  "made": "new",
+  "sure": "shown",
+  "source": "Bearded man, bird's body, scorpion's tail, from the gate at Tell Halaf, 900s to 800s BC. Smashed in Berlin in the Second World War and pieced together again. Aramaean, from northern Syria, not Palmyra",
+  "stars": [
+   "Rough black basalt, broken wing",
+   "Feathers cut sharp, white stone eyes, tail raised",
+   "Rebuilt from thousands of basalt pieces held apart by light, great wings, two tails"
+  ]
+ },
+ {
+  "id": "belserpent",
+  "name": "The Serpent of Bel's Temple",
+  "cost": 4,
+  "realm": "palmyra",
+  "kind": "serpent",
+  "role": "trapper",
+  "range": 1,
+  "ab": {
+   "name": "Coil and Hold",
+   "type": "roots",
+   "txt": "binds its target and those beside it"
+  },
+  "made": "new",
+  "sure": "shown",
+  "source": "On a carved beam of the Temple of Bel, 32 AD, the gods fight a monster with snakes for legs. Often read as Tiamat. The temple was blown up in 2015",
+  "stars": [
+   "Human body in worn stone, two snakes for legs",
+   "Scaled armour, four snakes, bronze trident snapped off in the shoulder",
+   "Eight snakes, face hidden in a helmet of coils, broken temple beam across the back, dust storm"
+  ]
+ },
+ {
+  "id": "eagle",
+  "name": "The Eagle of Baalshamin",
+  "cost": 5,
+  "realm": "palmyra",
+  "kind": "winged",
+  "role": "sorcerer",
+  "range": 3,
+  "ab": {
+   "name": "Lord of the Skies",
+   "type": "storm",
+   "txt": "lightning on its target and those beside it"
+  },
+  "made": "new",
+  "sure": "shown",
+  "source": "A great eagle spreads its wings over smaller eagles on a lintel from the Temple of Baalshamin, Palmyra. The temple was blown up in 2015",
+  "stars": [
+   "Limestone eagle, one wing broken",
+   "Wings whole, gold beak, lightning in the claws",
+   "Wings become the night sky with sun, moon and planets set in them, small eagles circling"
+  ]
+ },
+ {
+  "id": "shamir",
+  "name": "The Shamir",
+  "cost": 1,
+  "realm": "israel",
+  "kind": "serpent",
+  "role": "trapper",
+  "range": 1,
+  "ab": {
+   "name": "Cuts Any Stone",
+   "type": "strike",
+   "txt": "slices through armour and holds its target"
+  },
+  "made": "new",
+  "sure": "later",
+  "source": "A creature no bigger than a barley grain that cut the stones of Solomon's Temple without iron. Talmud, Gittin 68a. Some say worm, some say stone",
+  "stars": [
+   "A tiny green worm on a split pebble",
+   "Emerald glass body, cut blocks round it",
+   "A ribbon of green light cutting a standing tower into perfect blocks"
+  ]
+ },
+ {
+  "id": "timnasnake",
+  "name": "The Copper Snake of Timna",
+  "cost": 2,
+  "realm": "israel",
+  "kind": "serpent",
+  "role": "trapper",
+  "range": 2,
+  "ab": {
+   "name": "Bright Bite",
+   "type": "cleave",
+   "txt": "poisons its target and those beside it"
+  },
+  "made": "new",
+  "sure": "shown",
+  "source": "Copper snake with a gilded head from a desert shrine in the Timna Valley, 1100s BC. Made by Midianites. We keep it apart from the one in the Bible",
+  "stars": [
+   "A small raw copper snake, green with age",
+   "Polished copper, gold head, striped red and yellow shrine cloth",
+   "Rises from a furnace, copper still pouring, gold hood, sparks"
+  ]
+ },
+ {
+  "id": "reem",
+  "name": "The Re'em",
+  "cost": 3,
+  "realm": "israel",
+  "kind": "beast",
+  "role": "bulwark",
+  "range": 1,
+  "ab": {
+   "name": "Too Big for the Ark",
+   "type": "taunt",
+   "txt": "shields itself and draws rivals in"
+  },
+  "made": "new",
+  "sure": "later",
+  "source": "A wild ox so big that only its nose fitted in Noah's ark. Talmud, Zevahim 113b",
+  "stars": [
+   "A strong wild ox calf",
+   "Full aurochs, long horns, rain-soaked, broken rope",
+   "A hill-sized ox with trees on its back, ark timbers tied to one horn, flood round its knees"
+  ]
+ },
+ {
+  "id": "ashmedai",
+  "name": "Ashmedai",
+  "cost": 4,
+  "realm": "israel",
+  "kind": "trickster",
+  "role": "hexer",
+  "range": 3,
+  "ab": {
+   "name": "One Wing on Earth",
+   "type": "silence",
+   "txt": "throws a rival's power away"
+  },
+  "made": "new",
+  "sure": "later",
+  "source": "King of demons, who has a cock's feet and was caught with wine. Talmud, Gittin 68a to b",
+  "stars": [
+   "A thin smiling man in fine robes, stockings hiding his feet",
+   "Robe open on black wings, cock's feet, loose chain",
+   "One wing on the ground and one in the sky, stolen crown, wine jars and mirrors turning round him"
+  ]
+ },
+ {
+  "id": "ziz",
+  "name": "The Ziz",
+  "cost": 4,
+  "realm": "israel",
+  "kind": "winged",
+  "role": "sorcerer",
+  "range": 3,
+  "ab": {
+   "name": "Blot Out the Sun",
+   "type": "blind",
+   "txt": "every rival misses half its blows"
+  },
+  "made": "new",
+  "sure": "later",
+  "source": "A bird whose feet stand on the earth and whose head reaches the sky. Bava Batra 73b and later legend",
+  "stars": [
+   "A tall grey wading bird in shallow water",
+   "Blue and bronze, wings wider than the frame, a cracked egg",
+   "Legs like towers in the sea, head among stars, wings turning day to dusk, little ships below"
+  ]
+ },
+ {
+  "id": "behemoth",
+  "name": "Behemoth",
+  "cost": 5,
+  "realm": "israel",
+  "kind": "beast",
+  "role": "juggernaut",
+  "range": 1,
+  "ab": {
+   "name": "Bones of Bronze",
+   "type": "stampede",
+   "txt": "tramples its target's whole column"
+  },
+  "made": "new",
+  "sure": "told",
+  "source": "\"His bones are tubes of bronze.\" It eats grass like an ox. Job 40",
+  "stars": [
+   "A heavy river beast in reeds, wet hide",
+   "Bronze showing through the hide at the knees and jaw, cedar-thick tail",
+   "Bronze bones glowing through a mountain of a body, river running between its legs, lotus and willow on its back"
+  ]
+ },
+ {
+  "id": "girtablilu",
+  "name": "Girtablilu",
+  "cost": 1,
+  "realm": "babylon",
+  "kind": "guardian",
+  "role": "bulwark",
+  "range": 1,
+  "ab": {
+   "name": "Sun Gate",
+   "type": "taunt",
+   "txt": "shields himself and draws rivals in"
+  },
+  "made": "old",
+  "sure": "told",
+  "source": "Scorpion-man who guards the gate where the sun rises. Epic of Gilgamesh",
+  "stars": [
+   "Dark plate, small horned crown",
+   "Red shell, great claws, eclipse rising",
+   "Gold sun crown, black beard bound in gold, burning ring behind"
+  ]
+ },
+ {
+  "id": "mushussu",
+  "name": "Mušḫuššu",
+  "cost": 2,
+  "realm": "babylon",
+  "kind": "serpent",
+  "role": "brawler",
+  "range": 1,
+  "ab": {
+   "name": "Ishtar Gate",
+   "type": "cleave",
+   "txt": "bites its target and those beside it, with poison"
+  },
+  "made": "old",
+  "sure": "shown",
+  "source": "Marduk's dragon in glazed brick on the Ishtar Gate, about 575 BC",
+  "stars": [
+   "Red-hot unfired clay dragon",
+   "Lapis blue glaze, gold collar, tall horns",
+   "White and gold with the gate itself fanned behind its neck"
+  ]
+ },
+ {
+  "id": "lamassu",
+  "name": "Lamassu",
+  "cost": 2,
+  "realm": "babylon",
+  "kind": "guardian",
+  "role": "bulwark",
+  "range": 1,
+  "ab": {
+   "name": "Palace Gate",
+   "type": "shield",
+   "txt": "shields himself and allies beside him"
+  },
+  "made": "old",
+  "sure": "shown",
+  "source": "Winged bull with a man's head. Assyrian, from Nineveh and Khorsabad, north of Babylon",
+  "stars": [
+   "Plain limestone, blue and gold crown",
+   "White marble, rosette armour, broad wings",
+   "Black iron and bronze, gate towers on his back, a great lock on his chest"
+  ]
+ },
+ {
+  "id": "kulullu",
+  "name": "Kulullu",
+  "cost": 3,
+  "realm": "babylon",
+  "kind": "serpent",
+  "role": "mystic",
+  "range": 3,
+  "ab": {
+   "name": "Sweet Water",
+   "type": "heal",
+   "txt": "heals the two most hurt allies"
+  },
+  "made": "new",
+  "sure": "told",
+  "source": "Fish-man, one of the eleven Tiamat made in the Babylonian Epic of Creation",
+  "stars": [
+   "Brown carp-tailed man with a plain jar",
+   "Blue-green scales, horned cap, water pouring from the jar",
+   "Long beard of water, gold fins like sails, sweet river turning round him with fish in it"
+  ]
+ },
+ {
+  "id": "pazuzu",
+  "name": "Pazuzu",
+  "cost": 4,
+  "realm": "babylon",
+  "kind": "winged",
+  "role": "sorcerer",
+  "range": 3,
+  "ab": {
+   "name": "West Wind",
+   "type": "cloud",
+   "txt": "a sick wind on its target and those beside it"
+  },
+  "made": "old",
+  "sure": "told",
+  "source": "King of the wind demons. His face kept Lamashtu away",
+  "stars": [
+   "Starved bat-winged thing",
+   "Red wings, heavy arms, dog's face",
+   "Massive, black, sandstorm in his wings"
+  ]
+ },
+ {
+  "id": "lamashtu",
+  "name": "Lamashtu",
+  "cost": 4,
+  "realm": "babylon",
+  "kind": "deathless",
+  "role": "hexer",
+  "range": 3,
+  "ab": {
+   "name": "Name Her Seven Names",
+   "type": "scream",
+   "txt": "rivals near her hit softer"
+  },
+  "made": "new",
+  "sure": "told",
+  "source": "Lion-headed demoness whom Pazuzu drives off. Clay and stone amulets, 900 to 500 BC. We leave out her harm to children",
+  "stars": [
+   "A gaunt robed shape with a lioness's head, held in cracked clay",
+   "Snakes in both hands, boat of reeds under her",
+   "Seven shadows of herself behind, broken amulets orbiting, black river, Pazuzu's face burning on the seal that holds her"
+  ]
+ },
+ {
+  "id": "ugallu",
+  "name": "Ugallu",
+  "cost": 5,
+  "realm": "babylon",
+  "kind": "beast",
+  "role": "assassin",
+  "range": 1,
+  "ab": {
+   "name": "Great Storm-beast",
+   "type": "blink",
+   "txt": "leaps to the back row, dagger raised"
+  },
+  "made": "new",
+  "sure": "told",
+  "source": "Lion's head, eagle's feet, dagger and mace. Set at doors to keep evil out, 700s to 600s BC",
+  "stars": [
+   "Lion-headed man in a short skirt, clay-coloured, small dagger",
+   "Storm-grey mane, bronze dagger and mace, eagle feet clear",
+   "Mane of thundercloud, dagger of lightning, body half storm, ears like towers"
+  ]
+ }
+]
