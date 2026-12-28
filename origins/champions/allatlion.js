@@ -63,7 +63,7 @@ const signature={
 export default {
   id:'allatlion',model:'models/allatlion.glb',sound:'sounds/allatlion.mp3',card:'art/allatlion-1.jpg',icon:'art/allatlion-spell.webp',focus:[50,24],stance:{size:[1.0,1.22,1.38],light:.95},
   forms:[['The Broken Lion',50,24],['The Lion of Al-Lat',50,24],['The Temple Stands',50,24]],
-  data:{name:'Lion of Al-Lat',cost:3,realm:'mesopotamia',kinds:['guardian'],role:'bulwark',range:1,mana:150,vellum:'',look:['#cbb38a','#ffbe55'],
+  data:{name:'Lion of Al-Lat',cost:3,realm:'palmyra',kinds:['guardian'],role:'bulwark',range:1,mana:150,vellum:'',look:['#cbb38a','#ffbe55'],
     myth:'A limestone lion 3.5 metres tall stood at the temple of Al-Lat in Palmyra, a gazelle safe between his paws. Words cut on him bless whoever sheds no blood there. He was broken in 2015 and restored by 2017.',
     ab:{name:'No Blood Here',type:'shield',p:130,r:1,txt:'Shields himself and every ally beside him for {p}.'}},
   lore:['Conditions of entry','No blood is to be shed on these premises. The lion has been asked how he enforces this. He has never had to. The gazelle has been asked if she feels safe. She was asleep.'],

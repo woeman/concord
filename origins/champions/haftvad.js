@@ -61,7 +61,7 @@ const signature={
 export default {
   id:'haftvad',model:'models/haftvad.glb',sound:'sounds/haftvad.mp3',card:'art/haftvad-1.jpg',icon:'art/haftvad-spell.webp',focus:[55,30],stance:{size:[1.22,1.10,1.26],light:.95},
   forms:[['The Worm in the Apple',50,35],['Wound in Its Own Silk',50,30],['The Fort on Its Back',45,30]],
-  data:{name:'Worm of Haftvad',cost:1,realm:'persia',kinds:['serpent'],role:'devourer',range:1,vellum:'',look:['#d8bb8a','#d8322a'],
+  data:{name:'Worm of Haftvad',cost:1,realm:'persia',kinds:['serpent'],role:'devourer',range:1,hpMul:1.1,atkMul:1.1,vellum:'',look:['#d8bb8a','#d8322a'],
     myth:'A girl found a worm in her apple and kept it for luck. It grew as big as an elephant, with horns and a mane, and made her whole city rich. Ferdowsi tells it in the Shahnameh, finished about 1010.',
     ab:{name:'Bigger Every Day',type:'drain',p:120,txt:'Takes one great bite of its target: {p} damage, and it heals as much.'}},
   lore:['Household accounts','Income, all of it: the worm. Outgoings, all of it: the worm. It had a bowl of rice this morning, and then the bowl. We are very rich. Nobody has been able to leave the house since Tuesday.'],
