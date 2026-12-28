@@ -56,9 +56,9 @@ const signature={
 export default {
   id:'gallu',model:'models/gallu.glb',sound:'sounds/gallu.mp3',card:'art/gallu-1.jpg',icon:'art/gallu-spell.webp',focus:[50,26],stance:{size:[1.20,1.24,1.22],light:1.35},
   forms:[['The Gallu',50,26],['The Gallu, Bailiff',50,24],['The Four Gallu',50,34]],
-  data:{name:'The Gallu',cost:1,realm:'sumer',kinds:['deathless'],role:'trapper',range:1,vellum:'',look:['#8d8274','#ff7a34'],
+  data:{name:'The Gallu',cost:1,realm:'sumer',kinds:['deathless'],role:'trapper',range:1,hpMul:1.2,atkMul:1.2,vellum:'',look:['#8d8274','#ff7a34'],
     myth:'Officers of the underworld. In a Sumerian poem they follow Inana up from the land of the dead and hem her in like a reed fence, until somebody is given to them in her place. They eat nothing, drink nothing and accept no gifts.',
-    ab:{name:'Take Her Away',type:'web',p:95,stun:1.2,txt:'Seizes its target and one beside it: {p} damage, and neither can move for 1.2 seconds.'}},
+    ab:{name:'Take Her Away',type:'web',p:120,stun:1.2,txt:'Seizes its target and one beside it: {p} damage, and neither can move for 1.2 seconds.'}},
   lore:['Notice of removal','They called at supper. We offered water, and they did not drink. We offered bread, and they did not eat. We asked whom they had come for, and they looked round the table as if it made no difference.'],
   spell:[coal,null,null,.5],signature,
   sounds:{strike0:[0.05,0.3671],strike1:[0.5071,0.4532],hit0:[1.0503,0.2394],hit1:[1.3797,0.2887],cast:[1.7583,1.8483],death:[3.6966,2.099],lands:0.75},

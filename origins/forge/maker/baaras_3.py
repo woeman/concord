@@ -55,8 +55,13 @@ for n,(pts,r) in BR.items():
 B_=FG.p['hide|leaf'][_l:];del FG.p['hide|leaf'][_l:];FG.p['hide|bough']=B_
 for i in range(40):   # loose leaves low on the boughs and caught in the roots
     q=np.random.default_rng(7000+i);a=q.uniform(0,6.28);r=q.uniform(.55,1.15);p=np.array([np.sin(a)*r,.10+.05*q.random()+.12*(1.15-r),np.cos(a)*r]);leaf(p,n_(np.array([q.normal(),.12,q.normal()])),np.array([q.normal()*.3,1.,q.normal()*.3]),.19,.13,P.one('hips'),int(q.integers(4)),.2,.2,q.uniform(.7,1.),3)
-# the spirits: thin shining people, drawn out behind into smoke
-FG.tex['ghost']=dict(rough=.5,metal=0,glow=[.20,.20,.19])
+# the spirits: thin people of smoke, more gaps than body, and gone altogether below the knee
+def wisp(h=512,w=256):   # down the picture is head to foot; long torn threads that open wider the further down they are
+    q=np.random.default_rng(5);g=lambda a,b:(lambda x:(x-x.mean())/x.std())(nd.gaussian_filter(q.normal(size=(h,w)),(a,b),mode=('nearest','wrap')))
+    v=np.linspace(0,1,h)[:,None];n=.70*g(30,3.2)+.40*g(10,2.0)+.45*g(34,10);a=np.clip(.5+.42*(n+.62-2.0*v**1.1),0,1)*smooth(1-v,.02,.14)
+    b=(.62+.13*g(30,2.2))*(1-.45*v);c=np.array([.80,.86,.84])*(1-smooth(v,.35,.95))[...,None]+np.array([.95,.62,.36])*smooth(v,.35,.95)[...,None];c=np.clip(c*b[...,None],0,1)
+    save(np.dstack([c,a]),FG.tag+'-ghost-c.png')
+wisp();FG.tex['ghost']=dict(c=FG.tag+'-ghost-c.png',rough=.9,metal=0,glow=[.045,.052,.050],mask=True,two=False,size=256,cut=.5)
 def ghost(k):
     q=np.random.default_rng(k);o=J[f'spirit_{k}'];an=np.arctan2(o[0],o[2]);out=np.array([np.sin(an),0,np.cos(an)]);tn=np.array([np.cos(an),0,-np.sin(an)]);f=n_(tn+out*.45+np.array([0,.55,0]));s=n_(out-f*(out@f));u=np.cross(f,s);M_=np.stack([s,u,f],1);z=1.35
     def sd(p):
@@ -64,7 +69,7 @@ def ghost(k):
         for m in (1,-1):
             a=[(m*.050,.0,.115),(m*.105,.02,.150+.05*(m>0)),(m*(.10 if m>0 else .15),.05,.255 if m>0 else .20)];d=join(d,path(p,a,[.020,.016,.013]),.012);d=join(d,path(p,[(m*.02,0,-.05),(m*.032,-.01,-.18),(m*.022,.012,-.31),(m*.01,.03,-.42)],[.025,.018,.011,.004]),.02)
         return d
-    v,g=mesh(sd,(-.19,-.10,-.45),(.19,.12,.30),.0075,900);X=v*z@M_.T+o;t=smooth(-v[:,2],-.12,.42)[:,None];FG.put('silk|ghost',X,g,None,P.one(f'spirit_{k}'),G_(214,214,206)*(1-t)+G_(150,96,58)*t)
+    v,g=mesh(sd,(-.19,-.10,-.45),(.19,.12,.30),.0075,900);X=v*z@M_.T+o;U=np.c_[v[:,0]*3.1+v[:,1]*2.3+.13*k,np.clip((.285-v[:,2])/.70,0,1)];FG.put('silk|ghost',X,g,U,P.one(f'spirit_{k}'),np.ones(3))
     for i in range(5):   # hair and torn smoke
-        a=i*2.4;b=np.array([.03*np.cos(a),.03*np.sin(a),.22 if i<4 else -.10]);e=b+np.array([.09*np.cos(a),.08*np.sin(a)+.03,-.24-.12*q.random()]);C=bez([b,(b+e)/2+q.normal(size=3)*.05,e],7)*z@M_.T+o;V,F,U,N=cords(C[None],np.tile(s,(1,7,1)),np.array([[.004,.007,.008,.007,.005,.003,.0008]])*z,4);FG.put('silk|ghost',V,F,U,P.one(f'spirit_{k}'),G_(190,176,158),N)
+        a=i*2.4;b=np.array([.03*np.cos(a),.03*np.sin(a),.22 if i<4 else -.10]);e=b+np.array([.09*np.cos(a),.08*np.sin(a)+.03,-.24-.12*q.random()]);C=bez([b,(b+e)/2+q.normal(size=3)*.05,e],7)*z@M_.T+o;V,F,U,N=cords(C[None],np.tile(s,(1,7,1)),np.array([[.004,.007,.008,.007,.005,.003,.0008]])*z,4);U=np.c_[U[:,0]*.05+.17*i,.12+.62*np.repeat(np.linspace(0,1,7),len(V)//7)];FG.put('silk|ghost',V,F,U,P.one(f'spirit_{k}'),np.ones(3)*.8,N)
 for k in range(4):ghost(k)

@@ -1,6 +1,7 @@
 // Runs before anything that reads Agora's rules, because they count who is playable once, as they load. It adds the finished new
 // champions (finished.js) and changes nobody of Agora's.
 import {CREATURES,REALMS,byId} from '../../Agora/bestiary/js/data.js';
+import {MOVES} from '../../Agora/bestiary/js/formation.js';
 import {RIGGED} from '../../Agora/bestiary/js/roster.js';
 import {HUNTERS} from '../../Agora/bestiary/modes/js/agora/layers.js';
 import {arriving,leftBehind} from '../../Agora/bestiary/modes/js/saga-progress.js';
@@ -11,7 +12,7 @@ function saved(){try{for(let i=0;i<localStorage.length;i++){const k=localStorage
 const q=new URLSearchParams(globalThis.location?.search||''),mode=q.get('mode')||'',game=mode==='resume'?saved():null;
 // If Agora has a champion of that name, Agora's own stands.
 export const added=finished.filter(c=>!byId[c.id]&&(!game||c.id in game.pool));
-for(const c of added){const d={id:c.id,...c.data,realm:home(c.data.realm,REALMS)};CREATURES.push(d);byId[c.id]=d;RIGGED.add(c.id)}
+for(const c of added){const d={id:c.id,...c.data,realm:home(c.data.realm,REALMS)};CREATURES.push(d);byId[c.id]=d;RIGGED.add(c.id);if(c.move)MOVES[c.id]=c.move} // move: 'ground' keeps a winged one that is rooted to something off the wing
 
 // The shop stays the size Agora made it. With all the new champions in it at once a third copy is hardly ever found, and nobody would
 // see a champion at three stars. So each match in the Middle East draws its own twenty: as many of each cost as Agora has, at least
