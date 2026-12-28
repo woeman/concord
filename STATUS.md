@@ -92,3 +92,4 @@ Each release below was tested as a whole. To go back, `git revert` what came aft
 | 29 Dec, 12:50 am | `894cf01` | Eleven deep classes in Agora (origins/ten/, the word deep in play/door.js) |
 | 29 Dec, 1:00 am | `9403036` | Eight new champions in Agora (origins/finished.js lists them) |
 | 29 Dec, 1:12 am | `b47c4d5` | Asag, Hannahanna's Bee, the Worm of Haftvad and the Lion of Al-Lat (origins/finished.js lists them) |
+| 29 Dec, 1:32 am | `c1c3994` | Sheri and Hurri, the Face over the Door, the Goat in the Thicket, and a lighter Watcher (origins/finished.js lists them) |
