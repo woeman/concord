@@ -84,3 +84,16 @@ Then the champion is joined and looked at once more, and its one line goes in `f
 - Aim for 5.5 MB a champion, everything together (three figures, cards, icon, cut-out, voice). The gate refuses more than 7.5.
 - What takes the room: shape is about half, pictures a quarter, movement and joint names the rest. Fewer faces and fewer joints save more than smaller pictures do.
 - Every version of a model that is pushed stays in the repository for ever. Push the three figures when they are finished, not after each try.
+
+## The picture test, before you send one in
+
+`gate.mjs` counts; it can't see. The first four of the second batch (Shamir, Dog of Tyre, Eagle, Warrior of Shihan) all passed it and
+all came back for how they looked. Take a close picture of each star (`court.mjs`, `far` about 2.6, from the front) and put it beside
+the painting. Send the champion in only when every answer is yes.
+
+1. **Face.** Is it the painting's face: the same skull, brow, eye and mouth? No smiles, no dot eyes, no toy.
+2. **Outline.** Filled in black, does each star stand and lean as its painting does, with the same proportions?
+3. **What it's made of.** Is the surface the painting's own (wet flesh lit from inside, polished basalt, fur in clumps), or flat paint
+   with a pattern on it? Is anything smeared or blurred close up?
+4. **Cloth and stone.** Does cloth hang and fold against the body? Does stone break in sharp planes?
+5. **Placing.** Is it on its base, and is three stars plainly the grandest of the three?
