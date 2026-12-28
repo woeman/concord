@@ -2,7 +2,7 @@
 from move import Mover
 M0=Mover(P);HR,HL=M0.hand['R'],M0.hand['L'];P.add('staff','arm_R_03',HR['at']);IX=P.B.index
 ARM_=[i for i,b in enumerate(P.B) if b.startswith(('arm','fist','index','thumb')) and 'collar' not in b];pad=lambda W:np.c_[W,np.zeros((len(W),len(P.B)-W.shape[1]))];bw=pad(bw);ARM=bw[:,ARM_].sum(1)
-TR=bf[(ARM[bf].max(1)<.3)&~hair[bf].any(1)];TORSO=bvh(bv,TR);HY=J['hips'][1];WAIST=HY+.075;HEM=HY-.265
+TR=bf[(ARM[bf].max(1)<.3)&~hair[bf].any(1)];TORSO=bvh(bv,TR);HY=J['hips'][1];WAIST=HY+.075;HEM=HY-.325
 def girth(y,a,far=.7):
     o=[];a=np.atleast_1d(a);y=np.broadcast_to(y,a.shape)
     for q,h in zip(a,y):d=np.array([np.sin(q),0,np.cos(q)]);t=TORSO.ray_cast(tuple(np.array([0,h,DECK[2]])+d*far),tuple(-d),far);o.append(far-t[3] if t[0] is not None else np.nan)
@@ -25,7 +25,7 @@ def boards():
             for v in np.linspace(0,1,nv):
                 for j,u in enumerate(us):
                     th=a+u*half;v_=v*(1-bite[j]*smooth(v,.6,1.));R0=np.interp(th%(2*np.pi),A[:-1],top,period=2*np.pi);R1=np.interp(th%(2*np.pi),A[:-1],low,period=2*np.pi)
-                    fold=.011*np.cos(u*np.pi*1.0)*(.4+.6*v)+.006*np.cos(u*np.pi*3)*v;rr=R0+(R1-R0)*smooth(v_,0,.55)+.012+.044*v_+lift+fold-(.020 if not s_ else 0)-.010*abs(u)**6;X.append([np.sin(th)*rr,WAIST-.015-L*v_,np.cos(th)*rr+DECK[2]])
+                    fold=.011*np.cos(u*np.pi*1.0)*(.4+.6*v)+.006*np.cos(u*np.pi*3)*v;rr=R0+(R1-R0)*smooth(v_,0,.55)+.012+.016*v_+lift+fold-(.020 if not s_ else 0)-.010*abs(u)**6;X.append([np.sin(th)*rr,WAIST-.015-L*v_,np.cos(th)*rr+DECK[2]])
         X=np.array(X);m=nu*nv;F=[]
         for b in range(nv-1):
             for c in range(nu-1):q=b*nu+c;F+=[(q,q+nu,q+1),(q+1,q+nu,q+nu+1),(m+q,m+q+1,m+q+nu),(m+q+1,m+q+nu+1,m+q+nu)]
@@ -86,9 +86,9 @@ def look(p,n):
     hq=(k<2)&(y>J['neck_01'][1]-.25)
     if hq.any():      # the gouge ran between every lock and the next, and left fine lines along each
         s=back(p[hq]);b1,i1,m1=BEARD.seam(s);b2,i2,m2=HAIR.seam(s);sel=m1<m2;sm=np.where(sel,b1,b2);on=smooth(-np.minimum(m1,m2),-.0032,-.0010);gr=np.exp(-(sm/.0013)**2)*on;fine=np.sin(sm/.0052*2*np.pi)*on*smooth(sm,.001,.003);c[hq]=c[hq]*(1-.52*gr)[:,None]**np.array([.85,1.05,1.2])*(1+.16*fine+.22*on*smooth(sm,.002,.0075))[:,None];h[hq]=h[hq]-.0042*gr+.0006*fine
-    m=(k==0)&(face>.12)
+    m=(k<2)&(face>.12)
     if m.any():      # teeth paler than lips, eyes worn smooth, dark between
-        s=back(p[m]);x=np.abs(s[:,0]);yy=s[:,1]-SM_(x);op=np.sqrt(np.clip(1-(x/MW)**2,0,1))*.0135;te=smooth(op-np.abs(yy),-.0008,.0010)*(s[:,2]>.127)*(x<MW);z0=.1475-7.5*x*x;dp=smooth(s[:,2],z0-.004,z0+.0018)*te;wx=np.where(yy>-.0004,.0088,.0078);gap=np.exp(-((np.abs((x/wx)%1-.5)-.5)*wx/.0007)**2)+np.exp(-((yy+.0006)/.0007)**2);tc=G_(206,172,122)*(1+.06*g1[m])[:,None];cm=c[m]*(1-.80*te*(1-dp))[:,None];cm=cm*(1-dp[:,None])+tc*dp[:,None]*(1-.75*np.clip(gap,0,1))[:,None]
+        s=back(p[m]);x=np.abs(s[:,0]);yy=s[:,1]-SM_(x);op=np.sqrt(np.clip(1-(x/MW)**2,0,1))*.0150;te=smooth(op-np.abs(yy),-.0008,.0010)*(s[:,2]>.127)*(x<MW)*smooth(BEARD(s),.0004,.0014);z0=.1520-7.5*x*x;dp=smooth(s[:,2],z0-.004,z0+.0018)*te;wx=np.where(yy>-.0004,.0088,.0078);gap=np.exp(-((np.abs((x/wx)%1-.5)-.5)*wx/.0007)**2)+np.exp(-((yy+.0006)/.0007)**2);tc=G_(222,194,150)*(1+.06*g1[m])[:,None];cm=c[m]*(1-.80*te*(1-dp))[:,None];cm=cm*(1-dp[:,None])+tc*dp[:,None]*(1-.75*np.clip(gap,0,1))[:,None]
         e=np.hypot((x-ex)/.0155,(s[:,1]-ey+.001)/.0066);b_=smooth(-e,-1.0,-.80);cm=cm*(1-b_[:,None])+G_(158,120,80)*b_[:,None]*(1+.10*g1[m])[:,None];rim=np.exp(-((e-1.04)/.13)**2);cm=cm*(1-.68*rim)[:,None];ir=np.hypot((x-ex)/.0058,(s[:,1]-ey-.0005)/.0058);cm=cm*(1-.30*smooth(-ir,-1.1,-.9)*b_-.45*smooth(-ir,-.55,-.40)*b_)[:,None];c[m]=cm
     return c,h,None
 def closer(V):q=np.concatenate([np.full(len(z[0]),1.) for z in PC]);k=smooth(V[:,1],J['neck_01'][1]-.04,J['neck_01'][1]+.04)*(AW[:,IX('head')]>.5);return V+(V-J['head'])*(k*.62)[:,None]
@@ -103,7 +103,7 @@ FG.put('hide|wood_',AV[m_],bi_[seen],buv,AW[m_],np.ones(3),AN[m_]);now(f'painted
 if STAR>1:
     def bronze(r,g):n=512;ty=smooth(g(30)*.8+g(9)*.5,.1,1.5)[...,None];ru=smooth(g(22)+.4*g(6),.5,1.7)[...,None];pit=smooth(g(2.2),1.5,2.4)[...,None];c=G_(172,120,60)*(1+.05*g(3)+.07*g(14))[...,None];c=c*(1-ty*.85)+G_(84,112,84)*ty*.85;c=c*(1-ru*.7)+G_(116,58,28)*ru*.7;return c*(1-.55*pit),(1.2*g(9)-3*pit[...,0]+.5*g(2))
     tile('p-bronze',FG.tex,bronze,512,384,.42,.10);FG.tex['bronze']={**FG.tex.pop('p-bronze'),'metal':.9,'bumps':256}
-    c_h=lambda q:hd(q);ang=np.linspace(0,2*np.pi,57);rows=[];hs=[(-.014,1.0),(-.010,1.045),(-.003,1.055),(.004,1.035),(.006,1.0)]+[(.104*np.sin(t),np.cos(t)**.82) for t in np.linspace(.09,np.pi/2-.02,16)]
+    c_h=lambda q:hd(q);ang=np.linspace(0,2*np.pi,57);rows=[];hs=[(-.012,1.0),(-.009,1.034),(-.003,1.042),(.003,1.030),(.005,1.0)]+[(.120*np.sin(t),np.cos(t)**.97) for t in np.linspace(.09,np.pi/2-.02,16)]
     for h_,q in hs:rows.append(np.c_[.0990*q*np.sin(ang),np.full(57,ey+.039+h_)-.010*np.cos(ang)*0+.012*np.cos(ang)*(1-h_/.092)*(h_<.09),.030+.136*q*np.cos(ang)])
     X=hd(np.vstack(rows));m=57;F=np.array([z for i in range(len(hs)-1) for j in range(56) for z in ((i*m+j,i*m+j+1,i*m+m+j),(i*m+j+1,i*m+m+j+1,i*m+m+j))]);N=normals(X,F);cc=hd([[0,ey+.05,0]])[0]
     if ((X-cc)*N).sum()<0:F=F[:,::-1];N=-N

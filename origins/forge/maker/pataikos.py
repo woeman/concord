@@ -41,7 +41,7 @@ B_=[];ytop=lambda a:.716+.082*(1-np.cos(np.clip(abs(a),0,1.5)))**.9;ybot=lambda 
 for i in range(17):a=(i-8)/8*1.52;B_.append(tress(a,ytop(a),ybot(a)+.010*(i%2),.0092,.0072,.0010,.0125,i*1.9))
 for i in range(12):a=(i-5.5)/5.5*1.34;B_.append(tress(a,ytop(a)+.004,.5*ytop(a)+.5*ybot(a)+.004*(i%2),.0086,.0066,.0065,.0115,i*2.3+1))
 for m in (1,-1):      # the moustache, combed out from under the nose and rolled up over the beard
-    for k in range(5):B_.append(lock([[m*.003,.7725+k*.0012-.004*(k>2),.1650-.0012*k],[m*.026,.7765-k*.0038,.1610],[m*(.053+.001*k),.7730-k*.0058,.1430],[m*(.074+.0015*k),.752-k*.0085,.124]],.0052,.0050,.0090 if k%2==0 else 0,m,wave=.0012,ph=k))
+    for k in range(5):B_.append(lock([[m*.003,.7725+k*.0012-.004*(k>2),.1610-.0010*k],[m*.026,.7790-k*.0028,.1570],[m*(.053+.001*k),.7785-k*.0050,.1430],[m*(.074+.0015*k),.752-k*.0085,.124]],.0044,.0046,.0090 if k%2==0 else 0,m,wave=.0012,ph=k))
 H_=[]
 for i in range(17):      # combed back from the brow, over the crown and down on the shoulders
     u=(i-8)/8;a=u*1.27;t=np.linspace(.60+.95*abs(u)**3,3.62,9);rx=.094*np.sin(a);k=np.sqrt(max(.05,1-np.sin(a)**2*.93));C=np.c_[rx*(1+.05*np.sin(t*2)),ey+.026+.084*k*np.sin(t),.032+.122*k*np.cos(t)];e=C[-1];C=np.vstack([C,e+[rx*.10,-.035,-.004],e+[rx*.18,-.066-.018*(i%2),-.010]]);c,r_=lock(C,.0138,.0108,.0120,1 if u>=0 else -1,64,.0030,i*2.1);r_=r_*np.r_[np.linspace(.35,1,12),np.ones(len(r_)-12)];H_.append((c,r_))
@@ -53,8 +53,8 @@ def features(d,s):      # s: in MakeHuman's own head space; distances come back 
     q=s.copy();q[:,0]=np.abs(q[:,0]);x=q[:,0]
     for c,r_,k in (([.050,.789,.131],[.026,.021,.025],.018),([0,.8010,.1660],[.0110,.0240,.0150],.009),([0,.7885,.1730],[.0165,.0145,.0180],.009),([.0170,.7865,.1610],[.0100,.0095,.0120],.006),([0,.7300,.145],[.028,.011,.018],.008)):d=join(d,ell(q,c,r_),k)
     d=join(d,path(q,[[.030,SM_(.03)+.040,.156],[.050,SM_(.045)+.020,.146],[.060,SM_(.050)+.002,.132]],[.0048,.0062,.0050]),.006)      # the fold a grin pushes up
-    y=q[:,1]-SM_(x);op=np.sqrt(np.clip(1-(x/MW)**2,0,1))*.0135;g=np.maximum(np.abs(y)-op,.128-q[:,2]);d=join(d,np.maximum(np.maximum(np.abs(y)-op-.0052,x-MW-.003),np.abs(q[:,2]-(.1520-6.5*x*x))-.0068),.004);d=cut(d,g,.0022)
-    tz=.1475-7.5*x*x
+    y=q[:,1]-SM_(x);op=np.sqrt(np.clip(1-(x/MW)**2,0,1))*.0150;g=np.maximum(np.abs(y)-op,.128-q[:,2]);d=join(d,np.maximum(np.maximum(np.abs(y)-op-.0052,x-MW-.003),np.abs(q[:,2]-(.1520-6.5*x*x))-.0068),.004);d=cut(d,g,.0022)
+    tz=.1520-7.5*x*x
     for r_,(yc,hh) in enumerate(((.0054,.0058),(-.0060,.0050))):
         w=.0088 if r_==0 else .0078;i=np.clip(np.floor(x/w),0,5);cx=(i+.5)*w;a=np.stack([x-cx,q[:,1]-SM_(cx)-yc,q[:,2]-tz+.004],1);d=np.minimum(d,rbox(a,[0,0,0],[w*.47,hh,.0065],.0018))
     # eyes: a plain ball between two heavy lids, under a brow that comes down hard
@@ -81,7 +81,7 @@ def carved():
             if f.any():k[f]=features(k[f],s[f])
             b=BEARD(s);k=join(k,b,.0014);k=join(k,np.maximum(ell(s,[0,ey-.012,-.022],[.094,.112,.092]),s[:,2]-.004),.006);k=join(k,HAIR(s),.0016);d[m]=k*R
         return d
-    b=np.unique(MF);lo,hi=V[b].min(0)-.03,V[b].max(0)+.05;v,f=carve(solid,lo,hi,.0042,{1:44000,2:42000,3:32000}[STAR]);w=share(P.W,v,V0);s=back(v);hr=((np.minimum(BEARD(s),HAIR(s))<.0035)|(beardmass(s)<.004)|(s[:,1]>.745)&(np.abs(s[:,0])<.12))&(v[:,1]>ny-.14);w[hr]=0;w[hr,P.B.index('head')]=1;j_=w[:,P.B.index('jaw')].copy();w[:,P.B.index('head')]+=j_;w[:,P.B.index('jaw')]=0;return v,f,facing(solid,v),w,hr
+    b=np.unique(MF);lo,hi=V[b].min(0)-.03,V[b].max(0)+.05;v,f=carve(solid,lo,hi,.0042,{1:44000,2:42000,3:32000}[STAR]);w=share(P.W,v,V0);s=back(v);hr=((np.minimum(BEARD(s),HAIR(s))<.0035)|(beardmass(s)<.004)|(s[:,1]>.745)&(np.abs(s[:,0])<.12))&(v[:,1]>ny-.14);w[hr]=0;w[hr,P.B.index('head')]=1;j_=w[:,P.B.index('jaw')].copy();w[:,P.B.index('head')]+=j_;w[:,P.B.index('jaw')]=0;return v,f,facing(solid,v),w,(np.minimum(BEARD(s),HAIR(s))<.0035)&(v[:,1]>ny-.14)
 c_=f'/tmp/pat-body{STAR}.pkl'
 if KEEP and os.path.exists(c_):bv,bf,bn,bw,hair=pickle.load(open(c_,'rb'))
 else:bv,bf,bn,bw,hair=carved();pickle.dump((bv,bf,bn,bw,hair),open(c_,'wb'))

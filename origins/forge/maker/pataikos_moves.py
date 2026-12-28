@@ -27,9 +27,9 @@ up=lambda **k:k
 if STAR==3:
     for q in range(3):
         n=[f'sail_{q}_{r}' for r in range(3)];
-if STAR==1:S=up(hips=(0,-.030,0),turn=(0,-8,0),spine=(4,-4,0),head=(2,8,0),R=(.40,-.62,.44),L=(.36,-.50,.58),Ra=(-.3,1,.25),La=(-.3,1,.25),Rp=(1,-.7,-.4),Lp=(1,-.7,-.4),fL=(.19,.07,0,14,0),fR=(.20,-.06,0,28,0))
-elif STAR==2:S=up(hips=(0,-.025,0),turn=(0,-4,0),spine=(1,-2,0),head=(2,4,0),R=(.40,-.16,.42),Ra=(-.62,.62,-.50),Re=(0,0,.4),Rp=(1,-1,.1),L=(.40,-.86,.12),La=(0,-.3,1),Lp=(.8,0,-1),fL=(.19,.05,0,16,0),fR=(.20,-.05,0,26,0))
-else:S=up(hips=(0,-.02,0),turn=(0,0,0),spine=(1,0,0),head=(5,0,0),R=(.42,-.84,.16),L=(.42,-.84,.16),Ra=(0,-.3,1),La=(0,-.3,1),Rp=(.9,0,-1),Lp=(.9,0,-1),fL=(.19,.03,0,16,0),fR=(.19,.03,0,16,0))
+if STAR==1:S=up(hips=(0,-.022,0),turn=(0,-5,0),spine=(1,-3,0),head=(-14,6,0),R=(.40,-.86,.20),L=(.40,-.85,.24),Ra=(0,-.3,1),La=(0,-.3,1),Rp=(.9,0,-1),Lp=(.9,0,-1),fL=(.19,.07,0,14,0),fR=(.20,-.06,0,28,0))
+elif STAR==2:S=up(hips=(0,-.025,0),turn=(0,-4,0),spine=(0,-2,0),head=(-13,4,0),R=(.42,-.14,.42),Ra=(-.68,.40,-.52),Re=(0,0,.4),Rp=(1,-1,.1),L=(.40,-.86,.12),La=(0,-.3,1),Lp=(.8,0,-1),fL=(.19,.05,0,16,0),fR=(.20,-.05,0,26,0))
+else:S=up(hips=(0,-.02,0),turn=(0,0,0),spine=(0,0,0),head=(-13,0,0),R=(.42,-.84,.16),L=(.42,-.84,.16),Ra=(0,-.3,1),La=(0,-.3,1),Rp=(.9,0,-1),Lp=(.9,0,-1),fL=(.19,.03,0,16,0),fR=(.19,.03,0,16,0))
 class Still(Ship):pass
 M=(Ship if STAR==3 else Dwarf)(P,ch,S);C={}
 def breathe(k=1,n=1):
@@ -40,8 +40,8 @@ def sea(k=1.,n=1,row=.0):      # she lies on a swell nobody else can see, and th
         breathe(.7,n)(u,v);a=TAU*u*n;v['ship']=v['ship']+np.array([0,.045+.030*sin(a),0])*k;v['roll']=v['roll']+np.array([2.6*sin(a+1.2),0,1.6*cos(a)])*k;v['spine']=v['spine']+np.array([-1.5*sin(a+1.2),0,-1.2*cos(a)])*k;v['head']=v['head']+np.array([0,0,0]);v['blow']=v['blow']+.35*sin(a-.8)+.12*sin(3*a)
         for S_,q in OARS:v[f'o{S_}{q}']=v[f'o{S_}{q}']+np.array([5*sin(a+q),4+4*sin(a+q*.8),0])*k
     return f
-if STAR<3:C['idle']=(3.4,[(0,{}),(.30,up(head=(2,-10,4),turn=(0,-11,0))),(.62,up(head=(-3,16,-6),turn=(0,-5,0))),(1,{})],breathe(1.2,2),True)
-else:C['idle']=(4.4,[(0,{}),(.30,up(head=(6,-16,2))),(.66,up(head=(6,16,-2))),(1,{})],sea(1,1),True)
+if STAR<3:C['idle']=(3.4,[(0,{}),(.30,up(head=(-13,-10,4),turn=(0,-9,0))),(.62,up(head=(-15,16,-6),turn=(0,-3,0))),(1,{})],breathe(1.2,2),True)
+else:C['idle']=(4.4,[(0,{}),(.30,up(head=(-12,-16,2))),(.66,up(head=(-12,16,-2))),(1,{})],sea(1,1),True)
 def step(t,st,duty,lift):
     if t<duty:k=t/duty;return st*(.5-k),0.,-10*max(0,1-k/.2)+22*max(0,(k-.66)/.34)**1.5
     k=(t-duty)/(1-duty);return st*(-.5+k*k*(3-2*k)),lift*sin(np.pi*k)**1.1,22*(1-k)**1.5-10*max(0,(k-.55)/.45)
@@ -49,9 +49,9 @@ def walk(u,v):
     c,s_=cos(TAU*u),sin(TAU*u)
     if STAR==3:      # two strokes of the sweeps, and she surges on each
         for S_,q in OARS:a=TAU*2*(u-.05*(q-1));v[f'o{S_}{q}']=np.array([24*cos(a),4+13*max(0,-sin(a)),0])
-        a=TAU*2*u;v['ship']=np.array([0,.055+.022*cos(a+.6),.055*sin(a-.6)]);v['roll']=np.array([-2+3.2*cos(a+1.9),0,1.8*sin(TAU*u)]);v['spine']=np.array([5-3*cos(a+1.9),0,-1.6*sin(TAU*u)]);v['head']=np.array([3,0,0]);v['blow']=np.array([.7+.35*sin(a-1)]);v['L']=np.array([.40,-.84,.20+.04*cos(a)]);v['R']=np.array([.40,-.84,.20+.04*cos(a)]);v['hips']=np.array([0,-.035+.01*cos(a),0]);return
+        a=TAU*2*u;v['ship']=np.array([0,.055+.022*cos(a+.6),.055*sin(a-.6)]);v['roll']=np.array([-2+3.2*cos(a+1.9),0,1.8*sin(TAU*u)]);v['spine']=np.array([5-3*cos(a+1.9),0,-1.6*sin(TAU*u)]);v['head']=np.array([-8,0,0]);v['blow']=np.array([.7+.35*sin(a-1)]);v['L']=np.array([.40,-.84,.20+.04*cos(a)]);v['R']=np.array([.40,-.84,.20+.04*cos(a)]);v['hips']=np.array([0,-.035+.01*cos(a),0]);return
     for q,ph in (('fL',0.),('fR',.5)):z,y,h=step((u+ph)%1,.36,.58,.085);v[q]=np.array([.165,z+.01,y,14,h])
-    w=cos(TAU*(u-.29));v['hips']=np.array([.042*w,-.020-.014*cos(2*TAU*(u-.02)),.01]);v['turn']=np.array([3,-9*c,-7*w]);v['spine']=np.array([4,13*c,9*w]);v['head']=np.array([1,0,-3*w])      # short legs, so he rolls from side to side
+    w=cos(TAU*(u-.29));v['hips']=np.array([.042*w,-.020-.014*cos(2*TAU*(u-.02)),.01]);v['turn']=np.array([3,-9*c,-7*w]);v['spine']=np.array([4,13*c,9*w]);v['head']=np.array([-7,0,-3*w])      # short legs, so he rolls from side to side
     if STAR==1:v['L']=np.array([.42,-.70,.30-.34*c]);v['R']=np.array([.42,-.70,.30+.34*c])
     else:v['L']=np.array([.38,-.82,.12-.34*c]);v['R']=np.array([.42,-.15+.02*sin(2*TAU*u),.42]);v['Ra']=np.array([-.62,.62+.05*sin(2*TAU*u),-.50])
 C['walk']=(.86 if STAR<3 else 1.5,[(0,{})],walk,True);T_=(1,{})

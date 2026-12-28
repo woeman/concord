@@ -74,5 +74,5 @@ export default {
     ab:{name:'Good Luck Aboard',type:'shield',p:110,r:1,txt:'Shields himself and the allies beside him for {p}.'}},
   lore:['Ship’s rules','No whistling. Nobody counts the waves out loud. Nobody touches the little man at the front. He has been in eleven wrecks and is in excellent condition. The ships are not discussed.'],
   spell:[gold,null,null,.60],signature,
-  sounds:{strike0:[.05,.4006],strike1:[.5406,.3635],hit0:[.9941,.2626],hit1:[1.3467,.3106],cast:[1.7472,1.8354],death:[3.6727,1.7817],lands:.55}, // the Karakoncolos's voice, for now
+  sounds:{strike0:[.05,.3617],strike1:[.5017,.3632],hit0:[.9548,.1866],hit1:[1.2314,.1859],cast:[1.5073,1.8154],death:[3.4128,2.1],lands:.65}, // his own, from forge/voices/pataikos.py
 };

@@ -3,12 +3,12 @@ sm_=lambda x,a,b:smooth(x,a,b)
 KY=np.array([.0,.12,.30,.55,.80,1.05,1.30]);KWD=np.array([.34,.50,.66,.775,.825,.83,.80])
 wide=lambda y:np.interp(y,KY,KWD);bow=lambda y:.60+.30*y-.05*y*y;Z0=-.30;REAR=-.88
 def plan(y,z):      # half breadth of the hull at a height and a place along it
-    t=np.clip((z-Z0)/(bow(y)-Z0),0,1.);return wide(y)*np.maximum(1-t**2.1,0)**.62
+    t=np.clip((z-Z0)/(bow(y)-Z0),0,1.);return wide(y)*np.maximum(1-t**2.4,0)**.52
 sheer=lambda z:.16*np.clip((z+.1)/.9,-1,1)**2*np.sign(z+.1)      # the planks sweep up to the stem
 TOP=lambda z:1.17+.10*sm_(z,.1,.8)+.10*sm_(-z,.2,.9)
 SK=.152
 def strake(y,z):q=(y-sheer(z)*.9)/SK;return q-np.floor(q),np.floor(q)
-ES=1.28;EY=np.array([.475,.890,0.]);t_=np.linspace(-.2,.85,400);EY[2]=t_[np.argmin(np.abs(plan(np.full(400,EY[1]),t_)-EY[0]))];EN=n_([.62,.16,.78]);EU=n_(np.array([0,1.,0])-EN*EN[1]);ER=np.cross(EU,EN);EA=np.stack([ER,EU,EN],1)
+ES=1.28;EY=np.array([.420,.900,0.]);t_=np.linspace(-.2,.85,400);EY[2]=t_[np.argmin(np.abs(plan(np.full(400,EY[1]),t_)-EY[0]))];EN=n_([.50,.16,.85]);EU=n_(np.array([0,1.,0])-EN*EN[1]);ER=np.cross(EU,EN);EA=np.stack([ER,EU,EN],1)
 def hull(p):
     s=p.shape[:-1];p=p.reshape(-1,3);x,y,z=np.abs(p[:,0]),p[:,1],p[:,2];w=plan(y,z);e=.01;gz=(plan(y,z+e)-plan(y,z-e))/(2*e);gy=(plan(y+e,z)-plan(y-e,z))/(2*e);d=(x-w)/np.sqrt(1+np.minimum(gz*gz,60)+gy*gy);f,k=strake(y,z);d=np.maximum(d,(z-bow(y))*.95)
     d=d-.020*(1-f)*(d>-.1)                                      # each plank laps the one below
