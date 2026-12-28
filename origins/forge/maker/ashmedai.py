@@ -6,11 +6,11 @@ from ash_shape import *
 STAR=int(sys.argv[1]);T0=time.time();now=lambda s:print(s,round(time.time()-T0),flush=True);k1,k2,k3=[STAR==i for i in (1,2,3)];rng=np.random.default_rng(STAR)
 U_='expression/units/caucasian/'
 FACE={'nose/nose-hump-incr':.45,'nose/nose-scale-vert-incr':.5,'nose/nose-scale-depth-incr':.5,'nose/nose-point-down':.25,'nose/nose-width1-decr':.2,'eyebrows/eyebrows-trans-forward':.12,'eyebrows/eyebrows-angle-down':.45,'cheek/*-cheek-bones-incr':1.,'cheek/*-cheek-inner-decr':.45,'cheek/*-cheek-volume-decr':.95,'chin/chin-prominent-incr':.5,'chin/chin-height-incr':.35,'head/head-rectangular':.35,'head/head-age-incr':.12,
- 'mouth/mouth-scale-horiz-incr':.8,'mouth/mouth-angles-up':.55,'mouth/mouth-laugh-lines-in':.25,'mouth/mouth-dimples-in':.5,U_+'mouth-corner-puller':1.15,U_+'eye-left-slit':.12,U_+'eye-right-slit':.22,U_+'eyebrows-left-extern-up':.45,U_+'eyebrows-right-extern-up':.10}
+ 'mouth/mouth-scale-horiz-incr':.55,'mouth/mouth-angles-up':.12,'mouth/mouth-laugh-lines-in':.25,'mouth/mouth-dimples-in':.2,U_+'mouth-corner-puller':.42,U_+'eye-left-slit':.12,U_+'eye-right-slit':.22,U_+'eyebrows-left-extern-up':.45,U_+'eyebrows-right-extern-up':.10}
 if not k1:FACE.update({'ears/*-ear-shape-pointed':1.6,'ears/*-ear-scale-vert-incr':.9,'ears/*-ear-wing-incr':.5})
 P=Person(man(.55,.18,(.85,.15,0),FACE),head=HEAD,hand=1.36,foot=1.2,thick={'arm_*_01':.006,'arm_*_02':.006,'neck_01':.006});V=P.V;J=P.J
-for sg,am in ((1,.0062),(-1,-.0008)):      # half a smile: one corner of his mouth goes up further than the other, and the cheek with it
-    c=P.hd([sg*.027,.7475,.128]);d=np.linalg.norm((V-c)*[1,1,.6],axis=1);V+=np.exp(-(d/(.0155*HEAD))**2)[:,None]*[sg*am*.35,am,-am*.15]
+for sg,am in ((1,.0108),(-1,-.0006)):      # half a smile: one corner of his mouth goes up further than the other, and the cheek with it
+    c=P.hd([sg*.027,.7475,.128]);d=np.linalg.norm((V-c)*[1,1,.6],axis=1);V+=np.exp(-(d/(.0170*HEAD))**2)[:,None]*[sg*am*.35,am,-am*.15]
 build_joints(P,STAR);B=P.B;IX=B.index;from move import Mover
 M0=Mover(P);FG=Figure(f'a{STAR}',B,J);tg=FG.tag+'-';SM=Smith(FG,B,1.4)
 F0=np.array(tri_([[c[0] for c in q] for q in P.F['body']]));ARM=P.W[:,[IX(b) for b in B if b.startswith(('arm','fist','index','thumb')) and 'collar' not in b]].sum(1);body=Surface(V,F0,P.W)
@@ -19,7 +19,7 @@ SKIN=G_(196,142,104) if k1 else G_(190,136,102);HAIR=G_(122,96,74) if k1 else G_
 show=(V[:,1]>1.36)&(ARM<.35)&(np.abs(V[:,0])<.16)|((V[:,1]>1.18)&(V[:,2]>.05)&(np.abs(V[:,0])<.11)&(ARM<.05))|(np.abs(V[:,0])>.40)
 q=P.S[np.unique([c[0] for f in P.F['helper-l-eye'] for c in f])];EY=(q.max(0)+q.min(0))[1]/2;sx,sy,sz=np.abs(P.S[:,0]),P.S[:,1],P.S[:,2]      # nor what his hair covers
 show&=~((sx<.0735)&(ARM<.2)&((sy-np.interp(sx,[0,.020,.036,.050,.062,.070,.078],EY+np.array([.064,.069,.080,.070,.042,.012,-.02]))>.010)|(sy>.715)&(sz<np.interp(sy,[.71,.76,EY-.01,EY+.02,EY+.05],[-.014,-.006,.012,.045,.09])-.012)))
-skin(P,FG,FG.tag,dict(skin=SKIN,hair=HAIR,age=.22,dust=0.,bare=1.,stubble=0.,clean=.85,snug=1,nape=(.695,.710),trim=.84 if k1 else .92,iris=G_(150,86,20) if k1 else G_(230,150,30)),hide=~show,sizes=(1536,1536),out=(576,640));now('skin')
+skin(P,FG,FG.tag,dict(skin=SKIN,hair=HAIR,age=.22,dust=0.,bare=1.,stubble=0.,clean=.85,snug=1,lips=.95,nape=(.695,.710),trim=.84 if k1 else .92,iris=G_(150,86,20) if k1 else G_(230,150,30)),hide=~show,sizes=(1536,1536),out=(576,640));now('skin')
 ey=P.eye[1];HEADT=bvh(V,F0[(P.S[F0][:,:,1].min(1)>.60)&(np.abs(P.S[F0][:,:,0]).max(1)<.074)]);BODYT=bvh(V,F0[(ARM[F0].max(1)<.35)])
 # ------------------------------------------------------------------ the stuffs
 def red(r,g):      # damask: a pomegranate net woven in the same red, shown only by its shine
@@ -160,13 +160,14 @@ def strip_(pts,R,tone,bone,flat,lift):      # one smooth band of hair lying on h
         if p is not None:o.append(p)
     o=np.array(o);o=nd.gaussian_filter1d(o,1.0,axis=0,mode='nearest')+n_(np.stack([o[:,0]*6,0*o[:,0]+.1,0*o[:,0]+1],1))*lift;n=len(o);t=np.linspace(0,1,n);P_,F_,U,N=tube(o,np.interp(t,*R)*HEAD,10,lambda q,b:.07*np.cos(b*5+q*6),flat,u0=np.array([0,1.,0]));N=soft(P_,N,o,10,np.stack([o[:,0]*6,0*o[:,0]+.1,0*o[:,0]+1],1));FG.put(HK,P_,F_,U*[1.3,.5],bone,tone*(.92+.12*np.cos(U[:,:1]*6.283*3)),N)
 for sg in (1,-1):
-    up=.0050 if sg>0 else 0;tt=np.linspace(0,1,17)      # a neat moustache, one shape on each side, out and down into the beard
+    up=.0074 if sg>0 else 0;tt=np.linspace(0,1,17)      # a neat moustache, one shape on each side, out and down into the beard
     mx=sg*np.interp(tt,[0,.25,.5,.68,.85,1],[.0012,.0125,.0260,.0342,.0330,.0235]);my=mo+(np.interp(tt,[0,.25,.5,.68,.85,1],[.0128,.0125,.0080,-.0010,-.0125,-.0225])+up*np.exp(-((tt-.6)/.25)**2))*HEAD
     strip_(np.c_[mx,my],([0,.12,.35,.6,.85,1],[.0028,.0050,.0054,.0044,.0048,.0060]),BR,'head',.36,.0004)
     for k in range(14):t0=rng.uniform(.0,.62);q=np.linspace(t0,t0+.26,6);j=rng.normal()*.0022*HEAD;strip_(np.c_[np.interp(q,tt,mx),np.interp(q,tt,my)+j-np.linspace(0,.0015,6)],([0,.4,1],[.0006,.0012,.0002]),BR*rng.uniform(.9,1.45),'head',.6,.0024)
-    bx=sg*np.linspace(.0100,.0500,13);by=hd([0,1.,0])[1]*0+np.array([hd([0,ey+np.interp(q,[0,.35,.68,1],[.0118,.0168,.0205,.0140]),0])[1] for q in np.linspace(0,1,13)])      # brows, low over the eyes and lifting outward
-    strip_(np.c_[bx,by],([0,.12,.4,.75,1],[.0018,.0042,.0042,.0028,.0004]),BR*.85,'head',.30,.0002)
-    for k in range(9):t0=rng.uniform(.0,.7);q=np.linspace(t0,t0+.28,5);j=(rng.normal()*.0014)*HEAD;strip_(np.c_[np.interp(q,np.linspace(0,1,13),bx),np.interp(q,np.linspace(0,1,13),by)+j+np.linspace(-.001,.001,5)],([0,.4,1],[.0004,.0009,.0002]),BR*rng.uniform(.8,1.3),'head',.6,.0014)
+    bx=sg*np.linspace(.0100,.0500,13);by=hd([0,1.,0])[1]*0+np.array([hd([0,ey+np.interp(q,[0,.35,.68,1],[.0112,.0150,.0180,.0118]),0])[1] for q in np.linspace(0,1,13)])      # brows, low over the eyes and lifting outward
+    strip_(np.c_[bx,by],([0,.12,.4,.75,1],[.0020,.0044,.0046,.0032,.0004]),BR*.80,'head',.62,.0004)
+    for k in range(34):      # short hairs standing over it, up at the nose and swept outward after
+        t0=(k+.5)/34*.86;q=np.linspace(t0,min(t0+.17+.06*(k%3),1.02),5);up_=np.interp(t0,[0,.25,.6,1],[.0052,.0030,.0008,-.0010])*np.linspace(0,1,5);j=((k*.618)%1-.5)*.0050*np.interp(t0,[0,.5,1],[1,.9,.3]);strip_(np.c_[np.interp(q,np.linspace(0,1,13),bx),np.interp(q,np.linspace(0,1,13),by)+(j+up_)*HEAD],([0,.35,1],[.0005,.0010,.0001]),BR*rng.uniform(.85,1.5),'head',.7,.0030)
 now('hair')
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'ash_more.py')).read())
 clay.settle(FG,20,.16,.34,skip=('silk|eye',));FG.tex['cloth'].update(q=80,nq=80)
