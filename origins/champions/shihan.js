@@ -51,7 +51,7 @@ const signature={
   }
 };
 export default {
-  id:'shihan',model:'models/shihan.glb',sound:'sounds/shihan.mp3',card:'art/shihan-1.jpg',icon:'art/shihan-spell.webp',focus:[50,30],stance:{size:[1.04,1.14,1.18],light:1.2},
+  id:'shihan',model:'models/shihan.glb',sound:'sounds/shihan.mp3',card:'art/shihan-1.jpg',icon:'art/shihan-spell.webp',focus:[50,30],stance:{size:[1.02,1.10,1.24],light:1.2},
   forms:[['The Warrior of Shihan',50,34],['The Warrior Set Free',50,32],['The Warrior in Gold and Stone',50,32]],
   data:{name:'The Warrior of Shihan',cost:3,realm:'moab',kinds:['guardian'],role:'hunter',range:3,hpMul:.95,atkMul:.95,vellum:'',look:['#6b6762','#ffc35a'],
     myth:'A warrior with a spear, carved in basalt in Moab more than three thousand years ago. The slab was found in pieces between Shihan and Dhiban. He is probably a god, but no writing gives his name.',
