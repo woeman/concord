@@ -96,3 +96,4 @@ Each release below was tested as a whole. To go back, `git revert` what came aft
 | 29 Dec, 2:21 am | `881ae35` | Agora's traits list always in sight, fewer buttons (traits/, in play/door.js) |
 | 29 Dec, 2:50 am | `05595bd` | Vassalia's music in every window, one at a time (link/score.js, swaps in play/door.js) |
 | 29 Dec, 2:58 am | `b1ffb03` | Shared rivals for match 1 (`cast` in shell/places.js) |
+| 29 Dec, 3:21 am | `342b1ba` | A harder match 1 (origins/fair.mjs, in play/door.js), a safer shop draw (origins/newcomers.js) and music that carries on in stricter browsers (link/score.js) |
