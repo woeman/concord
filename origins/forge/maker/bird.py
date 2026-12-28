@@ -12,12 +12,12 @@ G_=lambda *c:np.array(c,float)/255
 def fold(p):q=p.copy();q[...,0]=np.abs(q[...,0]);return q
 SIDES=(('L',1),('R',-1))
 EAGLE=dict(
-    # torso, tail end first: bone, place, how thick
-    line=[('rump',(0,.60,-.25),.118),('hips',(0,.70,-.12),.182),('spine',(0,.88,-.03),.210),('chest',(0,1.03,.05),.208),('neck_1',(0,1.18,.105),.140),('neck_2',(0,1.32,.130),.108),('head',(0,1.44,.150),.100)],
-    keel=((0,.98,.130),(.172,.215,.150)),shoulder=((.150,1.07,.0),(.080,.125,.11)),
-    leg=dict(hip=(.095,.70,-.03),knee=(.135,.49,.080),ankle=(.135,.235,-.045),foot=(.135,.055,.0),thigh=(.160,.130),shin=(.106,.062),shank=(.046,.040),toe=1.32),
-    head=1.36,beak='hook',tail=dict(at=(0,.625,-.25),dir=(0,-.62,-.78),n=9,L=.58,w=.140,fan=32),
-    wing=dict(at=(.125,1.12,-.045),E=(.27,-.10),W=(.50,.075),T=(.80,.03),scale=1.,up=(0,.95,.30),out=(1,.10,-.12),L=(.60,.70,.73,.71,.66,.60,.54,.50,.47),S=(.46,.45,.44,.43,.42,.41,.40,.39),Te=(.36,.31,.26),w=.125))
+    # torso, tail end first: bone, place, how thick. One line that leans from the tail up to a deep chest
+    line=[('rump',(0,.715,-.455),.092),('hips',(0,.775,-.295),.158),('spine',(0,.875,-.105),.208),('chest',(0,.985,.090),.220),('neck_1',(0,1.135,.215),.152),('neck_2',(0,1.265,.285),.118),('head',(0,1.385,.330),.100)],
+    keel=((0,.920,.165),(.195,.210,.180)),shoulder=((.165,1.030,.02),(.085,.135,.150)),belly=((0,.735,-.03),(.190,.165,.250)),
+    leg=dict(hip=(.088,.740,-.085),knee=(.112,.490,.060),ankle=(.118,.210,-.030),foot=(.126,.055,.020),thigh=(.132,.090),shin=(.080,.052),shank=(.042,.038),toe=1.30,hem=.10),
+    head=1.30,beak='hook',tail=dict(at=(0,.715,-.475),dir=(0,-.36,-.93),n=9,L=.62,w=.150,fan=30),
+    wing=dict(at=(.150,1.085,-.015),E=(.27,-.10),W=(.50,.085),T=(.80,.04),scale=1.,up=(0,.95,.30),out=(1,.10,-.12),L=(.62,.74,.79,.78,.74,.69,.64,.60,.57),S=(.56,.55,.54,.53,.51,.49,.47,.45),Te=(.46,.44,.42,.39,.36),w=.140))
 FANS=5
 class Bird:
     def __init__(s,S):
@@ -44,21 +44,21 @@ class Bird:
     def body(s,p):
         S=s.S;q=fold(p);l=S['line'];d=path(q,[a[1] for a in l],[a[2] for a in l])
         for i in range(len(l)-1):d=join(d,cap(q,l[i][1],l[i+1][1],l[i][2],l[i+1][2]),.05)
-        c,r=S['keel'];d=join(d,ell(q,c,r),.08);c,r=S['shoulder'];d=join(d,ell(q,c,r),.06);g=S['leg'];a,b=g['thigh'];d=join(d,cap(q,g['hip'],g['knee'],a,b),.05);a,b=g['shin'];return join(d,cap(q,g['knee'],np.array(g['ankle'])*.86+np.array(g['foot'])*.14,a,b),.045)
+        c,r=S['keel'];d=join(d,ell(q,c,r),.13);c,r=S['shoulder'];d=join(d,ell(q,c,r),.06);g=S['leg'];d=join(d,ell(q,*S['belly']),.13) if 'belly' in S else d;a,b=g['thigh'];d=join(d,cap(q,g['hip'],g['knee'],a,b),.16);a,b=g['shin'];h=g.get('hem',.14);return join(d,cap(q,g['knee'],np.array(g['ankle'])*(1-h)+np.array(g['foot'])*h,a,b),.05)
     def headsolid(s,p):
         q=fold(s.h_(p));e=lambda c,r:ell(q,c,r);k=s.S['beak']
         if k=='hook':
-            d=e((0,.030,.012),(.098,.090,.122));d=join(d,e((.050,-.012,.045),(.052,.062,.078)),.03);d=join(d,cap(q,(0,-.09,-.03),(0,-.01,.0),.100,.092),.04)      # skull, cheeks, the root of the neck
-            d=join(d,e((0,.012,.112),(.050,.050,.052)),.030)      # where the beak grows out
-            d=cut(d,e((.090,.036,.098),(.042,.024,.050)),.020)      # the hollow of the eye
-            d=join(d,path(q,[(.030,.044,.128),(.052,.056,.112),(.082,.064,.066),(.090,.058,.012)],[.008,.015,.021,.012]),.016);d=join(d,path(q,[(0,.040,.125),(0,.086,.075),(0,.108,.0)],[.026,.034,.030]),.03)      # brows that give him his scowl
+            d=e((0,.014,.004),(.096,.078,.130));d=join(d,e((.050,-.016,.045),(.050,.058,.080)),.03);d=join(d,e((0,.044,.050),(.066,.036,.090)),.03);d=join(d,cap(q,(0,-.09,-.03),(0,-.01,.0),.100,.092),.04)      # skull, cheeks, the root of the neck
+            d=join(d,e((0,.010,.118),(.052,.052,.060)),.030)      # where the beak grows out
+            d=cut(d,e((.090,.026,.100),(.044,.022,.052)),.018)      # the hollow of the eye
+            d=join(d,path(q,[(.030,.036,.142),(.054,.048,.122),(.080,.056,.072),(.084,.048,.004)],[.010,.018,.022,.012]),.014)      # brows that give him his scowl
             return join(d,path(q,[(.052,.010,.125),(.080,.006,.080)],[.010,.014]),.018)*s.S['head']
         d=e((0,.030,.0),(.066,.066,.098));d=join(d,e((.030,.0,.045),(.040,.046,.070)),.03);d=join(d,cap(q,(0,-.09,-.035),(0,.0,-.01),.070,.062),.04);d=join(d,e((0,.012,.090),(.034,.036,.050)),.03)
         d=cut(d,e((.066,.030,.070),(.026,.017,.034)),.012);d=join(d,path(q,[(.020,.050,.105),(.042,.056,.078),(.058,.052,.030)],[.008,.013,.010]),.010);return d*s.S['head']
     def beak(s,p):
         q=fold(s.h_(p)).copy()
         if s.S['beak']=='hook':
-            q[...,0]*=f4(1.42);d=path(q,[tuple(v) for v in curve([(0,.016,.100),(0,.026,.145),(0,.020,.190),(0,-.004,.224),(0,-.038,.239),(0,-.070,.233)],20)],list(np.interp(np.linspace(0,1,20),[0,.2,.42,.62,.8,1],[.045,.042,.036,.027,.016,.003])))
+            q[...,0]*=f4(1.42);d=path(q,[tuple(v) for v in curve([(0,.014,.100),(0,.026,.155),(0,.021,.202),(0,-.004,.239),(0,-.043,.254),(0,-.079,.246)],20)],list(np.interp(np.linspace(0,1,20),[0,.2,.42,.62,.8,1],[.048,.045,.039,.029,.017,.003])))
             d=join(d,path(q,[(.030,.006,.10),(.026,.002,.16),(.014,-.006,.21)],[.026,.022,.014]),.010);d=cut(d,ell(q,(.043,.027,.150),(.011,.0065,.011)),.004);d=cut(d,path(q,[(.052,.038,.132),(.044,.044,.150),(.0,.072,.150)],[.0035,.0045,.003]),.006)      # nostril, and the edge of the soft part
             return np.maximum(d,(-.016-q[...,1]-smooth(q[...,2],.17,.24)*.2)*.9)*s.S['head']
         q[...,0]*=f4(1.15);k=s.S.get('bill',.36);d=path(q,[(0,.018,.085),(0,.016,.10+k*.35),(0,-.006,.10+k*.8),(0,-.018,.10+k)],[.034,.026,.013,.003]);d=cut(d,path(q,[(.034,.026,.115),(.028,.022,.115+k*.3)],[.004,.003]),.004);return np.maximum(d,(-.002-.045*(q[...,2]-.09)-q[...,1])*.9)*s.S['head']
@@ -66,7 +66,7 @@ class Bird:
         q=fold(s.h_(p)).copy()
         if s.S['beak']=='hook':q[...,0]*=f4(1.35);d=path(q,[(0,-.020,.09),(0,-.031,.14),(0,-.030,.180),(0,-.024,.204)],[.033,.025,.017,.006]);return np.maximum(d,(q[...,1]+.0165)*.9)*s.S['head']
         k=s.S.get('bill',.36);q[...,0]*=f4(1.15);d=path(q,[(0,-.012,.08),(0,-.014,.10+k*.4),(0,-.021,.10+k*.96)],[.027,.018,.003]);return np.maximum(d,(q[...,1]+.0035+.045*(q[...,2]-.09))*.9)*s.S['head']
-    def eye(s):return [s.H((m*.0630,.027,.097)) for m in (1,-1)],.0235*s.S['head'],(.86,.02,.50) if s.S['beak']=='hook' else (.96,.02,.25)
+    def eye(s):return [s.H((m*.0650,.020,.102)) for m in (1,-1)],.0200*s.S['head'],(.86,.02,.50) if s.S['beak']=='hook' else (.96,.02,.25)
     def eyes(s):
         if s.S['beak']=='hook':return s.eye()
         return [s.H((m*.0455,.028,.068)) for m in (1,-1)],.0165*s.S['head'],(.95,.05,.30)
@@ -122,7 +122,7 @@ def outline(kind,seed=0):      # places along a feather, and how wide it is ther
         for side,x,d in cuts:w[side][np.argmin(np.abs(t-x))]*=d
         return t,w[0],w[1]
     if kind=='covert':t=np.array([0,.16,.36,.58,.77,.91,1.]);h=np.array([.40,.80,.98,1,.86,.52,.08]);return t,h*r.uniform(.84,.95),h
-    t=np.array([0,.30,.58,.84,1.]);h=np.array([.60,.98,.96,.58,.05]);return t,h,h
+    t=np.array([0,.30,.58,.84,1.]);h=np.array([.62,1.,.90,.46,.03]);return t,h,h
 class Blades:      # great feathers, gathered up and written out together
     def __init__(s):s.P=[];s.F=[];s.N=[];s.U=[];s.W=[];s.C=[];s.X=[];s.n=0
     def add(s,root,d,nor,L,w,kind,weight,col,cell=0,curl=.10,sweep=0.,roll=0.,th=.010,cup=.10,seed=0,both=True,cols=5,flip=1,place=None,wide=1.,cutoff=None,lead=1):
@@ -168,7 +168,7 @@ def wing(bird,m,col,blades,under=None,keep=None,seed=0,th=.010,stiff=False,cell=
             for s_,z in ((1,.024),(-1,-.022)):blades('covert').add(V(p+np.array([0,.018*k]),z*k**.5+.001*i*s_),D(an*.96+r.normal()*3),n*s_,L*r.uniform(.92,1.08),w['w']*k*.92,'covert',fanw(bird,q,c,B),col('lesser',c,i),cell[1],curl=.10*s_+.02,roll=-6,th=th*.6,seed=i%5+20,flip=m*s_,both=False)
     return V
 def armsolid(bird,m=1):      # the flesh of the wing, to carve and to lay small feathers on (left; mirror it)
-    w=bird.S['wing'];k=w['scale'];R=bird.wframe(1);at=np.array(w['at'],float);pl=bird.lay;g=k**.75*w.get('arm',.66);P=[tuple(at+R@np.array([*c,0.])) for c in (np.array([-.03,-.02]),np.zeros(2),pl['E']*.5+[0,.006],pl['E'],pl['E']*.5+pl['W']*.5+[0,.012],pl['W'],pl['W']*.45+pl['T']*.55,pl['T'])];rr=[.075*g,.078*g,.062*g,.052*g,.048*g,.044*g,.030*g,.014*g]
+    w=bird.S['wing'];k=w['scale'];R=bird.wframe(1);at=np.array(w['at'],float);pl=bird.lay;g=k**.75*w.get('arm',.66);P=[tuple(at+R@np.array([*c,0.])) for c in (np.array([-.03,-.02]),np.zeros(2),pl['E']*.5+[0,.006],pl['E'],pl['E']*.5+pl['W']*.5+[0,.012],pl['W'],pl['W']*.45+pl['T']*.55,pl['T'])];g0=k**.6*w.get('root',1.);rr=[.080*g0,.084*g0,.070*g0*.6+.062*g*.4,.056*g,.048*g,.044*g,.030*g,.014*g]
     def f(p):return path(p,P,rr)
     a=np.array(P);return f,a.min(0)-.12*g,a.max(0)+.12*g
 def armw(bird,V,q='L'):
@@ -221,11 +221,11 @@ def feathersheet(file,n=1024,seed=3,worn=0.):
         if c==2:fr=np.sin(np.arctan2(u*.8,v+.15)*46+3*np.sin(v*7))*.5+.5;g=g+.10*(fr-.5)*smooth(v,.2,.8);h=h+.9*fr
         C[:,c*w:(c+1)*w]=g[...,None]*np.array([1,.985,.96]);H[:,c*w:(c+1)*w]=h
     z=nd.gaussian_filter(H,.9);gx,gy=np.gradient(z,axis=1)*2.4,np.gradient(z,axis=0)*2.4;q=1/np.sqrt(1+gx**2+gy**2);save(np.clip(C,0,1),file+'-c.png');save(np.stack([-gx*q*.5+.5,gy*q*.5+.5,q*.5+.5],-1),file+'-n.png')
-def shingle(p,Q,D,M,L,ratio=.56,k=10):
+def shingle(p,Q,D,M,L,ratio=.50,k=12):
     """drawn feathers: for skin points p and feathers growing at Q, lying along D on normals M, long L: height 0..1, how near an edge, a number for each feather"""
     T=cKDTree(Q);H=np.zeros(len(p));E=np.ones(len(p));I=np.zeros(len(p));ids=np.modf(np.abs(np.sin(np.arange(len(Q))*12.9898)*43758.5))[0]
     for a in range(0,len(p),200000):
-        z=p[a:a+200000];i=T.query(z,k=k)[1];o=z[:,None]-Q[i];l=L[i];t=(o*D[i]).sum(-1)/l+.12;x=(o*np.cross(M[i],D[i])).sum(-1)/(l*ratio*.5);half=np.sqrt(np.clip(1-np.clip((t-.52)/.48,0,1)**2.2,0,1))*np.interp(t,[0,.3],[.7,1]);ins=np.where((t>0)&(t<1),half-np.abs(x),-1);on=ins>0;pr=np.where(on,t,-9);j=pr.argmax(1);r=np.arange(len(z));got=on.any(1);tt=t[r,j];ed=ins[r,j]
+        z=p[a:a+200000];i=T.query(z,k=k)[1];o=z[:,None]-Q[i];l=L[i];t=(o*D[i]).sum(-1)/l+.12;x=(o*np.cross(M[i],D[i])).sum(-1)/(l*ratio*.5);half=np.clip(1-np.clip((t-.42)/.58,0,1)**1.9,0,1)**.8*np.interp(t,[0,.3],[.7,1]);ins=np.where((t>0)&(t<1),half-np.abs(x),-1);on=ins>0;pr=np.where(on,t,-9);j=pr.argmax(1);r=np.arange(len(z));got=on.any(1);tt=t[r,j];ed=ins[r,j]
         H[a:a+200000]=np.where(got,(.35+.65*tt)*np.sqrt(np.clip(ed*2.2,0,1))*(1-.18*np.exp(-(x[r,j]/.10)**2)),0);E[a:a+200000]=np.where(got,np.clip(ed,0,1),0);I[a:a+200000]=ids[i[r,j]]
     return H,E,I
 def skin(FG,parts,name,n,size,bumps,paint,q=88):
@@ -243,7 +243,7 @@ def eyeballs(FG,bird):
         b,bq=boss(r,260,1.);out=n_(np.array(look)*[m,1,1]);s1=n_(np.cross([0,1.,0],out));u1=np.cross(out,s1);b=b[:,0:1]*s1+b[:,1:2]*u1+b[:,2:3]*out;uv=np.c_[b@s1,-(b@u1)]/(r*1.45)*.5+.5;uv[(b@out)<0]=(.99,.5);FG.put('silk|eye',b+c,orient(b,bq),uv,'head')
 def brows(FG,bird,mat,tone,up=0.):      # the ridge over an eagle's eye: it is what makes him scowl
     if bird.S['beak']!='hook':return
-    C=curve([(.026,.046+up,.134),(.052,.055+up,.122),(.080,.054+up,.088),(.095,.040+up,.040),(.094,.026+up,.0)],15);r=np.interp(np.linspace(0,1,15),[0,.25,.6,1],[.005,.0125,.0125,.003])*bird.S['head']
+    C=curve([(.024,.028+up,.152),(.050,.039+up,.136),(.078,.046+up,.100),(.091,.042+up,.050),(.088,.030+up,.0)],15);r=np.interp(np.linspace(0,1,15),[0,.25,.6,1],[.007,.0165,.0165,.004])*bird.S['head']
     for m in (1,-1):P,F,U,N=tube(bird.H(C),r,9,None,.62,u0=np.array([1.,0,.3]));FG.put(mat,P*[m,1,1],F if m>0 else F[:,::-1],np.c_[U[:,0]*.10+.56,.35+.5*U[:,1]],'head',tone,N*[m,1,1])
 def claws(FG,bird,mat,tone,long=1.):
     g=bird.S['leg'];k=g['toe']
@@ -254,3 +254,71 @@ def save_bones(FG,bird,**k):json.dump(dict(order=bird.B,up=bird.UP,**k),open(FG.
 def mirror(V,F,N=None):return V*[-1,1,1],F[:,::-1],None if N is None else N*[-1,1,1]
 def swapw(bird,W):      # weights of a left-hand part for its mirror
     k=[bird.B.index(n.replace('_L','_R',1)) if '_L' in n else bird.B.index(n.replace('_R','_L',1)) if '_R' in n else i for i,n in enumerate(bird.B)];return W[:,k]
+# ------------------------------------------------------------------ the whole carved bird at once, for a bird that wants nothing unusual
+def flow_body(p):x,y,z=p[:,0],p[:,1],p[:,2];d=np.stack([x*.35,np.full(len(p),-1.),-.10-.55*smooth(-z,-.02,.14)],1);l=smooth(-y,-.62,-.48)[:,None];return d*(1-l)+np.array([0,-1.,-.12])*l
+def dress(FG,bird,body,head,foot,claw=G_(40,32,28),iris=G_(190,120,40),glow=False,sizes=(1024,640,448),necks=('neck_2','head'),faces=(11000,6500),lapse=(.055,.066,.074,.092),clawr=.3,eyes=True):
+    """carve, paint and hang the plain parts. body(p,H,I,bend), head(q,p,H,I,bend,beak), foot(p,front,groove,bend): each gives colour, height, rough, metal. Gives the body: corners, faces, weights, normals"""
+    J=bird.J;S=bird.S;h=bird.L['head'][0];y1=h[1]+.16;bv,bf=mesh(bird.body,(-.50,.10,-.60),(.50,y1,max(.56,h[2]+.2)),.010,faces[0]);long=.58 if S['beak']=='hook' else (.12+S.get('bill',.36))*S['head']+.06
+    hv,hf=mesh(bird.headsolid,(-.24,h[1]-.24,h[2]-.27),(.24,h[1]+.26,h[2]+.31),.0055,faces[1]);bk=mesh(bird.beak,(-.12,h[1]-.20,h[2]+.05),(.12,h[1]+.14,h[2]+long),.0038,2600);lo=mesh(bird.lower,(-.10,h[1]-.16,h[2]+.05),(.10,h[1]+.05,h[2]+long),.0045,700);fv,ff=mesh(bird.foot,(.0,-.01,-.22),(.42,.36+max(0,S['leg']['ankle'][1]-.265),.34),.0052,4200)
+    bw=bird.follow(bv,bf);hw=bird.follow(hv,hf,4,list(necks));hN=normals(hv,hf);bN=normals(bv,bf);k=smooth(((hv-J['head'])@[0,1,.6])/S['head'],-.10,.0)[:,None];hw=hw*(1-k)+FG.bone('head',len(hv))*k
+    def seeds(V,F,N,size,fl):p,f,b=sow(V,F,size,.46,5,7);n=n_(np.einsum('ij,ijk->ik',b,N[F[f]]));d=fl(p);d=n_(d-n*(d*n).sum(1,keepdims=True));return p,d,n,np.einsum('ij,ij->i',b,size[F[f]])
+    hf_=lambda p:(lambda q:np.stack([q[:,0]*2.2,.25-1.1*smooth(-q[:,2],-.10,.06),-1+.6*smooth(-q[:,2],-.02,.10)],1))((p-J['head'])/S['head'])
+    SH=seeds(hv,hf,hN,np.interp((hv[:,2]-J['head'][2])/S['head'],[-.12,.0,.09,.13],[.080,.060,.040,.028])*(1 if S['beak']=='hook' else .8),hf_);SB=seeds(bv,bf,bN,np.interp(bv[:,1],[.25,.5,.9,1.3],lapse),flow_body);f0=np.array(S['leg']['foot'])
+    skin(FG,[(bv,bf,bw,0)],'body',1024,sizes[0],448,lambda p,n,b,g:body(p,*(lambda r:(r[0],r[2]))(shingle(p,*SB)),b))
+    skin(FG,[(hv,hf,hw,0),(*bk,FG.bone('head',len(bk[0])),1),(*lo,FG.bone('jaw',len(lo[0])),2)],'head',1024,sizes[1],448,lambda p,n,b,g:head((p-J['head'])/S['head'],p,*(lambda r:(r[0],r[2]))(shingle(p,*SH)),b,g>0))
+    def pf(p,n,b,g):r=np.hypot(p[:,0]-f0[0],p[:,2]-f0[2]);sh=p[:,1]>.095;s=np.where(sh,p[:,1]/.021,r/.0185);fr=np.abs(s%1-.5)*2;front=np.where(sh,smooth(n[:,2],-.2,.3),smooth(n[:,1],.0,.45));return foot(p,front,fr,b)
+    V_,F_,U_=skin(FG,[(fv,ff,bird.footw(fv),0)],'leg',1024,sizes[2],384,pf);W_=FG.p['silk|leg'][0][4];mv,mf,_=mirror(V_,F_);FG.put('silk|leg',mv,mf,U_,swapw(bird,W_))
+    save(np.full((8,8,3),.9),FG.tag+'-claw-c.png');FG.tex['claw']=dict(c=FG.tag+'-claw-c.png',rough=clawr,metal=0,size=8);claws(FG,bird,'hide|claw',claw)
+    if eyes:eyepaint(FG,iris,glow=glow);eyeballs(FG,bird)
+    return bv,bf,bw,bN
+def lick(C,w,flat=.30,sides=6):      # a tongue of flame, or any long soft plume: thick near the root, whipped to nothing at the end. Gives corners, faces, uv, normals and how far along
+    C=np.asarray(C,float);t=np.linspace(0,1,len(C));r=w*np.interp(t,[0,.12,.35,.7,1],[.55,.9,1,.62,.02])*(1+.10*np.sin(t*17));P,F,U,N=tube(C,r,sides,None,flat);return P,F,U,N
+def sway(root,d,side,L,amp,turns=1.,n=11,up=(0,0,0),ph=0.):      # an S from the root
+    t=np.linspace(0,1,n);return np.asarray(root)+np.asarray(d)*(L*t)[:,None]+np.asarray(side)*(amp*(np.sin(t*tau_*turns+ph)-np.sin(ph))*t**.7)[:,None]+np.asarray(up,float)*(L*t**2)[:,None]
+tau_=2*np.pi
+def armcoat(FG,bird,m,color,size=.09,mat='hide|feather',under=G_(120,90,60),seed=7):      # the leading edge of a wing
+    f,lo,hi=armsolid(bird);v,F=mesh(f,lo,hi,.0085,2000);W=armw(bird,v)
+    if m<0:v,F,_=mirror(v,F);W=swapw(bird,W)
+    N=normals(v,F);R=bird.wframe(m);at=bird.J['wing_L_1']*[m,1,1.];k=bird.S['wing']['scale'];q=(v-at)@R/k;e=np.radians(np.interp(q[:,0],[0,.27,.5,.8,1.],[-100,-96,-78,-40,-10]));d=np.cos(e)[:,None]*R[:,0]+np.sin(e)[:,None]*R[:,1];sz=np.interp(q[:,0],[-.05,.5,.8],[1.05,.9,.55])*size*k**.8
+    FG.put(mat,v,F,np.full((len(v),2),(.12,.5)),W,under);FG.put(mat,**coat(v,F,W,N,sz,d,color,gap=.44,ratio=.72,tilt=.065,puff=.05,seed=seed+(m<0)))
+
+def footing(FG,rest=()):
+    """Agora stands a figure by the middle of its box. Two specks, too small to see, put that middle over his feet. Prints how the box will be fitted. rest: parts that must not count can't be left out, so keep them inside"""
+    lo=np.min([q[0].min(0) for L in FG.p.values() for q in L],0);hi=np.max([q[0].max(0) for L in FG.p.values() for q in L],0);x=max(-lo[0],hi[0]);z=max(-lo[2],hi[2]);e=.0006
+    for s_ in (1,-1):c=np.array([s_*x,max(lo[1],0)+.3,s_*z]);FG.put(next(k for k in FG.p if k.startswith('hide')),c+np.array([[0,0,0],[-s_*e,0,0],[0,e,0]]),[(0,1,2)],np.full((3,2),.5),'root',(0,0,0))
+    fit=max(hi[1]-lo[1],max(2*x,2*z)*1.15/1.7);print('fit %.3f  low %.3f'%(fit,lo[1]),'a size of 1 makes a metre of him %.3f'%(1.15/fit))
+
+# ------------------------------------------------------------------ feathers that really stand off him: the outline is ragged, the legs come out from under the breast, and the wings grow out of the back
+def tips(p,n,d,L,W,col,ratio=.60,tilt=.22,bend=.20,cell=2,seed=0,lift=.004,shade=.82):
+    """thick pointed ends of feathers, one at each skin point p (normal n, lying along d, L long, bones W). col(p): their colours. Gives what Figure.put wants"""
+    r=np.random.default_rng(seed);k=len(p);d=n_(d+r.normal(size=(k,3))*.10);d=n_(d-n*(d*n).sum(1,keepdims=True));la=np.cross(n,d);L=L*r.uniform(.86,1.16,k);L_=L[:,None];C0=col(p)*r.uniform(.82,1.14,(k,1));P=[];O=[];U=[];C=[]
+    for t,h in ((0,.62),(.36,1.),(.72,.74),(1.,.03)):
+        for x in (-1,0,1):
+            P.append(p+d*L_*(t-.12)+la*(x*h*ratio*.5*L_)+n*(lift+L_*(tilt*t-bend*t*t*.6+(.085*(1-t) if x==0 else -.03*h))));O.append(n_(n+la*(x*.42)+d*(.30*(t-.3))));U.append(np.tile([(cell+.5+.47*x*h)/4,.24+.75*t],(k,1)));C.append(C0*(shade+.36*t))
+    S=lambda A:np.array(A).transpose(1,0,2).reshape(k*12,-1);f=np.array([z for i in range(3) for j in (0,1) for z in ((i*3+j,i*3+j+1,i*3+3+j),(i*3+j+1,i*3+4+j,i*3+3+j))]);P,O=S(P),S(O);G=(f[None]+np.arange(k)[:,None,None]*12).reshape(-1,3)
+    if (np.cross(P[G[:,1]]-P[G[:,0]],P[G[:,2]]-P[G[:,0]])*O[G[:,0]]).sum()<0:G=G[:,::-1]
+    return dict(P=P,F=G,UV=S(U),W=np.repeat(W,12,0),C=np.clip(S(C),0,1),N=O)
+def plumage(FG,bird,part,col,mat='hide|feather',shoulder=None,smat=None,gap=.70,shade=.82,size=1.,seed=5,skirt=1.,cover=1.,flow=flow_body):
+    """part: what dress() gives. col(p): the colour of a feather that grows at p. shoulder(p): the same for the feathers over the root of each wing, or None for no wings to cover"""
+    V,F,W,N=part;S=bird.S;J=bird.J;g=S['leg'];y=V[:,1];top=g['hip'][1];knee=g['knee'][1];hem=g['ankle'][1]*(1-g.get('hem',.14))+g['foot'][1]*g.get('hem',.14);hd=J['head'][1]
+    s=np.interp(y,[hem+.03,knee,top-.05,top+.15,hd-.22,hd-.06],[.075,.105,.125,.125,.105,.080])*size;s[(y<hem+.035)|(y>hd-.045)]=0;s[np.linalg.norm(V-(J['tail_1']+[0,-.03,-.04]),axis=1)<.030]=0
+    def lay(size_,gp,sd,**k):p,f,b=sow(V,F,size_,gp,sd,7);m=lambda A:np.einsum('ij,ijk->ik',b,A[F[f]]);n=n_(m(N));w=m(W);return tips(p,n,flow(p),np.einsum('ij,ij->i',b,size_[F[f]]),w,col,seed=sd,shade=shade,**k)
+    FG.put(mat,**lay(s,gap,seed))
+    if skirt:      # one sheet from the breast falls over the tops of his legs, longest in front; and a fringe where each thigh ends
+        x=np.abs(V[:,0]);band=np.exp(-((y-(top-.075))/.075)**4)*(N[:,1]<.35);k=np.where(band>.35,(.165+.045*smooth(V[:,2],-.10,.16))*skirt,0);k[s==0]=0;c=lay(k,.40,seed+1,tilt=.20,bend=.10,ratio=.52,lift=.012)
+        w=c['W'];leg=[bird.B.index(f'leg_{q}_{i}') for q in 'LR' for i in (1,2)];h=[bird.B.index(n) for n in ('hips','spine')];a=w[:,leg].sum(1);w[:,leg]*=.45;w[:,h[0]]+=.55*a;FG.put(mat,**c)
+        k=np.where((y>hem+.02)&(y<hem+.095),.105*skirt,0);FG.put(mat,**lay(k,.44,seed+2,tilt=.24,bend=.05,ratio=.55,lift=.004))
+    if shoulder:
+        T=cKDTree(V);ww=S['wing'];sc=ww['scale'];E=bird.lay['E'];r=np.random.default_rng(seed);ch=bird.B.index('chest')
+        for q,m in SIDES:
+            R=bird.wframe(m);at=J['wing_L_1']*[m,1,1.];up0=R[:,2] if R[2,2]<0 else -R[:,2];B_=Blades();w1=bird.B.index(f'wing_{q}_1');D=R@np.array([np.cos(np.radians(-99)),np.sin(np.radians(-99)),0.])
+            for row in (-1,0,1,2,9):      # the first laps up the nape; the last lies on the front of the wing
+                M=7-max(0,row) if row<9 else 5;up=up0*(1 if row<9 else -1)
+                for i in range(M):
+                    u=(i+.5*(row%2))/(M-.5) if row<9 else .42+.62*i/4
+                    if row<0 and u>.55:continue
+                    a=np.array([m*.030,at[1]+.035,at[2]-.02]);b=at+R@np.array([*(E*.98),0.]);c=a*(1-u)+b*u;back=np.array([m*.10,-.50,-.86]);d=n_(back*(1-smooth(u,.1,.8))+D*smooth(u,.1,.8));c=c+d*(.085*(row if row<9 else .2)-.03)*sc**.5
+                    j=T.query(c+[0,.05,-.10])[1];on=1-smooth(u,.22,.50) if row<9 else 0.;p=(V[j]*on+(c+up*.055*sc**.5)*(1-on));nn=n_(N[j]*on+up*(1-on));g_=.10+.72*smooth(u,.1,.8)
+                    def wt(t,g_=g_,ch=ch,w1=w1):W=np.zeros((len(t),len(bird.B)));W[:,ch]=1-g_;W[:,w1]=g_;return W
+                    co=shoulder(p[None],u)[0];jt=r.uniform(.88,1.08);B_.add(p+nn*(.020-.004*row),d,nn,(.23-.015*(row%9))*cover*sc**.35*r.uniform(.92,1.08),.125*sc**.35,'covert',wt,lambda t,x,co=co,jt=jt:co*((.68+.38*smooth(t,0,.8))*jt)[:,None],1,curl=.10,roll=-6*m,th=.010,seed=i+(row+1)*3,flip=m,both=True,cols=3)
+            B_.put(FG,smat or mat)

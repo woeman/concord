@@ -2,12 +2,11 @@
 # One star: a carving with one wing; he leads with it and with his beak. Two: hung in the air on a slow beat, the bolt in his claws. Three: he stands, and the sky moves.
 import sys,os,copy;sys.path[:0]=[os.path.dirname(os.path.abspath(__file__))]
 from flock import *;import bird as bd
-STAR=int(sys.argv[1]);tag=f'g{STAR}';S=copy.deepcopy(bd.EAGLE);S['wing']['scale']={1:.80,2:1.06,3:1.30}[STAR]
-if STAR==3:S['wing'].update(arm=.54,w=.128,L=(.64,.76,.79,.76,.70,.63,.57,.52,.49))
+STAR=int(sys.argv[1]);tag=f'g{STAR}';S=copy.deepcopy(bd.EAGLE);S['wing']['scale']={1:.98,2:1.22,3:1.50}[STAR];S['wing'].update(arm=.46,root=.74) if STAR==3 else None
 AIR=STAR==2
-STAND={1:dict(wL=(32,-22,4,.30,2,2),wR=(8,-10,0,0,0,0),head=(-12,-16,0),body=(17,0,0),tail=(6,0,0),fL=(0,.03,0,8,0),fR=(0,-.03,0,8,0),neck=(2,-6,0)),
-       2:dict(hips=(0,.36,0),wL=(46,-22,8,.05,8,4),wR=(46,-22,8,.05,8,4),body=(20,0,0),chest=(-8,0,0),head=(2,-10,0),neck=(4,0,0),tail=(4,0,0),fan=(6,),hold=(0,0),fL=(-.01,.07,.06,0,0),fR=(-.01,.07,.06,0,0),curl=(42,)),
-       3:dict(wL=(56,-20,6,.03,8,4),wR=(56,-20,6,.03,8,4),head=(-13,-12,0),body=(16,0,0),tail=(4,0,0),fL=(0,.02,0,10,0),fR=(0,-.02,0,10,0),fan=(4,))}[STAR]
+STAND={1:dict(wL=(32,-22,4,.30,2,2),wR=(8,-10,0,0,0,0),head=(-2,-16,0),body=(8,0,0),tail=(0,0,0),fL=(0,.03,0,8,0),fR=(0,-.03,0,8,0),neck=(2,-6,0)),
+       2:dict(hips=(0,.13,0),wL=(46,-22,8,.05,8,4),wR=(46,-22,8,.05,8,4),body=(8,0,0),chest=(0,0,0),head=(4,-10,0),neck=(0,0,0),tail=(-4,0,0),fan=(6,),hold=(0,0),fL=(-.01,.07,.06,0,0),fR=(-.01,.07,.06,0,0),curl=(42,)),
+       3:dict(wL=(56,-20,6,.03,8,4),wR=(56,-20,6,.03,8,4),head=(-2,-12,0),body=(8,0,0),tail=(-4,0,0),fL=(0,.02,0,10,0),fR=(0,-.02,0,10,0),fan=(4,))}[STAR]
 def extra(s,v,G,X,put):
     a=v['aux']      # sky turned (whole turns), wings of the small eagles, how wide the sky stands
     if STAR==2:
@@ -26,7 +25,7 @@ def alive(n=2,a=1.,beats=0,amp=17,T=0,b=4):
     if AIR:f.append(lambda u,v:flap(v,u*(beats or n),amp,.030))
     return both(*f)
 k1=STAR==1
-L_=lambda w,r=None:dict(wL=w,wR=(tuple(np.array(w)*[.5,.4,.3,0,0,0]) if k1 else r or w))      # both wings alike; the stump only lifts a little
+L_=lambda w,r=None:dict(wL=w,wR=(tuple(np.array(w)*[.12,.10,.1,0,0,0]) if k1 else r or w))      # both wings alike; the stump only lifts a little
 C['idle']=(6.,[(0,{}),(1,{})],both(alive(2 if k1 else 3,1,6 if AIR else 0,17,1.,12),glance([(.0,0,0,0),(.16,2,28,4),(.30,-4,34,-3),(.46,3,6,2),(.62,-2,-20,-5),(.80,4,-8,3)])),True)
 if AIR:C['walk']=(.84,[(0,dict(body=(30,0,0),head=(10,0,0),tail=(-12,0,0),neck=(-2,0,0)))],both(crackle(2),lambda u,v:flap(v,u,34,.05)),True)
 else:C['walk']=(.86 if k1 else 1.0,[(0,A(**L_((-8,0,0,.10,0,0))))],both(stride(.36,.14),turn(0 if k1 else 1.,2)),True)
