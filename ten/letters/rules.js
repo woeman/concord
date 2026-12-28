@@ -45,7 +45,7 @@ function ahead(G) {
 
 // ---------- a round goes by ----------
 function pass(G, res, met) {
-  const S = G.sea; S.news = []; if (G.over) return;
+  const S = G.sea; if (G.over) return; // news waits until it has been seen (harbour.mjs)
   if (res) S.last = S.word;
   if (S.ship && (S.ship.left -= res?.won ? 2 : 1) <= 0) {
     const h = S.ship; S.ship = null; S.trips++; for (const l of h.letters) learn(S, l, h.port);

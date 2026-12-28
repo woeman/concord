@@ -95,7 +95,7 @@ function open(news = []) {
   if (p) { const t = done(S), from = shown?.port === p && shown.sent === S.ship.sent ? shown.t : t; put(p, from); if (from !== t) sail(p, from, t, 1800); shown = { port: p, sent: S.ship.sent, t }; }
   else if (home && news.length) sail(home, shown?.t ?? .7, 1, 1500);
   else put('kition', 0);
-  land(news, draw); chart.focus({ preventScroll: true });
+  S.news = []; land(news, draw); chart.focus({ preventScroll: true });
 }
 function shut() { if (chart.hidden) return; after = null; $('.landing', chart).hidden = true; cancelAnimationFrame(moving); chart.hidden = true; plaque(); back?.isConnected && back.focus?.({ preventScroll: true }); }
 chart.addEventListener('click', e => {
@@ -126,7 +126,8 @@ function speak(F) { const { mine, theirs } = F.words; voice.innerHTML = (theirs 
 
 // ---------- watching the match ----------
 let fight = null, told = -1;
-const quiet = () => { const g = G(); return !g.fight && !g.over && !g.pending.length && !document.querySelector('#modal.show,#council:not([hidden]),#concordAsk,#arena3d.on:not(.planning)') && !document.querySelector('#banner.show') && document.querySelector('#shop .card'); };
+const quiet = () => { const g = G(); return !g.fight && !g.over && !g.pending.length && !document.querySelector('#modal.show,#council:not([hidden]),#concordAsk,#arena3d.on:not(.planning)') && !banner() && document.querySelector('#shop .card'); };
+const banner = () => { const b = $('#banner.show'); return !!b && +getComputedStyle(b).opacity > .1; }; // Agora leaves the class on after the words have faded
 let calm = 0;
 setInterval(() => {
   const g = G(), S = sea(); if (!S) return;

@@ -76,12 +76,12 @@ This is the layer with a playable trial, in `ten/letters/`.
 **The truth in it.** The King's Highway ran through one small kingdom after another. Mesha, king of Moab, had it carved that he made the road over the Arnon gorge. A road is worth something because it passes through people who are not you.
 
 **How it plays**
-- A road is a chain of your creatures, each next to the last and each from a **different** homeland.
+- A road is a chain of your creatures where every neighbour comes from a **different** homeland. Moab, Palmyra, Moab is a road.
 - When the fight opens, a rider runs along it. Everyone he passes starts with some power, and the longer the road, the more each one gets.
 - Two of the same homeland side by side is a tollgate: the rider stops there, and you are paid a gold.
 - A road from your left edge to your right is the whole Highway, and the rider runs it twice.
 
-**Why it is fun.** Every other bonus says *collect the same*. This one says *stand beside the different*. With ten origins open it turns odd leftovers into a team, and it is a puzzle you solve by moving pieces, which is the part of Agora that feels best in the hand.
+**Why it is fun.** Every other bonus says *collect the same*. This one says *stand beside the different*. Even with three origins open, as the balance work suggests, it turns odd leftovers into a team, and it is a puzzle you solve by moving pieces, which is the part of Agora that feels best in the hand.
 
 **What you keep.** Moab, Ammon and Edom, in order, because you have to pass through them.
 
@@ -188,5 +188,5 @@ The Headwaters stay out of the ten and become something you find.
 
 ## Not known yet
 - Nobody has played any of this. Only the letters have been built and measured, and only against scripts.
-- Roads and the finale depend on the final ten origins.
+- Roads need testing with only three origins open. The finale's numbers depend on the final ten origins.
 - Sixteen finales need balancing as sixteen matches. The scripts can do it; it has not been done.
