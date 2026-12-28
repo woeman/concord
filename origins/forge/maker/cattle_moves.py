@@ -14,8 +14,8 @@ class Bull(Prowler):      # the crescent keeps level while the head swings, and 
                 b=f'crack_{leg}{S}'
                 if b in s.J:up=smooth_(X[f'{n}_{S}_4'][1]-s.J[f'{n}_{S}_4'][1],.012,.05);X[b]=(X[f'{n}_{S}_4']-s.J[f'{n}_{S}_4']+s.J[b])*[1,0,1]+[0,-.30*up,0];G[b]=np.eye(3)
         return G,X
-def mover(P,tip,muzzle=None):
-    J=P.J;ch=[dict(bones=[f'tail_{i}' for i in range(1,6)],tip=tip,k=[260,170,110,80,60],c=6,g=1.5,lim=[34,44,54,60,66],hit=[('hind_L_2','hind_L_3',.08),('hind_R_2','hind_R_3',.08)],r=.03)]
+def mover(P,tip,muzzle=None,more=()):      # more: chains of his own, such as ropes or trees
+    J=P.J;ch=[*more,dict(bones=[f'tail_{i}' for i in range(1,6)],tip=tip,k=[260,170,110,80,60],c=6,g=1.5,lim=[34,44,54,60,66],hit=[('hind_L_2','hind_L_3',.08),('hind_R_2','hind_R_3',.08)],r=.03)]
     if 'beard_1' in J:ch.append(dict(bones=['beard_1','beard_2','beard_3'],tip=tuple(J['beard_3']+[0,-.12,0]),k=[520,420,340],c=16,g=5,lim=[11,13,15]))
     M=Bull(P,ch,STAND);M.muzzle=None if muzzle is None else np.array(muzzle,float);return M
 def breathe(n=1,a=1.):
