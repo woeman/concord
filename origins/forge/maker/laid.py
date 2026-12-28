@@ -29,6 +29,9 @@ class Laid:
         for i,n in enumerate(s.names[:-1]):X[n]=p[i];G[n]=pair_(t[i],d[i])@pair_(t0[i],d0[i]).T
         h=s.names[-1];X[h]=C[-1];G[h]=R@s.R0.T;j=s.pre+'jaw'
         if j in s.J:X[j]=X[h]+G[h]@(s.J[j]-s.J[h]);G[j]=R@eu((jaw,0,0))@s.R0.T
+def footing(C,T,D,h,top,r):      # a neck's root inside the trunk: where it runs before it comes out, from wherever the trunk is now. h: where the head rests; top: the trunk's top at rest
+    d=np.asarray(h,float)-top;side=np.cross(T,D);g=r*.50*np.linspace(.15,1.,len(C))[:,None];dx=np.clip(d[0]/.7,-1.1,1.1)*(-1 if FACE@side[-1]<0 else 1);dz=np.clip((d[2]-.31)/.5,-.8,.8)-.35*(d[1]>.9);return C+side*dx*g-D*dz*g*.8,D
+FACE=np.array([1.,0,0])
 class Loose(Mover):      # a figure whose bones are all set by hand: put(v) gives every bone its turn and its place
     def __init__(s,P,stand,put):s.P=P;s.J=P.J;s.UP=P.UP;s.chains=[];s.stand=stand;s.put=put
     def solve(s,v):
