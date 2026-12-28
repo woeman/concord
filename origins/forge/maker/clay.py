@@ -8,7 +8,7 @@ def rings(V,F):
     import scipy.sparse as sp
     E=np.vstack([F[:,[0,1]],F[:,[1,2]],F[:,[2,0]]]);A=sp.coo_matrix((np.ones(len(E)),(E[:,0],E[:,1])),shape=(len(V),)*2).tocsr();A=((A+A.T)>0).astype(float);return A,np.maximum(np.asarray(A.sum(1)).ravel(),1)
 def eased(V,F,n,k=.6,A=None):
-    A,d=A or rings(V,F);X=np.array(V,float);d=d[:,None] if X.ndim>1 else d
+    A,d=A or rings(np.asarray(V),F);X=np.array(V,float);d=d[:,None] if X.ndim>1 else d
     for _ in range(n):X=X+k*(A@X/d-X)
     return X
 def sharper(V,F,n,much):      # muscles stand further out and the hollows between them go deeper
@@ -16,9 +16,9 @@ def sharper(V,F,n,much):      # muscles stand further out and the hollows betwee
 class flesh:
     """distance to a skin given by points scattered over it: smooth, closes small holes, and can be joined and cut"""
     def __init__(s,V,F,drop=None,n=260000,soft=.005,seed=0):
-        N=normals(V,F);r=np.random.default_rng(seed);F=F if drop is None else F[~drop[F].any(1)];A=np.linalg.norm(np.cross(V[F[:,1]]-V[F[:,0]],V[F[:,2]]-V[F[:,0]]),axis=1);f=F[r.choice(len(F),n,p=A/A.sum())];u=r.random((n,2));u=np.where(u.sum(1,keepdims=True)>1,1-u,u);b=np.c_[1-u.sum(1),u][...,None];s.q=(V[f]*b).sum(1);s.n=n_((N[f]*b).sum(1));s.t=cKDTree(s.q);s.h=soft
+        N=normals(V,F);r=np.random.default_rng(seed);F=F if drop is None else F[~drop[F].any(1)];A=np.linalg.norm(np.cross(V[F[:,1]]-V[F[:,0]],V[F[:,2]]-V[F[:,0]]),axis=1);f=F[r.choice(len(F),n,p=A/A.sum())];u=r.random((n,2));u=np.where(u.sum(1,keepdims=True)>1,1-u,u);b=np.c_[1-u.sum(1),u][...,None];s.q=(V[f]*b).sum(1);s.n=n_((N[f]*b).sum(1));s.t=cKDTree(s.q);s.h=soft      # soft may be a function of place
     def __call__(s,p):
-        d,i=s.t.query(p,k=10,workers=-1);w=np.exp(-(d*d-d[:,:1]**2)/(s.h**2+(.35*d[:,:1])**2));return (((p[:,None]-s.q[i])*s.n[i]).sum(-1)*w).sum(1)/w.sum(1)
+        d,i=s.t.query(p,k=16,workers=-1);h=s.h(p)[:,None] if callable(s.h) else s.h;w=np.exp(-(d*d-d[:,:1]**2)/(h**2+(.35*d[:,:1])**2));return (((p[:,None]-s.q[i])*s.n[i]).sum(-1)*w).sum(1)/w.sum(1)
 def carve(sdf,lo,hi,step,faces,coarse=5,keep='big'):
     from skimage.measure import marching_cubes
     import fast_simplification as fs
