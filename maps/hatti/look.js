@@ -132,9 +132,9 @@
     Ankara: ['ankara', 'goats'], Gordion: ['gordion', 'tumulus'], Dorylaion: ['midasstone', 'sheepfold'], Hapalla: ['rockcastle', 'goats'], 'Eflatunpınar': ['eflatun', 'pinewood'],
     Parha: ['perge', 'citrus'], Tarhuntassa: ['tarhuntassa', 'snowrange'], Tarsa: ['cilician', 'citrus'], Adaniya: ['karatepe', 'cottonfield'], Marqas: ['marqas', 'orchard'], Carchemish: ['carchemish', 'fishers'],
   };
-  // r: the ground a sight needs, h: its height, k: drawn larger or smaller
+  // r: the ground a sight needs, h: its height, k: drawn larger or smaller, back: moved north by so many cells
   const META = {
-    hattusa: { r: 1.3, h: 1.0, k: 1.5 }, yazilikaya: { r: 1.1, h: 0.7, k: 1.05 }, liongate: { r: 1.0, h: 0.8, k: 0.9 }, alaca: { r: 1.0, h: 0.6 }, archive: { r: 0.95, h: 0.5 }, silos: { r: 0.98, h: 0.3 }, kanesh: { r: 1.2, h: 0.6, k: 1.15 }, erciyes: { r: 1.35, h: 1.1, k: 1.35 }, caravan: { r: 0.95, h: 0.2, k: 0.7 },
+    hattusa: { r: 1.75, h: 1.0, k: 1.5, back: 2.3 }, yazilikaya: { r: 1.1, h: 0.7, k: 1.05 }, liongate: { r: 1.0, h: 0.8, k: 0.9 }, alaca: { r: 1.0, h: 0.6 }, archive: { r: 0.95, h: 0.5 }, silos: { r: 0.98, h: 0.3 }, kanesh: { r: 1.2, h: 0.6, k: 1.15 }, erciyes: { r: 1.35, h: 1.1, k: 1.35 }, caravan: { r: 0.95, h: 0.2, k: 0.7 },
     nerik: { r: 1.05, h: 0.6 }, pinewood: { r: 0.6, h: 0.8 }, fishers: { r: 0.6, h: 0.4, where: 'coast' }, sinope: { r: 1.05, h: 0.4, where: 'coast' }, beehives: { r: 0.72, h: 0.4, k: 0.85 }, loggers: { r: 1.0, h: 0.8 }, kaska: { r: 1.05, h: 0.7 }, hazel: { r: 0.85, h: 0.6, k: 0.9 },
     samuha: { r: 1.05, h: 0.5 }, weavers: { r: 0.9, h: 0.3, k: 0.9 }, sarissa: { r: 1.05, h: 0.6 }, smelter: { r: 0.95, h: 0.4, k: 0.9 }, snowrange: { r: 1.5, h: 1.0, k: 1.2 }, kummanni: { r: 1.05, h: 0.7 }, melid: { r: 1.05, h: 0.6 }, orchard: { r: 0.95, h: 0.4, k: 0.9 },
     chimneys: { r: 1.05, h: 1.3, k: 1.1 }, dovecotes: { r: 1.0, h: 0.8 }, saltlake: { r: 1.2, h: 0.2, k: 1.35 }, catalhoyuk: { r: 1.0, h: 0.4 }, ivriz: { r: 1.1, h: 1.2 }, silvermine: { r: 0.98, h: 0.8, k: 0.9 }, sheepfold: { r: 1.0, h: 0.3, k: 0.9 },
@@ -179,7 +179,7 @@
       queueMicrotask(() => {
         const v = window.__v3 && window.__v3(), i = MAPD.p.findIndex(p => p.n === api.name), tile = v && v.tiles[i]; if (!tile) return;
         const g = new THREE.Group(), put = ([f, px, py, pz, k, turn]) => { const key = KEY(f); if (!M.geo[key]) return; const m = new THREE.Mesh(M.geo[key], material(key)); m.position.set(px, py, pz); m.rotation.y = turn; m.scale.setScalar(k); m.castShadow = m.receiveShadow = true; m.userData.p = i; g.add(m); };
-        g.position.set(x, y, z); g.rotation.y = ry; g.scale.setScalar(s * (META[kind].k || 1) * 1.2); g.userData.sight = kind; put([kind, 0, 0, 0, 1, 0]); tile.mesh.add(g);
+        g.position.set(x, y, z - (META[kind].back || 0)); g.rotation.y = ry; g.scale.setScalar(s * (META[kind].k || 1) * 1.2); g.userData.sight = kind; put([kind, 0, 0, 0, 1, 0]); tile.mesh.add(g);
       });
     };
   }
