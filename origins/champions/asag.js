@@ -3,17 +3,18 @@
 import {Vector3} from 'three';
 import {bump} from '../../../Agora/bestiary/js/signatures/moves.js';
 import {TAU,on,near,bend,falling,shed,clamp,ease} from './kit.js';
-import {stand,toss} from '../solids.js';
-const {sin,cos,abs,PI}=Math,C=new Vector3(),H=new Vector3(),rock=0x756c5e,dark=0x4d4943,moss=0x6f7440,steam=0xb9b3a6,lava=0xff6a2a;
-const PILE=['spine_01','spine_02','head'],tone=i=>[rock,dark,0x857a69,rock,moss][i%5];
+import {toss} from '../solids.js';
+const {sin,cos}=Math,C=new Vector3(),H=new Vector3(),rock=0x8e7a60,dark=0x655847,moss=0x737340,steam=0xb9b3a6,lava=0xff6a2a;
+const PILE=['spine_01','spine_02','head'],tone=i=>[rock,dark,0xa08c6e,rock,moss][i%5];
 // A stone coming down at x,z: `u` 0 to 1 is the fall, then `s` seconds of lying where it broke, sinking as `a` goes to 0.
 function fall(k,x,z,y,r,seed,u,s,a){
   const h=3.6*(1-u*u);if(a<.03||u<=0)return;const spin=seed+(u<1?u*5:5);
   C.set(x,y+h-(1-a)*r*1.2,z);toss('chip',C,r*(u<1?Math.min(1,u*4):1),spin,spin*.7,seed,tone(Math.floor(seed*3.1)));
 }
-// Slabs of the floor heaved up round whoever stands there, leaning out from the middle
+// Boulders shouldering up out of the floor round whoever stands there, large and half buried
 function heave(k,p,size,seed,up,gone,n,r0=.5){
-  for(let i=0;i<n;i++){const j=seed+i*5.7,b=(i+.5*k.rand(j))/n*TAU,r=(r0+.16*k.rand(j+1))*size,rise=ease(clamp(up*1.5-.4*k.rand(j+2)))*gone,h=(.22+.34*k.rand(j+3))*size*rise;if(h>.03)stand('column',p.x+cos(b)*r,.05-(1-rise)*.08,p.z+sin(b)*r,(.10+.06*k.rand(j+4))*size,h,b,.34*(k.rand(j+5)-.3),tone(i))}
+  for(let i=0;i<n;i++){const j=seed+i*5.7,b=(i+.5*k.rand(j))/n*TAU,r=(r0+.18*k.rand(j+1))*size,rise=ease(clamp(up*1.5-.4*k.rand(j+2)))*gone,m=(.13+.13*k.rand(j+3))*size;if(rise<.03)continue;
+    C.set(p.x+cos(b)*r,.04+m*(1.5*rise-1.05),p.z+sin(b)*r);toss('chip',C,m,j+rise*.5,j*1.7,j*.6,tone(i))}
 }
 const signature={
   col:lava,
@@ -57,7 +58,7 @@ const signature={
   }
 };
 export default {
-  id:'asag',model:'models/asag.glb',sound:'sounds/asag.mp3',card:'art/asag-1.jpg',icon:'art/asag-spell.webp',focus:[50,30],stance:{size:[1.16,1.30,1.30],light:1.25},
+  id:'asag',model:'models/asag.glb',sound:'sounds/asag.mp3',card:'art/asag-1.jpg',icon:'art/asag-spell.webp',focus:[50,30],stance:{size:[1.05,1.22,1.20],light:1.25},
   forms:[['Asag',50,34],['Asag, Father of Stones',50,28],['Asag, the Mountain that Walks',50,30]],
   data:{name:'Asag',cost:4,realm:'sumer',kinds:['deathless'],role:'sorcerer',range:3,vellum:'',look:['#756c5e','#ff6a2a'],
     myth:'A demon of the mountains whose children are stones. In a Sumerian poem the plants name him king, and his stones raid the cities. He is so terrible to look at that the fish boil in the rivers.',
