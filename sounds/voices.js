@@ -67,6 +67,9 @@ export const FEEL = words(`
   camel maul flesh wind_ beast
   scorpionbird pierce rock venom_ giant
   pataikos maul clay light_ giant
+  fountaincat claw rock water_ lion
+  ghassul force spirit light_ spirit
+  belserpent lash scale earth_ snake
   mummy maul clay dark_ giant
   scarab maul scale light_ snake
   sphinx claw rock light_ lion

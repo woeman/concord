@@ -100,3 +100,4 @@ Each release below was tested as a whole. To go back, `git revert` what came aft
 | 29 Dec, 3:40 am | `dcf9758` | The Shamir, the Dog of Tyre, the Eagle of Baalshamin, the Phoenix, the Ziz, Og, the Copper Snake and the Warrior of Shihan (origins/finished.js lists them), with new numbers in origins/fair.mjs |
 | 29 Dec, 3:58 am | `379e802` | Real combat sounds in Agora and Vassalia (sounds/, two entries in play/door.js) |
 | 29 Dec, 4:16 am | `5cd694f` | Litan, the Caravan Camel, the Scorpion Bird-man and the Pataikos (origins/finished.js lists them), with new numbers in origins/fair.mjs |
+| 29 Dec, 4:53 am | `5e17ebb` | The Fountain Leopard, the Ibex, the Re'em, the Masked Dancer and the Serpent of Bel's Temple (origins/finished.js lists them), with new numbers in origins/fair.mjs |
