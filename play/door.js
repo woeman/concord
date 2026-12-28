@@ -70,7 +70,7 @@
   if (g.courts) try {
     const { COURTS } = await import(own('courts/courts.js')), saga = new URL('../js/saga/', new URL(g.url, root)).href;
     html = html.replace(/(<script type="importmap">)([\s\S]*?)(<\/script>)/, (m, a, json, z) => {
-      const map = JSON.parse(json); for (const [theirs, ours] of Object.entries(COURTS)) map.imports[saga + theirs] = own('courts/' + ours);
+      const map = JSON.parse(json); for (const [theirs, ours] of Object.entries(COURTS)) map.imports[new URL(theirs, saga).href] = own('courts/' + ours);
       return a + JSON.stringify(map) + z;
     });
   } catch (e) { console.warn('Concord: Agora opens in its own rooms.', e); }
