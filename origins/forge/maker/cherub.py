@@ -6,7 +6,7 @@ from gear import *
 STAR=int(sys.argv[1]);T0=time.time();now=lambda s:print(s,round(time.time()-T0),flush=True);SIT=STAR!=2
 N1,N2,N3=Noise(6),Noise(14),Noise(29);A_=np.array
 if SIT:HEADAT=(0,1.235,.165);HS=2.35;LAP=[([(.158,1.17,.055),(.168,1.06,.105),(.158,.95,.195),(.138,.83,.290)],[.040,.052],.020)];KIND='white'
-else:HEADAT=(0,1.405,.505);HS=2.55;LAP=[([(.172,1.33,.385),(.180,1.21,.445),(.166,1.08,.545),(.140,.95,.610)],[.040,.054],.021)];KIND='double'
+else:HEADAT=(0,1.355,.515);HS=2.06;LAP=[([(.142,1.29,.430),(.152,1.20,.485),(.146,1.09,.565),(.128,.985,.630)],[.034,.047],.019)];KIND='double'
 CR=Crowned(HEADAT,HS,KIND,LAP);loc=CR.loc
 class Rig:      # the seated one's bones; at three stars there are two of them, the second's names begin with b_, and what stands between them
     def __init__(s):s.B=[];s.UP={};s.J={}
@@ -17,7 +17,7 @@ if not SIT:
     for i in range(5):P1.J[f'tail_{i+1}']=curve(TAILUP,6)[i]
 ROOT=(.095,.86,-.02) if SIT else (.095,.94,.12);SPEC={1:SICKLE,2:SICKLE,3:TALL_}[STAR];WS={1:.86,2:1.02,3:1.04}[STAR]
 for S,m in (('L',1),('R',-1)):
-    E=curve(SPEC['E'],101);yaw=np.radians({1:24,2:30,3:46}[STAR])
+    E=curve(SPEC['E'],101);yaw=np.radians({1:52,2:58,3:50}[STAR])
     for i,k in enumerate((0,38,68)):P1.add(f'wing_{S}_{i+1}','chest' if i==0 else f'wing_{S}_{i}',A_(ROOT)*[m,1,1]+WS*A_([-E[k,0]*np.sin(yaw)*m,E[k,1],E[k,0]*np.cos(yaw)]))
 _c=f'cb-solid{STAR}.pkl'
 if os.environ.get('KEEP') and os.path.exists(_c):S_=pickle.load(open(_c,'rb'))
@@ -48,7 +48,7 @@ if STAR==3:
     P.add('seat','root',(0,.50,-.05));P.add('lamp','root',(0,.60,.06));P.add('flame','root',(.0,.70,.17))
 else:P=P1
 FG=Figure(f'c{STAR}',P.B,P.J);SM=Smith(FG,P.B);stuffs(FG.tex,seed=9,tarnish=.35,tag=FG.tag+'-')
-IVORY,GOLD,CEDAR,LIME,LAPIS=(G_(212,180,132) if STAR==2 else G_(214,192,154)),G_(226,172,78),G_(142,82,43),G_(196,180,150),G_(30,74,142)
+IVORY,GOLD,CEDAR,LIME,LAPIS=(G_(206,168,114) if STAR==2 else G_(214,192,154)),G_(226,172,78),G_(142,82,43),G_(196,180,150),G_(34,72,118)
 def both(mat,V,F,U,W,C,N):      # what is carved once and stands twice, facing the same way, the second a mirror of the first
     W=np.asarray(W)
     if W.ndim==1:W=np.repeat(W[None],len(V),0)
@@ -65,7 +65,7 @@ def both(mat,V,F,U,W,C,N):      # what is carved once and stands twice, facing t
 def limestone(p):
     a=N1(p,2.4)+.4*N2(p,6);c=LIME*(1+.055*a[:,None])+A_([.02,.008,-.012])*N2(p,3.)[:,None];sp=.7*smooth(N3(p,80)+.5*N3(p,150),1.0,2.6)+.35*smooth(N2(p,20)+.3*N3(p,60),1.0,2.8);bed=np.sin((p[:,1]+.05*p[:,2]+.02*N1(p,3))*70+2.*N2(p,2.));return c*(1+.014*bed-.20*sp)[:,None],.0004*N3(p,60)-.0016*sp+.0003*N3(p,130)
 def ivory(p):
-    a=N1(p*[1,.35,1],3.)+.4*N2(p*[1,.4,1],8.);c=IVORY*(1+.05*a[:,None])*(1+A_([.0,-.02,-.05])*smooth(a,.2,1.4)[:,None]);cr=np.abs(N1(p*[1,.45,1]+3.,4.2)+.35*N2(p,11));w=smooth(N2(p+1.,2.2),.0,.9);k=(1-smooth(cr,.008,.030))*w;gr=np.sin((np.hypot(p[:,0],p[:,2])*160+7*N1(p*[1,.3,1],3.)));return c*(1+.012*gr-.34*k)[:,None],.0001*gr-.0008*k+.0002*N3(p,80)
+    a=N1(p*[1,.35,1],3.)+.4*N2(p*[1,.4,1],8.);c=IVORY*(1+.05*a[:,None])*(1+A_([.0,-.02,-.05])*smooth(a,.2,1.4)[:,None]);cr=np.abs(N1(p*[1,.45,1]+3.,4.2)+(.12 if STAR==2 else .35)*N2(p,11)+(.05*N3(p,40) if STAR==2 else 0));w=smooth(N2(p+1.,2.2),*((-.9,.1) if STAR==2 else (.0,.9)));k=(1-smooth(cr,.006,.024))*w*(1.9 if STAR==2 else 1.);gr=np.sin((np.hypot(p[:,0],p[:,2])*160+7*N1(p*[1,.3,1],3.)));return c*(1+.012*gr-.34*k)[:,None],.0001*gr-.0008*k+.0002*N3(p,80)
 def cedar(p):
     q=np.c_[p[:,0]+.03*N1(p,2.),p[:,1],p[:,2]+.03*N2(p,2.)];r=np.hypot(q[:,0]*1.1+.10,q[:,2]*.8-.22+.18*q[:,1]);g=r*250+3.0*N1(p*[1,.3,1],2.6)+.8*N2(p*[1,.3,1],7);u=(g/6.283)%1;ring=smooth(u,.35,.92)*(1-smooth(u,.93,1.));fib=N3(p*[1.,.10,1.],120);c=CEDAR*(1.06-.13*ring+.05*fib+.10*N2(p,2.4))[:,None]*(1+A_([.03,.0,-.05])*N1(p,3.)[:,None]);return c,.0003*fib-.0003*ring
 def plates(p):      # scales over his breast: height, and how near an edge
@@ -78,11 +78,12 @@ def paint(parts,name,n,size,bumps):
     under=smooth(-nr[:,1],-.1,.8)[:,None]
     if STAR==1:c,h=limestone(p);ro=np.full(len(p),.86);c=c*(1-.16*under)
     elif STAR==2:
-        c,h=ivory(p);ro=np.full(len(p),.46);c=c*(1-.18*under);leaf=smooth(N1(p+5.,3.4)+.5*N2(p,9)+.25*N3(p,30),.45,.65)*(.0 if hd else .75);edge=0
+        c,h=ivory(p);ro=np.full(len(p),.46);c=c*(1-.24*under)*(1-(A_([.10,.20,.34])*smooth(N1(p*[1,.7,1]+9.,2.6)+.5*N2(p,7),.1,1.3)[:,None]));leaf=smooth(N1(p+5.,3.4)+.5*N2(p,9)+.25*N3(p,30),.45,.65)*0
         if not hd:      # gold leaf on his paws and in patches; his breast in scales edged with gold, under a broad collar
-            paws=smooth(.115-p[:,1]+.012*N2(p,9),-.006,.006);br=smooth(p[:,2]+.30*(p[:,1]-.80)-.300,.0,.02)*smooth(p[:,1],.60,.64)*smooth(1.12-p[:,1],0,.03);s_,ed=plates(p);h=h+br*(.0120*np.sqrt(np.clip(s_,0,1)));g=np.maximum(np.maximum(leaf*(1-br),paws*.85),br*np.clip(ed*1.3,0,1));c=c*(1-.18*br*(1-s_))[:,None]
+            paws=np.maximum(np.exp(-((p[:,1]-.150)/.017)**6)*(np.abs(p[:,0])>.08)*((p[:,2]>.2)|(p[:,2]>-.80)),smooth(carved(p,.0052),.35,.6)*(1-smooth(p[:,1],1.0,1.06)))*1.15      # an anklet, and gold run into the cuts between his muscles
+            paws=np.clip(paws,0,1.15);br=smooth(p[:,2]+.30*(p[:,1]-.80)-.300,.0,.02)*smooth(p[:,1],.60,.64)*smooth(1.12-p[:,1],0,.03);s_,ed=plates(p);h=h+br*(.0120*np.sqrt(np.clip(s_,0,1)));g=np.maximum(np.maximum(leaf*(1-br),paws*.85),br*np.clip(ed*1.3,0,1));c=c*(1-.18*br*(1-s_))[:,None]
         else:
-            face=smooth(-CR.window(q),-.001,.002);cl=(1-face)*(Y<.030);st=np.exp(-((((Y+.30*Z)*120)%1-.5)/.16)**2);h=h+cl*.0016*st;rim=np.exp(-((CR.window(q)-.0035)/.0024)**2)*(Y<.036);bd=np.exp(-((Y-.0405)/.0085)**8);cn=(Y>.050);g=np.maximum(np.maximum(rim,bd),cn*np.maximum(np.exp(-((Y-.153)/.007)**4),0));low=smooth(-q[:,1],.205,.212)*0;g=np.maximum(g,cl*.0+cl*st*.35)
+            face=smooth(-CR.window(q),-.001,.002);cl=(1-face)*(Y<.030);st=smooth(-pleats(q),.55,.95);rim=np.exp(-((CR.window(q)-.0035)/.0024)**2)*(Y<.036);bd=np.exp(-((Y-.0405)/.0085)**8);cn=(Y>.050);g=np.maximum(np.maximum(rim,bd),cn*np.exp(-((walltop(q)+.004)/.006)**4));low=smooth(-q[:,1],.205,.212)*0;g=np.maximum(g,cl*.0+cl*st*.35)
         gd=np.clip(g,0,1)[:,None];c=c*(1-gd)+GOLD*(1+.08*N2(p,14)[:,None])*gd;me=gd[:,0]*.9;ro=ro*(1-gd[:,0])+.34*gd[:,0];h=h+.0006*gd[:,0]
     else:
         ci,hi=ivory(p);cc,hc=cedar(p);iv=np.ones(len(p)) if hd else smooth(p[:,2]+.42*(p[:,1]-.80)-.150+.018*N1(p,7)+.35*np.maximum(0,np.abs(p[:,0])-.115)*-1.6,-.004,.004)*smooth(p[:,1],.50,.515);k_=iv[:,None];c=ci*k_+cc*(1-k_);h=hi*iv+hc*(1-iv);ro=.50*iv+.46*(1-iv);c=c*(1-.22*under);ln=np.exp(-((iv-.5)/.3)**2);c=c*(1-.55*ln[:,None]);h=h-.0012*ln
@@ -93,9 +94,8 @@ def paint(parts,name,n,size,bumps):
             pup=(np.hypot(X-.0300,Y-.0005)<.0060)*ball;dk=np.clip(.55*br_+.8*lid,0,.85)[:,None];ink=A_([.16,.10,.06]) if STAR==2 else A_([.16,.09,.06]);dk=dk*(1. if STAR==2 else .55);c=c*(1-dk)+ink*dk
             if STAR==2:c=np.where(ball[:,None]>0,np.where(pup[:,None]>0,A_([.30,.19,.10]),A_([.93,.86,.72])),c);me=np.where((ball>0)|(dk[:,0]>.4),0,me);ro=np.where(ball>0,.22,ro)
             c=c*(1-.20*lip[:,None])+A_([.62,.30,.22])*.20*lip[:,None]
-        cl=(CR.window(q)>.001)*(Y<.030);wide=((Y+.30*Z)*30)%1;alt=smooth(np.abs(wide-.5),.24,.27)*cl      # broad bands across the cloth, so that it never reads as one with the crown
-        if STAR!=2:st=np.exp(-((((Y+.30*Z)*120)%1-.5)/.16)**2);h=h-cl*.0014*st;c=c*(1-.10*cl*st)[:,None]
-        c=c*(1-alt[:,None])+c*({1:A_([.70,.66,.60]),2:A_([.16,.30,.80]),3:A_([.66,.40,.24])}[STAR])*alt[:,None];h=h-.0010*alt;me=me*(1-alt) if STAR==2 else me
+        cl=(CR.window(q)>.001)*(Y<.030);pl=pleats(q)*cl      # the cloth is plain: only its folds show, dark in the hollows
+        h=h+.0022*pl;c=c*(1+.06*pl-.26*smooth(-pl,.3,1.))[:,None]
         if STAR!=2:bd=np.exp(-((Y-.0405)/.0095)**8)[:,None];c=c*(1-bd)+c*({1:A_([.74,.68,.60]),3:A_([.62,.36,.20])}[STAR])*bd
     nm=height_normal(h.reshape(n,n),Q[...,:3],1.);cv=nd.gaussian_filter(h.reshape(n,n),6)-h.reshape(n,n);c=c.reshape(n,n,3)*(1-np.clip(cv*70,-.12,.42))[...,None];f=f'{FG.tag}-{name}';save(np.clip(c,0,1),f+'-c.png');save(nm,f+'-n.png');save(np.stack([np.ones(n*n),ro,me],-1).reshape(n,n,3),f+'-s.png');FG.tex[name]=dict(c=f+'-c.png',n=f+'-n.png',s=f+'-s.png',rough=1,metal=0,size=size,bumps=bumps,shine=512,q=88)
     both('silk|'+name,V[m],i,uv,W[m],np.ones(3),N[m]);now('painted '+name)
@@ -120,7 +120,7 @@ if STAR==1:rows=[(1.,11,.150,.0100,0,tone(LIME*.98)),(.66,10,.130,.0075,1,tone(L
 elif STAR==2:rows=[(1.,13,.128,.0090,1,tone(IVORY)),(.68,12,.112,.0065,2,tone(W0,.12)),(.43,11,.104,.0060,1,tone(IVORY)),(.23,10,.095,.0055,3,tone(W0,.2))]
 else:rows=[(1.,16,.140,.0085,0,tone(IVORY,.30,CEDAR*1.15)),(.64,14,.122,.0065,1,tone(IVORY*1.02,.30,CEDAR*1.15)),(.40,13,.108,.0060,2,tone(IVORY*.98,.28,CEDAR*1.15)),(.20,12,.100,.0055,3,tone(IVORY*1.0,.26,CEDAR*1.05))]
 for S in 'LR':
-    C,rad,w_,nor=plumage(both,P1,S,SPEC,ROOT,WS,{1:24,2:30,3:46}[STAR],rows,'silk|feather',lean={1:.06,2:.10,3:.16}[STAR],cols=5 if STAR<3 else 3,seed=ord(S))
+    C,rad,w_,nor=plumage(both,P1,S,SPEC,ROOT,WS,{1:52,2:58,3:50}[STAR],rows,'silk|feather',lean={1:.06,2:.10,3:.16}[STAR],cols=5 if STAR<3 else 3,seed=ord(S))
     inn=A_([-np.sign(nor[0])*.10,-.09,-.02]);C=np.vstack([C[0]+inn,C]);rad=np.r_[rad[0]*1.05,rad];w_=np.vstack([bone('chest',1),w_]);X,F,U,N=tube(C,rad,10,None,.62,u0=nor*0+A_([0,0,1.]));wv=np.vstack([np.repeat(w_,11,0),w_[[0]],w_[[-1]]]);tn={1:LIME,2:GOLD,3:IVORY}[STAR];cc=np.broadcast_to(tn,(len(X),3))*(.86+.16*(np.sin(U[:,1:2]*2*np.pi*13+U[:,0:1]*0)>-.4));both('metal|metal' if STAR==2 else 'silk|feather',X,F,U*[.22,.8]+[.78,.1] if STAR!=2 else U*[2,6],wv,cc,N)
 BS=Surface(bv,bf,bw);HSf=Surface(hv,hf,hw);bt=cKDTree(bv)
 onskin=lambda p:bw[bt.query(np.atleast_2d(p))[1]]
@@ -131,22 +131,16 @@ if STAR==2:
         for a in np.linspace(0,2*np.pi,n,endpoint=False):
             d=A_([np.sin(a),0,np.cos(a)]);c=A_([0,y0-tilt*(.5+.5*np.cos(a)),.40]);h=t_.ray_cast(tuple(c+d*.7),tuple(-d),.7);p=A_(h[0]) if h[0] is not None else c+d*.14;o.append(p+d*out)
         o=A_(o);o=nd.gaussian_filter1d(o,1.6,axis=0,mode='wrap');return np.vstack([o,o[:1]])
-    T_=[GOLD,LAPIS,GOLD*1.05,G_(176,54,40),GOLD]
-    for i,(y0,tl) in enumerate(((1.10,.045),(1.075,.075),(1.048,.108),(1.020,.142),(.992,.176))):
-        L=ringat(y0,tl,.016+.002*i);W=onskin(L)
-        if i in (1,3):
-            k=tidy(L);n=46 if i==1 else 54;t=(np.arange(n)+.5)/n*k[-1];C=np.stack([np.interp(t,k,L[:,j]) for j in range(3)],1);T=n_(np.gradient(C,axis=0));cw=onskin(C)
-            for j in range(n):b,q=boss(.0155,26,1.);both('silk|glass',b+C[j],q,None,cw[j],T_[i]*(1 if j%2 else 1.35),None)
-        else:
-            X,F,U,N=tube(L,np.full(len(L),.0125 if i else .016),8,lambda v,a:.0,1.,cap=False);both('metal|metal',X,F,U*[1,30],np.repeat(W,9,0),T_[i],N)
-    FG.tex['glass']=dict(rough=.16,metal=0)
-    L=ringat(.958,.200,.012);k=[j for j in range(64) if np.cos(j/64*2*np.pi)>-.2]
-    for j in k[::1]:      # drops hanging under the collar
-        p=L[j];d=A_([0,-1,.0]);X,F,U,N=tube(A_([p+[0,.022,0],p+[0,.0,.002],p+[0,-.024,.003],p+[0,-.042,.0],p+[0,-.050,-.002]]),[.004,.009,.0125,.008,.001],7);both('silk|glass' if j%2 else 'metal|metal',X,F,U,onskin(p)[0],LAPIS*1.2 if j%2 else GOLD,N)
-    c=L[0]+[0,-.085,.018];SM.lathe([(-.010,.0),(-.010,.050),(.004,.052),(.010,.044),(.010,.030),(.017,.026),(.020,.0)],c,[0,.18,1.],'metal|metal',onskin(c),GOLD,22);b,q=boss(.024,60,1.);both('silk|glass',b*[1,1,.7]+c+[0,.003,.018],q,None,onskin(c)[0],G_(170,40,34),None)
-    for m in (1,-1):      # his hair: gilt curls between the crown and the cloth, over each ear
-        for r_ in range(2):
-            for j in range(7):p=CR.out([m*(.0835+.003*np.sin(j)-.0*r_),.022-.0165*j,-.012-.020*r_-.0012*j]);b,q=boss(.0245,40,1.);both('metal|metal',b+p,q,None,bone('head',1)[0],GOLD*(.92+.12*(j%2)),None)
+    RG=[ringat(y0,tl,.010) for y0,tl in ((1.085,.050),(1.045,.098),(.990,.165))]      # a flat collar, laid close: three gold wires with bars of ivory and gold between
+    for i,L in enumerate(RG):X,F,U,N=tube(L,np.full(len(L),(.013,.010,.013)[i]),8,None,1.,cap=False);both('metal|metal',X,F,U*[1,30],np.repeat(onskin(L),9,0),GOLD,N)
+    for i,n in ((0,46),(1,54)):
+        at=lambda L,u:(lambda k:np.stack([np.interp(u*k[-1],k,L[:,j]) for j in range(3)],1))(tidy(L));u=(np.arange(n)+.5)/n;A,B_=at(RG[i],u),at(RG[i+1],u);out=n_((A+B_)/2-A_([0,1.05,.38]))
+        for j in range(n):p=[A[j]*.88+B_[j]*.12,(A[j]+B_[j])/2+out[j]*.003,A[j]*.12+B_[j]*.88];X,F,U,N=tube(A_(p),np.array([.0095,.0115,.0095])*(1+.25*i),6,None,.6,u0=n_(np.cross(out[j],B_[j]-A[j])));g_=j%3==0;both('metal|metal' if g_ else 'silk|bar',X,F,U,onskin(p[1])[0],GOLD if g_ else IVORY*.86,N)
+    FG.tex['bar']=dict(rough=.5,metal=0);L=RG[2]
+    c=L[0]+[0,-.085,.018];SM.lathe([(-.010,.0),(-.010,.050),(.004,.052),(.010,.044),(.010,.030),(.017,.026),(.020,.0)],c,[0,.18,1.],'metal|metal',onskin(c),GOLD,22);b,q=boss(.024,60,1.);both('metal|metal',b*[1,1,.7]+c+[0,.003,.018],q,None,onskin(c)[0],GOLD*1.05,None)
+    for m in (1,-1):      # his hair: gilt locks drawn back from the temple, between the band and the cloth
+        for j in range(5):
+            f_=j/4;L=CR.out(bez([[m*(.0745+.004*f_),.030,-.002-.014*j],[m*(.0875+.002*f_),-.020,-.004-.015*j],[m*(.0890+.004*f_),-.070+.012*f_,-.010-.015*j],[m*.0860,-.098+.018*f_,-.020-.014*j]],10));X,F,U,N=tube(L,np.interp(np.linspace(0,1,10),[0,.3,.8,1],[.014,.019,.017,.006]),8);both('metal|metal',X,F,U*[1,3],bone('head',1)[0],GOLD*(.86+.14*(j%2)),N)
     E=CR.out([[0,-.128,.0150],[0,-.160,.024]]) if False else None
 # ------------------------------------------------------------------ three stars: the king's seat between them
 if STAR==3:

@@ -30,6 +30,10 @@ def flatband(p,pts,w,t,side):      # a strip through points: w to each side, t t
 def eyes_(q,d):      # his eyes cut as a sculptor cuts them: long almonds, a rim above and below, a clean brow
     a=fold(np.asarray(q,float));d=cut(d,ell(a,(.0305,.001,.022),(.0200,.0096,.0165)),.0016);d=np.minimum(d,ell(a,(.0300,.0,.0015),(.0165,.0135,.0135)));d=join(d,path(a,[(.0115,-.0015,.0175),(.0190,.0070,.0195),(.0300,.0095,.0192),(.0415,.0068,.0140),(.0515,-.0010,.0050)],[.0014,.0024,.0027,.0024,.0014]),.0012);d=join(d,path(a,[(.0115,-.0015,.0175),(.0200,-.0072,.0165),(.0310,-.0088,.0155),(.0425,-.0060,.0110),(.0515,-.0010,.0050)],[.0012,.0017,.0019,.0017,.0012]),.0012)
     return join(d,path(a,[(.0115,.0215,.0245),(.0270,.0275,.0250),(.0400,.0250,.0180),(.0520,.0155,.0070)],[.0020,.0028,.0026,.0016]),.004)
+crownback=lambda y:-.066-.20*np.clip(y-.04,0,1)      # the crown leans back as it rises
+walltop=lambda q:q[...,1]-.120+.30*(q[...,2]-crownback(q[...,1]))      # the top of the flaring wall, higher behind: nought along its edge
+def pleats(q):      # the folds of the cloth, falling from under the band and spreading to the shoulders: -1 in the hollow, 1 on the ridge
+    q=np.asarray(q,float);t=np.arctan2(q[...,0],-(q[...,2]+.045));return np.cos(t*13.)*smooth(.030-q[...,1],0,.03)*smooth(np.abs(t)*-1.+1.95,0,.25)
 class Crowned:
     """Head, cloth, lappets and crown as one solid. at: where the middle of the eyes stands, k: how many times life size, kind: 'white' the tall bulb, 'double' the bulb inside a flaring wall"""
     def __init__(s,at,k,kind,lap,nod=0.):s.at=np.array(at,float);s.k=k;s.kind=kind;s.lap=lap
@@ -38,13 +42,13 @@ class Crowned:
     def window(s,q):      # below nought where the face shows
         x,y,z=np.abs(q[...,0]),q[...,1],q[...,2];return np.maximum(np.maximum(np.sqrt((x/.0675)**2+(np.minimum(y+.02,0)/.125)**2)*.0675-.0675,y-.040),-.022-z)
     def crown(s,q):
-        q=fold(np.asarray(q,float));y=q[...,1];zc=-.066-.05*np.clip(y-.05,0,1)
+        q=fold(np.asarray(q,float));y=q[...,1];zc=crownback(y)
         def lathe(ys,rs,ez):r=np.interp(y,ys,rs);v=np.hypot(q[...,0],(q[...,2]-zc)/ez);return np.maximum((v-r)*.86,np.maximum(ys[0]-y,y-ys[-1]))
-        c_=curve([(.030,.0790,0),(.075,.0850,0),(.115,.0850,0),(.160,.0765,0),(.200,.0635,0),(.236,.0480,0),(.260,.0345,0),(.277,.0225,0),(.288,.0115,0),(.292,.0005,0)],80)
-        if s.kind=='white':return lathe(c_[:,0],c_[:,1],1.24)
-        b=c_.copy();b[:,0]=.105+(b[:,0]-.030)*.80;b[:,1]*=.92;d=lathe(b[:,0],b[:,1],1.20);w=lathe(np.array([.030,.06,.11,.158]),np.array([.0790,.0820,.0890,.1010]),1.22);w=cut(w,lathe(np.array([.118,.150,.17]),np.array([.083,.0915,.099]),1.22),.003);return np.minimum(d,w)
+        c_=curve([(.030,.0770,0),(.062,.0815,0),(.096,.0785,0),(.128,.0685,0),(.158,.0545,0),(.182,.0400,0),(.199,.0300,0),(.212,.0262,0),(.223,.0240,0),(.232,.0165,0),(.236,.0005,0)],80)
+        if s.kind=='white':return lathe(c_[:,0],c_[:,1],1.20)
+        b=c_.copy();b[:,0]=.088+(b[:,0]-.030)*.80;b[:,1]*=.93;d=lathe(b[:,0],b[:,1],1.16);w=lathe(np.array([.030,.06,.10,.175]),np.array([.0780,.0800,.0850,.1000]),1.18);w=cut(w,lathe(np.array([.095,.130,.20]),np.array([.078,.0855,.0985]),1.18),.003);return np.minimum(d,np.maximum(w,walltop(q)*.9))
     def cloth(s,q):      # drawn close over the skull, from the brow band back and down behind the ears
-        q=np.asarray(q,float);a=fold(q);h=join(ell(q,(0,.0,-.070),(.0835,.115,.108)),path(a,[(.030,-.03,-.075),(.058,-.10,-.074),(.082,-.165,-.080),(.100,-.232,-.094)],[.052,.045,.038,.034]),.02);h=join(h,path(a,[(.0,-.06,-.110),(.0,-.15,-.112),(.0,-.235,-.128)],[.060,.050,.050]),.03);h=np.maximum(h,-.232-q[...,1]);return cut(h,s.window(q),.0018)
+        q=np.asarray(q,float);a=fold(q);h=join(ell(q,(0,.0,-.070),(.0835,.115,.104)),path(a,[(.034,-.03,-.075),(.060,-.09,-.073),(.080,-.150,-.076),(.092,-.206,-.082)],[.052,.046,.040,.034]),.022);h=join(h,path(a,[(.0,-.06,-.110),(.028,-.13,-.112),(.052,-.206,-.120)],[.060,.050,.044]),.03);h=h-.0026*pleats(q);h=np.maximum(h,-.206-q[...,1]);return cut(h,s.window(q),.0018)
     def band(s,q):q=np.asarray(q,float);d=np.minimum(HEAD(q),s.crown(q)+.001)-.0085;return np.maximum(d,np.abs(q[...,1]-.0405-.02*np.clip(-q[...,2],0,.05))-.0090)
     def __call__(s,p):
         q=s.loc(p).astype(f4);d=np.maximum(np.maximum(HEAD(q),-.128-q[...,1]),np.abs(q[...,0])-.0745);d=eyes_(q,d) if s.k else d;d=np.minimum(d,s.cloth(q));d=np.minimum(d,s.crown(q));d=np.minimum(d,s.band(q))*s.k;a=fold(p)
@@ -74,9 +78,19 @@ def seated(p):
     return np.maximum(d,-.002-y)
 def seatedtail(p):C=curve(RING,46);t=np.linspace(0,1,46);return join(path(p,[tuple(v) for v in C],list(np.interp(t,[0,.2,1],[.058,.040,.034]))),ell(p,(.372,.050,.015),(.046,.046,.080)),.03)
 # ------------------------------------------------------------------ standing: the lion of beast.py, slimmer, with a person's upright neck
+MUSCLE=[([(.10,1.00),(.13,.82),(.21,.63)],.020,.024),([(.36,.97),(.29,.83),(.35,.70)],.010,.017),([(-.27,.93),(-.33,.77),(-.27,.60)],.022,.027),([(-.60,.90),(-.49,.76),(-.49,.60)],.011,.017),([(.41,.60),(.365,.42),(.385,.22)],.007,.012),([(-.45,.52),(-.60,.33),(-.70,.24)],.009,.013),([(.32,.66),(.29,.55),(.31,.46)],.008,.013)]+[([(.045-.068*i,.90),(.005-.070*i,.78),(.055-.066*i,.665)],.0075,.012) for i in range(4)]      # where the muscles part, seen from the side (z, y), how deep and how wide
+_mk=[(cKDTree(curve([(0,b,a) for a,b in c],60)[:,1:]),dp,w) for c,dp,w in MUSCLE]
+def carved(p,line=0.):      # how deep the cuts between his muscles go here; with line, one along the bottom of each cut, that wide
+    p=np.asarray(p,float);q=p[...,1:].reshape(-1,2);h=np.zeros(len(q))
+    for t_,dp,w in _mk:
+        d,i=t_.query(q,workers=4,distance_upper_bound=.09);f=np.where(np.isfinite(d),np.exp(-(np.minimum(d,1)/(line or w))**2)*np.interp(np.minimum(i,59),[0,12,48,59],[0,1,1,0]),0);h=np.maximum(h,f*(1 if line else dp))
+    h=h.reshape(p.shape[:-1])*smooth(np.abs(p[...,0]),.10,.16)
+    for x,z,s_ in ((.1925,.455,1.20),(.1815,-.625,1.12)):      # between his toes
+        for o in (-.0385,0,.0385):h=np.maximum(h,np.exp(-((np.abs(p[...,0])-x-o*s_)/(line or .0085))**2)*smooth(p[...,2],z+.055*s_,z+.10*s_)*(p[...,2]<z+.24)*smooth(.105-p[...,1],0,.02)*(1 if line else .017))
+    return h.astype(f4)
 def standing(p):
-    q=fold(p);y=p[...,1];d=jj(ell(q,(0,.80,.24),(.205,.270,.36)),(ell(q,(0,.82,-.18),(.150,.155,.42)),.12),(ell(q,(0,.84,-.55),(.165,.185,.26)),.12));d=join(d,path(q,[(0,.965,-.60),(0,.965,-.2),(0,.985,.15)],[.070,.070,.080]),.09)
-    d=join(d,path(q,[(0,.88,.34),(0,1.05,.40),(0,1.22,.42)],[.205,.150,.125]),.10);d=join(d,ell(q,(.080,.80,.50),(.105,.165,.090)),.05)
+    p=np.asarray(p)*np.array([1/1.10,1,1]);q=fold(p);y=p[...,1];d=jj(ell(q,(0,.80,.24),(.205,.270,.36)),(ell(q,(0,.82,-.18),(.150,.155,.42)),.12),(ell(q,(0,.84,-.55),(.165,.185,.26)),.12));d=join(d,path(q,[(0,.965,-.60),(0,.965,-.2),(0,.985,.15)],[.070,.070,.080]),.09)
+    d=join(d,path(q,[(0,.88,.34),(0,1.02,.38),(0,1.19,.375)],[.205,.140,.096]),.10);d=join(d,ell(q,(.085,.80,.50),(.115,.185,.100)),.05);d=join(d,ell(q,(0,.735,.30),(.190,.235,.270)),.07);d=join(d,ell(q,(.150,.86,.36),(.085,.175,.150)),.06);d=join(d,ell(q,(.125,.76,-.57),(.105,.175,.185)),.06)
     d=join(d,path(q,[(.105,.86,-.60),(.135,.74,-.55),(.170,.585,-.44)],[.150,.140,.088]),.045);d=join(d,path(q,[(.175,.57,-.42),(.170,.44,-.57),(.166,.29,-.715)],[.082,.066,.042]),.035);d=join(d,path(q,[(.170,.52,-.60),(.165,.285,-.745)],[.038,.022]),.030)
     d=join(d,path(q,[(.165,.275,-.725),(.165,.10,-.665)],[.045,.045]),.02);d=join(d,ell(q,(.165,.282,-.752),(.036,.042,.038)),.02);d=join(d,paw(q,(.165,.032,-.625),1.12),.028)
     d=join(d,path(q,[(.115,.97,.30),(.160,.86,.40),(.172,.73,.46)],[.085,.112,.092]),.045);d=join(d,path(q,[(.172,.72,.455),(.176,.52,.350)],[.094,.070]),.035);d=join(d,ell(q,(.176,.505,.310),(.030,.045,.032)),.03)
@@ -86,7 +100,7 @@ def standing(p):
     for i in range(5):zz=.07-.062*i;d=cut(d,path(q,[(.190-.005*i,.88,zz+.03),(.198-.006*i,.77,zz),(.16-.004*i,.66,zz+.02)],[.003,.006,.003]),.018)
     for x,z,s in ((.175,.455,1.20),(.165,-.625,1.12)):
         for o in (-.0345,0,.0345):d=cut(d,path(q,[(x+o*s*1.03,.030*s,z+.128*s),(x+o*s*1.02,.074*s,z+.082*s),(x+o*s*.9,.088*s,z+.030*s)],[.0045,.0055,.002]),.012)
-    return np.maximum(d,-.002-y)
+    d=d-.014+carved(np.asarray(p)*np.array([1.10,1,1]));return np.maximum(d,-.002-y)
 TAILUP=[(0,.90,-.74),(0,.86,-.90),(0,.66,-.98),(0,.44,-.96),(0,.27,-1.02),(0,.24,-1.17),(0,.35,-1.25)]      # down behind him and up again at the tuft
 def standtail(p):C=curve(TAILUP,46);t=np.linspace(0,1,46);return join(path(p,[tuple(v) for v in C],list(np.interp(t,[0,.2,1],[.050,.034,.028]))),ell(p,(0,.385,-1.262),(.036,.078,.040)),.02)
 # ------------------------------------------------------------------ weights: near bones pull hardest, then eased over the skin
