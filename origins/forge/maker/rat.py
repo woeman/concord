@@ -45,14 +45,17 @@ TR=X_.tree();two_=lambda a:np.vstack([a,a*[-1,1,1]]);BF=two_(b[0]);BFf=np.vstack
 AV=np.vstack([BF,HF]);AF=np.vstack([BFf,HFf+len(BF)]);AW=np.vstack([BW,HW]);KT=cKDTree(AV);near_=lambda P:AW[KT.query(np.atleast_2d(P))[1]];hd_=lambda v:n_(np.asarray(C.o(tuple(v)),float)-np.asarray(C.o((0,0,0)),float));hk=C.k['hk']
 FG.tex['eye']=dict(rough=.06,metal=0);FG.tex['lampeye']=dict(glow=[1.,.72,.34],rough=.4,metal=0)
 for m in (1,-1):      # round black eyes; at the last, lamps
-    c=C.o((m*.0715,.0165,.1420));r_=hk*.0205;q,qf=boss(r_,500,1.);f_=hd_((m*.80,.05,.52));z=q@f_/r_;X_.put('silk|eye' if STAR<3 else 'silk|lampeye',c+q,qf,None,'head',np.where((z>.86)[:,None],G_(6,4,4),np.where((z>.35)[:,None],G_(66,36,20),G_(22,14,12))) if STAR<3 else np.where((z>.6)[:,None],G_(255,240,196),G_(255,196,104)))
+    c=C.o((m*.0725,.0165,.1430));r_=hk*.0245;q,qf=boss(r_,500,1.);f_=hd_((m*.80,.05,.52));z=q@f_/r_;X_.put('silk|eye' if STAR<3 else 'silk|lampeye',c+q,qf,None,'head',np.where((z>.84)[:,None],G_(8,5,5),np.where((z>.30)[:,None],G_(158,88,44),G_(30,18,14))) if STAR<3 else np.where((z>.6)[:,None],G_(255,240,196),G_(255,196,104)))
+    if STAR<3:      # a spark of light on the eye, and a brown one lower down
+        FG.tex['glint']=dict(unlit=1,rough=.4,metal=0)
+        for d_,k_,tn in ((hd_((m*.62,.42,.66)),.20,G_(255,244,226)),(hd_((m*.86,-.22,.46)),.27,G_(150,84,42))):d_=n_(d_);v,f=boss(r_*k_,60,1.);v=v-d_*(v@d_)[:,None]*.75;X_.put('silk|glint',c+d_*r_*.985+v,f,None,'head',tn)
     # whiskers, in four rows, sweeping back
     for i in (0,1,3,4,6,7,9):
         j,k_=i%4,i//4;p=C.o((m*(.056+.003*k_),-.030-.013*k_,.345-.022*j));d=hd_((m*(.80+.05*j),.16-.20*k_+.05*np.sin(i*2.3),.36-.26*j));L=hk*(.17+.045*j-.02*k_)*(1.1 if STAR==3 else 1.);bk=hd_((m*.2,-.35,-.55));P,F,U,N=tube([p,p+d*L*.35,p+d*L*.72+bk*L*.10,p+d*L+bk*L*.28],[.0013,.0011,.0008,.0003],4);X_.put('silk|eye',P,F,U,'head',G_(216,196,170)*(.8 if STAR<3 else .72),N)
     for f,q in C.claws():q=np.array(q)*[m,1,1];P,F,U,N=tube(curve(q,5),np.array([.0095,.0085,.0065,.004,.0012])*l_,6);S_='L' if m>0 else 'R';X_.put('metal|horn',P,F,U,f"{'fore' if f else 'hind'}_{S_}_4",G_(150,116,92),N)
 # the teeth that went through the dam: long, flat and chisel cut
 FG.tex['tooth']=dict(rough=.62,metal=0) if STAR==1 else dict(rough=.30,metal=.45)
-tt=G_(236,226,204) if STAR==1 else G_(178,182,190);LT={1:.066,2:.076,3:.066}[STAR]
+tt=G_(236,226,204) if STAR==1 else G_(178,182,190);LT={1:.058,2:.064,3:.066}[STAR]
 def incisor(root,tip,w,th,W,out):
     a,e=C.o(root),C.o(tip);d=n_(e-a);u=hd_((1,0,0));v=np.cross(d,u);v=v if v@hd_(out)>0 else -v;L=np.linalg.norm(e-a);P=[];n=7
     for i in range(n):
@@ -62,7 +65,7 @@ def incisor(root,tip,w,th,W,out):
     if (fn*(T.mean(1)-cen[F].mean(1))).sum()<0:F=F[:,::-1];fn=-fn
     fn=n_(fn);t_=np.repeat(np.arange(n)/(n-1),k)[F].reshape(-1,1);X_.put('metal|tooth',P[F].reshape(-1,3),np.arange(len(F)*3).reshape(-1,3),P[F].reshape(-1,3)[:,:2]*8,W,tt*(.62+.40*t_)*(1 if STAR==1 else .85+.25*np.repeat(np.abs(fn[:,1:2]),3,0)),np.repeat(fn,3,0))
 for m in (1,-1):
-    incisor((m*.0135,-.052,.338),(m*.0125,-.066-LT,.352),.0148,.0120,'head',(0,.2,1));incisor((m*.0100,-.098,.272),(m*.0095,-.098+LT*.55,.312),.0095,.0085,'jaw',(0,.2,1))
+    incisor((m*.0140,-.052,.358),(m*.0130,-.070-LT,.374),.0148,.0120,'head',(0,.2,1));incisor((m*.0100,-.098,.272),(m*.0095,-.098+LT*.55,.312),.0095,.0085,'jaw',(0,.2,1))
     if STAR==2:
         for i in range(4):x=(.030+.004*i,-.070,.290-.032*i);incisor((m*x[0],x[1],x[2]),(m*x[0],x[1]-.030+.002*i,x[2]+.004),.0080,.0080,'head',(m*1.,0,.2));incisor((m*(x[0]-.006),-.108,x[2]-.030),(m*(x[0]-.004),-.080,x[2]-.026),.0070,.0070,'jaw',(m*1.,0,.2))
 # long coarse fur over his back, neck and haunches, so he is as fat and rough as he is painted

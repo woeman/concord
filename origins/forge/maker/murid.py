@@ -1,6 +1,7 @@
 # A rat's body on the joints of cattle.py, so prowl.py can move it: a high round back, short bent legs, a long wedge of a head, naked hands, and a thick tail that lies along the ground. rat.py dresses it.
 from cowhide import *
 MURID=dict(girth=1.,leg=1.,head=(0,.865,.36),tilt=13.,hk=1.14,seed=6,open=0.)
+DRAWN=1.0      # how far the face is drawn out in front of the eyes
 EARN=n_(np.array([.66,.16,.74]));EARU=n_(np.array([.42,.70,-.58]));EARU=n_(EARU-EARN*(EARU@EARN));EARC=np.array([.080,.074,-.022])      # which way an ear faces, which way it stands, and where it grows
 class Murid(Cattle):
     def __init__(s,look={}):
@@ -13,9 +14,9 @@ class Murid(Cattle):
             for n,p in dict(fore_0=(.10,.70,.20),fore_1=(.190,.54,.26),fore_2=(.225,.34,.165),fore_3=(.215,.105,.340),fore_4=(.217,.045,.385),hind_1=(.14,.60,-.37),hind_2=(.245,.375,-.15),hind_3=(.215,.120,-.50),hind_4=(.225,.040,-.345)).items():b,i=n.split('_');a(f'{b}_{S}_{i}',p[0]*m,p[1],p[2])
     # The head is drawn short and then drawn out: everything on it, teeth and whiskers too, goes through i and o, so it all stays together.
     def o(s,p):
-        p=np.array(p,float);z=p[...,2].copy();t=smooth(z,-.02,.16);p[...,0]=p[...,0]*(1-.13*t);p[...,2]=np.where(z>.06,.06+(z-.06)*1.24,z);return super().o(p)
+        p=np.array(p,float);z=p[...,2].copy();t=smooth(z,-.02,.16);p[...,0]=p[...,0]*(1-.06*t);p[...,2]=np.where(z>.06,.06+(z-.06)*DRAWN,z);return super().o(p)
     def i(s,p):
-        q=np.array(super().i(p));z=q[...,2];z=np.where(z>.06,.06+(z-.06)/1.24,z).astype(q.dtype);t=smooth(z,-.02,.16);q[...,0]=q[...,0]/(1-.13*t);q[...,2]=z;return q
+        q=np.array(super().i(p));z=q[...,2];z=np.where(z>.06,.06+(z-.06)/DRAWN,z).astype(q.dtype);t=smooth(z,-.02,.16);q[...,0]=q[...,0]/(1-.06*t);q[...,2]=z;return q
     def lines(s):return s
     def body(s,q):
         k=s.k;g=k['girth'];l=k['leg'];P=lambda *a:path(q,*a);E=lambda *a:ell(q,*a);J=join;H=s.H
@@ -31,12 +32,12 @@ class Murid(Cattle):
         return d
     def skull(s,p):
         q=s.i(p);q[...,0]=np.abs(q[...,0]);E=lambda *a:ell(q,*a);P=lambda *a:path(q,*a);J=join
-        d=E((0,-.008,.010),(.104,.084,.135));d=J(d,E((.052,-.046,.060),(.052,.056,.095)),.045)      # skull and full cheeks
-        d=J(d,P([(0,-.006,.09),(0,-.017,.20),(0,-.029,.312)],[.084,.069,.053]),.05);d=J(d,P([(.034,-.052,.16),(.029,-.056,.27)],[.048,.040]),.03)      # one long wedge
-        d=J(d,E((.031,-.050,.314),(.038,.038,.050)),.016);d=J(d,E((0,-.022,.366),(.026,.021,.022)),.010);d=J(d,E((.016,-.028,.366),(.013,.013,.014)),.006)      # whisker pads and nose
-        d=cut(d,P([(.010,-.028,.392),(.022,-.024,.374)],[.0045,.0065]),.004);d=cut(d,cap(q,(0,-.044,.384),(0,-.090,.362),.0025,.0050),.010)      # nostrils, and the split lip
+        d=E((0,-.008,.010),(.104,.084,.135));d=J(d,E((.058,-.052,.075),(.058,.066,.105)),.045)      # skull and full cheeks
+        d=J(d,P([(0,-.010,.09),(0,-.020,.20),(0,-.028,.310)],[.092,.079,.058]),.05);d=J(d,P([(.040,-.056,.15),(.033,-.056,.27)],[.058,.049]),.035);d=J(d,P([(0,.030,.12),(0,.012,.22),(0,.000,.300)],[.050,.044,.033]),.04)      # one long wedge
+        d=J(d,E((.030,-.050,.318),(.039,.039,.054)),.018);d=J(d,E((0,-.020,.366),(.031,.025,.026)),.012);d=J(d,E((.016,-.028,.366),(.013,.013,.014)),.006)      # whisker pads and nose
+        d=cut(d,P([(.010,-.028,.392),(.022,-.024,.374)],[.0045,.0065]),.004);d=cut(d,cap(q,(0,-.042,.394),(0,-.094,.376),.0035,.0085),.008)      # nostrils, and the split lip
         d=J(d,P([(.030,.036,.170),(.058,.042,.140),(.084,.036,.095)],[.014,.017,.016]),.024)      # a low brow
-        d=cut(d,E((.078,.016,.146),(.022,.017,.026)),.010);d=J(d,P([(.052,.010,.178),(.070,.029,.160),(.094,.030,.120)],[.0055,.0080,.0060]),.008);d=J(d,P([(.054,.006,.178),(.077,.000,.155),(.095,.020,.120)],[.0045,.0060,.0050]),.006)      # a small slanting eye, half closed under a heavy lid
+        d=cut(d,E((.080,.018,.146),(.027,.022,.031)),.010);d=J(d,P([(.050,.012,.186),(.072,.037,.164),(.098,.037,.116)],[.0055,.0080,.0060]),.008);d=J(d,P([(.052,.006,.186),(.079,-.007,.160),(.100,.018,.116)],[.0045,.0060,.0050]),.006)      # a small slanting eye, half closed under a heavy lid
         if s.k.get('fierce',0):d=J(d,P([(.018,.014,.205),(.046,.027,.184),(.078,.043,.146),(.100,.050,.090)],[.010,.014,.014,.010]),.012)      # a frown that comes down over the eye
         d=J(d,P([(.070,-.012,.20),(.088,-.022,.12),(.096,-.030,.05)],[.014,.022,.024]),.025)
         for i in range(4):d=cut(d,P([(.050-.002*i,-.034-.011*i,.352-.012*i),(.062,-.036-.011*i,.310),(.066,-.036-.010*i,.262)],[.0012,.0022,.0012]),.005)
@@ -44,7 +45,7 @@ class Murid(Cattle):
         c=EARC.astype(f4);n=EARN.astype(f4);u=EARU.astype(f4);v=np.cross(n,u).astype(f4);r=q-c;e=np.stack([r@u,r@v,r@n],-1);er=ell(e,(.028,0,.002),(.045,.035,.011));er=cut(er,ell(e,(.031,0,.014),(.037,.028,.0155)),.004);d=J(d,er,.012)      # a thin round cup of an ear
         return d*f4(s.k['hk'])
     def jaw(s,p):
-        q=s.i(p);q[...,0]=np.abs(q[...,0]);d=path(q,[(.048,-.084,.045),(.034,-.114,.15),(.015,-.110,.270)],[.042,.038,.031]);d=join(d,ell(q,(0,-.112,.13),(.050,.030,.10)),.02);return cut(d,path(q,[(0,-.070,.10),(0,-.076,.29)],[.020,.012]),.008)*f4(s.k['hk'])
+        q=s.i(p);q[...,0]=np.abs(q[...,0]);d=path(q,[(.052,-.088,.045),(.038,-.120,.15),(.018,-.118,.275)],[.046,.043,.033]);d=join(d,ell(q,(0,-.112,.13),(.050,.030,.10)),.02);return cut(d,path(q,[(0,-.070,.10),(0,-.076,.29)],[.020,.012]),.008)*f4(s.k['hk'])
     def foot(s,p,front=True):      # a thin naked hand with long fingers; behind, a long flat foot
         l=s.k['leg'];c=np.array([.217,0,.372] if front else [.224,0,-.350],f4);q=(p-c)/f4(l);d=ell(q,(0,.037,.0),(.050,.032,.052))
         d=join(d,path(q,[(0,.085,-.030),(0,.045,-.005)],[.036,.036]) if front else path(q,[(-.006,.075,-.135),(-.004,.042,-.075),(0,.038,-.01)],[.037,.034,.036]),.02)
