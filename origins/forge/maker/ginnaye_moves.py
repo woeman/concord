@@ -23,7 +23,7 @@ def script(i):
     fwd=dict(L=(.52,-.14,.70),Le=(.62,.12,1.)) if round_ else dict(L=(.10,-.14,.80)) if g else {}
     guard=dict(L=(.10,-.26,.62),Le=(0,.05,1.)) if round_ else {}
     away=dict(L=(.42,-.52,-.12),La=(0,.2,1)) if not (round_ or g) else {}
-    up=.19 if k in ('great','lean') else 0;aim=dict(Ra=(-.85,.06,1),Rp=(1,-.2,-.6));sh=lambda x=0,y=0,z=0,a=0,b=0,c=0:dict(sh=(x,y,z),sr=(a,b,c)) if g else {}
+    up=.19 if k in ('great','lean') else 0;hi=up*2.2;lv=up*1.3;aim=dict(Ra=(-.85,.06,1),Rp=(1,-.2,-.6));sh=lambda x=0,y=0,z=0,a=0,b=0,c=0:dict(sh=(x,y,z),sr=(a,b,c)) if g else {}
     def breathe(n=2,k_=1.):
         def f(u,v):b=sin(TAU*(u*n+i*.13));v['hips'][1]+=.005*b*k_;v['spine'][0]-=1.3*b*k_;v['L'][1]+=.010*b*k_;v['R'][1]+=.006*b*k_
         return f
@@ -39,7 +39,7 @@ def script(i):
         if g:v['sh']=np.array([0,.055+.012*sin(2*TAU*u),.03]);v['sr']=np.array([2.5*sin(2*TAU*u+.5),1.5*c,1.2*sw])
     C['walk']=(1.05,[(0,{})],walk,True)
     # 1. the spears come down level and go home together
-    C['attack']=(1.15,[(0,{}),(.27,dict(hips=(0,-.05,-.10),turn=(0,-24,0),spine=(-4,-20,0),head=(2,0,0),R=(.62,-.12+up,-.16),**aim,**guard,**away,**sh(0,.03,-.03,-4),fL=(W_,.15,.07,8,-8))),(.35,dict(R=(.62,-.10+up,-.22))),(.45,dict(hips=(0,-.13,.20),turn=(6,18,0),spine=(14,18,0),head=(4,0,0),R=(.50,-.02+up,.80),Ra=(.70,.30,1),Rp=(1,-.2,-.6),**guard,**away,**sh(0,0,.20,3),**lunge())),(.50,dict(R=(.49,-.02+up,.77))),(.62,dict(hips=(0,-.12,.18),turn=(6,17,0),spine=(13,17,0),R=(.49,-.03+up,.77),Ra=(.68,.29,1),**guard,**sh(0,0,.19,2),**lunge())),(.84,dict(R=(.46,-.24,.36),Ra=(0,.8,.6),**BACK,**sh(0,.02,.04))),(1,{})],None,False)
+    C['attack']=(1.15,[(0,{}),(.27,dict(hips=(0,-.05,-.10),turn=(0,-24,0),spine=(-4,-20,0),head=(2,0,0),R=(.62,-.12+up,-.16),**aim,**guard,**away,**sh(0,.03,-.03,-4),fL=(W_,.15,.07,8,-8))),(.35,dict(R=(.62,-.10+up,-.22))),(.45,dict(hips=(0,-.13,.20),turn=(6,18,0),spine=(14,18,0),head=(4,0,0),R=(.50,-.02+hi,.74),Ra=(.70,.30+lv,1),Rp=(1,-.2,-.6),**guard,**away,**sh(0,0,.20,3),**lunge())),(.50,dict(R=(.49,-.02+hi,.71))),(.62,dict(hips=(0,-.12,.18),turn=(6,17,0),spine=(13,17,0),R=(.49,-.03+hi,.71),Ra=(.68,.29+lv,1),**guard,**sh(0,0,.19,2),**lunge())),(.84,dict(R=(.46,-.24,.36),Ra=(0,.8,.6),**BACK,**sh(0,.02,.04))),(1,{})],None,False)
     # 2. the shields are driven forward
     C['attack2']=(1.05,[(0,{}),(.28,dict(hips=(0,-.09,-.10),turn=(0,20,0),spine=(4,14,0),head=(4,0,0),**(dict(L=(.24,-.30,.34)) if round_ else {}),Ra=(0,1,-.25),**sh(0,.05,-.07,-7),fL=(W_,.15,.07,8,-8))),(.35,dict(hips=(0,-.09,-.12))),(.44,dict(hips=(0,-.12,.23),turn=(8,-20,0),spine=(14,-16,0),head=(2,0,0),**fwd,**(dict(L=(.10,.02,.92),La=(0,1,.2)) if not (round_ or g) else {}),Ra=(0,1,-.10),**sh(0,.03,.34,9),**lunge())),(.50,dict(**sh(0,.02,.30,5))),(.60,dict(hips=(0,-.11,.20),turn=(7,-18,0),spine=(12,-14,0),**fwd,**sh(0,.02,.31,7),**lunge())),(.83,dict(**BACK,**sh(0,.02,.05))),(1,{})],None,False)
     # 3. over the top of the shields and down
@@ -47,7 +47,7 @@ def script(i):
     # 4. down behind the shields, then all of them up and through
     C['attack4']=(1.35,[(0,{}),(.28,dict(hips=(0,-.26,-.04),turn=(10,-14,0),spine=(18,-10,0),head=(-4,0,0),R=(.60,-.42,-.10),Ra=(-.42,.55,1),Rp=(1,-.2,-.6),**guard,**away,**sh(0,-.02,-.04,-2),fL=(W_+.03,.12,0,14,0),fR=(W_+.03,-.12,0,28,12))),(.38,dict(hips=(0,-.28,-.06),R=(.60,-.42,-.18))),(.49,dict(hips=(0,-.05,.24),turn=(2,20,0),spine=(4,22,0),head=(2,0,0),R=(.58,.12+up*.7,.76),Ra=(.85,.26,1),Rp=(1,-.2,-.6),**guard,**away,**sh(0,.05,.26,-6),**lunge(1.15))),(.54,dict(R=(.57,.12+up*.7,.73))),(.65,dict(hips=(0,-.06,.22),turn=(2,19,0),spine=(4,20,0),R=(.57,.10+up*.7,.73),Ra=(.82,.25,1),**guard,**sh(0,.04,.24,-4),**lunge(1.15))),(.86,dict(R=(.46,-.22,.38),Ra=(0,.8,.5),**BACK,**sh(0,.02,.04))),(1,{})],None,False)
     # Village Guard: the spears are struck on the ground, the line closes up, and they all go forward at once
-    C['cast']=(2.1,[(0,{}),(.12,dict(R=(.46,.10,.36),Ra=(0,1,0),hips=(0,.0,0),spine=(-4,0,0),head=(-4,0,0),**sh(0,.10,.0,-3))),(.18,dict(R=(.46,.12,.36),**sh(0,.11,0,-3))),(.225,dict(R=(.44,-.30,.42),Ra=(0,1,0),hips=(0,-.07,.02),spine=(9,0,0),head=(8,0,0),**sh(0,-.0,.02,2))),(.29,dict(R=(.44,-.27,.42),hips=(0,-.06,.01),spine=(7,0,0))),(.38,dict(hips=(0,-.10,-.12),turn=(0,-24,0),spine=(-2,-22,0),head=(2,0,0),R=(.62,-.10+up,-.22),**aim,**guard,**away,**sh(0,.03,-.06,-5),fL=(W_,.15,.08,8,-8))),(.42,dict(R=(.62,-.09+up,-.26))),(.48,dict(hips=(0,-.16,.27),turn=(8,20,0),spine=(16,20,0),head=(2,0,0),R=(.54,.0+up,.80),Ra=(.80,.42,1),Rp=(1,-.2,-.6),**guard,**away,**sh(0,.02,.34,5),**lunge(1.2))),(.52,dict(R=(.53,.0+up,.77))),(.70,dict(hips=(0,-.15,.25),turn=(8,19,0),spine=(15,19,0),R=(.53,-.01+up,.77),Ra=(.77,.40,1),**guard,**sh(0,.02,.32,4),**lunge(1.2))),(.87,dict(R=(.46,-.24,.38),Ra=(0,.8,.5),**BACK,**sh(0,.02,.05))),(1,{})],None,False)
+    C['cast']=(2.1,[(0,{}),(.12,dict(R=(.46,.10,.36),Ra=(0,1,0),hips=(0,.0,0),spine=(-4,0,0),head=(-4,0,0),**sh(0,.10,.0,-3))),(.18,dict(R=(.46,.12,.36),**sh(0,.11,0,-3))),(.225,dict(R=(.44,-.30,.42),Ra=(0,1,0),hips=(0,-.07,.02),spine=(9,0,0),head=(8,0,0),**sh(0,-.0,.02,2))),(.29,dict(R=(.44,-.27,.42),hips=(0,-.06,.01),spine=(7,0,0))),(.38,dict(hips=(0,-.10,-.12),turn=(0,-24,0),spine=(-2,-22,0),head=(2,0,0),R=(.62,-.10+up,-.22),**aim,**guard,**away,**sh(0,.03,-.06,-5),fL=(W_,.15,.08,8,-8))),(.42,dict(R=(.62,-.09+up,-.26))),(.48,dict(hips=(0,-.16,.27),turn=(8,20,0),spine=(16,20,0),head=(2,0,0),R=(.54,.0+hi*1.15,.72),Ra=(.80,.42+lv,1),Rp=(1,-.2,-.6),**guard,**away,**sh(0,.02,.34,5),**lunge(1.2))),(.52,dict(R=(.53,.0+hi*1.15,.69))),(.70,dict(hips=(0,-.15,.25),turn=(8,19,0),spine=(15,19,0),R=(.53,-.01+hi*1.15,.69),Ra=(.77,.40+lv,1),**guard,**sh(0,.02,.32,4),**lunge(1.2))),(.87,dict(R=(.46,-.24,.38),Ra=(0,.8,.5),**BACK,**sh(0,.02,.05))),(1,{})],None,False)
     a=[1,.6,-.7,.9,-1][i]
     C['hit']=(.50,[(0,{}),(.28,dict(hips=(0,-.05,-.08),turn=(-4,-10*a,-3),spine=(-9,-8*a,-5*a),head=(-6,-8,-6*a),Ra=(.06*a,1,-.16),**sh(0,0,-.08,-7,0,3))),(.55,dict(hips=(0,-.03,-.03),spine=(-3,-3,-2),**sh(0,0,-.02,-2,0,1))),(1,{})],None,False)
     C['hit2']=(.55,[(0,{}),(.28,dict(hips=(.02*a,-.09,-.03),turn=(6,8*a,4*a),spine=(14,8*a,7*a),head=(14,8*a,8*a),Ra=(-.08*a,1,.14),**sh(.02,-.0,-.04,4,4,-4))),(.56,dict(hips=(.01*a,-.04,-.01),spine=(6,3,2),**sh(0,0,0,1,1,-1))),(1,{})],None,False)
@@ -66,11 +66,25 @@ def script(i):
             if n not in ('idle','walk','death'):C[n]=(T,[(t if t in (0,1) else min(t+L_*(.35 if .40<t<.56 else 1.)/T,.985),d) for t,d in ks],e,l)
     return S,C
 class Guard(Mover):BASE={**Mover.BASE,'sh':(0,0,0),'sr':(0,0,0)}
+# Five spears and one great shield: the first and third men thrust over the top of it, the others past its sides. Where each hand has to be, on the ground they all stand on, drawn back and then sent home.
+HANDS={'back':[(-.38,1.56,.02),(-.66,1.30,-.18),(-.04,1.56,-.18),(-.90,1.25,-.42),(.52,1.27,-.44)],'home':[(-.13,1.57,.74),(-.60,1.25,.66),(.23,1.55,.62),(-.84,1.20,.42),(.58,1.22,.42)]}
+RISE={'attack':(0,0,-.05),'attack3':(.16,.16,-.34),'attack4':(-.02,-.02,.08),'cast':(0,0,-.03)}      # how much higher drawn back, how much higher sent home, how steep
+def clear():
+    for i,((S,C),m) in enumerate(zip(LINE,MEN)):
+        o=np.array([m[0],0,m[1]]);Y=eu((0,m[2],0));M=MV[i];a,b,w,c=[J[f'arm_R_{k}'] for k in ('01','02','03','collar')];L_=np.linalg.norm(b-a)+np.linalg.norm(w-b);mir=np.array([-1,1,1])
+        for n,(up0,up1,dip) in RISE.items():
+            T,ks,ex,l=C[n];tb=M.table(ks);new=list(ks)
+            for q,kind in zip((5,6,7,8,9) if n=='cast' else (1,2,3,4,5),('back','back','home','home','home')):
+                t,k=ks[q];v=tb(t);G,X=M.solve(v);A=G['spine_03'];h=np.array(HANDS[kind][i])+[0,up0 if kind=='back' else up1,(-.04 if q in (2,6) else -.03 if q in (4,8) else 0)];p=Y.T@(h-o)/m[5]
+                new[q]=(t,{**k,'R':tuple((A.T@(p-X['arm_R_collar']-A@(a-c))/L_)*mir),'Ra':tuple((A.T@(Y.T@n_(np.array([.0,dip*(.4 if kind=='back' else 1.),1.]))))*mir)})
+            C[n]=(T,new,ex,l)
 only=sys.argv[2].split(',') if len(sys.argv)>2 else None
 if STAR==1:
     S,C=script(0);M=Guard(P,ch,S);run(tag,M,C,only)
 else:
-    LINE=[script(i) for i in range(len(MEN))];MV=[Guard(P,ch,S) for S,_ in LINE];Q=figure(tag);PRE=['','b_','c_','d_','e_'][:len(MEN)];YAW=[eu((0,m[2],0)) for m in MEN];C=LINE[0][1]
+    LINE=[script(i) for i in range(len(MEN))];MV=[Guard(P,ch,S) for S,_ in LINE];
+    if STAR==3:clear()
+    Q=figure(tag);PRE=['','b_','c_','d_','e_'][:len(MEN)];YAW=[eu((0,m[2],0)) for m in MEN];C=LINE[0][1]
     class All:
         J=Q.J
         def clip(s,T,keys,e,l):
