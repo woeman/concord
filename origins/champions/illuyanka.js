@@ -61,9 +61,9 @@ const signature={
 export default {
   id:'illuyanka',model:'models/illuyanka.glb',sound:'sounds/illuyanka.mp3',card:'art/illuyanka-1.jpg',icon:'art/illuyanka-spell.webp',focus:[55,30],stance:{size:[1.0,1.22,1.48],light:.95},
   forms:[['The Serpent in the Rock',55,30],['The Rope Breaks',50,30],['The Storm in His Chest',50,30]],
-  data:{name:'Illuyanka',cost:4,realm:'headwaters',kinds:['serpent'],role:'devourer',range:1,vellum:'',look:['#5d6b3c','#3f8cff'],
+  data:{name:'Illuyanka',cost:4,realm:'hittites',kinds:['serpent'],role:'devourer',range:1,hpMul:1.12,atkMul:1.1,vellum:'',look:['#5d6b3c','#3f8cff'],
     myth:'The serpent who beat the storm god of the Hittites and took his heart and eyes. Tablets from Hattusa tell it, and a carving at Malatya, about three thousand years old, may show the last fight.',
-    ab:{name:'Stolen Heart',type:'drain',p:290,txt:'Tears the storm out of its target: {p} damage, and it heals as much.'}},
+    ab:{name:'Stolen Heart',type:'drain',p:350,txt:'Tears the storm out of its target: {p} damage, and it heals as much.'}},
   lore:['Lost property','One heart, large, still beating. Two eyes, blue, excellent condition. The owner describes himself as the weather. The finder says that he won them fairly, and would like it noted that nobody has asked how he is.'],
   spell:[storm,null,null,.60],signature,
   sounds:{strike0:[0.05,0.4763],strike1:[0.6162,0.4783],hit0:[1.1846,0.27],hit1:[1.5446,0.2717],cast:[1.9062,2.099],death:[4.0953,2.0959],lands:0.6},

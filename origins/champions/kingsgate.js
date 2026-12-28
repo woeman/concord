@@ -51,7 +51,7 @@ export default {
   id:'kingsgate',model:'models/kingsgate.glb',sound:'sounds/kingsgate.mp3',card:'art/kingsgate-1.jpg',icon:'art/kingsgate-spell.webp',focus:[50,20],stance:{size:[1.22,1.14,1.32],light:1.5},
   // each star is a figure of its own (forms.js)
   forms:[['The Watcher',50,20],['The Watcher Armed',50,20],['The Gate Itself',50,24]],
-  data:{name:'The Watcher',cost:3,realm:'headwaters',kinds:['guardian'],role:'brawler',range:1,hpMul:.85,atkMul:.85,vellum:'',look:['#a4702e','#9fd2ff'],
+  data:{name:'The Watcher',cost:3,realm:'hittites',kinds:['guardian'],role:'brawler',range:1,hpMul:.85,atkMul:.85,vellum:'',look:['#a4702e','#9fd2ff'],
     myth:'An armed figure carved on a gate of Hattusa, the Hittite capital, in the 14th or 13th century BC. He faces into the city. His name was not written, and nobody has been sure of it since.',
     ab:{name:'Hold the Gate',type:'cleave',p:170,txt:'Sweeps his axe low: the target and those beside it take {p}.'}},
   lore:['Lost property','Found: one god, armed, barefoot, facing the wrong way. No name inside the collar. Claims to be on duty. He has been told twice that the city closed three thousand years ago and says that is all the more reason.'],
