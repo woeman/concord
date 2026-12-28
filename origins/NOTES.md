@@ -25,3 +25,15 @@ A match saved before they joined keeps the three lands it began with. Tested bot
 Known and left: the console prints a harmless warning about a missing emblem path each time the trait list is drawn; the emblem is put in straight after.
 
 Not checked: Safari, a person playing, matches 2 to 6 in a real page (they are locked; the simulated matches cover them), and how the voices sound to a person.
+
+### The Simurgh and Girtablilu (28 Dec 2026)
+
+Both stand in for Agora's files of the same names (`again` in `early.js` and `agora.mjs`), behind the same switch. Numbers, voices, spells and card paintings are Agora's. No credits, no outside models.
+
+- Simurgh, `forge/simurgh/`: `python3 body.py STAR plain.glb out.glb`. Agora's skeleton, lifted 24 to 34 degrees in the air, with new clips on the ground: the feet are planted by inverse kinematics, and the train lies low and wide at rest because the player looks from above. It rises as a fan only in the display. `stance.settle` in `champions/simurgh.js` gives a longer fade between standing and flying.
+- Girtablilu, `forge/girtablilu/body.py STAR plain.glb out.glb`. The man, scorpion, legs, tail and claws are Agora's; the crown, horns, hair, beard and armour are new, from his cards. Run the Simurgh's `body.py` first: it draws the feather and hair sheet (`/tmp/hair.png`) that he uses too. `dress` in `champions/girtablilu.js` moves Agora's star 3 glow up to his larger head.
+- Then `node forge/pack.mjs plain.glb out.glb`. The plain files are Agora's own, unpacked (`forge/bull/plain.mjs` shows how).
+- Traps: Agora's vertices for Girtablilu are not in bind space (`space()` maps them). Feather faces wound the wrong way sink into the wing, so vertex normals are used. All gold shares one material, because bronze turns green where its picture has patina.
+- Weight: 77,000 to 103,000 triangles, 4 to 7 pieces, 11 MB of pictures in memory for the Simurgh (Agora's: 15) and 20 to 21 for Girtablilu (Agora's: 10 to 12). Not timed on a real graphics card.
+- Agora's flat stand-in pictures of both still show for a moment while the figures load.
+- When the switch is opened to everyone, run `tools/ahead.mjs` again: `shell/ahead.json` still fetches Agora's own Girtablilu early, which would then go unused.

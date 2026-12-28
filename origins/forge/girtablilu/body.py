@@ -13,7 +13,7 @@ n_=lambda v:v/(np.linalg.norm(v,axis=-1,keepdims=True)+1e-12);UP=np.array([0,1.,
 # colours are linear light
 LOOK={1:dict(plate=(.115,.15,.25),trim=(.78,.42,.17),hot=None,hair=((.035,.034,.045),(.15,.085,.06)),horn=(.42,.32,.034),beard=(.18,11),courses=(180,180,74,46,18),skin=(1.35,1.2,1.05),pauld=3,cuff=1),
       2:dict(plate=(.075,.10,.25),trim=(.90,.46,.13),hot=(.40,.085,.018),hair=((.034,.032,.046),(.20,.075,.05)),horn=(.52,.40,.044),beard=(.26,13),courses=(180,180,86,62,38,18),skin=(1.2,1.,.72),pauld=4,cuff=2),
-      3:dict(plate=(.075,.048,.125),trim=(1.,.60,.17),hot=(.44,.070,.014),hair=((.034,.026,.040),(.24,.06,.045)),horn=(.62,.50,.056),beard=(.42,15),courses=(180,180),skin=(1.45,1.02,.52),pauld=4,cuff=4)}[STAR]
+      3:dict(plate=(.075,.048,.125),trim=(1.,.60,.17),hot=(.44,.070,.014),hair=((.034,.026,.040),(.24,.06,.045)),horn=(.62,.50,.056),beard=(.42,15),courses=(180,180),skin=(2.0,1.45,.75),pauld=4,cuff=4)}[STAR]
 MAT={m['name']:i for i,m in enumerate(g.j['materials'])}
 def space(q):I=q.acc(q.skin['inverseBindMatrices']).reshape(-1,4,4).transpose(0,2,1);return q.world(q.skin['joints'][0])@I[0]
 def meshes(q):
@@ -207,7 +207,7 @@ if STAR==3:                                                                     
     if i%2:a=np.radians(i*10.5);t=np.radians(i*8.5);spike(hp(a,top+.000,.010),UP*np.cos(t)+ho(np.pi/2)*np.sin(t)+ho(a)*.12,.075,.016,W=hw,x=ho(a+np.pi/2),C=TRIM*.75)
   for s in (-1,1):
     for i in range(6):
-      v=np.linspace(0,1,12);a=s*np.radians(9+i*1.5+(50+i*3.5)*v);y=.552-.0125*i-.014*np.sin(v*np.pi*.8)+.034*v**3*(1-.12*i);r=.013+.034*v**2.4-.0012*i
+      v=np.linspace(0,1,12);a=s*np.radians(9+i*1.5+(50+i*3.5)*v);y=.563-.0125*i-.014*np.sin(v*np.pi*.8)+.034*v**3*(1-.12*i);r=.013+.034*v**2.4-.0012*i
       P,F,U=tube([hp(a_,y_,r_) for a_,y_,r_ in zip(a,y,r)],.0105*np.interp(v,[0,.3,.8,1],[.8,1.,.85,.10]),7,.34,ref=ho(0));gold(P,F,hw(P),TRIM*(1.2-.11*i)*(1-.35*(i%2)),U)
   spike(hp(0,.545,.012),-UP+ho(0)*.10,.062,.013,W=hw,x=ho(np.pi/2))
 # horns: out from the temples, then up, ringed at the root and bronze at the tip
