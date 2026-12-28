@@ -71,6 +71,7 @@
     const { COURTS } = await import(own('courts/courts.js')), saga = new URL('../js/saga/', new URL(g.url, root)).href;
     html = html.replace(/(<script type="importmap">)([\s\S]*?)(<\/script>)/, (m, a, json, z) => {
       const map = JSON.parse(json); for (const [theirs, ours] of Object.entries(COURTS)) map.imports[saga + theirs] = own('courts/' + ours);
+      map.imports[new URL('../js/counsellor.js', new URL(g.url, root)).href] = own('philosophers/counsellor.js'); // and the philosophers at its side (philosophers/)
       return a + JSON.stringify(map) + z;
     });
   } catch (e) { console.warn('Concord: Agora opens in its own rooms.', e); }
