@@ -74,11 +74,11 @@
     const at = m.index + m[0].length;
     html = html.slice(0, at) + files.map(tag).join('') + html.slice(at);
   }
-  // Agora's courts at Birkleyn and Hegra are Concord's own places (courts/). The page's own import map says so; if either has moved, Agora keeps its rooms.
+  // Agora’s courts at Ur, Birkleyn, Hegra and Susa are Concord's own places (courts/). The page's own import map says so; if either has moved, Agora keeps its rooms.
   if (g.courts) try {
     const { COURTS } = await import(own('courts/courts.js')), saga = new URL('../js/saga/', new URL(g.url, root)).href;
     html = html.replace(/(<script type="importmap">)([\s\S]*?)(<\/script>)/, (m, a, json, z) => {
-      const map = JSON.parse(json); for (const [theirs, ours] of Object.entries(COURTS)) map.imports[saga + theirs] = own('courts/' + ours);
+      const map = JSON.parse(json); for (const [theirs, ours] of Object.entries(COURTS)) map.imports[new URL(theirs, saga).href] = own('courts/' + ours);
       map.imports[new URL('../js/counsellor.js', new URL(g.url, root)).href] = own('philosophers/counsellor.js'); // and the philosophers at its side (philosophers/)
       return a + JSON.stringify(map) + z;
     });

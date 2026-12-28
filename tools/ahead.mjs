@@ -1,5 +1,6 @@
 // Writes shell/ahead.json: what each game asks for between Begin and being ready, so shell/ahead.js can fetch it early.
 //   node tools/serve.mjs &   then   node tools/ahead.mjs            ONLY=vassalia:irq does one
+// The painted courts' pictures are left out: a wide window and a tall one take different ones.
 // Run it against the games' built sites (ANATOLIA and AGORA in serve.mjs), because their files sit elsewhere in the repos.
 import { createRequire } from 'node:module'; import fs from 'node:fs'; const { chromium } = createRequire(import.meta.url)('playwright');
 const B = process.env.BASE || 'http://127.0.0.1:8100/', F = new URL('../shell/ahead.json', import.meta.url), old = fs.existsSync(F) ? JSON.parse(fs.readFileSync(F)) : {};
@@ -13,7 +14,7 @@ async function one([g, v, k, n]) {
   p.on('response', r => { const u = new URL(r.url()); if (u.protocol !== 'blob:' && u.origin + '/' === B && r.status() === 200) got.set(u.pathname.slice(1), +r.headers()['content-length'] || 0); });
   await p.goto(B + 'concord/README.md'); await p.evaluate(([n, g, map]) => localStorage.setItem('concord.aheadtest1', JSON.stringify({ id: 'aheadtest1', n, games: [g], map, made: 1 })), [n, g, v]); got.clear();
   await p.goto(`${B}concord/play/?game=${g}&s=aheadtest1&${k}=${v}`); await p.waitForFunction(() => window.CONCORD?.dressed, null, { timeout: 100000, polling: 300 }).catch(() => console.log('  not ready in time:', g, v));
-  raw[`${g}:${v}`] = [...got].filter(([f, z]) => z > 1500 && !/\.(mp3|ogg|m4a|wav)$/.test(f) && !/^concord\/play\//.test(f)).map(([f]) => f); console.log(g, v, raw[`${g}:${v}`].length, 'files,', ([...got.values()].reduce((a, z) => a + z, 0) / 1e6).toFixed(1), 'MB in all, ready after', await p.evaluate(() => window.CONCORD?.took), 'ms'); await c.close();
+  raw[`${g}:${v}`] = [...got].filter(([f, z]) => z > 1500 && !/\.(mp3|ogg|m4a|wav)$/.test(f) && !/^concord\/play\//.test(f) && !/\/film\/.*\.webp$|ur-deep/.test(f)).map(([f]) => f); console.log(g, v, raw[`${g}:${v}`].length, 'files,', ([...got.values()].reduce((a, z) => a + z, 0) / 1e6).toFixed(1), 'MB in all, ready after', await p.evaluate(() => window.CONCORD?.took), 'ms'); await c.close();
 }
 const line = [...runs]; await Promise.all([0, 1, 2, 3].map(async () => { while (line.length) await one(line.shift()); })); await b.close();
 // what every place needs is listed once, under the game's own name
