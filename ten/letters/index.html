@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Ships and letters · Concord</title>
+<link rel="icon" href="../../shell/icon.svg">
+<style>
+@font-face{font-family:Cinzel;font-weight:400 900;src:url(../../shell/fonts/Cinzel-latin.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Alegreya Sans;font-weight:400;src:url(../../shell/fonts/alegreya-sans-latin-400-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Alegreya Sans;font-weight:700;src:url(../../shell/fonts/alegreya-sans-latin-700-normal.woff2) format("woff2");font-display:swap}
+*{box-sizing:border-box}html{background:#07131b}body{margin:0;min-height:100vh;display:grid;align-items:end;color:#e9dfca;font:20px/1.45 'Alegreya Sans',system-ui,sans-serif;background:linear-gradient(90deg,#07131bf2 0,#07131bb8 34%,#07131b00 72%),url(chart.jpg) 72% 50%/cover #07131b}
+main{padding:8vh clamp(24px,6vw,96px);max-width:760px}h1{font:600 clamp(42px,6.4vw,84px)/1 Cinzel,Georgia,serif;color:#f3e0b6;margin:0 0 20px;text-wrap:balance}
+p{max-width:34em;margin:0 0 12px}.row{display:flex;flex-wrap:wrap;gap:12px;margin:28px 0 0}
+button{font:700 20px/1 'Alegreya Sans',system-ui,sans-serif;min-height:54px;padding:0 30px;border:1px solid #e6c078;border-radius:3px;background:#e6c078;color:#20150a;cursor:pointer}button+button{background:#07131bcc;color:#f3e0b6}button:hover{filter:brightness(1.12)}:focus-visible{outline:3px solid #fff3d2;outline-offset:3px}
+iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#07131b}[hidden]{display:none!important}
+</style></head><body>
+<main><h1>Ships and letters</h1>
+<p>Send a ship from Tyre. It comes home with letters.</p><p>Letters spell words. Say one before each fight.</p>
+<div class="row"><button id="play">Play</button><button id="new" hidden>Start again</button></div></main>
+<script>
+// A trial of the sea trade, for looking at. Nothing in Concord links here, and only a match opened from this page has ships in it.
+const S = 'try-letters', key = k => k.startsWith(`concord.${S}.`), keys = () => { try { return Object.keys(localStorage).filter(key); } catch { return []; } }, clear = () => keys().forEach(k => localStorage.removeItem(k));
+const half = () => keys().some(k => /save\.agora-court/.test(k)), over = () => { try { return !!JSON.parse(localStorage.getItem(`concord.${S}.st.agora`))?.over; } catch { return false; } };
+const play = document.getElementById('play'), fresh = document.getElementById('new'); if (over()) clear(); if (half()) { play.textContent = 'Carry on'; fresh.hidden = false; }
+const go = () => { const f = document.createElement('iframe'); f.title = 'Agora, with ships and letters'; f.allow = 'autoplay; fullscreen'; f.src = `../../play/?game=agora&letters=1&mode=quick&s=${S}`; document.querySelector('main').hidden = true; document.body.append(f); f.focus(); };
+play.onclick = go; fresh.onclick = () => { clear(); go(); };
+</script></body></html>

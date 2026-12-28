@@ -84,3 +84,5 @@ Each release below was tested as a whole. To go back, `git revert` what came aft
 | 28 Dec, 6:53 am | `1a6e34d` | The first page's backdrop no longer waits for the mouse |
 | 28 Dec, 10:07 am | `5819994` | The last match remembers the first, and Agora's courts at Birkleyn and Hegra |
 | 28 Dec, 1:56 pm | `6de9326` | Six new philosophers beside Agora's board, one outfit for your side and one for the rival's |
+| 28 Dec, 11:15 pm | `b676372` | The sea trade trial at `ten/letters/`, which nothing links to. Will said yes to it going online |
+| 28 Dec, 11:40 pm | `2def863` | New bodies for the Simurgh and Girtablilu in Agora (`origins/again.*`). Will said yes to both |

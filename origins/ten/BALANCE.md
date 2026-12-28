@@ -66,6 +66,6 @@ Measured before the new classes; `CLASSES.md` has the matches with them. 1,200 s
 
 ## To put it in the game
 
-`join.js` runs where `playable.js` does now, `battle.js` stands in for Agora's `js/sim.js` and `rules.js` for its `rules.js` (the `swap` in `play/door.js`). Still to do: figures, cards, icons and voices for the new champions; showing the pairs in Agora's list of traits; the Headwaters' healing, which `battle.js` leaves out.
+The classes, `data.js` and `battle.js` are in `play/door.js` already. For the origins, `join.js` runs before Agora's rules and `rules.js` stands in for its `rules.js` (the `swap` there). Still to do: figures, cards, icons and voices for the new champions; showing the pairs in Agora's list of traits; the Headwaters' healing, which `battle.js` leaves out.
 
 Not tested: a person playing, a real page, a saved match.

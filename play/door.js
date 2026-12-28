@@ -24,7 +24,10 @@
       pass.set('mode', kept() ? 'resume' : q.get('mode') || 'quick');
       pass.set('saves', '1'); // Agora keeps a match only when asked; early.js gives it Concord's own place to keep it
       for (const k of ['seed', 'auto', 'tut', 'flat', 'story']) if (q.get(k)) pass.set(k, q.get(k));
-      return { url: 'Agora/bestiary/modes/agora.html', put: heads() ? [['../js/ui-style.js', ['origins/agora.mjs']]] : [], early: ['link/first.js', 'link/agora.js', 'link/sages.js', 'link/watch.js', ...heads() ? ['origins/early.js'] : []], courts: true, swap: heads() && { '../js/sim.js': 'origins/sim.js' } }; // origins: Concord's own champions, ready before Agora counts who is playable
+      const ships = !!q.get('letters'); // the sea trade trial, only ever opened from its own page (ten/letters/)
+      const deep = true; // the eleven deep classes in place of Agora's kinds and roles (origins/ten/CLASSES.md). false puts Agora's own back
+      // origins/again: Concord's new bodies for the Simurgh and Girtablilu
+      return { url: 'Agora/bestiary/modes/agora.html', put: [['../js/ui-style.js', ['origins/again.mjs', ...deep ? ['origins/ten/page.mjs'] : [], ...ships ? ['ten/letters/harbour.mjs'] : []]]], early: ['link/first.js', 'link/agora.js', 'link/sages.js', 'link/watch.js', 'origins/again.js'], courts: true, swap: { ...deep && { '../js/data.js': 'origins/ten/data.js', '../js/sim.js': 'origins/ten/battle.js', './js/agora/traits.js': 'origins/ten/traits.js' }, ...ships && { './js/agora/rules.js': 'ten/letters/rules.js' } } };
     },
     yew: () => {
       for (const k of ['seed', 'watch', 'style', 'chapter']) if (q.get(k)) pass.set(k, q.get(k));
@@ -37,9 +40,6 @@
   };
   // a Vassalia game this session left half way
   function left(map) { try { const o = JSON.parse(localStorage.getItem(`concord.${session}.save.vassalia.easy.v1`)); return !!o?.concord && o.map === map; } catch { return false; } }
-  // Concord's own champions (origins/) wait to be approved: only a browser that has turned them on at origins/ sees them, and a
-  // match begun with them keeps them. To give them to everyone, return true.
-  function heads() { try { return localStorage.getItem('concord.headwaters') === '1' || Object.keys(localStorage).some(k => k.startsWith(`concord.${session}.save.agora-court`) && 'karakoncolos' in JSON.parse(localStorage.getItem(k)).game.pool); } catch { return false; } }
   // an Agora match this session left half way: Agora picks it up itself
   function kept() { try { return Object.keys(localStorage).some(k => k.startsWith(`concord.${session}.save.agora-court`) && !JSON.parse(localStorage.getItem(k)).game.over); } catch { return false; } }
   let resume = false, play = null;

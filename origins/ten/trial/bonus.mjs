@@ -4,10 +4,11 @@ import {byId, CREATURES, REALMS} from '../../../../Agora/bestiary/js/data.js';
 import {runBattle as fightNow, createBattle, rng} from '../../../../Agora/bestiary/js/sim.js';
 import {placeArmy, flip} from '../../../../Agora/bestiary/js/lobby.js';
 import {ORIGINS, PAIRS} from '../origins.js';
-import {CLASSES} from '../classes.js';
+import {RIGGED} from '../../../../Agora/bestiary/js/roster.js';
+import {CLASSES, CALLING} from '../classes.js';
 const N = +process.argv[2] || 600, R = rng(7), pick = a => a[Math.floor(R() * a.length)];
-const OLD = process.env.JOIN === '0', KEYS = OLD ? ['mesopotamia', 'persia', 'arabia'] : Object.keys(ORIGINS); // JOIN=0 measures Agora's own three, for comparison
-const all = CREATURES.filter(c => KEYS.includes(c.realm) && !c.dragon);
+const OLD = ['0', 'live'].includes(process.env.JOIN), KEYS = OLD ? ['mesopotamia', 'persia', 'arabia'] : Object.keys(ORIGINS); // JOIN=0 measures Agora's own three, for comparison
+const all = CREATURES.filter(c => KEYS.includes(c.realm) && !c.dragon && (!OLD || RIGGED.has(c.id)));
 for (const c of all) byId[c.id + '-plain'] = {...c, realm: 'nobody'}; // the same creature with no homeland
 const some = (a, n) => { a = a.slice(); const o = []; while (o.length < n && a.length) o.push(a.splice(Math.floor(R() * a.length), 1)[0]); return o; };
 const cut = ['beast', 'serpent', 'winged', 'guardian', 'trickster', 'deathless'];
@@ -38,8 +39,8 @@ for (const p of OLD ? [] : PAIRS) { if (ONLY && !ONLY.includes(p.id)) continue; 
   }
   console.log(p.id.padEnd(11), Math.round(100 * w / N));
 }
-for (const k of OLD ? [] : Object.keys(CLASSES)) { // the class alone: both sides keep everything else
-  if (ONLY && !ONLY.includes(k)) continue; const own = all.filter(c => c.kinds[0] === k || c.role === k), rest = all.filter(c => !own.includes(c));
+for (const k of process.env.JOIN === '0' ? [] : Object.keys(CLASSES)) { // the class alone: both sides keep everything else
+  if (ONLY && !ONLY.includes(k)) continue; const own = all.filter(c => c.kinds[0] === k || CALLING[c.role] === k), rest = all.filter(c => !own.includes(c));
   console.log(k.padEnd(11), ...[2, 3, 4, 5].map(n => {
     let w = 0; for (let i = 0; i < N; i++) {
       const team = [...some(own, n), ...some(rest, [0, 0, 5, 6, 7, 7][n] - n)].map(c => ({cid: c.id, star: R() < .5 ? 2 : 1})), mine = i % 2;

@@ -25,5 +25,5 @@ for (const [n, o] of Object.entries(OPEN)) { const shop = list.filter(c => o.inc
 for (const k in CLASSES) { for (const t of TRAITS[k].txt) assert(t && !/NaN|undefined/.test(t), t); assert.equal(TRAITS[k].th.length, 4); }
 const five = k => list.filter(c => inClass(c, k)).slice(0, 5).map(c => c.id);
 for (const k in CLASSES) for (const j in CLASSES) { const a = runBattle(team(five(k), 4), team(five(j), 3), 9), b = runBattle(team(five(k), 4), team(five(j), 3), 9); assert.equal(a.t, b.t); assert.equal(a.winner, b.winner); for (const u of a.units) assert(Number.isFinite(u.hp) && Number.isFinite(u.arm) && Number.isFinite(u.asMul), u.cid); }
-{ const a = runBattle(team(five('deathless'), 4), team(five('warriors'), 3), 2); assert(a.units.some(u => u.again), 'nobody rose twice'); }
+{ const a = runBattle(team(five('deathless'), 4), team(five('brawler'), 3), 2); assert(a.units.some(u => u.again), 'nobody rose twice'); }
 console.log('all good');
