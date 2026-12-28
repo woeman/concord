@@ -63,6 +63,10 @@ export const FEEL = words(`
   ibex pierce flesh light_ bull
   shihan blade bronze dark_ giant
   reem pierce flesh earth_ bull
+  litan bite scale water_ dragon
+  camel maul flesh wind_ beast
+  scorpionbird pierce rock venom_ giant
+  pataikos maul clay light_ giant
   mummy maul clay dark_ giant
   scarab maul scale light_ snake
   sphinx claw rock light_ lion

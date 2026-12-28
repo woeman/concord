@@ -1,4 +1,4 @@
-// How hard Agora's first match is in Concord, and six new champions brought level with the others of their cost.
+// How hard Agora's first match is in Concord, and eight new champions brought level with the others of their cost.
 // It runs before a match begins (play/door.js), after newcomers.mjs has added the champions. How it was measured: origins/ten/FAIR.md.
 import {byId} from '../../Agora/bestiary/js/data.js';
 import {SAGA_FOES} from '../../Agora/bestiary/modes/js/agora/layers.js';
@@ -8,12 +8,12 @@ import {SAGA_FOES} from '../../Agora/bestiary/modes/js/agora/layers.js';
 export const FIRST = {drops: .4, nemeses: 0};
 SAGA_FOES[1] ||= FIRST;
 
-// The more new champions there are, the easier matches 2 to 6 become, because more of them share a land and light its bonus. So the rivals
-// there find a little more than Agora gave them. Set for 23 new champions; measure again as others arrive (origins/ten/FAIR.md).
-export const MORE = 1.08;
+// Matches 2 to 6 grow easier or harder with each group of new champions, by who arrives. This is how many parts their rivals find next to
+// Agora's own number, set to keep those matches where they were. Set for 27 new champions; measure again as others arrive (origins/ten/FAIR.md).
+export const MORE = .92;
 for (const n of [2, 3, 4, 5, 6]) if (SAGA_FOES[n]) SAGA_FOES[n] = {...SAGA_FOES[n], drops: SAGA_FOES[n].drops * MORE};
 
 // Over 1 is stronger, under 1 weaker: half of it goes to body and blows, all of it to the power. A new champion wants a line here when
 // origins/ten/trial/strong.mjs says it wins less than 40 or more than 60 in a hundred against others of its cost.
-export const EVEN = {sherihurri: .72, gugalanna: .87, tombface: 1.25, seahorse: 1.15, og: .82, tyredog: 1.25};
+export const EVEN = {sherihurri: .72, gugalanna: .87, tombface: 1.25, seahorse: 1.15, og: .82, tyredog: 1.25, litan: .84, fountaincat: 1.35};
 for (const [id, k] of Object.entries(EVEN)) { const d = byId[id]; if (!d) continue; const r = Math.sqrt(k); d.hpMul = (d.hpMul || 1) * r; d.atkMul = (d.atkMul || 1) * r; if (d.ab?.p) d.ab = {...d.ab, p: d.ab.p < 2 ? Math.round(d.ab.p * k * 100) / 100 : Math.round(d.ab.p * k)}; }
