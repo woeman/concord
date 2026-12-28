@@ -98,14 +98,20 @@ export const makeArena = agora ? agora.makeArena : function makeArena(board, lev
     board.S.background?.set?.(A.fog[0]); if (board.S.fog) { board.S.fog.color.set(A.fog[0]); board.S.fog.near = A.fog[1]; board.S.fog.far = A.fog[2]; }
     board.hemi.color.set(A.hemi[0]); board.hemi.groundColor.set(A.hemi[1]); board.hemi.intensity = A.hemi[2]; board.sun.color.set(A.sun[0]); board.sun.intensity = A.sun[1]; board.sun.position.set(A.sun[2], A.sun[3], A.sun[4]); R.toneMappingExposure = A.exposure;
   }
-  let room = null; const SETS_A = {};
+  let room = null; const SETS_A = {}, rooms = {};
+  // Both halves are kept once built. Each remembers the board as it found it, so they are put away last first (dispose).
+  const build = which => rooms[which] ??= SETS[which].makeArena(board);
+  // The other half, the flood and the lens are made ready while the player is shopping, so nothing stops when the water closes.
+  function ready() { below.then(ok => { if (!ok) return; (window.requestIdleCallback || (f => setTimeout(f, 1500)))(() => {
+    if (gone || cutting) return; try { const other = build(now === 'shrine' ? 'gate' : 'shrine'); for (const o of [other.root, under, flood, lens]) (R.extensions.has('KHR_parallel_shader_compile') ? R.compileAsync(o, board.C, board.S) : Promise.resolve(R.compile(o, board.C, board.S))).catch(() => {}); } catch (e) { console.warn('Concord: the flood will be made when it comes.', e); }
+  }, { timeout: 6000 }); }); }
   function open(which) {
     if (which === 'shrine' && !drowned) { below.then(ok => { if (ok && at === 'shrine' && !ended && !gone && !cutting) open('shrine'); }); which = 'gate'; } // still on its way: the dry quay until it is here
     if (which === now) return;
-    if (room) { root.remove(room.root); room.dispose(); }
-    now = which; room = SETS[which].makeArena(board); SETS_A[which] = room.A; root.add(room.root); under.visible = which === 'shrine'; light();
+    if (room) root.remove(room.root);
+    now = which; room = build(which); SETS_A[which] = room.A; root.add(room.root); under.visible = which === 'shrine'; light();
   }
-  let gone = false; open(level === 'shrine' ? 'shrine' : 'gate');
+  let gone = false; open(level === 'shrine' ? 'shrine' : 'gate'); ready();
 
   // Agora may step the camera back for a wide wing, or in for a notice. A picture is only right from where it was painted, so an
   // untouched view is put back there; one turned by hand is let be, and everything but the floor darkens, as in Agora's own painted rooms.
@@ -167,6 +173,6 @@ export const makeArena = agora ? agora.makeArena : function makeArena(board, lev
     update(t) { if (cutting) return; hour.value = t; room.update(t); },
     veil(k) { given = k; }, unlock() {}, knockout() {}, respond() {},
     align(next) { at = next; if (!ended) open(next === 'shrine' ? 'shrine' : 'gate'); for (const h of seats()) h.settle?.(board.still ? 0 : board.clock?.elapsedTime || 0); },
-    dispose() { gone = true; if (stand.at === pose) stand.at = null; room.dispose(); for (const m of made) { m.geometry.dispose(); m.material.dispose(); } root.clear(); },
+    dispose() { gone = true; if (stand.at === pose) stand.at = null; for (const built of Object.values(rooms).reverse()) built.dispose(); for (const m of made) { m.geometry.dispose(); m.material.dispose(); } root.clear(); },
   };
 };
