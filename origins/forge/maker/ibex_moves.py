@@ -17,6 +17,9 @@ C['display']=(2.8,[(0,{}),(.14,dict(hips=(0,-.15,-.10),turn=(4,0,0),head=(20,0,0
 # wide horns: he goes down with his chin tucked and his head half up, so that they rest on the ground
 if STAR>1:
     T,K,E_,l=C['death'];C['death']=(T,[(t,{**k,'head':(k['head'][0]-4,k['head'][1],k['head'][2]*({2:.80,3:.52}[STAR]))} if 'head' in k and t>.5 else k) for t,k in K],E_,l)
+# his neck is longer too: at the blow his head goes further down, so that the horns lead
+if STAR>1:
+    for n_ in ('attack4','cast'):T,K,E_,l=C[n_];C[n_]=(T,[(t,{**k,'head':(k['head'][0]+16,*k['head'][1:])} if k.get('head',(0,))[0]>=30 else k) for t,k in K],E_,l)
 # his legs are long, so he has further to fall
 T,K,E_,l=C['death'];C['death']=(T,[(t,{**k,'hips':(k['hips'][0],k['hips'][1]-Bn['rise']*min(1,max(0,-k['hips'][1]-.12)/.55),k['hips'][2])} if 'hips' in k else k) for t,k in K],E_,l)
 if __name__=='__main__':

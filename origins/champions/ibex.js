@@ -53,7 +53,7 @@ const signature={
 export default {
   id:'ibex',model:'models/ibex.glb',sound:'sounds/ibex.mp3',card:'art/ibex-1.jpg',icon:'art/ibex-spell.webp',focus:[50,35],stance:{size:[1.0,1.14,1.34],light:1},
   forms:[['The Mountain Ibex',50,35],['The Carved Collar',50,35],['Alabaster and Moon',50,35]],
-  data:{name:'The Ibex of Almaqah',cost:4,realm:'sheba',kinds:['beast'],role:'juggernaut',range:1,hpMul:1.05,vellum:'',look:['#e9d9bd','#ffb45e'],
+  data:{name:'The Ibex of Almaqah',cost:4,realm:'sheba',kinds:['beast'],role:'juggernaut',range:1,hpMul:1,atkMul:.98,vellum:'',look:['#e9d9bd','#ffb45e'],
     myth:'Ibex heads stand in rows on the temples of Saba, in today’s Yemen, and on burners for incense. Almaqah was the chief god there, and the ibex was his animal.',
     ab:{name:'High Ground',type:'charge',p:350,stun:1.5,txt:'Leaps onto its target: {p} damage, and knocks it down for 1.5 seconds.'}},
   lore:['A mason at Marib','They asked for a row of forty, all the same. I carved thirty nine from memory. The last one I did from life, because it had come down to watch.'],
