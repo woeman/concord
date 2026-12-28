@@ -42,8 +42,8 @@ hornpicture()
 if STAR>1:frieze()
 # ---------------------------------------------------------------- the hide
 def paint(p,n,kind):
-    y=p[:,1];z=p[:,2];hl=C.i(p.astype(f4)).astype(float);f=lambda P:C.solid(P.astype(f4)).astype(float);skin=kind==0;h=np.zeros(len(p));h[skin]=-np.clip(f(p[skin]),-.007,.007);on=(hl[:,2]>-.07)&(hl[:,1]>-.20)|(kind==2)
-    fl=np.where(on,0,1);sf=smooth(hl[:,2],-.16,.06)*(hl[:,1]>-.22);nn=np.abs(n)**3+1e-6;nn=nn/nn.sum(1,keepdims=True);wob=.010*N3(p,6.);X=p[:,0]+wob;al=p@np.array([0,-.62,-.78]);cr=p@np.array([0,.78,-.62])+wob
+    y=p[:,1];z=p[:,2];hl=C.i(p.astype(f4)).astype(float);f=lambda P:C.solid(P.astype(f4)).astype(float);skin=kind==0;h=np.zeros(len(p));h[skin]=-.4*np.clip(f(p[skin]),-.007,.007);on=np.where(kind==2,1.,smooth(hl[:,2],-.13,.02)*smooth(hl[:,1],-.26,-.13))      # never a hard line where head meets neck
+    sf=smooth(hl[:,2],-.20,.08)*smooth(hl[:,1],-.32,-.12);nn=np.abs(n)**3+1e-6;nn=nn/nn.sum(1,keepdims=True);wob=.010*N3(p,6.);X=p[:,0]+wob;al=p@np.array([0,-.62,-.78]);cr=p@np.array([0,.78,-.62])+wob
     def fl_(F,a,k):      # each face of him is combed its own way: his sides down and back, his chest straight down, his back and face from front to back
         g=lambda u,v,w:F(np.c_[u*a,np.full(len(p),w)+u*.7,v*k],1.);b=nn[:,0]*g(cr,al,0)+nn[:,1]*g(X,z,7.3)+nn[:,2]*g(X,y,3.1);return (1-sf)*b/np.sqrt((nn**2).sum(1))+sf*F(hl*[a,a,k*1.2],1.)
     fine=fl_(N1,150,22);clump=fl_(N2,44,13);st=.62*fine+.50*clump+.25*fl_(N3,90,18)      # single hairs, and the clumps they lie in: down and back over his flanks, back along his face
@@ -52,7 +52,7 @@ def paint(p,n,kind):
     if STAR<3:
         h+=(.0013*st+.0019*shag*(np.abs(clump)**.7*np.sign(clump)))*np.where(skin,1,.3)*(1-.6*leg);A,B,D_,E_=(G_(186,138,92),G_(122,84,56),G_(222,182,132),G_(92,64,46)) if STAR==1 else (G_(176,106,60),G_(112,62,38),G_(224,152,92),G_(74,44,32))
         c=np.ones((len(p),3))*A;c=mixc(c,B,smooth(big,-.6,1.5)*.34);c=mixc(c,D_,smooth(n[:,1],.30,.95)*(1-leg)*.35+smooth(clump,.2,1.5)*.30);c=mixc(c,c*.52,np.clip(-st*.62,0,1)*.62);c=mixc(c,D_*1.04,np.clip(st*.6-.2,0,1)*.60)
-        c=mixc(c,G_(244,226,198),belly*.9*(1 if STAR==1 else smooth(z,-.42,-.30)*smooth(-z,-.36,-.22)*smooth(-np.abs(p[:,0]),-.22,-.15)));c=mixc(c,G_(238,214,180),smooth(-hl[:,1],.075,.13)*on*smooth(hl[:,2],.04,.16)*.55);c=mixc(c,E_,np.exp(-(np.abs(p[:,0])/.035)**2)*smooth(n[:,1],.4,.9)*(y>1.)*(z<.35)*.7);c=mixc(c,E_,leg*smooth(np.where(z>0,n[:,2],n[:,2]),-.1,.7)*.75);c=mixc(c,E_,(smooth(z,.60,.72)*(y<1.02)*(n[:,2]>.2)*(y>.5))*.45)
+        c=mixc(c,G_(244,226,198),belly*.9*(1 if STAR==1 else smooth(z,-.42,-.30)*smooth(-z,-.36,-.22)*smooth(-np.abs(p[:,0]),-.22,-.15)));c=mixc(c,G_(238,214,180),smooth(-hl[:,1],.085,.16)*on*smooth(hl[:,2],.10,.26)*.16);c=mixc(c,E_,np.exp(-(np.abs(p[:,0])/.035)**2)*smooth(n[:,1],.4,.9)*(y>1.)*(z<.35)*.7);c=mixc(c,E_,leg*smooth(np.where(z>0,n[:,2],n[:,2]),-.1,.7)*.75);c=mixc(c,E_,smooth(z,.40,.70)*smooth(-y,-1.15,-.75)*smooth(y,.45,.70)*smooth(n[:,2],-.1,.7)*.22)
         c=mixc(c,G_(234,206,170),leg*smooth(-n[:,2],.2,.8)*(.45 if STAR==1 else .10));c=mixc(c,G_(232,196,166),inner*smooth(n[:,2],.0,.5)*.35);c=mixc(c,G_(52,36,30),nose*.85+eye*.80)
         if STAR==1:dust=smooth(.22+.06*N1(p,7)-y,-.03,.08);c=mixc(c,G_(214,184,144),dust*.55+smooth(N2(p,8)+.5*N1(p,22),1.0,1.7)*.30)
     else:      # alabaster: cloudy bands, amber where the stone is deep, light where it is thin
@@ -60,7 +60,7 @@ def paint(p,n,kind):
         c=np.ones((len(p),3))*ALA;c=mixc(c,G_(250,236,212),smooth(band,.1,1.5)*.75);c=mixc(c,VEIN,smooth(-band,.1,1.5)*.46);c=mixc(c,G_(206,132,70),vn*.50*smooth(big,-1.,1.));h+=.0011*shag*clump*skin;c=mixc(c,VEIN,np.clip(-st*.5,0,1)*.42);c=mixc(c,G_(222,158,96),belly*.45+smooth(-n[:,1],-.1,.6)*(1-leg)*.45);c=mixc(c,G_(255,196,120),leg*smooth(.34-y,-.1,.3)*.45);c=mixc(c,G_(214,156,94),smooth(-y,-.17,-.12))
         ax=np.abs(hl[:,0]);hy=hl[:,1];hz=hl[:,2];spot=lambda a,s_:np.exp(-(((ax-a[0])/s_[0])**2+((hy-a[1])/s_[1])**2+((hz-a[2])/s_[2])**2));fc=on*(ax<.15);BR=G_(136,76,40)      # his face: sockets, the hollows beside his nose, nostrils and mouth
         c=mixc(c,G_(250,232,204),fc*smooth(.034-ax,-.012,.012)*smooth(n[:,1],.1,.6)*smooth(hz,.10,.16)*.7);c=mixc(c,BR,np.clip(fc*(.98*spot((.084,.004,.160),(.046,.040,.054))+.85*spot((.060,-.036,.245),(.026,.030,.100))+.60*spot((.074,-.095,.10),(.04,.06,.07))),0,.9))
-        c=mixc(c,G_(96,52,30),np.clip(fc*(.95*spot((.040,-.027,.412),(.022,.011,.022))+.85*np.exp(-((hy+.094+.02*(ax>.052)*(ax-.052))/.0065)**2)*smooth(hz,.27,.31)+.8*np.exp(-(ax/.005)**2)*(hz>.40)*(hy>-.09)*(hy<-.03)),0,.92));c=mixc(c,BR,.62*(kind==0)*(~(on>0))*np.exp(-((hl[:,1]+.24)/.10)**2)*smooth(hz,-.10,.06));c=mixc(c,G_(206,140,96),fc*smooth(hz,.375,.41)*(hy>-.09)*(hy<-.01)*.40)
+        c=mixc(c,G_(96,52,30),np.clip(fc*(.95*spot((.040,-.027,.412),(.022,.011,.022))+.85*np.exp(-((hy+.094+.02*(ax>.052)*(ax-.052))/.0065)**2)*smooth(hz,.27,.31)+.8*np.exp(-(ax/.005)**2)*(hz>.40)*(hy>-.09)*(hy<-.03)),0,.92));c=mixc(c,BR,.62*(kind==0)*(1-on)*np.exp(-((hl[:,1]+.24)/.10)**2)*smooth(hz,-.10,.06));c=mixc(c,G_(206,140,96),fc*smooth(hz,.375,.41)*(hy>-.09)*(hy<-.01)*.40)
     hv=kind==1
     if hv.any():
         b=.5+.5*np.sin(y*520+2*N1(p,20));ch=np.ones((len(p),3))*{1:G_(110,84,64),2:G_(84,60,46),3:G_(222,162,96)}[STAR];ch=ch*(1-.16*b+.10*N3(p,24))[:,None];ch=mixc(ch,ch*.55,smooth(y,.05,.11)*.7);c=np.where(hv[:,None],ch,c);h=np.where(hv,.0009*b,h)

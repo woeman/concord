@@ -35,6 +35,29 @@ class Hide:      # one animal in a figure. It speaks in the animal's own bones a
     def ball(s,c,r,out,W,mat,tone,n=52,up=(0,1,0)):      # a snail curl of a beard: its picture faces out
         b,f=boss(r,n,.86);z=n_(np.asarray(out,float));x=n_(np.cross(up,z));y=np.cross(z,x);U=.5+b[:,:2]/r*.485;U=np.c_[U[:,0],1-U[:,1]];sh=.42+.58*smooth(b[:,2]/r,-.75,.35);P=c+b@np.stack([x,y,z]);s.put(mat,P,f,U,W,np.asarray(tone)*sh[:,None],n_(b/[1,1,.8])@np.stack([x,y,z]))
     def settle(s):pass
+def furpicture(FG,name='fur',n=512,seed=4):      # two tufts of coarse hair side by side, roots at the top, cut out strand by strand
+    from PIL import Image,ImageDraw
+    r=np.random.default_rng(seed);q=4;N=n*q;im=Image.new('RGBA',(N,N),(150,140,132,0));D=ImageDraw.Draw(im)
+    for t in range(2):
+        for i in range(190):
+            u=r.uniform(-1,1);L=(1-.45*abs(u)**1.6)*r.uniform(.50,.99);k=i/190;x0=N*(.25+.5*t+.225*u);bend=r.uniform(-.05,.05)-.10*u;w=N*r.uniform(.006,.011);v=np.linspace(0,1,14);X=x0+N*.5*bend*v**1.7+N*.006*np.sin(v*7+r.uniform(0,6));Y=v*L*N;g=r.uniform(.50,1.0)*(.55+.45*k)
+            for a in range(13):c=int(255*np.clip(g*(.62+.42*v[a]),0,1));D.line([X[a],Y[a],X[a+1],Y[a+1]],fill=(c,c,c,255),width=max(2,int(w*(1-.80*v[a]**1.5))))
+    a=np.asarray(im).astype(float);al=a[...,3:]/255;b=nd.gaussian_filter(a[...,:3]*al,(9,9,0))/np.maximum(nd.gaussian_filter(al,(9,9,0)),1e-3);a[...,:3]=np.where(al>.5,a[...,:3],b);im=Image.fromarray(a.clip(0,255).astype(np.uint8)).resize((n,n),Image.LANCZOS);f=FG.tag+'-'+name+'-c.png';im.save(f);FG.tex[name]=dict(c=f,unlit=1,mask=1,cut=.42,two=1,size=n)      # unlit, or a court's rim turns every hair to silver; the light is painted in below
+def fur(s,v,f,nv,wv,mask,gap,flow,Lr,wr,tone,tree,seed,tip=1.,lift=.16,fall=.35,rows=5,mat='silk|fur',root=.74,light=1.,lie=None):      # long hair as rows of cut-out tufts, each lit with the skin it grows from
+    pt,fi,b=scatter(v,f,mask,gap,seed);r=np.random.default_rng(seed);P=[];F=[];U=[];N=[];K=[];W=[];tone=tone if callable(tone) else (lambda p,t=np.asarray(tone):t)
+    for i in range(len(pt)):
+        nn=n_(b[i]@nv[f[fi[i]]]);n0=nn;w0=b[i]@wv[f[fi[i]]];d=flow(pt[i]);d=n_(n_(d-nn*(d@nn)*.92)+r.normal(size=3)*.13+nn*lift*(q:=1. if lie is None else float(lie(pt[i]))));L=r.uniform(*Lr)*(.55+.45*q);w=r.uniform(*wr);st=L/(rows-1);p=pt[i]+nn*(.014*q-.006);o=len(P);u0=.5*r.integers(2);tn=np.asarray(tone(pt[i]))*r.uniform(.90,1.10)*(.52+.42*smooth(n0[1:2],-.5,.9)[0]+.14*max(0,n0[2]))*light;fl=r.random()<.5
+        for k in range(rows):
+            t=k/(rows-1);sd=n_(np.cross(d,nn));hw=w*(.80+.25*np.sin(np.pi*min(1,t*1.3)))
+            for m in (-1,1):P.append(p+sd*m*hw-nn*.10*hw);U.append((u0+.25+(m if fl else -m)*.245,.003+t*.99));N.append(n_(n0+sd*m*.38+np.array([0,.10,0])));K.append(tn*((root+(1-root)*t)*(1-t*t)+np.asarray(tip)*t*t));W.append(w0)
+            if k<rows-1:
+                F+=[(o+2*k,o+2*k+1,o+2*k+2),(o+2*k+1,o+2*k+3,o+2*k+2)];d=n_(d+np.array([0,-1.,0])*fall/rows*1.6);p=p+d*st;h=tree.find_nearest(tuple(p)) if tree else (None,)
+                if h[0] is not None:
+                    a=np.array(h[0]);e=np.array(h[1]);e=e if e@n0>0 else n0;g=(p-a)@e;nn=n_(nn*.4+e*.6)
+                    if g<(.024+.010*t)*q:p=p+e*((.024+.010*t)*q-g)
+    if P:s.put(mat,np.array(P),np.array(F),np.array(U),np.array(W),np.array(K),np.array(N))
+    return len(pt)
+Hide.fur=fur
 def ringed(C,cc,axis,out,V,F,n=72,far=.9,ease=1.6):      # a loop laid round the body at cc, square to axis
     ax=n_(np.array(axis,float));e1=np.array([1.,0,0]);e2=np.cross(ax,e1);T=bvh(V,F);L=[];D=[]
     for a in np.linspace(0,2*np.pi,n+1):

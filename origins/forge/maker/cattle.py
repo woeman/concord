@@ -48,10 +48,16 @@ class Cattle:
         d=cut(d,P([(.265,.72,-.29),(.255,.90,-.30),(.20,1.02,-.32)],[.040*b,.040*b,.02]),.07)      # hollow of the flank
         d=d+f4(.008)*np.maximum(0,1-np.abs(x)/.05)*np.sin(y*62+z*20)*(z>.52)*(y<.86)*np.clip((.86-y)*8,0,1)      # the ragged edge of the dewlap
         return d
+    def fine(s,q):      # a narrower, shorter muzzle: `muz` 1 is as wide as it comes
+        m=s.k.get('muz',1.)
+        if m==1.:return q
+        q=q.copy();t=np.clip((q[...,2]-.14)/.18,0,1);t=t*t*(3-2*t);q[...,0]/=f4(1)-f4(1-m)*t;q[...,2]=np.where(q[...,2]>.2,.2+(q[...,2]-.2)/f4(.5+.5*m),q[...,2]);return q
     def skull(s,p):
-        q=s.i(p);q[...,0]=np.abs(q[...,0]);E=lambda *a:ell(q,*a);C=lambda a,b,ra,rb:cap(q,a,b,ra,rb);P=lambda *a:path(q,*a);J=join;w=s.k['brow']
+        q=s.fine(s.i(p));q[...,0]=np.abs(q[...,0]);E=lambda *a:ell(q,*a);C=lambda a,b,ra,rb:cap(q,a,b,ra,rb);P=lambda *a:path(q,*a);J=join;w=s.k['brow']
         d=E((0,-.025,.045),(.108,.098,.115));d=J(d,E((0,.022,.095),(.098,.050,.120)),.03);d=J(d,E((0,.050,-.005),(.080,.045,.055)),.03)      # skull, flat forehead, poll
-        d=J(d,P([(0,.012,.15),(0,.000,.27),(0,-.014,.365)],[.078,.066,.060]),.035);d=J(d,E((.066,-.080,.085),(.052,.092,.105)),.035);d=J(d,P([(0,-.075,.08),(0,-.075,.24),(0,-.066,.34)],[.075,.052,.048]),.03);d=J(d,P([(.080,-.030,.17),(.058,-.050,.27),(.040,-.050,.36)],[.036,.034,.036]),.026)      # bridge, cheeks, the ridge under the eye
+        d=J(d,P([(0,.012,.15),(0,.000,.27),(0,-.014,.365)],[.078,.066,.060]),.035);d=J(d,E((.066,-.080,.085),(.052,.092,.105)),.035);d=J(d,P([(0,-.075,.08),(0,-.075,.24),(0,-.066,.34)],[.075,.052,.048]),.03);d=J(d,P([(.080,-.030,.17),(.058,-.050,.27),(.040,-.050,.36)],[.036,.034,.036]),.026)
+        if s.k.get('muz',1.)<1:d=J(d,P([(.070,-.098,.085),(.060,-.114,.165),(.044,-.108,.232)],[.056,.045,.026]),.040)      # the cheek runs on over the root of the jaw
+        # bridge, cheeks, the ridge under the eye
         d=J(d,E((0,-.034,.380),(.094,.064,.062)),.03);d=J(d,E((.050,-.012,.405),(.040,.034,.034)),.018);d=J(d,E((.040,-.070,.370),(.048,.036,.056)),.018)      # broad muzzle, upper lip
         d=J(d,P([(.034,.010,.415),(.066,.004,.405),(.076,-.022,.398)],[.018,.022,.020]),.018);d=cut(d,E((.054,-.012,.442),(.0240,.0170,.034)),.008);d=cut(d,C((.068,-.018,.430),(.084,-.034,.400),.006,.003),.008)      # nostrils
         d=cut(d,C((0,-.018,.452),(0,-.075,.440),.0025,.003),.008)
@@ -97,7 +103,7 @@ class Cattle:
             t=np.linspace(0,1,len(c));P.append(c);Wd.append(np.full(len(c),w));D.append(dp*np.sqrt(np.clip(np.sin(np.pi*np.clip(t,.0,1)),0,1)))
         s._l=(cKDTree(np.vstack(P)),np.concatenate(Wd),np.concatenate(D));return s
     def jaw(s,p):
-        q=s.i(p);q[...,0]=np.abs(q[...,0]);d=path(q,[(.058,-.120,.055),(.050,-.140,.15),(.030,-.122,.27),(.018,-.112,.355)],[.040,.040,.034,.031]);d=join(d,ell(q,(0,-.110,.345),(.060,.030,.046)),.016);return join(d,ell(q,(0,-.124,.18),(.052,.032,.13)),.02)*f4(s.k['hk'])
+        q=s.fine(s.i(p));q[...,0]=np.abs(q[...,0]);d=path(q,[(.058,-.120,.055),(.050,-.140,.15),(.030,-.122,.27),(.018,-.112,.355)],[.040,.040,.034,.031]);d=join(d,ell(q,(0,-.110,.345),(.060,.030,.046)),.016);return join(d,ell(q,(0,-.124,.18),(.052,.032,.13)),.02)*f4(s.k['hk'])
     def hoof(s,p,front=True):      # two toes, cut flat at the ground, thick wall and a rolled band where the hair ends
         c=(.196,0,.385) if front else (.186,0,-.575);l=s.k['leg'];q=(p-np.array(c,f4))/f4(l);d=None
         for m in (1,-1):
@@ -143,6 +149,8 @@ def half(sdf,lo,hi,step,n,mid=True,keep=None):      # one side only: points, fac
     if keep is not None:f=f[keep(v[f].mean(1))]
     v,f=thin(v,f,n)
     if mid:v[:,0]=np.where(v[:,0]<step*.35,0,v[:,0])
+    if mid:      # an open edge that thinning pulled off the middle line goes back to it, or a slit shows
+        e=np.sort(np.vstack([f[:,[0,1]],f[:,[1,2]],f[:,[2,0]]]),1);u,k=np.unique(e,axis=0,return_counts=True);o=np.unique(u[k==1]);o=o[v[o,0]<step*1.6];v[o,0]=0
     N=slope(sdf,v,.0035);
     if mid:N[v[:,0]==0,0]=0;N=n_(N)
     fn=np.cross(v[f[:,1]]-v[f[:,0]],v[f[:,2]]-v[f[:,0]])
