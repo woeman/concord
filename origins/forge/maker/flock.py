@@ -13,7 +13,7 @@ class Fowl(Mover):
     BASE=dict(hips=(0,0,0),body=(0,0,0),chest=(0,0,0),neck=(0,0,0),coil=(0,),head=(0,0,0),jaw=(0,),tail=(0,0,0),fan=(0,),wL=(0,0,0,0,0,0),wR=(0,0,0,0,0,0),fL=(0,0,0,0,0),fR=(0,0,0,0,0),hold=(1,1),curl=(0,),aux=(0,0,0,0))
     FOLDED=dict(arm=(-80,102,-94),fan=(-99,-97,-95,-93,-91))
     def __init__(s,P,S,stand={},flank=(74,-16,12),extra=None):
-        """S: the spec the bird was built from. flank: how a folded wing lies on his side (turned back, tipped, twisted)"""
+        """S: the spec the bird was built from. flank: how a folded wing lies on his side (turned back, tipped, twisted, and if given: swung toward the tail, then how far it slides out and up as it closes)"""
         s.P=P;s.J=J=P.J;s.UP=P.UP;s.chains=[];s.stand={**s.BASE,**stand};s.kids=list(P.B);s.extra=extra;w=S['wing'];s.flank=flank
         import bird as bd
         s.F={};s.lay=bd.wingplan(w)
@@ -29,10 +29,10 @@ class Fowl(Mover):
         for q,m in (('L',1),('R',-1)):put(f'tail_{q}',T@Rt.from_rotvec(ax*DEG(-f)*m).as_matrix())
         for q,m in (('L',1),('R',-1)):
             ra,sw,tw,fo,be,fl=[float(x) for x in v['w'+q]];F=s.F[q];mz=lambda a:Rt.from_rotvec([0,0,DEG(a)*m]).as_matrix();my=lambda a:Rt.from_rotvec([0,-DEG(a)*m,0]).as_matrix();mu=lambda a:Rt.from_rotvec(F[:,0]*m*DEG(a)*m).as_matrix()
-            O=mz(ra)@my(sw)@mu(tw);a,b,c=s.flank;Z=mz(ra)@my(sw)@(mz(b)@my(-a)@mu(c+tw));R=C@between(O,Z,ss(fo,0,1));L=lambda M:R@F@M@F.T;up=0.
-            for i in range(3):d=(s.FOLDED['arm'][i]-s.open[i])*fo;up=be*(0,.40,1.)[i];put(f'wing_{q}_{i+1}',L(rn(up)@r2(d)))
+            O=mz(ra)@my(sw)@mu(tw);a,b,c,sw_,out_,rise=(*s.flank,0,0,0)[:6];Z=mz(ra)@my(sw)@(mz(b)@my(-a)@mu(c+tw));R=C@between(O,Z,ss(fo,0,1));L=lambda M:R@F@M@F.T;up=0.
+            for i in range(3):d=(s.FOLDED['arm'][i]+sw_-s.open[i])*fo;up=be*(0,.40,1.)[i];put(f'wing_{q}_{i+1}',L(rn(up)@r2(d)));X[f'wing_{q}_{i+1}']=X[f'wing_{q}_{i+1}']+(C@np.array([m*out_,rise,0])*ss(fo,0,1) if i==0 else 0)
             for i in range(5):
-                a0=s.fans[i];d=(s.FOLDED['fan'][i]-a0)*fo;ph=a0+d;up=be*(.40 if i<2 else 1.);put(f'fan_{q}_{i+1}',L(rn(up)@r2(d)));put(f'flex_{q}_{i+1}',L(rn(up)@r2(ph)@rn(fl*(.7+.12*i))@r2(-ph)@r2(d)))
+                a0=s.fans[i];d=(s.FOLDED['fan'][i]+sw_-a0)*fo;ph=a0+d;up=be*(.40 if i<2 else 1.);put(f'fan_{q}_{i+1}',L(rn(up)@r2(d)));put(f'flex_{q}_{i+1}',L(rn(up)@r2(ph)@rn(fl*(.7+.12*i))@r2(-ph)@r2(d)))
             # legs
             hp,kn,an,ft=[J[f'leg_{q}_{i}'] for i in (1,2,3,4)];f_=v['f'+q];h=float(np.ravel(v['hold'])[0 if q=='L' else 1]);yaw=Rt.from_rotvec([0,DEG(f_[3])*m,0]).as_matrix();off=np.array([f_[0]*m,f_[2],f_[1]]);to=(ft+off)*h+(X['hips']+H@(ft+off-J['hips']))*(1-h);base=between(H,np.eye(3),h)@yaw;A=X['hips']+H@(hp-J['hips']);heel=f_[4]
             u0,f0=kn-hp,an-kn;la,lb=np.linalg.norm(u0),np.linalg.norm(f0)

@@ -13,7 +13,11 @@ class Laid:
         C,T,D,k,R=s.rope();s.R0=R;s.rest=s.sample(C,T,D,k,s.s);q=np.linspace(0,L,max(60,int(L/.01)));p,t,d=s.sample(C,T,D,k,q);s.S=Serpent(p,L*.5,2,2,pre);S=s.S;S.T=n_(np.stack([np.interp(S.t,q,t[:,i]) for i in range(3)],1));S.D=n_(np.stack([np.interp(S.t,q,d[:,i]) for i in range(3)],1));S.L=S.t[-1]
     def rope(s,hd=(0,0,0),look=(0,0,0),shape=None):
         P,O=(s.base,s.out) if shape is None else shape(s.base.copy(),s.out.copy());H=s.head+hd;R=eu(s.look+look);t=n_(P[-1]-P[-5]);d=np.linalg.norm(H-P[-1]);z=bez([P[-1],P[-1]+t*d*s.a,H-R@A_([0,0,1.])*d*s.b,H],70)[1:];C,k=even(np.vstack([P,z]),.015);k0=np.linalg.norm(np.diff(P,axis=0),axis=1).sum()
-        kb=np.r_[0,np.cumsum(np.linalg.norm(np.diff(P,axis=0),axis=1))];W=np.stack([np.interp(k,kb,O[:,i]) for i in range(3)],1);f=smooth(k,k0-.02,k0+(k[-1]-k0)*.75)[:,None];W=W*(1-f)+(R@A_([0,1.,0]))*f*1.2;T=n_(np.gradient(C,axis=0));D=n_(W-T*(W*T).sum(1,keepdims=True));D=n_(nd.gaussian_filter1d(D,5,axis=0));D=n_(D-T*(D*T).sum(1,keepdims=True));return C,T,D,k,R
+        kb=np.r_[0,np.cumsum(np.linalg.norm(np.diff(P,axis=0),axis=1))];W=np.stack([np.interp(k,kb,O[:,i]) for i in range(3)],1);T=n_(np.gradient(C,axis=0));D=n_(W-T*(W*T).sum(1,keepdims=True));D=n_(nd.gaussian_filter1d(D,5,axis=0));D=n_(D-T*(D*T).sum(1,keepdims=True))
+        # along the neck his back is carried round from where he lies, and what is left over of the turn to the head is shared out, so the neck never wrings
+        a=max(1,int(np.searchsorted(k,k0-.06)))
+        for i in range(a,len(C)):D[i]=least(T[i-1],T[i])@D[i-1]
+        u=n_(R@A_([0,1.,0])-T[-1]*(T[-1]@(R@A_([0,1.,0]))));an=np.arctan2(np.cross(D[-1],u)@T[-1],D[-1]@u);f=smooth(k[a:],k[a],k[-1]-(k[-1]-k[a])*.12)*an;D[a:]=D[a:]*np.cos(f)[:,None]+np.cross(T[a:],D[a:])*np.sin(f)[:,None];D=n_(D-T*(D*T).sum(1,keepdims=True));return C,T,D,k,R
     def sample(s,C,T,D,k,q):z=k[-1]-(s.L-np.asarray(q));return tuple(np.stack([np.interp(z,k,M[:,i]) for i in range(3)],1) for M in (C,T,D))
     def bones(s,B,UPS,J,jaw=None):
         for n,p in zip(s.names,s.rest[0]):B.append(n);UPS[n]='root';J[n]=p.copy()
@@ -40,9 +44,13 @@ def picture(FG,name,parts,colour,n=1024,size=640,scale=1.,place=lambda p:p,relie
     if gl is not None:save(np.clip(gl,0,1).reshape(n,n,3),f+'-e.png');t['e']=f+'-e.png'
     FG.tex[name]=t;FG.put(mat+'|'+name,place(Vs[m]),i,uv,W[m],np.ones(3),Nn[m]@turn.T)
 # ------------------------------------------------------------------ cut stone
-def stonepic(file,base=(.66,.415,.245),n=512,seed=4,marks=1.):
-    r=np.random.default_rng(seed);g=lambda s_:(lambda b:b/b.std())(nd.gaussian_filter(r.normal(size=(n,n)),s_,mode='wrap'));a1,a2,a5,a14,a40=g(.8),g(2.2),g(5),g(14),g(44);tool=nd.gaussian_filter(r.normal(size=(n,n)),(1.6,11),mode='wrap');tool=np.roll(tool/tool.std(),0);pit=smooth(a2+.4*a1,1.35,2.2);H=.10*a5+.07*a2+.035*a1+.10*tool*marks*.5*smooth(a14,-.6,.8)-.40*pit+.10*a14
-    hh=H*3.4;gx=(np.roll(hh,-1,1)-np.roll(hh,1,1))*.5;gy=(np.roll(hh,-1,0)-np.roll(hh,1,0))*.5;z=1/np.sqrt(1+gx**2+gy**2);save(np.stack([-gx*z*.5+.5,gy*z*.5+.5,z*.5+.5],-1),file+'-n.png');c=A_(base)*(1+.07*a5+.05*a2+.04*a1+.08*a40+.05*tool)[...,None]*(1+A_([.03,0,-.05])*a14[...,None]);c=c*(1-.28*pit)[...,None];save(np.clip(c,0,1),file+'-c.png');return dict(c=file+'-c.png',n=file+'-n.png',rough=.88,metal=0,size=384,bumps=384)
+def stonepic(file,base=(.62,.43,.30),n=768,seed=4,size=512):      # sandstone as a chisel leaves it: fine sharp grain, short strokes, chipped hollows, no blotches
+    r=np.random.default_rng(seed);g=lambda s_:(lambda b:b/b.std())(nd.gaussian_filter(r.normal(size=(n,n)),s_,mode='wrap'));a0,a1,a3,a40=r.normal(size=(n,n)),g(.7),g(2.4),g(60)
+    pt=r.random((420,2))*n;tl=r.normal(size=(420,3));q=np.vstack([pt+[i*n,j*n] for i in (-1,0,1) for j in (-1,0,1)]);yy,xx=np.mgrid[0:n,0:n];wp=np.stack([xx+3*g(7),yy+3*g(7)],-1).reshape(-1,2);d,k=cKDTree(q).query(wp,2);f=((wp-q[k[:,0]])*tl[k[:,0]%420,:2]).sum(1).reshape(n,n)*.030+tl[k[:,0]%420,2].reshape(n,n)*.45;f=nd.gaussian_filter(f,.7,mode='wrap')      # little broken planes
+    st=np.zeros((n,n))
+    for _ in range(300):x,y,l,w=r.random()*n,r.random()*n,r.uniform(10,34),r.uniform(1.,2.2);t=np.arange(0,l,.5);px=(x+t*.62).astype(int)%n;py=(y+t*.78).astype(int)%n;st[py,px]=1.
+    st=nd.gaussian_filter(st,.9,mode='wrap');st=st/st.max();pit=smooth(a1+.5*a3,1.7,2.6);H=f*.9+.20*a1+.10*a0-.9*st-1.2*pit;hh=H*1.9;gx=(np.roll(hh,-1,1)-np.roll(hh,1,1))*.5;gy=(np.roll(hh,-1,0)-np.roll(hh,1,0))*.5;z=1/np.sqrt(1+gx**2+gy**2);save(np.stack([-gx*z*.5+.5,gy*z*.5+.5,z*.5+.5],-1),file+'-n.png')
+    oc=np.clip(nd.gaussian_filter(H,4,mode='wrap')-H,-1.2,1.6);c=A_(base)*(1-.20*oc+.035*a1+.022*a0+.05*a40-.10*pit)[...,None]*(1+A_([.02,0,-.03])*a40[...,None]);save(np.clip(c,0,1),file+'-c.png');return dict(c=file+'-c.png',n=file+'-n.png',rough=.90,metal=0,size=size,bumps=size)
 def cutblock(size,f=lambda p:p,bevel=.014,seed=0,uv=2.6,chip=1.):
     """a block with worn edges, 44 faces. size: its three sides; f bends it into place. Corners, faces, map, facing"""
     r=np.random.default_rng(seed);h=A_(size,float)/2;P=[];N=[];U=[];F=[];ix={}
@@ -62,9 +70,22 @@ def cutblock(size,f=lambda p:p,bevel=.014,seed=0,uv=2.6,chip=1.):
         c=3-a-b
         for sa in (-1,1):
             for sb in (-1,1):
-                k0=[0]*3;k0[a]=sa;k0[b]=sb;k1=list(k0);k0[c]=-1;k1[c]=1;k0,k1=tuple(k0),tuple(k1);na,nb=fn[(a,sa)],fn[(b,sb)];add([f(pt(k0,a)),f(pt(k1,a)),f(pt(k1,b)),f(pt(k0,b))],[na,na,nb,nb],[pr(pt(k0,a),a),pr(pt(k1,a),a),pr(pt(k1,a),a)+.03,pr(pt(k0,a),a)+.03],[(0,1,2),(0,2,3)])
-    for c in be:add([f(pt(c,i)) for i in range(3)],[fn[(i,c[i])] for i in range(3)],[pr(pt(c,0),0)+[.01*i,.02*(i==1)] for i in range(3)],[(0,1,2)])
+                k0=[0]*3;k0[a]=sa;k0[b]=sb;k1=list(k0);k0[c]=-1;k1[c]=1;k0,k1=tuple(k0),tuple(k1);na,nb=fn[(a,sa)],fn[(b,sb)];add([f(pt(k0,a)),f(pt(k1,a)),f(pt(k1,b)),f(pt(k0,b))],[na,na,nb,nb],[pr(pt(k0,a),a),pr(pt(k1,a),a),pr(pt(k1,b),a),pr(pt(k0,b),a)],[(0,1,2),(0,2,3)])
+    for c in be:add([f(pt(c,i)) for i in range(3)],[fn[(i,c[i])] for i in range(3)],[pr(pt(c,i),0) for i in range(3)],[(0,1,2)])
     return A_(P),A_(F),A_(U),A_(N)
+def hewn(size,f=lambda p:p,bevel=.012,seed=0,uv=2.2,m=5,rag=.0035,nz=None):
+    """a block cut by hand, about 400 faces: flat sides, sharp edges with bites out of them. Corners, faces, map, facing"""
+    r=np.random.default_rng(seed);nz=nz or Noise(77);h=A_(size,float)/2;o=r.random(3)*9;P=[];N=[];U=[];F=[]
+    for ax in range(3):
+        b,c=[i for i in range(3) if i!=ax]
+        for sg in (-1,1):
+            g=lambda e:np.r_[-e,np.linspace(-e+bevel,e-bevel,m),e];y,x=np.meshgrid(g(h[b]),g(h[c]),indexing='ij');q=np.zeros((m+2,m+2,3));q[...,ax]=sg*h[ax];q[...,b]=y;q[...,c]=x;q=q.reshape(-1,3);k=q+o;bite=1+3.0*np.clip(nz(k,5.)-.55,0,1.6);be=(bevel*bite)[:,None];inn=np.clip(q,-h+be,h-be);d=q-inn;l=np.linalg.norm(d,axis=1,keepdims=True)+1e-9;p=inn+d/l*be*.92;n=d/l;p=p+n*(rag*nz(k,9.)+rag*.6*nz(k,21.))[:,None]
+            i=np.arange((m+2)**2).reshape(m+2,m+2);t=np.vstack([np.c_[i[:-1,:-1].ravel(),i[1:,:-1].ravel(),i[:-1,1:].ravel()],np.c_[i[:-1,1:].ravel(),i[1:,:-1].ravel(),i[1:,1:].ravel()]]);a_=np.cross(p[t[:,1]]-p[t[:,0]],p[t[:,2]]-p[t[:,0]])
+            if (a_[:,ax]*sg).sum()<0:t=t[:,::-1]
+            p=A_([f(z) for z in p]);nn=normals(p,t);e_=np.zeros(3);e_[ax]=sg*1.;F.append(t+sum(len(z) for z in P));P.append(p);N.append(nn);U.append(np.stack([q[:,c]+o[0],q[:,b]+o[1]],1)*uv+ax*.37)
+    return np.vstack(P),np.vstack(F),np.vstack(U),np.vstack(N)
+def boxmap(V,F,uv=2.2):      # a tiled picture laid on from whichever side each face looks to; corners are parted where the side changes
+    n=np.cross(V[F[:,1]]-V[F[:,0]],V[F[:,2]]-V[F[:,0]]);ax=np.abs(n).argmax(1);k=F*3+ax[:,None];u,i=np.unique(k.ravel(),return_inverse=True);v,a=u//3,u%3;p=V[v];U=np.where((a==0)[:,None],p[:,[2,1]],np.where((a==1)[:,None],p[:,[0,2]],p[:,[0,1]]))*uv+a[:,None]*.37;return v,i.reshape(-1,3),U
 def settle(FG,n=16,far=.22,skip=(),floor=.32,cast=lambda k:True):      # soft shading laid into the corners
     al=[(k,q) for k,l in FG.p.items() for q in l];so=[(k,q) for k,q in al if cast(k)];tr=bvh(np.vstack([q[0] for k,q in so]),np.vstack([q[1]+o for (k,q),o in zip(so,np.r_[0,np.cumsum([len(q[0]) for k,q in so])[:-1]])]))
     for k,l in FG.p.items():
