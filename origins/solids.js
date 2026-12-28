@@ -27,8 +27,6 @@ function reeds(){const R=[],rows=60;for(let i=0;i<=rows;i++){const u=i/rows,b=[.
   for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),y=p.getY(i),b=[.06,.24,.45,.66,.87].some(v=>Math.abs(y-v)<.022),w=b?1:1+.10*Math.abs(Math.cos(Math.atan2(z,x)*6))-.05;p.setX(i,x*w);p.setZ(i,z*w);const s=b?.50:.62+.5*Math.abs(Math.cos(Math.atan2(z,x)*6));c.push(s*(b?1.5:1),s*(b?.9:1),s*(b?.4:1))}
   g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.computeVertexNormals();return g}
 function hoop(){const g=new T.TorusGeometry(1,.27,14,40);g.rotateY(Math.PI/2);g.translate(0,1,0);return g}
-<<<<<<< HEAD
-=======
 // A root torn up out of the floor: five strands wound round each other, thick at the foot, bent over toward +x at the tip. One unit tall.
 function root(){const pos=[],col=[],uv=[],ids=[],N=16,M=7,path=u=>{const a=1.75*u*u;return [.56*u*u*u,u-.30*u*u*u*u,a]};
   for(let k=0;k<5;k++){const a0=k/5*Math.PI*2,at=pos.length/3,end=k?.72+.055*k:1;
@@ -40,20 +38,14 @@ function root(){const pos=[],col=[],uv=[],ids=[],N=16,M=7,path=u=>{const a=1.75*
 function door(){const pos=[],nor=[],uv=[],col=[];
   for(const [x,y,w,h,d,c] of [[.5,.5,1,1,.10,.72],[.07,.5,.14,1,.17,1],[.93,.5,.14,1,.17,1],[.5,.045,.74,.09,.17,1],[.5,.955,.74,.09,.17,1],[.5,.52,.74,.07,.16,.94]]){const g=new T.BoxGeometry(w,h,d).toNonIndexed(),q=g.attributes;for(let i=0;i<q.position.count;i++){const a=q.position.getX(i)+x,b=q.position.getY(i)+y;pos.push(a,b,q.position.getZ(i));nor.push(q.normal.getX(i),q.normal.getY(i),q.normal.getZ(i));uv.push(a*.8,b*1.3);col.push(c,c,c)}}
   const g=new T.BufferGeometry();for(const [n,a,k] of [['position',pos,3],['normal',nor,3],['uv',uv,2],['color',col,3]])g.setAttribute(n,new T.Float32BufferAttribute(a,k));return g}
->>>>>>> origin/main
 function build(){
   const map=grain(),mat=o=>new T.MeshStandardMaterial({color:0xffffff,...o});
   const all={column:[column(),mat({map,bumpMap:map,bumpScale:1.2,roughness:.82,flatShading:true})],chip:[chip(),mat({map,roughness:.9,flatShading:true})],
     fang:[fang(),mat({roughness:.38})],feather:[feather(),mat({roughness:.5,metalness:.15,side:T.DoubleSide,vertexColors:true})],
-<<<<<<< HEAD
-    reeds:[reeds(),mat({roughness:.7,vertexColors:true})],hoop:[hoop(),mat({roughness:.34,metalness:.75})]};
-  const out={};for(const [k,[g,m]] of Object.entries(all)){const i=new T.InstancedMesh(g,m,LIMIT);i.setColorAt(0,K.set(0xffffff));i.count=0;i.visible=false;i.frustumCulled=false;i.castShadow=k==='column'||k==='reeds';i.instanceMatrix.setUsage(T.DynamicDrawUsage);i.name='Headwaters · '+k;out[k]=i}
-=======
     root:[root(),mat({map,bumpMap:map,bumpScale:2.5,roughness:.92,vertexColors:true})],
     door:[door(),mat({map,bumpMap:map,bumpScale:2,roughness:.9,vertexColors:true})],
     reeds:[reeds(),mat({roughness:.7,vertexColors:true})],hoop:[hoop(),mat({roughness:.34,metalness:.75})]};
   const out={};for(const [k,[g,m]] of Object.entries(all)){const i=new T.InstancedMesh(g,m,LIMIT);i.setColorAt(0,K.set(0xffffff));i.count=0;i.visible=false;i.frustumCulled=false;i.castShadow=k==='column'||k==='reeds'||k==='root'||k==='door';i.instanceMatrix.setUsage(T.DynamicDrawUsage);i.name='Headwaters · '+k;out[k]=i}
->>>>>>> origin/main
   return out;
 }
 // Called before every frame of the board: last frame's pieces are put away. They are only made once a move asks for one.
@@ -65,9 +57,6 @@ function put(kind,color){
 export function stand(kind,x,y,z,r,h,turn,lean,color){P.set(x,y,z);Q.setFromEuler(E.set(lean*Math.cos(turn*3),turn,lean*Math.sin(turn*3)));M.compose(P,Q,S.set(r,h,r));put(kind,color)}
 const E=new T.Euler();
 export function lay(kind,at,x,y,z,len,width,color){B.makeBasis(x,y,z);M.copy(B).scale(S.set(len,width,width)).setPosition(at);put(kind,color)}
-<<<<<<< HEAD
-=======
 // A root at x,z, h tall and w as thick as it is tall, bent over toward the angle `way`.
 export function sprout(x,z,h,w,way,tip,color){P.set(x,-.03,z);Q.setFromEuler(E.set(0,-way,-tip,'YXZ'));E.order='XYZ';M.compose(P,Q,S.set(h*(.7+.3*w),h,h*w));put('root',color)}
->>>>>>> origin/main
 export function toss(kind,at,r,a,b,c,color){Q.setFromEuler(E.set(a,b,c));M.compose(at,Q,S.setScalar(r));put(kind,color)}
