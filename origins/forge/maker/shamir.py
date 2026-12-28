@@ -6,7 +6,7 @@ from gear import *
 STAR=int(sys.argv[1]);T0=time.time();now=lambda s:print(s,round(time.time()-T0),flush=True)
 N1,N2,N3=Noise(4),Noise(19),Noise(37);B=['root','hips'];UPS={'root':None,'hips':'root'};J={'root':np.zeros(3),'hips':A_([0,{1:.30,2:.40,3:.80}[STAR],0])}
 def bone(n,at,up='root'):B.append(n);UPS[n]=up;J[n]=A_(at,float)
-r_={1:.128,2:.158,3:.196}[STAR];HS={1:.76,2:.93,3:1.14}[STAR];KEEP=os.environ.get('KEEP')
+r_={1:.128,2:.158,3:.196}[STAR];HS={1:.63,2:.78,3:.95}[STAR];KEEP=os.environ.get('KEEP')
 def kept(name,make):
     f=f'/tmp/shamir-{name}.pkl'
     if KEEP and os.path.exists(f):return pickle.load(open(f,'rb'))
@@ -45,16 +45,16 @@ if STAR==3:
 SN.J=J;SN.bones(B,UPS,J,[0,-.03*HS,.02*HS])
 FG=Figure(f'sh{STAR}',B,J);SM=Smith(FG,B,1.4);stuffs(FG.tex,seed=5,tag=FG.tag+'-');SP=SN.S;L=SP.L;now(f'{len(B)} bones')
 # ------------------------------------------------------------------ its skin: green glass in rings, lit from inside
-RINGS=13;DEEP,GLASS,PALE=A_([.036,.275,.085]),A_([.070,.470,.120]),A_([.50,.80,.26])
-def glass(file,n=768,seed=5):
-    r=np.random.default_rng(seed);U,V=np.meshgrid((np.arange(n)+.5)/n,(np.arange(n)+.5)/n);g=lambda s_:(lambda b:b/b.std())(nd.gaussian_filter(r.normal(size=(n,n)),s_,mode='wrap'));a2,a8,a26=g(2),g(8),g(26);lo=g((20,60));fib=g((26,2.2));f=(V*RINGS+.05*lo)%1;dome=1-np.abs(2*f-1)**2.6;H=dome*(.8+.12*lo)+.05*g((3,26))+.05*a8;hh=H*7.;gx=(np.roll(hh,-1,1)-np.roll(hh,1,1))*.5;gy=(np.roll(hh,-1,0)-np.roll(hh,1,0))*.5;z=1/np.sqrt(1+gx**2+gy**2);save(np.stack([-gx*z*.5+.5,gy*z*.5+.5,z*.5+.5],-1),file+'-n.png')
-    k=np.clip(.62*dome+.16*a26*.6+.10*a8,0,1)[...,None];c=DEEP*(1-k)+GLASS*k;e=(np.exp(-((f-.86)/.075)**2)+.5*np.exp(-((f-.12)/.05)**2))[...,None]*smooth(a8,-1.4,.7)[...,None]*.55;c=c*(1-e)+PALE*e;save(c*(1+.10*fib)[...,None],file+'-c.png')
-    core=np.clip(smooth(a26*.95+.30*a8+.07*fib,-.55,1.5)*(.55+.45*dome)+.16*dome,0,1)*(.50+.50*smooth(np.abs(U-.5)*2,.10,.70));rim=e[...,0]*.55;ge=np.stack([.05*core+.30*core**3+.34*rim,.60*core+.36*core**3+.52*rim,.085*core+.16*core**3+.05*rim],-1)*{1:.80,2:.95,3:1.15}[STAR];ge=nd.gaussian_filter(ge,(2,5,0),mode='wrap')+A_([.012,.155,.030])*(.35+.65*dome)[...,None];save(np.clip(ge,0,1),file+'-e.png')
-    ro=np.clip(.10+.22*(1-dome)+.03*a8,.05,.6);save(np.stack([np.ones_like(ro),ro,np.zeros_like(ro)],-1),file+'-s.png');return dict(c=file+'-c.png',n=file+'-n.png',s=file+'-s.png',e=file+'-e.png',rough=1,metal=0,size={1:512,2:704,3:704}[STAR],bumps={1:512,2:704,3:704}[STAR],shine=256,q=88)
+RINGS,LONG=66,3.;DEEP,GLASS,PALE=A_([.050,.285,.090]),A_([.135,.560,.180]),A_([.58,.80,.28])      # rings to one repeat of the picture, which is LONG times as long as he is round
+def glass(file,n=512,seed=5):
+    m=n*3;r=np.random.default_rng(seed);U,V=np.meshgrid((np.arange(n)+.5)/n,(np.arange(m)+.5)/m);g=lambda s_:(lambda b:b/b.std())(nd.gaussian_filter(r.normal(size=(m,n)),s_,mode='wrap'));a2,a8,a30=g(2),g(9),g((46,34));slow=g((120,300));lo=g((30,50));fib=g((20,1.8));wob=g((9,40));f=(V*RINGS+.16*lo+.10*wob)%1;dome=1-np.abs(2*f-1)**2.2;H=dome*(.75+.18*lo)+.10*a8+.05*g((3,14));hh=H*2.6;gx=(np.roll(hh,-1,1)-np.roll(hh,1,1))*.5;gy=(np.roll(hh,-1,0)-np.roll(hh,1,0))*.5;z=1/np.sqrt(1+gx**2+gy**2);save(np.stack([-gx*z*.5+.5,gy*z*.5+.5,z*.5+.5],-1),file+'-n.png')
+    k=np.clip(.46+.55*(dome-.6)+.17*a30+.08*a8,0,1)[...,None];c=DEEP*(1-k)+GLASS*k;e=(np.exp(-((f-.90)/.11)**2)*smooth(a8+.5*lo,-.8,1.2))[...,None]*.75;c=c*(1-e)+PALE*e;save(c*(1+.06*fib)[...,None],file+'-c.png')
+    core=smooth(slow*.75+a30*.70+.12*a8,-1.0,1.55)*(.55+.45*dome)*(.55+.45*smooth(np.abs(U-.5)*2,.15,.75));ge=(A_([.030,.440,.095])*core[...,None]+A_([.17,.22,.11])*core[...,None]**3+A_([.016,.125,.034]))*{1:.80,2:.90,3:1.0}[STAR]+e*A_([.10,.16,.03])*core[...,None];save(np.clip(nd.gaussian_filter(ge,(2,4,0),mode='wrap'),0,1),file+'-e.png')
+    ro=np.clip(.40+.14*(1-dome)+.05*a8,.3,.8);save(np.stack([np.ones_like(ro),ro,np.zeros_like(ro)],-1),file+'-s.png');return dict(c=file+'-c.png',n=file+'-n.png',s=file+'-s.png',e=file+'-e.png',rough=1,metal=0,size=1024,bumps=1024,shine=256,q=88)
 FG.tex['glass']=glass(FG.tag+'-glass')
 def thick(s):s=np.asarray(s,float);e=np.clip(s/(r_*2.2),0,1);return r_*np.sqrt(np.clip(1-(1-e)**2,0,1))**.8*np.interp(s/L,[0,.10,.30,.62,.80,.92,1.],[.62,.82,1.,1.07,1.02,.93,.88])
 def body(sides,step):
-    q=np.unique(np.r_[r_*np.geomspace(.01,.5,9),np.arange(r_*.6,L,step*r_),L]);R=thick(q);v=.35/RINGS+np.r_[0,np.cumsum(np.diff(q)/(tau*np.maximum((R[1:]+R[:-1])/2,r_*.6)))];P=SP.at(q);T=n_(np.stack([np.interp(q,SP.t,SP.T[:,i]) for i in range(3)],-1));D=np.stack([np.interp(q,SP.t,SP.D[:,i]) for i in range(3)],-1);D=n_(D-T*(D*T).sum(1,keepdims=True));S=np.cross(T,D);a=np.linspace(-np.pi,np.pi,sides+1);O=np.cos(a)[None,:,None]*D[:,None]+np.sin(a)[None,:,None]*S[:,None];k=1+.055*((1-np.abs(2*((v*RINGS)%1)-1)**2.4)-.6)*smooth(q/r_,.3,1.2);V=(P[:,None]+(R*k)[:,None,None]*O).reshape(-1,3);m=sides+1
+    q=np.unique(np.r_[r_*np.geomspace(.01,.5,9),np.arange(r_*.6,L,step*r_),L]);R=thick(q);v=(np.r_[0,np.cumsum(np.diff(q)/(tau*np.maximum((R[1:]+R[:-1])/2,r_*.6)))])/LONG;P=SP.at(q);T=n_(np.stack([np.interp(q,SP.t,SP.T[:,i]) for i in range(3)],-1));D=np.stack([np.interp(q,SP.t,SP.D[:,i]) for i in range(3)],-1);D=n_(D-T*(D*T).sum(1,keepdims=True));S=np.cross(T,D);a=np.linspace(-np.pi,np.pi,sides+1);O=np.cos(a)[None,:,None]*D[:,None]+np.sin(a)[None,:,None]*S[:,None];k=1+.022*N1(P+O[:,0]*.1,5.)*smooth(q/r_,.3,1.2);V=(P[:,None]+(R*k)[:,None,None]*O).reshape(-1,3);m=sides+1
     U=np.stack(np.broadcast_arrays((a/tau+.5)[None],v[:,None]),-1).reshape(-1,2);i=np.arange((len(q)-1)*m).reshape(-1,m)[:,:-1].ravel();F=np.vstack([np.c_[i,i+m,i+1],np.c_[i+1,i+m,i+m+1]]);N=normals(V,F)
     if (N*(V-np.repeat(P,m,0))).sum()<0:F=F[:,::-1];N=-N
     for j in range(len(q)):N[j*m]=N[j*m+sides]=n_(N[j*m]+N[j*m+sides])
@@ -62,24 +62,19 @@ def body(sides,step):
 V,F,U,q,N,v=body({1:36,2:36,3:34}[STAR],{1:.10,2:.10,3:.115}[STAR]);FG.put('silk|glass',V,F,U,SN.weigh(q,B),(.86+.14*N1(V,2.5))[:,None]*np.ones(3),N);now(f'body {len(F)}')
 # ------------------------------------------------------------------ its head: blunt, heavy browed, with a mouth full of light
 def fold(p):q=p.copy();q[...,0]=np.abs(q[...,0]);return q
-lip=lambda x,z:-.050-.035*smooth(-z,-.30,-.02)+.020*smooth(z,.24,.38)-.030*np.exp(-((x-.10)/.05)**2)*smooth(z,.10,.25)
+lip=lambda x,z:-.040-.030*smooth(-z,-.26,-.05)+.012*smooth(z,.20,.34)
 def lump(q):
-    e=lambda c,r:ell(q,c,r);d=e((0,-.004,.00),(.212,.188,.30));d=join(d,e((.070,-.015,.200),(.140,.122,.185)),.07);d=join(d,e((.120,.110,.170),(.085,.055,.095)),.045)      # cheeks, and a brow over each eye
-    d=cut(d,e((.158,.055,.246),(.062,.050,.055)),.014);d=join(d,path(q,[(.095,.120,.285),(.155,.128,.262),(.205,.085,.195)],[.018,.026,.018]),.016);d=join(d,path(q,[(.110,.005,.300),(.165,.002,.268),(.200,.030,.210)],[.012,.016,.011]),.012);d=join(d,e((0,.030,.335),(.075,.045,.045)),.030);return cut(d,e((.030,.040,.385),(.014,.011,.020)),.008)
-def skull(p):q=fold(p);d=lump(q);d=cut(d,(q[...,1]-lip(q[...,0],q[...,2])).astype(f4)*np.where(q[...,2]>-.02,1,0)+np.where(q[...,2]>-.02,0,9.),.012);return cut(d,ell(q,(0,-.050,.18),(.140,.060,.170)),.012)
-def under(p):q=fold(p);d=join(lump(q),ell(q,(0,-.110,.17),(.165,.080,.185)),.04);d=np.maximum(d,(q[...,1]-lip(q[...,0],q[...,2])+.004).astype(f4));d=np.maximum(d,(-q[...,2]-.02).astype(f4));return cut(d,ell(q,(0,-.055,.175),(.132,.055,.160)),.012)
-hv,hf,jv,jf=kept('head',lambda:(*mesh(skull,(-.32,-.30,-.32),(.32,.32,.46),.0070,5200),*mesh(under,(-.30,-.30,-.10),(.30,.04,.46),.0070,2400)));now('head carved');HJ=J['head'];R0=SN.R0;hw=lambda p:HJ+HS*np.asarray(p,float)@R0.T
+    e=lambda c,r:ell(q,c,r);d=e((0,.0,-.02),(.184,.180,.30));d=join(d,e((0,-.012,.165),(.158,.138,.170)),.09);d=join(d,e((.082,.052,.170),(.052,.045,.080)),.045);return cut(d,e((.028,.030,.330),(.007,.006,.012)),.006)      # blunt, and no wider than his neck
+def skull(p):q=fold(p);d=lump(q);d=cut(d,(q[...,1]-lip(q[...,0],q[...,2])).astype(f4)*np.where(q[...,2]>.03,1,0)+np.where(q[...,2]>.03,0,9.),.008);return cut(d,ell(q,(0,-.045,.17),(.105,.045,.135)),.012)
+def under(p):q=fold(p);d=lump(q);d=np.maximum(d,(q[...,1]-lip(q[...,0],q[...,2])+.002).astype(f4));d=np.maximum(d,(-q[...,2]+.03).astype(f4));return cut(d,ell(q,(0,-.050,.165),(.100,.040,.130)),.012)
+hv,hf,jv,jf=kept('head',lambda:(*mesh(skull,(-.26,-.26,-.34),(.26,.26,.42),.0062,4200),*mesh(under,(-.26,-.26,-.04),(.26,.04,.42),.0062,1800)));now('head carved');HJ=J['head'];R0=SN.R0;hw=lambda p:HJ+HS*np.asarray(p,float)@R0.T
 def face(p,nr,wh):
-    x,y,z=np.abs(p[:,0]),p[:,1],p[:,2];c_=A_([0,-.052,.17])-p;inn=((nr*c_).sum(1)>.0)&(np.linalg.norm(c_*[1.05,2.4,.85],axis=1)<.172);inn=inn*1.;ey=np.hypot(np.hypot(x-.150,(y-.055)*1.1),(z-.25)*.7);u=(z*6.2+.10*N1(p,4.))%1;dome=1-np.abs(2*u-1)**2.6;ring=smooth(-z,-.12,.02);h=.012*(dome-1)*ring+.0016*N2(p,22.)*(1-ring)-.004*np.exp(-((np.sin(ey*150))/.35)**2)*smooth(-ey,-.13,-.07)*(1-ring)*0
-    k=np.clip(.55+.25*N1(p,5.)+.10*N2(p,12.)-.35*ring*(1-dome),0,1)[:,None];c=DEEP*(1-k)+GLASS*k;ed=np.clip(np.exp(-((np.abs(y-lip(x,z)))/.018)**2)*(z>.05)*.75+ring*np.exp(-((u-.86)/.08)**2)*.5+np.exp(-((ey-.072)/.012)**2)*.45,0,1)[:,None];c=c*(1-ed)+PALE*ed;c=c*(1-inn[:,None])+A_([.30,.60,.16])*inn[:,None];dk=np.exp(-(ey/.058)**4)[:,None]*.8;c=c*(1-dk)
-    co=np.clip(smooth(N1(p,4.5)+.4*N2(p,10.),-.5,1.6)*(1-dk[:,0]),0,1);g=np.stack([.05*co+.25*co**3+.35*ed[:,0],.52*co+.35*co**3+.55*ed[:,0],.08*co+.12*co**3+.06*ed[:,0]],1)*{1:.60,2:.80,3:1.}[STAR];g=g+A_([.012,.150,.030])*(1-dk);g=g*(1-inn[:,None])+A_([.62,1.,.42])*(.55+.45*smooth(z,-.05,.25))[:,None]*inn[:,None];return c,h,.11+.05*N1(p,6.)+.12*ring*(1-dome),g
+    x,y,z=np.abs(p[:,0]),p[:,1],p[:,2];c_=A_([0,-.046,.16])-p;inn=(((nr*c_).sum(1)>.0)&(np.linalg.norm(c_*[1.2,2.8,.95],axis=1)<.150))*1.;ey=np.linalg.norm(np.stack([x-.118,y-.050,z-.232],1),axis=1);u=(z*15.5+.16*N1(p,4.))%1;dome=1-np.abs(2*u-1)**2.2;ring=1-.75*smooth(z,.10,.30);h=.0035*(dome-1)*ring+.0022*N2(p,14.)+.0010*N3(p,34.)
+    k=np.clip(.42+.30*(dome-.6)*ring+.20*N1(p,4.),0,1)[:,None];c=DEEP*(1-k)+GLASS*k;ed=np.clip(np.exp(-((u-.90)/.11)**2)*.30*ring*smooth(N2(p,6.),-.3,1.2)+.22*np.exp(-((y-lip(x,z)-.016)/.012)**2)*(z>.06),0,1)[:,None];c=c*(1-ed)+PALE*ed;ln=(np.exp(-((y-lip(x,z))/.007)**2)*(z>.03)*.75+.70*np.exp(-(ey/.040)**2))[:,None];c=c*(1-ln);c=c*(1-inn[:,None])+A_([.16,.40,.12])*inn[:,None]
+    co=smooth(N1(p,3.6)+.3*N2(p,9.)-.7*smooth(z,.05,.30),-.9,1.6)*(1-ln[:,0]);g=(A_([.030,.440,.095])*co[:,None]+A_([.17,.22,.11])*co[:,None]**3+A_([.016,.125,.034])*(1-ln))*{1:.80,2:.90,3:1.0}[STAR];g=g*(1-inn[:,None])+A_([.30,.85,.24])*(.35+.65*smooth(-z,-.28,-.05))[:,None]*inn[:,None];return c,h,.42+.05*N1(p,6.)+.10*ring*(1-dome),g
 picture(FG,'head',[(hv,hf,'head'),(jv,jf,'jaw')],face,768,{1:384,2:640,3:640}[STAR],HS,hw,1.,'silk',R0);now('head painted')
-FG.tex['eye']=dict(rough=.05,metal=0,glow=[.010,.030,.012]);FG.tex['tooth']=dict(rough=.08,metal=0,glow=[.26,.55,.18])
-for m in (1,-1):
-    c=hw([m*.150,.058,.232]);z=n_(A_([m*.50,.12,.86])@R0.T);b,bq=boss(.050*HS,280,1.);n=n_(b);w=n@z;xx=n_(np.cross(UP,z));yy=np.cross(z,xx);gl=(((n@xx-.22)**2+(n@yy-.40)**2)<.030)|(((n@xx+.25)**2+(n@yy+.30)**2)<.008);col=np.where((w>.86)[:,None],A_([.005,.018,.010]),np.where((w>.62)[:,None],A_([.50,.78,.16]),A_([.02,.09,.035])));col=np.where((gl&(w>0))[:,None],A_([.90,1.,.85]),col);FG.put('silk|eye',b+c,bq,None,'head',col,n)
-for m in (1,-1):      # teeth like chips of glass
-    for x,z,l,bn,sg in ((.035,.330,.050,'head',-1),(.085,.300,.040,'head',-1),(.122,.250,.032,'head',-1),(.060,.318,.036,'jaw',1),(.104,.275,.030,'jaw',1)):
-        a=A_([m*x,lip(x,z)+(.018 if sg<0 else -.022),z]);X,F_,U_,N_=tube([hw(a),hw(a+[0,sg*l*.6,.002]),hw(a+[0,sg*l,-.002])],HS*A_([.017,.012,.002]),5);FG.put('silk|tooth',X,F_,U_,bn,A_([.72,.95,.55]),N_)
+FG.tex['eye']=dict(rough=.12,metal=0)
+for m in (1,-1):b,bq=boss(.026*HS,120,1.);n=n_(b);FG.put('silk|eye',b*A_([1.,1.,1.])+hw([m*.118,.050,.232]),bq,None,'head',A_([.008,.020,.012]),n)      # a small dark eye, and no more
 now('face')
 # ------------------------------------------------------------------ the stone
 STONE=(.76,.525,.340)
@@ -116,7 +111,7 @@ if STAR==3:
         a=np.linspace(0,tau,37);y0,y1=ys[c]-g-.004,ys[c]+.004;R=RT-.028;P=np.vstack([np.c_[np.sin(a)*R,0*a+y,np.cos(a)*R] for y in (y0,y1)]);n=37;i=np.arange(n-1);FG.put('silk|seam',P,np.vstack([np.c_[i,i+1,i+n],np.c_[i+1,i+n+1,i+n]]),None,f'cut_{c}',SEAM,np.vstack([np.c_[np.sin(a),0*a,np.cos(a)]]*2))
     P=np.vstack([np.c_[np.sin(a)*(RT-.15),0*a+y,np.cos(a)*(RT-.15)] for y in (.02,ys[11])]);FG.put('silk|core',P,np.vstack([np.c_[i,i+1,i+n],np.c_[i+1,i+n+1,i+n]]),None,'core',SEAM*.4,np.vstack([np.c_[np.sin(a),0*a,np.cos(a)]]*2))      # and inside it, seen where a stone is missing
 now('stones')
-if not os.environ.get('QUICK'):settle(FG,skip=('eye','seam','core','tooth','head'),floor=.36,cast=lambda k:'seam' not in k);now('settled')
+if not os.environ.get('QUICK'):settle(FG,skip=('eye','seam','core','head'),floor=.36,cast=lambda k:'seam' not in k);now('settled')
 FG.out();json.dump(dict(up=UPS,order=B),open(FG.tag+'-bones.json','w'));d=dict(base=SN.base,out=SN.out,head=SN.head,look=SN.look,r=SN.r,L=SN.L,n=len(SN.names)-1,a=SN.a,b=SN.b)
 if STAR==3:d.update(ys=ys)
 pickle.dump(d,open(FG.tag+'-line.pkl','wb'));now('done')

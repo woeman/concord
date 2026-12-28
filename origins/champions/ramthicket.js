@@ -68,7 +68,7 @@ const signature={
   }
 };
 export default {
-  id:'ramthicket',model:'models/ramthicket.glb',sound:'sounds/ramthicket.mp3',card:'art/ramthicket-1.jpg',icon:'art/ramthicket-spell.webp',focus:[50,30],stance:{size:[.95,1.12,1.42],light:1},
+  id:'ramthicket',model:'models/ramthicket.glb',sound:'sounds/ramthicket.mp3',card:'art/ramthicket-1.jpg',icon:'art/ramthicket-spell.webp',focus:[50,30],stance:{turn:-.55,size:[.95,1.12,1.42],light:1},
   forms:[['The Bare Tree',50,30],['Gold, Lapis and Shell',50,30],['The Tree in Flower',50,30]],
   data:{name:'The Goat in the Thicket',cost:2,realm:'sumer',kinds:['beast'],role:'mystic',range:3,vellum:'mesopotamian',look:['#2c50c8','#ffc65a'],
     myth:'A goat of gold, lapis and shell stands with its feet in a flowering tree. Two of them lay in a grave at Ur, about 2500 BC. Nobody knows what they meant.',
