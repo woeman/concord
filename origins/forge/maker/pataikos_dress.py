@@ -2,7 +2,7 @@
 from move import Mover
 M0=Mover(P);HR,HL=M0.hand['R'],M0.hand['L'];P.add('staff','arm_R_03',HR['at']);IX=P.B.index
 ARM_=[i for i,b in enumerate(P.B) if b.startswith(('arm','fist','index','thumb')) and 'collar' not in b];pad=lambda W:np.c_[W,np.zeros((len(W),len(P.B)-W.shape[1]))];bw=pad(bw);ARM=bw[:,ARM_].sum(1)
-TR=bf[(ARM[bf].max(1)<.3)&~hair[bf].any(1)];TORSO=bvh(bv,TR);HY=J['hips'][1];WAIST=HY+.075;HEM=HY-.325
+TR=bf[(ARM[bf].max(1)<.3)&~hair[bf].any(1)];TORSO=bvh(bv,TR);HY=J['hips'][1];WAIST=HY+.075;HEM=HY-.300
 def girth(y,a,far=.7):
     o=[];a=np.atleast_1d(a);y=np.broadcast_to(y,a.shape)
     for q,h in zip(a,y):d=np.array([np.sin(q),0,np.cos(q)]);t=TORSO.ray_cast(tuple(np.array([0,h,DECK[2]])+d*far),tuple(-d),far);o.append(far-t[3] if t[0] is not None else np.nan)
@@ -57,12 +57,12 @@ for S_ in 'LR':
 if STAR==2:AX[AK==4]=HR['g']
 NZ=[Noise(40+i) for i in range(6)];SHD=eased(np.clip(((bv-eased(bv,bf,22))*bn).sum(1)/.0060,-1.6,1.6),bf,1);SHD=np.r_[SHD,np.zeros(len(AV)-len(bv))]
 CUTS=[([(-.062,HY+.50),(-.055,HY+.38),(-.068,HY+.25),(-.060,HY+.13)],.0030),([(.050,HY+.56),(.043,HY+.42),(.052,HY+.30),(.047,HY+.12)],.0038),([(.050,hd([[0,ey+.075,0]])[0][1]),(.046,hd([[0,ey+.03,0]])[0][1]),(.074,hd([[0,ey+.004,0]])[0][1]),(.080,hd([[0,.768,0]])[0][1])],.0026)]
-FCE=hd([[0,ey-.02,.14]])[0];PAINT={1:0.,2:1.,3:1.}[STAR]
+FCE=hd([[0,ey-.02,.14]])[0];FR=np.array([.11,.13,.11])*P.head/1.70;PAINT={1:0.,2:1.,3:1.}[STAR]
 def look(p,n):
     d_,i=AT.query(p,k=3,workers=-1);w=1/(d_+1e-4);w/=w.sum(1,keepdims=True);form=(SHD[i]*w).sum(1);k=AK[i[:,0]];ax=AX[i[:,0]];al=(p*ax).sum(1);ac=p-al[:,None]*ax;y=p[:,1]
     st=lambda a,b:ac*a+ax*(al*b)[:,None];wob=NZ[0](p,5.,2);g1=NZ[1](st(1,.055),95.,2);g2=NZ[2](st(1,.09),240.);g3=NZ[3](st(1,.16),26.,2);big=NZ[4](p,6.,3);med=NZ[5](p,19.,3)
     rr=np.hypot(ac[:,0]+.03,ac[:,2]+.05-DECK[2])+.010*wob+.004*g3;ring=((rr/.0135)%1);ring=np.exp(-((ring-.5)/.20)**2)      # the years of the tree, where the blade cut across them
-    hr=(k==1)*1.;face=np.exp(-(((p-FCE)/[.11,.13,.11])**2).sum(1)*.9);bd=(k==0)*1.
+    hr=(k==1)*1.;face=np.exp(-(((p-FCE)/FR)**2).sum(1)*.9);bd=(k==0)*1.
     sp=NZ[1](st(1,.10),17.);gate=smooth(NZ[2](p,4.5),.25,.9);crack=np.exp(-(sp/.060)**2)*gate*(1-.9*face)*(1-hr)*(k!=5);c2=np.zeros(len(p))
     if STAR<4:
         for L,w_ in CUTS:
@@ -82,14 +82,14 @@ def look(p,n):
     if STAR>1:gs_=gs_*.72
     c=c*(1-gs_)+ch*gs_;c=c*(1-ks_)+pc*ks_;h=h+.0009*gs+.0008*ks
     if (k==5).any():m=k==5;t=smooth(med+big,.2,1.6)[m][:,None];c[m]=G_(158,106,52)*(1+.10*g2[m][:,None])*(1-t)+G_(84,92,66)*t
-    c=c*(1+.34*np.clip(form,0,1.3)-.62*np.clip(-form,0,1.0))[:,None]**np.array([.9,1.05,1.15]);c=c*(1-.86*crack)[:,None]
+    c=c*(1+.34*np.clip(form,0,1.3)-.62*np.clip(-form,0,1.0))[:,None]**(np.array([.9,1.05,1.15])*(1-.5*face*(1-hr))[:,None]);c=c*(1-.86*crack)[:,None];lit=face*(1-hr)*(k==0);c=c*({1:1.14}.get(STAR,1.)+.85*lit+.28*face*hr)[:,None]      # the courts are lit from above and behind, so his face is painted lighter than the rest of him
     hq=(k<2)&(y>J['neck_01'][1]-.25)
     if hq.any():      # the gouge ran between every lock and the next, and left fine lines along each
         s=back(p[hq]);b1,i1,m1=BEARD.seam(s);b2,i2,m2=HAIR.seam(s);sel=m1<m2;sm=np.where(sel,b1,b2);on=smooth(-np.minimum(m1,m2),-.0032,-.0010);gr=np.exp(-(sm/.0013)**2)*on;fine=np.sin(sm/.0052*2*np.pi)*on*smooth(sm,.001,.003);c[hq]=c[hq]*(1-.52*gr)[:,None]**np.array([.85,1.05,1.2])*(1+.16*fine+.22*on*smooth(sm,.002,.0075))[:,None];h[hq]=h[hq]-.0042*gr+.0006*fine
     m=(k<2)&(face>.12)
     if m.any():      # teeth paler than lips, eyes worn smooth, dark between
-        s=back(p[m]);x=np.abs(s[:,0]);yy=s[:,1]-SM_(x);op=np.sqrt(np.clip(1-(x/MW)**2,0,1))*.0150;te=smooth(op-np.abs(yy),-.0008,.0010)*(s[:,2]>.127)*(x<MW)*smooth(BEARD(s),.0004,.0014);z0=.1520-7.5*x*x;dp=smooth(s[:,2],z0-.004,z0+.0018)*te;wx=np.where(yy>-.0004,.0088,.0078);gap=np.exp(-((np.abs((x/wx)%1-.5)-.5)*wx/.0007)**2)+np.exp(-((yy+.0006)/.0007)**2);tc=G_(222,194,150)*(1+.06*g1[m])[:,None];cm=c[m]*(1-.80*te*(1-dp))[:,None];cm=cm*(1-dp[:,None])+tc*dp[:,None]*(1-.75*np.clip(gap,0,1))[:,None]
-        e=np.hypot((x-ex)/.0155,(s[:,1]-ey+.001)/.0066);b_=smooth(-e,-1.0,-.80);cm=cm*(1-b_[:,None])+G_(158,120,80)*b_[:,None]*(1+.10*g1[m])[:,None];rim=np.exp(-((e-1.04)/.13)**2);cm=cm*(1-.68*rim)[:,None];ir=np.hypot((x-ex)/.0058,(s[:,1]-ey-.0005)/.0058);cm=cm*(1-.30*smooth(-ir,-1.1,-.9)*b_-.45*smooth(-ir,-.55,-.40)*b_)[:,None];c[m]=cm
+        s=back(p[m]);x=np.abs(s[:,0]);yy=s[:,1]-SM_(x);op=np.sqrt(np.clip(1-(x/MW)**2,0,1))*.0180;te=smooth(op-np.abs(yy),-.0008,.0010)*(s[:,2]>.127)*(x<MW)*smooth(BEARD(s),.0004,.0014);z0=.1520-7.5*x*x;dp=smooth(s[:,2],z0-.004,z0+.0018)*te;wx=np.where(yy>-.0004,.0102,.0092);gap=np.exp(-((np.abs((x/wx)%1-.5)-.5)*wx/.0007)**2)+np.exp(-((yy+.0006)/.0007)**2);tc=G_(226,200,152)*(1+.06*g1[m])[:,None];cm=c[m]*(1-.80*te*(1-dp))[:,None];cm=cm*(1-dp[:,None])+tc*dp[:,None]*(1-.75*np.clip(gap,0,1))[:,None]
+        e=np.hypot((x-ex)/.0172,(s[:,1]-ey+.0005)/.0090);b_=smooth(-e,-1.0,-.80);cm=cm*(1-b_[:,None])+G_(206,174,126)*b_[:,None]*(1+.10*g1[m])[:,None];rim=np.exp(-((e-1.07)/.12)**2);cm=cm*(1-.80*rim)[:,None];ir=np.hypot((x-ex)/.0066,(s[:,1]-ey-.0005)/.0066);cm=cm*(1-.52*smooth(-ir,-1.1,-.9)*b_-.42*smooth(-ir,-.60,-.45)*b_)[:,None];c[m]=cm
     return c,h,None
 def closer(V):q=np.concatenate([np.full(len(z[0]),1.) for z in PC]);k=smooth(V[:,1],J['neck_01'][1]-.04,J['neck_01'][1]+.04)*(AW[:,IX('head')]>.5);return V+(V-J['head'])*(k*.62)[:,None]
 SZ={1:(1280,1024),2:(1280,1024),3:(896,896)}[STAR]
@@ -113,5 +113,7 @@ if STAR>1:
     for a in np.linspace(0,2*np.pi,15)[:-1]:p=hd([[.0990*1.05*np.sin(a),ey+.0395+.012*np.cos(a),.030+.136*1.05*np.cos(a)]])[0];v,f=boss(.0085,40,.7);FG.put('metal|bronze',p+v,f,v[:,:2]*9,'head',np.ones(3)*1.12)
 if STAR==3:prow_dress()
 now('dressed')
-if not os.environ.get('QUICK'):settle(FG,skip=())
+if not os.environ.get('QUICK'):
+    settle(FG,skip=())
+    for i,(X,F,N,U,W,C) in enumerate(FG.p['hide|wood_']):f=np.exp(-(((X-FCE)/FR)**2).sum(1)*.7)[:,None];FG.p['hide|wood_'][i]=(X,F,N,U,W,C+(1-C)*.65*f)      # no shade of the cap over his eyes and his grin
 FG.out();json.dump(dict(up=P.UP,order=P.B,hands={k:{a:list(map(float,b)) for a,b in v.items()} for k,v in M0.hand.items()}),open(FG.tag+'-bones.json','w'));now('done')
