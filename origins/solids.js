@@ -38,14 +38,23 @@ function root(){const pos=[],col=[],uv=[],ids=[],N=16,M=7,path=u=>{const a=1.75*
 function door(){const pos=[],nor=[],uv=[],col=[];
   for(const [x,y,w,h,d,c] of [[.5,.5,1,1,.10,.72],[.07,.5,.14,1,.17,1],[.93,.5,.14,1,.17,1],[.5,.045,.74,.09,.17,1],[.5,.955,.74,.09,.17,1],[.5,.52,.74,.07,.16,.94]]){const g=new T.BoxGeometry(w,h,d).toNonIndexed(),q=g.attributes;for(let i=0;i<q.position.count;i++){const a=q.position.getX(i)+x,b=q.position.getY(i)+y;pos.push(a,b,q.position.getZ(i));nor.push(q.normal.getX(i),q.normal.getY(i),q.normal.getZ(i));uv.push(a*.8,b*1.3);col.push(c,c,c)}}
   const g=new T.BufferGeometry();for(const [n,a,k] of [['position',pos,3],['normal',nor,3],['uv',uv,2],['color',col,3]])g.setAttribute(n,new T.Float32BufferAttribute(a,k));return g}
+// A whole mountain torn up by the roots: ridges running down from one sharp peak, snow above, grass at the rim, bare rock tapering beneath. The rim is one unit across the middle, the foot at y = -.62.
+function crag(){const pos=[],col=[],uv=[],ids=[],A=44,R=11,D=6,wob=t=>1+.07*Math.sin(t*3+1)+.06*Math.sin(t*7+2)+.03*Math.sin(t*13),P=[[0,.02,1.18,.62],[-.48,-.04,.62,.42],[.50,.02,.56,.40],[.18,.34,.40,.34],[-.2,.36,.34,.3],[.12,-.42,.66,.44],[-.34,-.4,.5,.36]],
+  up=(x,z)=>P.reduce((h,[a,b,H,w],k)=>{const d=Math.hypot(x-a,z-b),t=Math.atan2(z-b,x-a);return Math.max(h,H*(1-d/(w*(1+.22*Math.cos(t*5+k*1.7+4*d)+.1*Math.cos(t*11+k)))))},.02+.02*Math.sin(x*9+z*7));
+  const put=(x,y,z,c)=>{pos.push(x,y,z);uv.push(x*1.4+y*.6,z*1.4+y*.8);col.push(...c)},rock=k=>[.19*k,.165*k,.14*k];
+  for(let i=0;i<=R;i++)for(let j=0;j<=A;j++){const t=j/A*Math.PI*2,r=i/R*wob(t),x=Math.cos(t)*r,z=Math.sin(t)*r,y=up(x,z),n=.5+.5*Math.sin(x*17+z*23)*Math.cos(z*19-x*5),s=Math.min(1,Math.max(0,(y-.42+.16*n)/.16)),g=Math.min(1,Math.max(0,(.17-y+.06*n)/.08)),k=.85+.35*n,c=rock(k).map((v,q)=>{v+=([1.35,1.4,1.5][q]-v)*s;return v+([.10,.17,.045][q]*(.8+.5*n)-v)*g});put(x,y,z,c)}
+  for(let i=0;i<=D;i++)for(let j=0;j<=A;j++){const u=i/D,t=j/A*Math.PI*2,f=Math.abs(Math.sin(t*8.5+Math.sin(t*3))),r=wob(t)*(1-.74*u**1.5)*(1-(i?.10*f:0)),k=(.55+.55*f)*(1-.45*u);put(Math.cos(t)*r,(i?-.02:.02)-.60*u-.05*f*u*(1-u),Math.sin(t)*r,rock(k))}
+  for(let i=0;i<R+D+1;i++)if(i!==R)for(let j=0;j<A;j++){const a=i*(A+1)+j;ids.push(a,a+1,a+A+1,a+1,a+A+2,a+A+1)}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.setIndex(ids);const q=g.toNonIndexed();q.computeVertexNormals();return q}
 function build(){
   const map=grain(),mat=o=>new T.MeshStandardMaterial({color:0xffffff,...o});
   const all={column:[column(),mat({map,bumpMap:map,bumpScale:1.2,roughness:.82,flatShading:true})],chip:[chip(),mat({map,roughness:.9,flatShading:true})],
     fang:[fang(),mat({roughness:.38})],feather:[feather(),mat({roughness:.5,metalness:.15,side:T.DoubleSide,vertexColors:true})],
+    crag:[crag(),mat({map,bumpMap:map,bumpScale:1.5,roughness:.93,vertexColors:true})],
     root:[root(),mat({map,bumpMap:map,bumpScale:2.5,roughness:.92,vertexColors:true})],
     door:[door(),mat({map,bumpMap:map,bumpScale:2,roughness:.9,vertexColors:true})],
     reeds:[reeds(),mat({roughness:.7,vertexColors:true})],hoop:[hoop(),mat({roughness:.34,metalness:.75})]};
-  const out={};for(const [k,[g,m]] of Object.entries(all)){const i=new T.InstancedMesh(g,m,LIMIT);i.setColorAt(0,K.set(0xffffff));i.count=0;i.visible=false;i.frustumCulled=false;i.castShadow=k==='column'||k==='reeds'||k==='root'||k==='door';i.instanceMatrix.setUsage(T.DynamicDrawUsage);i.name='Headwaters · '+k;out[k]=i}
+  const out={};for(const [k,[g,m]] of Object.entries(all)){const i=new T.InstancedMesh(g,m,LIMIT);i.setColorAt(0,K.set(0xffffff));i.count=0;i.visible=false;i.frustumCulled=false;i.castShadow=k==='column'||k==='reeds'||k==='root'||k==='door'||k==='crag';i.instanceMatrix.setUsage(T.DynamicDrawUsage);i.name='Headwaters · '+k;out[k]=i}
   return out;
 }
 // Called before every frame of the board: last frame's pieces are put away. They are only made once a move asks for one.
