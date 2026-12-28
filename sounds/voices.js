@@ -74,6 +74,7 @@ export const FEEL = words(`
   twins maul clay earth_ giant
   behemoth maul flesh earth_ bull
   kulullu force scale water_ spirit
+  damrat bite flesh water_ beast
   mummy maul clay dark_ giant
   scarab maul scale light_ snake
   sphinx claw rock light_ lion
