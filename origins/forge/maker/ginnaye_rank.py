@@ -45,7 +45,7 @@ for i,(x,z,yaw,fc,cl,s,kit) in enumerate(MEN):
                     j=TV.query(X)[1];X=Vf[j];N=nf[j] if fc else N;X,N=fist(X,N,W,much);C=C*[1,.88,1.06,.82,.95][i]
                 elif k=='silk|eye':
                     X=X+d_eye;F=F[X[F][:,:,2].mean(1)>X[:,2].mean()+.0]
-                elif k=='silk|mud':C=C*tw*[1,.93,1.05,.90,1.0][i]
+                elif k in('silk|mud','silk|headwrap'):C=C*tw*np.array([[1,1,1],[.84,.80,.78],[1.10,1.06,.98],[.92,.95,1.],[1.04,.94,.84]])[i]
                 OUT.put(k,o+(X*s)@Y.T,F,U,W@COL[i],C,N@Y.T)
 now('five in line' if STAR==3 else 'three abreast')
 if STAR==3:exec(open(os.path.join(HERE,'ginnaye_great.py')).read())

@@ -1,5 +1,6 @@
 # What the Ginnaye wear and carry (run by ginnaye.py). Everything is made to measure on one man at rest; ginnaye_rank.py sets the men side by side.
 HK=P.head;TU=2*np.pi;HC=P.hd([0,P.eye[1]+.045,.040]);TW=2*np.pi;BB=Surface(V,F_,P.W)
+crest=lambda x,p=1.:(1-np.abs(np.sin(x*.5)))**p      # a fold of thin cloth: a narrow sharp ridge between wide hollows
 def sheet(mat,X,U,W,C,out,closed=False,G=None):      # a surface given as rows of points; out: a point or points it looks away from
     nv,nu=X.shape[:2];F=np.array([q for i in range(nv-1) for j in range(nu-1) for q in ((i*nu+j,i*nu+j+1,i*nu+nu+j),(i*nu+j+1,i*nu+nu+j+1,i*nu+nu+j))]);x=X.reshape(-1,3);N=normals(x,F)
     if (N*(x-np.asarray(out).reshape(-1,3))).sum()<0:F=F[:,::-1];N=-N
@@ -17,46 +18,55 @@ def turban(c):
     r=np.random.default_rng(50+c);A=np.linspace(-np.pi,np.pi,41);At=np.linspace(-np.pi,np.pi,37);yb=P.hd([0,P.eye[1]+.043,0])[1];rx,rz=.091*HK,.110*HK;top=P.hd([0,P.S[:,1][P.W[:,B.index('head')]>.5].max(),0])[1]+.034
     # the crown under the winding
     v=np.linspace(0,1,9);ph=v*np.pi/2;f=np.array([1+.030*np.sin(A*7+3*q+c)*np.sin(q*np.pi)+.02*np.sin(A*11-q*4) for q in v]);X=np.stack([HC[0]+np.sin(A)[None]*rx*np.cos(ph)[:,None]*f,(yb+.012+(top-yb-.012)*np.sin(ph))[:,None]*np.ones(41),HC[2]-.004+np.cos(A)[None]*rz*np.cos(ph)[:,None]*f],-1);fo=np.array([np.sin(A*9+q*7+c)*.5+.5 for q in v]);sheet('silk|mud',X,np.stack([np.tile(A*.35,(9,1)),np.tile(v[:,None]*.5,(1,41))],-1),W1('head'),CLOTH*(.66+.42*fo)[...,None]*np.ones(3),HC,True)
-    n=6      # the winding: fat, flattened turns, each lying across the one before
-    A=At
+    n=6;A=np.linspace(-np.pi,np.pi,31)      # the winding: long flat bands pulled tight, each lapped over the one above it, with a hard lower edge
+    pf=np.array([[.026,-.010],[.020,.0045],[.004,.0085],[.0015,.0055],[-.013,.0120],[-.0165,.0105],[-.0170,-.006]]);tn=np.array([.40,.74,1.06,.64,1.16,.74,.20])
     for i in range(n):
-        q=i/(n-1);ti=r.uniform(.010,.024)*(1 if i%2 else -1);cr=r.uniform(-.012,.012);y=yb+.012+.060*HK*q**.9+ti*np.sin(A+.6*i)+cr*np.cos(A)-.010*np.cos(A)*(i<3);k=np.sqrt(np.maximum(0,1-(np.clip(y-yb-.012,0,None)/(.074*HK))**2).clip(.16));rr=1/np.sqrt((np.sin(A)/rx)**2+(np.cos(A)/rz)**2)*k+.006+.007*np.sin(np.pi*q)+.004*(i%3);C_=np.c_[HC[0]+np.sin(A)*rr,y,HC[2]-.004+np.cos(A)*rr];R_=.0205*HK*(1+.18*np.sin(A*3+i*2.1)+.08*np.sin(A*7+i));X,F,U,N=hoop_(C_,R_,8,lambda t,a,i=i:.16*np.cos(a*4+t*TU*4+i)+.10*np.cos(a*7-t*TU*5),flat=1.35);FG.put('silk|mud',X,F,U*[.5,4],'head',CLOTH*((.74+.34*(np.cos(U[:,0]*TW*4+U[:,1]*TU*4+i)*.5+.5))*(1.0+.07*r.normal()))[:,None],N)
+        q=1-i/(n-1);ti=r.uniform(.012,.021)*(1 if i%2 else -1);y0=yb+.010+.064*HK*q-.012*np.cos(A)*(q<.6)+ti*np.sin(A+.5*i)+r.uniform(-.006,.006)*np.cos(A*2+i);w_=1+.16*np.sin(A+i*2.3);X=[]
+        for dy,dr in pf:
+            y=y0+dy*w_*HK;k=np.sqrt(np.clip(1-(np.clip(y-yb-.012,0,None)/(top-yb+.004))**2,.05,1));rr=k/np.sqrt((np.sin(A)/rx)**2+(np.cos(A)/rz)**2)+dr*HK+.0030*i+.012*np.sin(np.pi*min(1,q*1.15));X.append(np.c_[HC[0]+np.sin(A)*rr,y,HC[2]-.004+np.cos(A)*rr])
+        sheet('silk|headwrap',np.array(X),np.stack([np.tile(pf[:,:1]*9+i*.13,(1,31)),np.tile(A*.45,(len(pf),1))],-1),W1('head'),CLOTH*(tn[:,None]*(1+.05*r.normal())*(1+.07*np.sin(A*5+i*1.7)))[...,None]*np.ones(3),np.tile(HC,(len(pf)*31,1)),True)
     # the cloth that frames his face and goes down inside the scarf
     g=1.02;nu=33;a=np.linspace(g,TW-g,nu);nv=9;v=np.linspace(0,1,nv);X=[];cs=[]
     for q in v:
-        y=yb+.020+(NK[1]-.010-yb-.020)*q;h=np.maximum(headr(a,y),.052*HK);lo=.118+.004*np.cos(a);bk=np.maximum(-np.cos(a),0);k=np.clip((q-.35+.40*bk)/(.65+.25*bk),0,1);k=k*k*(3-2*k);rr=(h+.013+.020*np.maximum(-np.cos(a),0))*(1-k)+np.maximum(lo,h+.012)*k+.007*np.sin(a*6+q*5+c)*(.3+q);fr=np.exp(-((np.minimum(a,TW-a)-g)/.20)**2);rr=rr+.012*fr;X.append(np.c_[HC[0]+np.sin(a)*rr,np.full(nu,y),HC[2]*(1-k)+NK[2]*k+.010*k+np.cos(a)*rr-.020*bk*k]);cs.append((.62+.40*(np.sin(a*6+q*5+c)*.5+.5))*(1-.12*q)+.12*fr)
+        y=yb+.020+(NK[1]-.010-yb-.020)*q;h=np.maximum(headr(a,y),.052*HK);lo=.118+.004*np.cos(a);bk=np.maximum(-np.cos(a),0);k=np.clip((q-.35+.40*bk)/(.65+.25*bk),0,1);k=k*k*(3-2*k);rr=(h+.013+.020*np.maximum(-np.cos(a),0))*(1-k)+np.maximum(lo,h+.012)*k+.013*crest(a*7+q*4+c)*(.3+q);fr=np.exp(-((np.minimum(a,TW-a)-g)/.20)**2);rr=rr+.012*fr;X.append(np.c_[HC[0]+np.sin(a)*rr,np.full(nu,y),HC[2]*(1-k)+NK[2]*k+.010*k+np.cos(a)*rr-.020*bk*k]);cs.append((.58+.52*crest(a*7+q*4+c))*(1-.12*q)+.12*fr)
     X=np.array(X);X=nd.gaussian_filter1d(X,1.,axis=1,mode='nearest');sheet('silk|mud',X,np.stack([np.tile(a*.35,(nv,1)),np.tile(v[:,None]*.9,(1,nu))],-1),headw(X[...,1].ravel()),CLOTH*np.array(cs)[...,None]*np.ones(3),HC*[1,0,1]+[0,NK[1],0])
-    for e in (0,-1):SM.bead(X[:,e],.0095,'silk|mud',CLOTH*.98,headw(X[:,e,1]),6,False,step=.016)
+    for e in (0,-1):SM.bead(X[:,e],.0050,'silk|mud',CLOTH*1.05,headw(X[:,e,1]),5,False,step=.02)
 def scarf(c):
     r=np.random.default_rng(70+c);A=np.linspace(-np.pi,np.pi,31)
     for i,(y,ra,th) in enumerate(((-.030,.142,.034),(.004,.120,.031),(.034,.104,.026))):
-        s=r.uniform(0,6.28);fr=np.cos(A)*.5+.5;yy=NK[1]+y+.012*np.sin(A+s)+.010*np.sin(2*A+s)-(.040+.006*i)*fr**2+.030*(1-fr)**2;rr=ra*(1+.05*np.sin(2*A+s))+.012*fr;C_=np.c_[np.sin(A)*rr*1.10,yy,NK[2]+.012+np.cos(A)*rr];R_=th*(1+.16*np.sin(A*3+s)+.08*np.sin(A*8+s));X,F,U,N=hoop_(C_,R_,9,lambda t,a,i=i:.15*np.cos(a*4+t*TU*3+i)+.11*np.cos(a*7-t*TU*5),flat=1.12);FG.put('silk|mud',X,F,U*[.8,4],headw(X[:,1]-.02),CLOTH*((.70+.38*(np.cos(U[:,0]*TW*4+U[:,1]*TU*3+i)*.5+.5)))[:,None]*1.04,N)
+        s=r.uniform(0,6.28);fr=np.cos(A)*.5+.5;yy=NK[1]+y+.012*np.sin(A+s)+.010*np.sin(2*A+s)-(.040+.006*i)*fr**2+.030*(1-fr)**2;rr=ra*(1+.05*np.sin(2*A+s))+.012*fr;C_=np.c_[np.sin(A)*rr*1.10,yy,NK[2]+.012+np.cos(A)*rr];R_=th*(1+.16*np.sin(A*3+s)+.08*np.sin(A*8+s));X,F,U,N=hoop_(C_,R_,9,lambda t,a,i=i:.34*crest(a*4+t*TU*2+i)-.12,flat=1.12);FG.put('silk|mud',X,F,U*[.8,4],headw(X[:,1]-.02),CLOTH*((.62+.52*crest(U[:,0]*TW*4+U[:,1]*TU*2+i)))[:,None]*1.04,N)
 def upper(c):      # the robe over his chest: two sides, the left over the right
     nz=Noise(6+c);Q=V.copy();E_=eased(V,F_,34,.6);N_=normals(E_,F_);ch=smooth(V[:,1],TOPK-.16,TOPK-.08)*(1-smooth(arm,.45,.8));push=np.maximum(((V-E_)*N_).sum(1),0);A_,d_=rings(V,F_)
     for _ in range(10):push=np.maximum(push,.5*push+.5*(A_@push)/np.maximum(d_,1))
-    Q=V+(E_+N_*(push*.9)[:,None]-V)*ch[:,None];K0=Surface(Q,F_,P.W).part((V[:,1]>TOPK-.17)&(V[:,1]<NK[1]+.05)&(arm<.75)).finer(0 if TROU else 1,.4);x,y,z=K0.V.T;sh=J['arm_L_01'][0];cut_=np.minimum.reduce([sh+(.030 if TROU else .012+.03*nz(K0.V,14.))-np.abs(x),NK[1]+.022-y+.15*np.abs(x),y-TOPK+.060]);yv=TOPK+.17
+    Q=V+(E_+N_*(push*.9)[:,None]-V)*ch[:,None];K0=Surface(Q,F_,P.W).part((V[:,1]>TOPK-.17)&(V[:,1]<NK[1]+.05)&(arm<.75)).finer(1,.4);x,y,z=K0.V.T;sh=J['arm_L_01'][0];cut_=np.minimum.reduce([sh+(.004 if TROU else .012+.03*nz(K0.V,14.))-np.abs(x),NK[1]+.022-y+.15*np.abs(x),y-TOPK+.060]);yv=TOPK+.17
     for sg,o in ((-1,.012),(1,.026)):
         line=x*sg+.020+(yv-y)*.42;front=smooth(z,-.03,.01);f=np.minimum(cut_,np.where(front>.02,line*.9+(1-front)*.3,.3) if sg>0 else np.where(front>.02,line*.9+(1-front)*.3,-.05))
         if not TROU and sg<0:f=np.minimum(cut_,np.where(front>.02,line*.9+(1-front)*.3,-.05)-.0)
-        K=K0.cut(f);p=K.V;bk_=smooth(-p[:,2],-.02,.05);g=np.sin((p@n_(v3(sg*.80,-.50,.1)))*11*6.283+2.4*nz(p,4.))*.5+.5;g=g*(1-bk_)+bk_*(.55+(.12+.34*(1-smooth(p[:,1],TOPK+.06,TOPK+.34)))*np.sin(p[:,0]*(1-.25*(p[:,1]-TOPK)/.4)*88+1.3*nz(p*[1,.3,1],6.)));el=(p[:,0]*sg+.020+(yv-p[:,1])*.42)*.9;col=smooth(-el,-.036,-.028)*smooth(p[:,2],.0,.03);SM.shell(K,'silk|mud',ROBE*((.62+.46*g)*(1-col)+1.12*col)[:,None]*(1 if sg>0 else .92),o+.010*g*(1-col)+.011*col+.0015*nz(p,14.),.012,4.5,rim=.0075,rimtone=ROBE*.80)
+        K=K0.cut(f);p=K.V;bk_=smooth(-p[:,2],-.02,.05);g=np.sin((p@n_(v3(sg*.80,-.50,.1)))*11*6.283+2.4*nz(p,4.))*.5+.5;g=g*(1-bk_)+bk_*(.55+(.12+.34*(1-smooth(p[:,1],TOPK+.06,TOPK+.34)))*np.sin(p[:,0]*(1-.25*(p[:,1]-TOPK)/.4)*88+1.3*nz(p*[1,.3,1],6.)));el=(p[:,0]*sg+.020+(yv-p[:,1])*.42)*.9
+        if TROU:hy=np.clip((p[:,1]-TOPK)/.36,0,1);wd=.055+.125*hy**.8;s_=p[:,0]*sg/wd+.30*(1-hy)*nz(p*[1,.4,1],5.)*.35;g=crest(s_*(8.5 if sg>0 else 8.)+.8,1.25)*(.45+.75*np.exp(-((hy-.45)/.42)**2))*(1-.0*bk_)      # folds let down from the shoulder and drawn in at the belt
+        col=smooth(-el,-.036,-.028)*smooth(p[:,2],.0,.03);SM.shell(K,'silk|mud',ROBE*((.62+(.46 if not TROU else .58)*g)*(1-col)+1.12*col)[:,None]*(1 if sg>0 else .92),(o+.010*g*(1-col)+.011*col+.0015*nz(p,14.)) if not TROU else (.006 if sg<0 else .015)+.021*g*(1-col)*(1-.8*smooth(np.abs(p[:,0]),sh-.05,sh))+.008*col,.012,4.5,rim=.0075 if not TROU else .0045,rimtone=ROBE*.80)
 def sleeve(S,m,c):
-    a,b,e=[J[f'arm_{S}_0{i}'] for i in (1,2,3)];r=np.random.default_rng(90+c*2+(m>0));ph=r.uniform(0,6.28,5);end=.90 if TROU else .62;nU=26 if TROU else 34;nT=19 if TROU else 11;A=np.linspace(0,TW,nU+1);t=np.linspace(0,1,nT);st=a+(a-b)*(.40 if TROU else .24)+v3(-m*.012,.006,0);C_=curve([st,a*.5+b*.5,b,b+(e-b)*end],nT) if TROU else np.array([st+(a+(b-a)*end-st)*u for u in t]);T=n_(np.gradient(C_,axis=0));X=[];W=[];co=[]
+    a,b,e=[J[f'arm_{S}_0{i}'] for i in (1,2,3)];r=np.random.default_rng(90+c*2+(m>0));ph=r.uniform(0,6.28,5);end=.90 if TROU else .62;nU=40 if TROU else 34;nT=17 if TROU else 11;A=np.linspace(0,TW,nU+1);t=np.linspace(0,1,nT);st=a+(a-b)*(.40 if TROU else .24)+v3(-m*.012,.006,0);C_=curve([st,a*.5+b*.5,b,b+(e-b)*end],nT) if TROU else np.array([st+(a+(b-a)*end-st)*u for u in t]);T=n_(np.gradient(C_,axis=0));X=[];W=[];co=[]
     for i,u in enumerate(t):
-        up=n_(v3(0,1,0)-T[i]*T[i][1]);sd=np.cross(T[i],up);h=[BODYT.ray_cast(tuple(C_[i]+o*.25),tuple(-o),.25)[3] for o in (up,-up,sd,-sd)];rr=np.clip(max([.25-q for q in h if q is not None and q<.25]+[.035]),.03,.074 if TROU else .095);rr=(rr+(.016 if TROU else .009))*(1-(.30 if TROU else .42)*(1-smooth(np.array([u]),0,.16)[0]))+(.020*u if TROU else .010*u);lo=np.maximum(-np.cos(A),0);D=(.085*smooth(u,.35,1.)**1.5) if TROU else 0;fo=np.sin(A*5+ph[0]+u*6)*.5+np.sin(A*8+ph[1]-u*9)*.35;ring=np.sin(u*(34 if TROU else 12)+1.6*np.sin(A+ph[2])+ph[3])*smooth(np.array([u]),.08,.22);off=(0 if TROU else 1)*np.maximum(0,u-.55)/.45*(.035*np.sin(A*3+ph[4])+.05*np.maximum(0,np.sin(A*7+ph[1]))**2)
-        X.append(C_[i]+up*(np.cos(A)*(rr+.005*ring))[:,None]+sd*(np.sin(A)*(rr+.008*fo+.006*ring))[:,None]-v3(0,1,0)*(lo**1.3*D)[:,None]-T[i]*off[:,None]);co.append(.66+.22*(ring*.5+.5)+.20*(fo*.6+.5));k=smooth(np.array([u]),.40,.66)[0] if TROU else 0;w=pick(f'arm_{S}_01',nU+1)*(1-k)+pick(f'arm_{S}_02',nU+1)*k;q=smooth(np.array([u]),0,.14)[0];W.append(w*(.20+.80*q)+pick('spine_03',nU+1)*(.80-.80*q))
-    X=np.array(X);sheet('silk|mud',X,np.stack([np.tile(A*.5,(nT,1)),np.tile(t[:,None]*2.4,(1,nU+1))],-1),np.array(W),ROBE*np.clip(np.array(co),0,1.1)[...,None]*np.ones(3),np.repeat(C_,nU+1,0),True);SM.bead(X[-1],.0085,'silk|mud',ROBE*.72,W[-1],6,True,step=.018)
+        up=n_(v3(0,1,0)-T[i]*T[i][1]);sd=np.cross(T[i],up);h=[BODYT.ray_cast(tuple(C_[i]+o*.25),tuple(-o),.25)[3] for o in (up,-up,sd,-sd)];rr=np.clip(max([.25-q for q in h if q is not None and q<.25]+[.035]),.03,.060 if TROU else .095);rr=(rr+(.007 if TROU else .009))*(1-(.62 if TROU else .42)*(1-smooth(np.array([u]),0,.20 if TROU else .16)[0]))+(.020*u if TROU else .010*u);lo=np.maximum(-np.cos(A),0);D=(.085*smooth(u,.35,1.)**1.5) if TROU else 0;fo=np.sin(A*5+ph[0]+u*6)*.5+np.sin(A*8+ph[1]-u*9)*.35;ring=np.sin(u*(34 if TROU else 12)+1.6*np.sin(A+ph[2])+ph[3])*smooth(np.array([u]),.08,.22)
+        if TROU:fo=(crest(A*5+ph[0]+u*2.2,1.2)*1.9-.45)*(.35+.9*smooth(np.array([u]),.05,.7)[0]);ring=(crest(u*21+2.4*np.sin(A+ph[2])+ph[3],1.4)*2-1)*np.exp(-((u-.52)/.13)**2)
+        off=(0 if TROU else 1)*np.maximum(0,u-.55)/.45*(.035*np.sin(A*3+ph[4])+.05*np.maximum(0,np.sin(A*7+ph[1]))**2)
+        X.append(C_[i]+up*(np.cos(A)*(rr+.005*ring))[:,None]+sd*(np.sin(A)*(rr+.008*fo+.006*ring))[:,None]-v3(0,1,0)*(lo**1.3*D)[:,None]-T[i]*off[:,None]);co.append(.66+.22*(ring*.5+.5)+.20*(fo*.6+.5) if not TROU else .60+.34*np.clip(fo*.5+.25,0,1)+.12*ring);k=smooth(np.array([u]),.40,.66)[0] if TROU else 0;w=pick(f'arm_{S}_01',nU+1)*(1-k)+pick(f'arm_{S}_02',nU+1)*k;q=smooth(np.array([u]),0,.14)[0];W.append(w*(.20+.80*q)+pick('spine_03',nU+1)*(.80-.80*q))
+    X=np.array(X)
+    if TROU:k=nT-6;Cq=C_[k:,None];Li=Cq+(X[k:]-Cq)*(1-.013/np.linalg.norm(X[k:]-Cq,axis=-1,keepdims=True));Li=Li[:,::2];sheet('silk|mud',Li,np.stack([np.tile(A[::2]*.5,(6,1)),np.tile(t[k:,None]*2.4,(1,nU//2+1))],-1),np.array(W)[k:,::2],ROBE*np.linspace(.12,.42,6)[:,None,None]*np.ones((6,nU//2+1,3)),Li.reshape(-1,3)*2-np.repeat(C_[k:],nU//2+1,0)*1.0,True)      # the dark inside of the cuff
+    sheet('silk|mud',X,np.stack([np.tile(A*.5,(nT,1)),np.tile(t[:,None]*2.4,(1,nU+1))],-1),np.array(W),ROBE*np.clip(np.array(co),0,1.1)[...,None]*np.ones(3),np.repeat(C_,nU+1,0),True);SM.bead(X[-1],.0085 if not TROU else .0045,'silk|mud',ROBE*.72,W[-1],6,True,step=.018)
 def coat_(c):      # the robe below the sash: open in front, swept out to both sides, torn at the hem
     r=np.random.default_rng(110+c);g_=.50;nu,nv=92,17;a=np.linspace(g_,TW-g_,nu);v=np.linspace(0,1,nv);rb=nd.gaussian_filter1d(R.girth(TOPK-.02,a),2)+.036;rh=nd.gaussian_filter1d(R.girth(TOPK-.13,a),3)+.062;ph=np.cumsum(r.uniform(.6,1.45,nu));ph=ph/ph[-1]*TW*10;am=nd.gaussian_filter1d(r.uniform(.4,1.6,nu),4);side=np.abs(np.sin(a));bk=np.maximum(-np.cos(a),0);tear=np.zeros(nu);i=0
     while i<nu:w=int(r.integers(5,13));k=np.arange(w);tip=r.uniform(.25,.75)*w;tear[i:i+w]=(r.uniform(0,.6)+r.uniform(.5,1.2)*np.abs((k-tip)/w)*1.3)[:max(0,min(w,nu-i))];i+=w
     ln=(TOPK-HEM)*(1+.06*side-(.24 if STAR==2 else .30)*np.clip(tear,0,1.6));fl={2:.15,3:.27}[STAR];X=[];co=[]
     for q in v:
-        k=smooth(np.array([q]),0,.22)[0];s=(np.sin(ph+1.1*q)*.5+.5)**1.4;rr=rb*(1-k)+rh*k+fl*q**1.35*(.35+.9*side+.35*bk)+.050*am*s*smooth(np.array([q]),.03,.6)[0]*(.4+.9*q);y=TOPK-ln*q*(1-.05*q*side);X.append(np.c_[np.sin(a)*rr,y,np.cos(a)*rr*.92-.005-.05*q**1.5*(1-bk*.2)]);co.append((.56+.52*s)*(1-.30*smooth(np.array([q]),.6,1.05)[0]))
+        k=smooth(np.array([q]),0,.22)[0];s=crest(ph+1.1*q,1.1);rr=rb*(1-k)+rh*k+fl*q**1.35*(.35+.9*side+.35*bk)+.050*am*s*smooth(np.array([q]),.03,.6)[0]*(.4+.9*q);y=TOPK-ln*q*(1-.05*q*side);X.append(np.c_[np.sin(a)*rr,y,np.cos(a)*rr*.92-.005-.05*q**1.5*(1-bk*.2)]);co.append((.56+.52*s)*(1-.30*smooth(np.array([q]),.6,1.05)[0]))
     X=np.array(X);y=X[...,1].ravel();x=X[...,0].ravel();q=np.repeat(v,nu);hip=1-smooth(q,.10,.42);lft=smooth(x,-.16,.16);W=pick('hips',len(x))*hip[:,None]
     for S,w in (('L',lft),('R',1-lft)):
         if LINKS==1:W+=pick(f'tail_{S}_1',len(x))*((1-hip)*w)[:,None]
         else:d=smooth(q,.42,.70);W+=(pick(f'tail_{S}_1',len(x))*(1-d)[:,None]+pick(f'tail_{S}_2',len(x))*d[:,None])*((1-hip)*w)[:,None]
-    C_=ROBE*np.array(co)[...,None]*np.ones(3)*(1-np.array([.0,.06,.12])*v[:,None,None]);sheet('silk|mud',X,np.stack([np.tile(a*1.0,(nv,1)),np.tile(v[:,None]*2.6,(1,nu))],-1),W,C_,v3(0,.7,0)+np.zeros((nv*nu,3)) if False else np.c_[np.zeros(nv*nu),y,np.zeros(nv*nu)]);W=W.reshape(nv,nu,-1);SM.bead(X[-1],.0085,'silk|mud',ROBE*.52,W[-1],5,False,step=.018)
-    for e in (0,-1):SM.bead(X[:,e],.0090,'silk|mud',ROBE*.90,W[:,e],6,False,step=.02)
+    C_=ROBE*np.array(co)[...,None]*np.ones(3)*(1-np.array([.0,.06,.12])*v[:,None,None]);sheet('silk|mud',X,np.stack([np.tile(a*1.0,(nv,1)),np.tile(v[:,None]*2.6,(1,nu))],-1),W,C_,v3(0,.7,0)+np.zeros((nv*nu,3)) if False else np.c_[np.zeros(nv*nu),y,np.zeros(nv*nu)]);W=W.reshape(nv,nu,-1);SM.bead(X[-1],.0050,'silk|mud',ROBE*.52,W[-1],5,False,step=.018)
+    for e in (0,-1):SM.bead(X[:,e],.0055,'silk|mud',ROBE*1.05,W[:,e],6,False,step=.02)
 def trousers(c):
     r=np.random.default_rng(130+c)
     for S,m in (('L',1),('R',-1)):
@@ -93,12 +103,12 @@ class To:      # writes into FG through a change of place
     def bone(s,n,k):return FG.bone(n,k)
 def spear(S='R',total=2.36,seed=0):
     b,f,p=held(S);K=Smith(To(f),B,1.3);x,z=p[0],p[2];r=np.random.default_rng(seed);y=np.linspace(.012,total-.40,22);C_=np.c_[x+.004*np.sin(y*5+seed),y,z+.004*np.cos(y*4+seed)];K.tube(C_,np.full(22,.0165)*(1+.07*np.sin(y*19+seed)),'silk|grain',b,WOOD*(.85+.2*(np.sin(y[:1]*9)*.5+.5)),9,uv=(1,7));t=total-.42;BR=BRONZE*1.02
-    K.lathe([(-.05,.018),(-.045,.026),(-.03,.026),(-.02,.021),(.05,.023),(.06,.030),(.075,.030),(.085,.022),(.13,.016)],v3(x,t,z),(0,1,0),'metal|beaten',b,BR,12,(1,3))
+    K.lathe([(-.05,.018),(-.045,.026),(-.03,.026),(-.02,.021),(.05,.023),(.06,.030),(.075,.030),(.085,.022),(.13,.016)],v3(x,t,z),(0,1,0),'metal|blade',b,G_(150,92,50),12,(1,3))
     K.lathe([(-.02,.0),(.0,.019),(.02,.024),(.07,.021),(.075,.017)],v3(x,.02,z),(0,1,0),'metal|beaten',b,BR*.8,10,(1,2))
     for y_ in (.62,.66,1.58,1.62):K.lathe([(-.012,.017),(-.008,.0225),(.008,.0225),(.012,.017)],v3(x,y_*total/2.36,z),(0,1,0),'silk|mud',b,SASH*.7,9,(1,1))
     h=.36;ys=np.linspace(0,1,13);w=np.interp(ys,[0,.10,.24,.34,.60,.85,1],[.016,.027,.047,.049,.034,.015,.0012]);P_=[]      # a leaf of bronze with a ridge down each face
     for q,w_ in zip(ys,w):th=.0135*(1-.75*q);P_.append([[x-w_,t+.10+h*q,z],[x-w_*.45,t+.10+h*q,z+th*.45],[x,t+.10+h*q,z+th],[x+w_*.45,t+.10+h*q,z+th*.45],[x+w_,t+.10+h*q,z],[x+w_*.45,t+.10+h*q,z-th*.45],[x,t+.10+h*q,z-th],[x-w_*.45,t+.10+h*q,z-th*.45],[x-w_,t+.10+h*q,z]])
-    X=np.array(P_);u=np.tile(np.linspace(-1,1,9)[None],(13,1));sheet('metal|beaten',X,np.stack([X[...,0]*2.2,X[...,1]*2.2],-1),FG.bone(b,117),BR*(.92+.34*np.exp(-((np.abs(np.abs(u)-.0)-.5)/.2)**2)*0+.30*(np.abs(np.abs(u)-.5)>.42))[...,None],np.repeat(X.mean(1),9,0),False,To(f))
+    X=np.array(P_);u=np.tile(np.linspace(-1,1,9)[None],(13,1));sheet('metal|blade',X,np.stack([X[...,0]*2.2,X[...,1]*2.2],-1),FG.bone(b,117),G_(206,132,66)*np.tile([1.75,.72,.62,.80,1.55,.80,.62,.72,1.75],(13,1))[...,None],np.repeat(X.mean(1),9,0),False,To(f))
 def round_(S='L',rad=.335,broken=False,n=v3(.0,.02,1.)):
     b,f,p=held(S);G=To(f);K=Smith(G,B,1.25);n=n_(n);ux=n_(np.cross([0,1,0],n));uy=np.cross(n,ux);o=p+n*.075;pt=lambda r,a,d:o+(ux*np.cos(a)[...,None]+uy*np.sin(a)[...,None])*r[...,None]+n*np.asarray(d)[...,None];nA=61;A=np.linspace(0,TW,nA);dish=lambda q:.062*(1-q**2)-.012*np.exp(-((q-.93)/.035)**2)*0;rg=np.random.default_rng(6)
     rm=np.ones(nA)
@@ -121,9 +131,9 @@ def round_(S='L',rad=.335,broken=False,n=v3(.0,.02,1.)):
         K.bead(X[-1]-n*.004,.0155,'metal|beaten',BRONZE*1.04,pick(b,nA),9,True,step=.028)
         for a0 in np.arange(16)/16*TW:q_,f_=boss(.0105,14,.7);K.FG.put('metal|beaten',pt(np.array([rad*.90]),np.array([a0]),np.array([dish(.90)+.004]))[0]+q_[:,0:1]*ux+q_[:,1:2]*uy+q_[:,2:]*n,f_,q_[:,:2]*4,b,BRONZE*1.15)
     d0=dish(0.)-.006;K.lathe([(d0,.112),(d0+.012,.112),(d0+.016,.100),(d0+.012,.092),(d0+.014,.080),(d0+.034,.070),(d0+.058,.050),(d0+.072,.026),(d0+.078,.012),(d0+.092,.0)],o,n,'metal|beaten',b,BRONZE*1.12,26,(2,3),front=uy)
-CLOTH=ROBE*1.06
+CLOTH=ROBE*1.06;PALE=G_(204,170,120)
 def clothes(c):
-    global CLOTH;CLOTH=ROBE*[1.06,.96,1.14][c%3]
+    global CLOTH;CLOTH=PALE*[1.,.90,1.06][c%3]
     upper(c);[sleeve(S,m,c) for S,m in (('L',1),('R',-1))];turban(c);scarf(c);coat_(c);trousers(c);shoes()
     for i,(dy,r_,l_) in enumerate(((-.030,.026,.034),(.010,.031,.040),(.046,.023,.034))):R.roll(TOPK-.01+dy,r_,SASH*(1.05-.08*i),i+c*5,l_)
 if STAR==1:
