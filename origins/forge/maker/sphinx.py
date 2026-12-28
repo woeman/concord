@@ -27,8 +27,14 @@ def HEAD(p):q=np.asarray(p,float).copy();q[...,0]=np.abs(q[...,0]);i=(q-_L)/_S;m
 def flatband(p,pts,w,t,side):      # a strip through points: w to each side, t thick; side: which way its width runs
     C=curve(pts,60);T=n_(np.gradient(C,axis=0));k=cKDTree(C);d,i=k.query(p.reshape(-1,3),workers=4);v=p.reshape(-1,3)-C[i];s=np.array(side,float);s=n_(s-T[i]*(T[i]@s)[:,None]);n=np.cross(s,T[i]);a=np.abs((v*s).sum(1))-np.interp(i,[0,59],w if np.ndim(w) else [w,w]);b=np.abs((v*n).sum(1))-t;e=(v*T[i]).sum(1);e=np.where((i==0)|(i==59),np.abs(e),0)-.0;q=np.stack([a,b,e],1);r=.004
     return (np.linalg.norm(np.maximum(q+[r,r,0],0),axis=1)+np.minimum(np.maximum(q[:,0],q[:,1])+r,0)-r).reshape(p.shape[:-1]).astype(f4)
+def flap(p,under,y0,y1,xc,w,t,fade=.10,folds=2.,deep=.0040):      # the two ends of his headcloth, laid over what is under them (a distance field), so they follow his neck and rest on his breast: t thick, thinning to round edges, in shallow pleats
+    """y0, y1: where it comes out from the rest of the cloth and where it ends; xc, w: how far out its middle is, and half its width, at both"""
+    x=np.abs(p[...,0]);y=p[...,1];k=np.clip((y0-y)/(y0-y1),0,1.1);c=np.interp(k,[0,1],xc);h=np.interp(k,[0,.55,1],[w[0],(w[0]+w[1])*.47,w[1]]);u=(x-c)/h;e=np.clip((y1+.045-y-.010*(1-u*u))/.045,0,2);r=(np.abs(u)**4+e**4)**(1/4);far=np.maximum((r-1)*.04,y-y0-.02);o=np.maximum(far,.01)+.02;near_=(far<.012)&(p[...,2]>-.02)
+    if near_.any():
+        q=p[near_];b=under(q[None])[0];rr=np.clip(r[near_],0,1);th=t*np.sqrt(np.clip(1-rr**4,0,1))*smooth(y0-y[near_],-.01,fade)+deep*np.cos(u[near_]*np.pi*folds)*(1-rr**2)*smooth(y0-y[near_],.02,fade+.05);o[near_]=np.maximum(np.maximum(b-th,far[near_]),-b-.016)
+    return o.astype(f4)
 def eyes_(q,d):      # his eyes cut as a sculptor cuts them: long almonds, a rim above and below, a clean brow
-    a=fold(np.asarray(q,float));d=cut(d,ell(a,(.0305,.001,.022),(.0200,.0096,.0165)),.0016);d=np.minimum(d,ell(a,(.0300,.0,.0015),(.0165,.0135,.0135)));d=join(d,path(a,[(.0115,-.0015,.0175),(.0190,.0070,.0195),(.0300,.0095,.0192),(.0415,.0068,.0140),(.0515,-.0010,.0050)],[.0014,.0024,.0027,.0024,.0014]),.0012);d=join(d,path(a,[(.0115,-.0015,.0175),(.0200,-.0072,.0165),(.0310,-.0088,.0155),(.0425,-.0060,.0110),(.0515,-.0010,.0050)],[.0012,.0017,.0019,.0017,.0012]),.0012)
+    a=fold(np.asarray(q,float));d=cut(d,ell(a,(.0305,.001,.022),(.0205,.0078,.0150)),.0016);d=np.minimum(d,ell(a,(.0305,-.0010,.0010),(.0190,.0105,.0128)));d=join(d,path(a,[(.0105,-.0020,.0172),(.0190,.0040,.0180),(.0300,.0062,.0178),(.0415,.0040,.0128),(.0530,-.0022,.0040)],[.0016,.0036,.0043,.0036,.0016]),.0016);d=join(d,path(a,[(.0115,-.0015,.0175),(.0200,-.0066,.0160),(.0310,-.0082,.0150),(.0425,-.0058,.0106),(.0515,-.0010,.0050)],[.0012,.0017,.0019,.0017,.0012]),.0012)
     return join(d,path(a,[(.0115,.0215,.0245),(.0270,.0275,.0250),(.0400,.0250,.0180),(.0520,.0155,.0070)],[.0020,.0028,.0026,.0016]),.004)
 crownback=lambda y:-.066-.20*np.clip(y-.04,0,1)      # the crown leans back as it rises
 walltop=lambda q:q[...,1]-.120+.30*(q[...,2]-crownback(q[...,1]))      # the top of the flaring wall, higher behind: nought along its edge
@@ -51,8 +57,8 @@ class Crowned:
         q=np.asarray(q,float);a=fold(q);h=join(ell(q,(0,.0,-.070),(.0835,.115,.104)),path(a,[(.034,-.03,-.075),(.060,-.09,-.073),(.080,-.150,-.076),(.092,-.206,-.082)],[.052,.046,.040,.034]),.022);h=join(h,path(a,[(.0,-.06,-.110),(.028,-.13,-.112),(.052,-.206,-.120)],[.060,.050,.044]),.03);h=h-.0026*pleats(q);h=np.maximum(h,-.206-q[...,1]);return cut(h,s.window(q),.0018)
     def band(s,q):q=np.asarray(q,float);d=np.minimum(HEAD(q),s.crown(q)+.001)-.0085;return np.maximum(d,np.abs(q[...,1]-.0405-.02*np.clip(-q[...,2],0,.05))-.0090)
     def __call__(s,p):
-        q=s.loc(p).astype(f4);d=np.maximum(np.maximum(HEAD(q),-.128-q[...,1]),np.abs(q[...,0])-.0745);d=eyes_(q,d) if s.k else d;d=np.minimum(d,s.cloth(q));d=np.minimum(d,s.crown(q));d=np.minimum(d,s.band(q))*s.k;a=fold(p)
-        for L,w,t in s.lap:d=join(d,flatband(a,L,w,t,(1,0,.15)),.012)
+        q=s.loc(p).astype(f4);d=np.maximum(np.maximum(HEAD(q),-.128-q[...,1]),np.abs(q[...,0])-.0745);d=eyes_(q,d) if s.k else d;d=np.minimum(d,s.cloth(q));d=np.minimum(d,s.crown(q));d=np.minimum(d,s.band(q))*s.k
+        if s.lap:d=join(d,s.lap(p),.010)
         return d
 # ------------------------------------------------------------------ seated
 SEATJ=[('root',None,(0,0,0)),('hips','root',(0,.26,-.24)),('spine','hips',(0,.46,-.12)),('chest','spine',(0,.70,.04)),('neck','chest',(0,.95,.10)),('head','neck',(0,1.06,.12))]

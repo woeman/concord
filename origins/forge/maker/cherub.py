@@ -7,6 +7,8 @@ STAR=int(sys.argv[1]);T0=time.time();now=lambda s:print(s,round(time.time()-T0),
 N1,N2,N3=Noise(6),Noise(14),Noise(29);A_=np.array
 if SIT:HEADAT=(0,1.235,.165);HS=2.35;LAP=[([(.158,1.17,.055),(.168,1.06,.105),(.158,.95,.195),(.138,.83,.290)],[.040,.052],.020)];KIND='white'
 else:HEADAT=(0,1.355,.515);HS=2.06;LAP=[([(.142,1.29,.430),(.152,1.20,.485),(.146,1.09,.565),(.128,.985,.630)],[.034,.047],.019)];KIND='double'
+_c0=Crowned(HEADAT,HS,KIND,None);_b=seated if SIT else standing;_u=lambda p:join(_b(p),_c0.cloth(_c0.loc(p))*HS,.07)
+LAP=(lambda p:flap(p,_u,1.19,.825,(.190,.130),(.046,.064),.024,.17,3.,.0034)) if SIT else (lambda p:flap(p,_u,1.31,.98,(.166,.114),(.040,.057),.029,.15,3.,.0032))
 CR=Crowned(HEADAT,HS,KIND,LAP);loc=CR.loc
 class Rig:      # the seated one's bones; at three stars there are two of them, the second's names begin with b_, and what stands between them
     def __init__(s):s.B=[];s.UP={};s.J={}
@@ -91,9 +93,10 @@ def paint(parts,name,n,size,bumps):
         ball=(np.linalg.norm((q*[1,1,1]*0+np.c_[X,Y,Z]-A_([.030,0,.0015]))/A_([.0165,.0135,.0135]),axis=1)<1.10)*(np.abs(Y)<.0118)*(Z>.0);lip=np.exp(-((Y+.0665+.0)/.0065)**2)*smooth(.026-X,0,.004)*(Z>.0);br_=np.exp(-((Y-np.interp(X,[.0115,.027,.040,.052],[.0215,.0280,.0255,.0160]))/.0028)**2)*(X>.010)*(X<.053)*(Z>-.0);lid=np.exp(-((Y-np.interp(X,[.0115,.019,.030,.0415,.0515],[-.0015,.0073,.0099,.0072,-.001]))/.0020)**2)*(X>.0115)*(X<.052)*(Z>-.0)
         if STAR==1:c=c*(1-.10*br_-.14*lid)[:,None]
         else:
-            pup=(np.hypot(X-.0300,Y-.0005)<.0060)*ball;dk=np.clip(.55*br_+.8*lid,0,.85)[:,None];ink=A_([.16,.10,.06]) if STAR==2 else A_([.16,.09,.06]);dk=dk*(1. if STAR==2 else .55);c=c*(1-dk)+ink*dk
-            if STAR==2:c=np.where(ball[:,None]>0,np.where(pup[:,None]>0,A_([.30,.19,.10]),A_([.93,.86,.72])),c);me=np.where((ball>0)|(dk[:,0]>.4),0,me);ro=np.where(ball>0,.22,ro)
-            c=c*(1-.20*lip[:,None])+A_([.62,.30,.22])*.20*lip[:,None]
+            ln=np.exp(-((Y-np.interp(X,[.0105,.019,.030,.0415,.053],[-.0032,-.0002,.0012,-.0004,-.0034]))/.0013)**2)*(X>.0105)*(X<.053)*(Z>-.0);dk=np.clip(.22*br_+.62*ln,0,.7)[:,None]      # blank, carved eyes: one thin line where the heavy lid meets them
+            if STAR==2:wh=(face*(Y<.034))[:,None];c=c*(1-.34*wh)+GOLD*1.12*.34*wh;c=c*(1+.10*wh);me=np.maximum(me,wh[:,0]*.22)
+            ink=A_([.30,.18,.07]);dk=dk*(1. if STAR==2 else .6);c=c*(1-dk)+ink*dk
+            c=c*(1-.10*lip)[:,None]
         cl=(CR.window(q)>.001)*(Y<.030);pl=pleats(q)*cl      # the cloth is plain: only its folds show, dark in the hollows
         h=h+.0022*pl;c=c*(1+.06*pl-.26*smooth(-pl,.3,1.))[:,None]
         if STAR!=2:bd=np.exp(-((Y-.0405)/.0095)**8)[:,None];c=c*(1-bd)+c*({1:A_([.74,.68,.60]),3:A_([.62,.36,.20])}[STAR])*bd
@@ -116,7 +119,7 @@ def tone(b,deep=.30,fade=None):
         if fade is not None:u=smooth(c+.35*(1-t),.62,1.15)[:,None]*.85;o=o*(1-u)+fade*u
         return o
     return f
-if STAR==1:rows=[(1.,11,.150,.0100,0,tone(LIME*.98)),(.66,10,.130,.0075,1,tone(LIME*1.02)),(.40,9,.120,.0065,2,tone(LIME*.99)),(.20,8,.115,.0060,3,tone(LIME*1.03))]
+if STAR==1:rows=[(1.,18,.112,.0052,0,tone(LIME*.98)),(.62,16,.098,.0042,1,tone(LIME*1.02)),(.33,14,.090,.0040,2,tone(LIME*1.0))]
 elif STAR==2:rows=[(1.,13,.128,.0090,1,tone(IVORY)),(.68,12,.112,.0065,2,tone(W0,.12)),(.43,11,.104,.0060,1,tone(IVORY)),(.23,10,.095,.0055,3,tone(W0,.2))]
 else:rows=[(1.,16,.140,.0085,0,tone(IVORY,.30,CEDAR*1.15)),(.64,14,.122,.0065,1,tone(IVORY*1.02,.30,CEDAR*1.15)),(.40,13,.108,.0060,2,tone(IVORY*.98,.28,CEDAR*1.15)),(.20,12,.100,.0055,3,tone(IVORY*1.0,.26,CEDAR*1.05))]
 for S in 'LR':
