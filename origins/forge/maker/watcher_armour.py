@@ -119,11 +119,11 @@ if GOLD:
     from skimage.measure import marching_cubes;import fast_simplification as fs,beast
     shaft(-.21,SH,.0185);top=SH+.005;o_=at+axg*top;lt=np.cross(axg,axf)
     def lionhead(fw,size,n,tuck):    # the Lion's own carved head, cast small in bronze: roaring, with its mane swept back
-        g=[np.arange(a,b,.0088) for a,b in ((-.27,.27),(.90,1.56),(.42,1.12))];q=np.stack(np.meshgrid(*g,indexing='ij'),-1).astype('f4');d=beast.join(beast.head(q),beast.jaw(q),.012);x,y,z=np.abs(q[...,0]),q[...,1],q[...,2];an=np.arctan2(y-1.22,x);m_=beast.ell(q,(0,1.215,.60),(.205,.245,.155))+.013*np.sin(an*13+z*16)+.006*np.sin(an*29-z*30);m_=np.maximum(m_,z-.80);d=beast.join(d,m_,.020)
+        g=[np.arange(a,b,.0088) for a,b in ((-.34,.34),(.88,1.62),(.40,1.20))];q=np.stack(np.meshgrid(*g,indexing='ij'),-1).astype('f4');d=beast.join(beast.head(q),beast.jaw(q),.012);x,y,z=np.abs(q[...,0]),q[...,1],q[...,2];an=np.arctan2(y-1.22,x);m_=beast.ell(q,(0,1.215,.60),(.235,.275,.165))+.013*np.sin(an*13+z*16)+.006*np.sin(an*29-z*30);m_=np.maximum(m_,z-.84);d=beast.join(d,m_,.020)
         for a,b,r,_ in beast.teeth():d=np.minimum(d,beast.cap(q,a,b,r,r*.25))
-        for c in beast.eyes(None)[0]:d=np.minimum(d,beast.ell(q,tuple(c),(.026,.024,.024)))
+        for c in beast.eyes(None)[0]:d=np.minimum(d,beast.ell(q,tuple(c),(.030,.026,.026)))
         d=np.maximum(d,.47-z);v,f,_,_=marching_cubes(d,0,spacing=(.0088,)*3);v+=[k[0] for k in g];v,f=fs.simplify(v.astype('f4'),f.astype('i4'),target_count=n);v=(v-[0,1.17,.56])*size;B_=np.stack([np.cross(axg,fw),axg,fw],1);X=v@B_.T+o_+fw*tuck;f=orient(X,f);FG.put('metal|metal',X,f,v[:,:2]*6,'axe',PLATE*1.06)
-    lionhead(axf,.60,5600,.014);lionhead(-axf,.47,3400,.006)
+    lionhead(axf,.53,5600,.014);lionhead(-axf,.41,3400,.006)
     # the blade: a great crescent, its cutting edge full of storm light
     cr=lambda x,y:np.maximum(np.maximum(np.hypot(x-.085,y+.016)-.190,-(np.hypot(x-.010,y+.016)-.160)),-(x-.060));nk=lambda x,y:np.maximum(np.abs(y+.016)-(.012+.25*np.maximum(x-.09,0)),np.maximum(x-.17,.055-x));bl=lambda x,y:join_(cr(x,y),nk(x,y),.014);pl=lambda p:o_+(p:=p*[1.34,1.34,1.7])[:,0:1]*axf+p[:,1:2]*axg+p[:,2:3]*np.cross(axf,axg);SM.flat(bl,(.02,-.23,.29,.20),.0072,.0070,.6,pl,'metal|engraved','axe',PLATE,edge=.018,edgetone=G_(255,246,226))
     aa=np.linspace(-1.32,1.32,60);E_=np.c_[.085+.190*np.cos(aa),-.016+.190*np.sin(aa),0*aa];SM.bead(pl(E_),.0085,'silk|storm',STORM,pick('axe',60),5,False);

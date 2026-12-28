@@ -1,5 +1,5 @@
 // The Watcher at the King's Gate: the armed figure carved on the inner side of a city gate at Hattusa in the 14th or 13th century BC.
-// Nobody knows his name. He is taken for a god, and he faces the city, not the road. A SAMPLE, waiting to be judged (28 Dec 2026).
+// Nobody knows his name. He is taken for a god, and he faces the city, not the road.
 import {Vector3} from 'three';
 import {bump,swell} from '../../../Agora/bestiary/js/signatures/moves.js';
 import {TAU,on,near,bend,falling,shed,clamp,ease} from './kit.js';
@@ -48,12 +48,12 @@ const signature={
   }
 };
 export default {
-  id:'watcher',model:'models/watcher.glb',sound:'sounds/watcher.mp3',card:'art/watcher-1.jpg',icon:'art/watcher-spell.webp',focus:[50,20],stance:{size:[1.22,1.14,1.32],light:1.5},
+  id:'kingsgate',model:'models/kingsgate.glb',sound:'sounds/kingsgate.mp3',card:'art/kingsgate-1.jpg',icon:'art/kingsgate-spell.webp',focus:[50,20],stance:{size:[1.22,1.14,1.32],light:1.5},
   // each star is a figure of its own (forms.js)
   forms:[['The Watcher',50,20],['The Watcher Armed',50,20],['The Gate Itself',50,24]],
-  data:{name:'The Watcher',cost:3,realm:'headwaters',kinds:['guardian','brawler'],role:'bulwark',range:1,vellum:'',look:['#a4702e','#9fd2ff'],
+  data:{name:'The Watcher',cost:3,realm:'hittites',kinds:['guardian'],role:'brawler',range:1,hpMul:.85,atkMul:.85,vellum:'',look:['#a4702e','#9fd2ff'],
     myth:'An armed figure carved on a gate of Hattusa, the Hittite capital, in the 14th or 13th century BC. He faces into the city. His name was not written, and nobody has been sure of it since.',
-    ab:{name:'Hold the Gate',type:'cleave',p:260,txt:'Sweeps his axe low: the target and those beside it take {p}.'}},
+    ab:{name:'Hold the Gate',type:'cleave',p:170,txt:'Sweeps his axe low: the target and those beside it take {p}.'}},
   lore:['Lost property','Found: one god, armed, barefoot, facing the wrong way. No name inside the collar. Claims to be on duty. He has been told twice that the city closed three thousand years ago and says that is all the more reason.'],
   spell:[storm,null,null,.62],signature,
   sounds:{strike0:[.05,.4817],strike1:[.6217,.4349],hit0:[1.1465,.2764],hit1:[1.513,.2352],cast:[1.8382,1.789],death:[3.7172,1.9943],lands:.62},

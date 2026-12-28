@@ -1,6 +1,6 @@
 // The Baaras Root. Josephus (Jewish War 7.180 to 185) says it grew in the valley north of Machaerus, was the colour of flame, shone
 // toward evening, killed whoever pulled it, and drove out spirits. A dog was tied to it to pull it up. That it walks, and what it does to
-// its rivals, is Concord's invention. A SAMPLE, waiting to be judged (28 Dec 2026).
+// its rivals, is Concord's invention.
 import {Vector3} from 'three';
 import {bump} from '../../../Agora/bestiary/js/signatures/moves.js';
 import {TAU,on,near,joint,bend,falling,shed,clamp,ease} from './kit.js';
@@ -55,7 +55,7 @@ const signature={
 export default {
   id:'baaras',model:'models/baaras.glb',sound:'sounds/baaras.mp3',card:'art/baaras-1.jpg',icon:'art/baaras-spell.webp',focus:[50,30],stance:{size:[.90,1.22,1.46],light:1},
   forms:[['The Root in the Valley',50,30],['The Root That Was Pulled',50,30],['The Tree of Evening Fire',50,40]],
-  data:{name:'The Baaras Root',cost:4,realm:'arabia',kinds:['deathless'],role:'trapper',range:3,vellum:'',look:['#6b4326','#ff7a22'],
+  data:{name:'The Baaras Root',cost:4,realm:'moab',kinds:['deathless'],role:'trapper',range:3,vellum:'',look:['#6b4326','#ff7a22'],
     myth:'Josephus wrote of a flame-coloured root near the fortress of Machaerus, in today’s Jordan. It shone at evening and killed whoever pulled it up, so people tied it to a dog.',
     ab:{name:'Do Not Pull',type:'roots',p:230,stun:1.2,txt:'Roots shut on its target and those beside it: {p} damage and a 1.2 second hold.'}},
   lore:['Label, tied on','DO NOT PULL. If pulled, do not be the one who pulled it. If you own a dog, the dog is not to be told. The Faculty regrets that the last curator read as far as the second sentence.'],

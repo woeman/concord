@@ -23,7 +23,11 @@ def paw(q,c,s=1.,claws=True):
     for i,o in enumerate((-.051,-.018,.018,.051)):
         zz=z+.062*s-.016*abs(i-1.5)*s;d=join(d,ell(q,(x+o*s,y+.016*s,zz),(.0225*s,.034*s,.042*s)),.012);d=join(d,ell(q,(x+o*1.04*s,y+.008*s,zz+.030*s),(.0185*s,.026*s,.022*s)),.008)
     return d
-def body(p):return np.maximum(_body(p)-.010-.018*smooth(.80-p[...,1],0,.2)*smooth(p[...,1],.0,.10),-.002-p[...,1])      # flesh laid on, most of it on the legs
+def body(p):      # flesh laid on, most of it on the legs, and the toes parted again
+    y=p[...,1];d=np.maximum(_body(p)-.008*smooth(y,.02,.12)-.020*smooth(.80-y,0,.2)*smooth(y,.06,.18),-.002-y);q=fold(p)
+    for x,z,s in ((.175,.455,1.34),(.165,-.625,1.18)):
+        for i,o in enumerate((-.0345,0,.0345)):d=cut(d,path(q,[(x+o*s*1.03,.030*s,z+.128*s),(x+o*s*1.02,.074*s,z+.082*s),(x+o*s*.9,.088*s,z+.030*s)],[.0045,.0055,.002]),.014)
+    return d
 def _body(p):
     q=fold(p);x,y,z=q[...,0],q[...,1],q[...,2]
     d=jj(ell(q,(0,.79,.24),(.245,.300,.42)),(ell(q,(0,.80,-.18),(.188,.192,.42)),.12),(ell(q,(0,.83,-.55),(.185,.205,.29)),.12))

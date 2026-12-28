@@ -54,7 +54,21 @@ Tools by body: `person.py`, `skin.py`, `gear.py`, `move.py` (people, armour, clo
 - The limits above, as printed. Say so plainly if one is missed.
 - No errors from the page, and with the switch off the game loads what it did before.
 
+## The gate
+
+`node gate.mjs <id>` checks the facts, the files, the weights and the strength, with no browser, in seconds. It has to say `ready`.
+
+- The id is the one in `/mnt/project-files/roster/list.json`: kingsgate, tomblion, gallu, asag, gugalanna, ramthicket and so on.
+- `kinds` holds ONE of beast, serpent, winged, guardian, trickster, deathless. `role` is one of Agora's ten. Take both, and the cost, from the list. Anything else stops a match dead when a rival buys the champion.
+- Strength is set with `p` in `ab`, and `hpMul` and `atkMul` in `data`. Aim for 45 to 60 per cent.
+- `art/<id>.webp` is the cut-out that stands in until the figure loads: `CLEAR=1 python peek.py TAG out.png "-30,8,0,1.2,3.4" 1000`, then trim it and save it under 640 by 900.
+- `realm` is its own people, from the list. `finished.js` puts it in the nearest land that is live.
+
+Then the champion is joined and looked at once more, and its one line goes in `finished.js`.
+
 ## Traps
+
+- At three stars Agora adds a gold rim where a surface turns from the eye. A leaf or feather card whose back shares the front's normal goes pale: give each face its own.
 
 - Pure metal goes black in the courts: `metal` materials are packed at 42 per cent metallic for that reason.
 - Strikes and spells are drawn only in Agora's night courts. `samples.html` uses one.
@@ -62,4 +76,4 @@ Tools by body: `person.py`, `skin.py`, `gear.py`, `move.py` (people, armour, clo
 - The first word of a material decides its finish: `hide` matt, `metal` polished, `silk` keeps its own values.
 - `KEEP=1` reuses the painted skin in `/tmp`. Leave it out after changing the body or the skin.
 - No Urartu, Dilmun, Elam or Akkad. No name for a figure that history leaves nameless.
-- Agora, Anatolia and Yew are read only. The Saga lock stays: test in `mode=quick`. No paid credits. Nothing merges or goes live without Will's yes.
+- Agora, Anatolia and Yew are read only. The Saga lock stays: test in `mode=quick`. No paid credits. Finished champions go live through the gate (Will, 28 December); builders push to their own branch only.
