@@ -70,6 +70,10 @@ export const FEEL = words(`
   fountaincat claw rock water_ lion
   ghassul force spirit light_ spirit
   belserpent lash scale earth_ snake
+  lamashtu claw flesh dark_ demon
+  twins maul clay earth_ giant
+  behemoth maul flesh earth_ bull
+  kulullu force scale water_ spirit
   mummy maul clay dark_ giant
   scarab maul scale light_ snake
   sphinx claw rock light_ lion
