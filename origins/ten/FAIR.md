@@ -8,7 +8,7 @@ A simple scripted player plays whole matches with Agora's own rules. A person wh
 | With the first fifteen (29 Dec, 01:33) | 82% | | 36% |
 | With `origins/fair.mjs` | 68% | 70% | 38% |
 | The same, with all 27 still to come | | 72% | 39% |
-| Eight more, 23 new champions in all, `fair.mjs` as first set (matches 2 to 6: Agora's own parts) | | | 40% |
+| Eight more, 23 new champions in all, all evened out, with Agora's own parts in matches 2 to 6 | | | 40% |
 | The same, `fair.mjs` as it is now | | 70% | 36% |
 
 The aim is about 71% for match 1 with the shared rivals in. Nobody has played it at this setting yet.
