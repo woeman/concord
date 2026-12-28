@@ -1,0 +1,96 @@
+/* Agora's team traits, always in sight, and fewer buttons (list.mjs). #traits is said three times where Agora's own rules for a row say more than one. The list has pale letters in four metals, so it stays on dark
+   stone in every material. Colours fall back to plain ones when the shared look is turned off. */
+#traits[id]{
+  --night:var(--l-night,linear-gradient(#141a26,#0c111b));--row:36px;--pale:#eee6d4;--quiet:#a9a798;
+  position:fixed;z-index:6;box-sizing:border-box;display:flex;flex-flow:column nowrap;gap:2px;margin:0;padding:0;border:0;background:none;box-shadow:none;
+  overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:none;font-family:var(--ui,"Alegreya Sans",sans-serif);
+}
+#traits::before,#traits::after{display:none!important}
+body:has(#game[hidden]) #traits,body:has(#game.lesson) #traits,body:has(#game.choosing) #traits,body.bare-court #traits,body:has(#rankStage[open]) #traits,body:not(:has(#arena3d:is(.on,.planning))) #traits{display:none}
+body:has(#game .logbox[open]):not(:has(#arena3d.on)) #traits{visibility:hidden}
+#traits#traits#traits .trait-title{all:unset;box-sizing:border-box;cursor:pointer;flex:none;display:flex;justify-content:space-between;align-items:center;min-height:26px;padding:0 8px;font:600 13px/1 var(--l-cap,Cinzel,serif);letter-spacing:.05em;color:var(--pale);background:linear-gradient(#0a0d14b0,#0a0d14b0),var(--night) 0 0/300px}
+#traits#traits#traits .trait-title span{font:500 12px/1 var(--ui,sans-serif);letter-spacing:0;color:var(--quiet)}#traits#traits#traits .trait-title:hover span{color:#fff}
+#traits#traits#traits .none{margin:0;padding:8px;font-size:13px;line-height:1.3;color:var(--pale);background:#0a0d14c4}
+/* a row: the crest, how many you have, the name over its steps */
+#traits#traits#traits .bond[data-step]{
+  --m:#7d8088;--on:#c9c7bd;all:unset;box-sizing:border-box;position:relative;cursor:pointer;flex:0 1 var(--row);min-height:28px;overflow:hidden;
+  display:grid;grid-template:minmax(0,1fr)/26px 15px minmax(0,1fr);align-items:center;gap:0 4px;padding:0 1px 0 1px;
+  color:var(--quiet);background:linear-gradient(90deg,#0a0d14d9,#0a0d14a8);border-left:2px solid #0000;
+}
+#traits#traits#traits .bond[data-step="1"]{--m:#b0764a;--on:#eeb98c}#traits#traits#traits .bond[data-step="2"]{--m:#a3b0bd;--on:#e6eef5}#traits#traits#traits .bond[data-step="3"]{--m:#d0a040;--on:#ffd97c}#traits#traits#traits .bond:is([data-step="4"],[data-top=yes]){--m:#8fd6d0;--on:#d5fffa}
+#traits#traits#traits .bond:not([data-step="0"]){color:var(--pale);border-left-color:var(--m);background:linear-gradient(90deg,color-mix(in srgb,var(--m) 34%,#0a0d14e6),#0a0d14c9 70%)}
+#traits#traits#traits .bond .trait-art,#traits#traits#traits .bond .sigil{grid-area:1/1;justify-self:center;width:26px;height:26px;max-width:none;max-height:none;margin:0;padding:0;opacity:.55;filter:grayscale(1);background-color:transparent}
+#traits#traits#traits .bond:not([data-step="0"]) :is(.trait-art,.sigil){opacity:1;filter:none}
+#traits#traits#traits .bond>strong{grid-area:1/2;margin:0;text-align:center;font:700 17px/1 var(--ui,sans-serif);color:var(--on);font-variant-numeric:tabular-nums}
+#traits#traits#traits .bond>span{grid-area:1/3;min-width:0;display:grid;gap:2px}
+#traits#traits#traits .bond b{font:600 12.4px/1.05 var(--ui,sans-serif);letter-spacing:-.015em;color:inherit;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#traits#traits#traits .bond small{display:flex;gap:0;margin:0;float:none;font:600 12px/1 var(--ui,sans-serif);letter-spacing:0;text-transform:none;color:#94938a}
+#traits#traits#traits .bond small i{font-style:normal}#traits#traits#traits .bond small i+i::before{content:"›";margin:0 3px;color:#77766e;font-weight:400}#traits#traits#traits .bond small i.on{color:var(--on)}
+#traits#traits#traits .bond:is(:hover,:focus-visible){background-color:#2c3444}#traits#traits#traits .bond:focus-visible,#traits#traits#traits .trait-title:focus-visible{outline:2px solid #ffe3a6;outline-offset:-2px}
+#traits#traits#traits .bond.adds{box-shadow:inset 0 0 0 1px #9fe3b0}#traits#traits#traits .bond.adds::after{content:attr(data-adds)!important;display:block!important;position:absolute;inset:auto 4px 3px auto;width:auto;height:auto;border:0;background:none;font:700 13px/1 var(--ui,sans-serif);color:#a5efb8}
+#traits#traits#traits .bond.would{opacity:.85;cursor:default}
+#traits#traits#traits .tr2{flex:none;font-size:12px;background:#0a0d14c4}
+
+/* tall window: down the left, over the court, from under the buttons to the reserves */
+@media (aspect-ratio<1){
+  #traits[id]{left:5px;width:clamp(128px,18.4vw,150px);top:calc(max(env(safe-area-inset-top),min(5.4dvh,58px)) + 2*min(5.5dvh,48px) + 9px);max-height:calc(100dvh - max(env(safe-area-inset-top),min(5.4dvh,58px)) - 2*min(5.5dvh,48px) - min(25dvh,220px) - 18px)}
+  body:has(#arena3d.on) #traits{z-index:16;top:70px;max-height:calc(100dvh - 150px)}
+}
+/* wide window: the panel on the left wing, which now has the room its neighbours gave up */
+@media (aspect-ratio>=1){
+  #traits[id]{left:.7dvh;width:min(19dvh,15vw);top:.9dvh;height:50.6dvh;border:5px solid transparent;border-image:var(--l-panel) 84/20px stretch;background:linear-gradient(#0a0d1470,#0a0d14a0) padding-box,var(--night) 0 0/300px padding-box;box-shadow:0 8px 20px -6px #000}
+  #traits#traits#traits .bond[data-step]{background-color:transparent}
+  body:has(#arena3d.on) #traits{z-index:16;height:auto;max-height:70dvh}
+  html[data-nocturne] body.court:has(#arena3d.planning):has(#game:not(.lesson)){
+    #game #tools [data-scout]{display:none!important}#game #shopbar [data-a=xp] .buy{display:none}
+    #game #lobby{top:52.2%;height:11.2%;grid-template-rows:24% 76%}
+    #game #tools{top:64.1%;height:5%;display:flex;gap:1px}#game #tools .btn{flex:1 1 0}#game #tools :is([data-undo],[data-more]){flex:0 1 32%}
+    #game #tray{left:var(--gap);width:var(--wing);top:69.6%}
+    #game #tray .arm-toggle{flex-direction:row;gap:6px;font-size:var(--size)}
+    #game #floor .cap{left:var(--gap);width:var(--wing);bottom:.8%}
+  }
+  html[data-nocturne] body.court:has(#arena3d.planning):has(#lobby .pl:nth-child(5)){
+    #traits[id]{height:44.4dvh}#game #lobby{top:46%;height:17.4%;grid-template-rows:20% 40% 40%}
+  }
+}
+@media (aspect-ratio>=1) and (max-height:550px){#traits[id]{--row:28px;height:auto;max-height:60dvh}}
+
+/* ---------- what is gathered under one button, and what shows only when it can be used ---------- */
+html[data-traits] body.court:has(#arena3d.planning):has(#game:not(.lesson)){
+  .top :is(.back,#expand),#game #inspect:not([aria-pressed=true]),#game .logbox:not([open]),#game #tools :is([data-bonds],[data-camera-view],[data-fill]:disabled,[data-undo]:disabled){display:none}
+  #game #tools .btn svg,#game #shopbar [data-a=lock] svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  #game #tools .btn{display:flex;align-items:center;justify-content:center}
+  #game #shopbar .buy{font-style:normal;white-space:pre}
+  #game #shopbar button em{font-style:normal;font-weight:700;margin-left:5px;display:inline-flex;align-items:center;gap:3px;color:#ffe2a0}
+  #game #shopbar button em::before{content:"";width:.72em;height:.72em;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff0b8,#d29a3a 60%,#8a5a18)}
+  #game #shopbar [data-a=economy]{order:1}#game #shopbar [data-a=lock]{order:2}#game #shopbar [data-a=xp]{order:3}#game #shopbar [data-a=roll]{order:4}#game #shopbar [data-a=wonders]{order:5}#game #shopbar [data-a=fight]{order:6}
+}
+@media (aspect-ratio<1){
+  html[data-traits] body.court:has(#arena3d.planning):has(#game:not(.lesson)){
+    #game #tools{display:flex;left:5px;width:55%;gap:2px}#game #tools .btn{flex:1 1 0}#game #tools :is([data-undo],[data-more]){flex:0 0 48px}
+    #game #floor .cap{top:calc(var(--nav) + var(--row) + 2px);left:56%;width:16%}
+    #game #tray{top:calc(var(--nav) + var(--row) + 2px);left:auto;right:5px;width:26.5%}
+    #game #tray .quick-items{left:auto;right:0;max-width:60vw}
+    #game #inspect[aria-pressed=true]{top:calc(var(--nav) + 2*var(--row) + 6px);left:50%;width:20%;translate:-50% 0}
+    #game #sky:not(:empty){top:calc(var(--nav) + 2*var(--row) + 6px)}
+    #game #shopbar{grid-template:100%/.9fr .5fr 1.15fr 1fr 1.4fr}
+  }
+}
+
+/* ---------- the card beside the list, and the box of seldom-used things ---------- */
+#traitCard:not([hidden]),#moreBox:not([hidden]){position:fixed;z-index:99999;box-sizing:border-box;color:#e8e0cf;font:15px/1.32 var(--ui,"Alegreya Sans",sans-serif);background:linear-gradient(#0a0d14c8,#0a0d14e6) padding-box,var(--l-night,linear-gradient(#141a26,#0c111b)) 0 0/300px padding-box;border:6px solid transparent;border-image:var(--l-panel) 84/22px stretch;box-shadow:0 14px 34px -8px #000}
+#traitCard{width:min(348px,58vw);max-height:calc(100dvh - 16px);overflow:hidden;padding:10px 12px;pointer-events:none}
+#traitCard header{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;padding-bottom:8px;border-bottom:1px solid #ffffff24}
+#traitCard h3{margin:0;font:600 18px/1.1 var(--l-cap,Cinzel,serif);letter-spacing:.03em;color:#ffe9bd;text-align:left}#traitCard header p{margin:2px 0 0;font-size:14px;color:#bcb8aa}#traitCard header strong{font:700 24px/1 var(--ui,sans-serif);color:#ffe2a0}
+#traitCard ol{list-style:none;margin:6px 0;padding:0}#traitCard li{display:grid;grid-template-columns:24px 1fr;gap:9px;align-items:start;padding:5px 4px;color:#918f85}
+#traitCard li b{width:22px;height:22px;display:grid;place-items:center;border:1px solid currentColor;border-radius:50%;font:700 13px/1 var(--ui,sans-serif)}#traitCard li p{margin:1px 0 0;text-align:left}
+#traitCard li[data-is=on]{color:#fff4db}#traitCard li[data-is=on] b{background:#d0a040;border-color:#d0a040;color:#1a1206}#traitCard li[data-is=next]{color:#c3cbd4}
+#traitCard .vals i{font-style:normal}#traitCard .vals i.on{font-weight:700;color:#ffd97c}
+#traitCard .left{margin:0 4px 8px;color:#a5efb8;font-size:14px}
+#traitCard .who{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px 4px}
+#traitCard figure{margin:0;display:grid;justify-items:center;gap:2px;min-width:0;opacity:.62}#traitCard figure .effigy{width:38px;height:38px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 1px #8b8778;filter:grayscale(.8)}#traitCard .effigy :is(img,.portrait){width:100%;height:100%;object-fit:cover}
+#traitCard figcaption{max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:12px;line-height:1.1}
+#traitCard [data-at=Fielded]{opacity:1}#traitCard [data-at=Fielded] .effigy{filter:none;box-shadow:0 0 0 2px #d0a040}#traitCard :is([data-at=Bench],[data-at=Shop]){opacity:1;color:#a5efb8}#traitCard :is([data-at=Bench],[data-at=Shop]) .effigy{filter:none;box-shadow:0 0 0 2px #7cc78e}
+#moreBox{width:270px;padding:4px;display:grid}#moreBox button{all:unset;box-sizing:border-box;cursor:pointer;min-height:48px;padding:7px 10px;display:grid;align-content:center;gap:1px}
+#moreBox button+button{border-top:1px solid #ffffff1c}#moreBox b{font-weight:600;font-size:16px;color:#fff0d2}#moreBox small{font-size:13px;color:#b4b0a3}#moreBox button:is(:hover,:focus-visible){background:#ffffff14}#moreBox button:focus-visible{outline:2px solid #ffe3a6;outline-offset:-2px}
+@media (prefers-reduced-motion:no-preference){#traitCard:not([hidden]),#moreBox:not([hidden]){animation:traitIn .12s ease-out}@keyframes traitIn{from{opacity:0}}}

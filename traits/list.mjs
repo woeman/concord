@@ -1,0 +1,130 @@
+// Agora's team traits, always in sight. In a tall window (a seat beside another game) Agora hides the list behind a button, and in every
+// window it goes away for the fight. This is Agora's own list, taken out of the panel it was in, so one list serves planning and
+// fighting at every size: each row says how many you have and where the steps are, and pointing at one says the rest.
+// It also gathers the buttons you seldom need under one (list.css hides them where they stood; nothing they did is lost).
+const at = f => import(new URL(f, document.baseURI)); // by address, so the door's own copies are the ones we get (play/door.js)
+const $ = id => document.getElementById(id), box = $('traits'), page = document.documentElement;
+const esc = s => String(s).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
+const link = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: new URL('list.css', import.meta.url).href });
+link.dataset.uiStyle = ''; document.head.append(link); page.dataset.traits = ''; document.body.append(box);
+let D, S, W, F; // Agora's creatures and bonuses, its counting, its words, its small portraits
+const ready = Promise.all(['../js/data.js', '../js/sim.js', 'js/agora/traits.js', 'js/agora/champion.js'].map(at)).then(m => { [D, S, W, F] = m; dress(); });
+const match = () => window.CONCORD?.match?.(), me = () => match()?.players[0], fighting = () => !!document.querySelector('#arena3d.on');
+
+// (the mark keeps Agora's painter from turning the four metals into one)
+
+// ---------- the rows ----------
+const watch = new MutationObserver(dress); watch.observe(box, { childList: true });
+function dress() {
+  if (!D) return;
+  for (const row of box.querySelectorAll('.bond:not([data-step])')) {
+    const k = row.dataset.bond, T = D.TRAITS[k], n = parseInt(row.querySelector('strong').textContent) || 0, t = S.tierOf(k, n);
+    row.dataset.step = t; row.dataset.top = t === T.th.length ? 'yes' : '';
+    row.querySelector('span').innerHTML = `<b>${esc(T.name)}</b><small>${t ? T.th.map((s, i) => `<i${i === t - 1 ? ' class="on"' : ''}>${s}</i>`).join('') : `${n} of ${T.th[0]}`}</small>`;
+    row.querySelector('strong').textContent = n;
+  }
+  const title = box.querySelector('.trait-title'); if (title && !title.dataset.said) { title.dataset.said = 1; title.innerHTML = 'Traits <span>All ›</span>'; }
+  if (title && !box.querySelector('.bond,.none')) title.insertAdjacentHTML('afterend', '<p class="none">Creatures you field light up traits here.</p>');
+  watch.takeRecords(); if (offer) lean(offer);
+  if (shown) { const row = box.querySelector(`[data-bond="${shown}"]`); if (row) fill(row); else hide(); }
+}
+
+// ---------- what a trait does, beside the list ----------
+const card = Object.assign(document.createElement('aside'), { id: 'traitCard', hidden: true }); card.setAttribute('role', 'tooltip'); document.body.append(card);
+let shown = null, soon = 0;
+// Four sentences that differ only in their numbers become one: "heal for 15% / 20% / 26% / 32%", with yours lit.
+function merge(lines, on) {
+  const w = lines.map(l => l.split(' ')); if (w.some(x => x.length !== w[0].length)) return esc(lines[Math.max(0, on)]);
+  return w[0].map((x, i) => w.every(l => l[i] === x) ? esc(x) : `<span class="vals">${w.map((l, j) => `<i${j === on ? ' class="on"' : ''}>${esc(l[i])}</i>`).join('/')}</span>`).join(' ');
+}
+function fill(row) {
+  const k = row.dataset.bond, G = match(); if (!G || !D) return;
+  const x = W.traitData(G, k), T = x.T, parts = W.parts?.(k);
+  const say = T.th.map((_, i) => parts ? merge(parts[i], x.t - 1 - i) : esc(W.effect(k, i)));
+  const about = T.about || (D.REALMS[k] ? T.txt[0].split(':')[0] : '');
+  const left = x.next == null ? 'Every step is lit' : x.cap < x.next ? `No more of them in this match` : `${x.next - x.n} more for the next step`;
+  const rank = { Fielded: 0, Bench: 1, Shop: 2 }, who = x.members.filter(m => m.location !== 'Egg').sort((a, b) => (rank[a.location] ?? 3) - (rank[b.location] ?? 3) || a.d.cost - b.d.cost);
+  card.innerHTML = `<header>${W.crest(k)}<div><h3>${esc(T.name)}</h3>${about ? `<p>${esc(about)}</p>` : ''}</div><strong>${x.n}</strong></header>
+    <ol>${say.map((s, i) => `<li data-is="${i < x.t ? parts || i === x.t - 1 ? 'on' : 'past' : i === x.t ? 'next' : 'later'}"><b>${T.th[i]}</b><p>${s}</p></li>`).join('')}</ol>
+    <p class="left">${left}</p>
+    <div class="who">${who.map(m => `<figure data-at="${m.location}" title="${esc(m.d.name)}">${F.championFace(m)}<figcaption>${m.location === 'Bench' ? 'Bench' : m.location === 'Shop' ? 'In shop' : esc(m.d.name)}</figcaption></figure>`).join('')}</div>`;
+  shown = k; card.hidden = false;
+  const r = row.getBoundingClientRect(), list = box.getBoundingClientRect(), h = card.offsetHeight;
+  card.style.left = list.right + 8 + 'px'; card.style.top = Math.max(8, Math.min(innerHeight - h - 8, r.top - 12)) + 'px';
+}
+function hide() { clearTimeout(soon); shown = null; card.hidden = true; }
+const rowOf = e => e.target.closest?.('#traits [data-bond]');
+box.addEventListener('pointerover', e => { const row = rowOf(e); if (!row || e.pointerType === 'touch' || e.buttons || row.dataset.bond === shown) return; clearTimeout(soon); soon = setTimeout(fill, shown ? 0 : 90, row); });
+box.addEventListener('pointerleave', hide);
+box.addEventListener('scroll', hide);
+box.addEventListener('focusin', e => { e.stopImmediatePropagation(); const row = rowOf(e); if (row?.matches(':focus-visible')) fill(row); }); // before Agora's own, which would open a second card
+box.addEventListener('focusout', hide);
+// A press opens Agora's full page of traits. In a fight that page would stand in the way, so there a press shows the card instead.
+box.addEventListener('click', e => {
+  const row = rowOf(e); clearTimeout(soon);
+  if (!fighting()) return hide();
+  e.stopImmediatePropagation(); if (row) row.dataset.bond === shown && e.pointerType === 'touch' ? hide() : fill(row);
+}, true);
+addEventListener('pointerdown', e => { if (shown && !box.contains(e.target)) hide(); }, true);
+addEventListener('keydown', e => { if (e.key === 'Escape' && shown) { hide(); e.stopImmediatePropagation(); } }, true);
+
+// ---------- pointing at a creature you could field says what it would add ----------
+let offer = null;
+function lean(cid) {
+  offer = cid; for (const e of box.querySelectorAll('.adds')) e.classList.remove('adds'); for (const e of box.querySelectorAll('.would')) e.remove();
+  const p = me(), d = cid && D?.byId[cid]; if (!d || !p || p.board.some(u => u.cid === cid)) return watch.takeRecords();
+  const more = S.traitCounts([...p.board, { cid }]), now = S.traitCounts(p.board);
+  for (const k of D.traitsOf(d)) {
+    if (!D.TRAITS[k] || !(more[k] > (now[k] || 0))) continue;
+    const row = box.querySelector(`[data-bond="${k}"]`); if (row) { row.classList.add('adds'); row.dataset.adds = '+' + (more[k] - now[k]); continue; }
+    box.insertAdjacentHTML('beforeend', `<div class="bond would adds" data-step="0" data-adds="+${more[k]}">${W.crest(k)}<span><b>${esc(D.TRAITS[k].name)}</b><small>${more[k]} of ${D.TRAITS[k].th[0]}</small></span><strong>0</strong></div>`);
+  }
+  watch.takeRecords();
+}
+$('game').addEventListener('pointerover', e => {
+  if (e.pointerType === 'touch') return; const p = me(); if (!p) return;
+  const c = e.target.closest('#shop .card[data-i]'), i = e.target.closest('#shop .offer-info')?.dataset.i, u = e.target.closest('#bench .u');
+  const cid = c ? p.shop[+c.dataset.i] : i != null ? p.shop[+i] : u ? p.bench.find(x => x.uid === +u.dataset.uid)?.cid : null;
+  if ((cid || null) !== offer) lean(cid || null);
+});
+$('game').addEventListener('pointerleave', () => { if (offer) lean(null); });
+
+// ---------- one button for what you seldom need ----------
+const DOTS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>', BACK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5 4 10l5 5M4 10h10a6 6 0 0 1 0 12h-3"/></svg>', LOCK = open => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11h14v10H5zM8 11V7a4 4 0 0 1 ${open ? '7.6-1.7' : '8 0v4'}"/></svg>`;
+const more = Object.assign(document.createElement('div'), { id: 'moreBox', hidden: true }); more.setAttribute('role', 'menu'); document.body.append(more);
+const press = q => document.querySelector(q)?.click();
+const MORE = [
+  ['Read a creature', 'Then choose one in the shop or on the board', () => press('#inspect')],
+  ['Change the view', 'Or the arrow keys', () => press('#planningView'), () => $('planningView')],
+  ['What happened', 'The story of this match so far', () => { document.querySelector('#game .logbox').open = true; }],
+  ['Hide the controls', 'H. Press anywhere to bring them back', () => press('#expand'), () => !$('expand').hidden],
+];
+const button = () => document.querySelector('#tools [data-more]');
+function open(yes) {
+  if (yes === !more.hidden) return; more.hidden = !yes; button()?.setAttribute('aria-expanded', yes); if (!yes) return;
+  more.innerHTML = MORE.map(([name, hint, , can], i) => can && !can() ? '' : `<button type="button" role="menuitem" data-do="${i}"><b>${name}</b><small>${hint}</small></button>`).join('');
+  const r = button().getBoundingClientRect(), w = more.offsetWidth, h = more.offsetHeight, below = innerHeight > innerWidth;
+  more.style.left = Math.max(8, Math.min(innerWidth - w - 8, below ? r.left : r.right + 8)) + 'px'; more.style.top = Math.max(8, Math.min(innerHeight - h - 8, below ? r.bottom + 6 : r.top)) + 'px';
+  more.querySelector('button').focus({ preventScroll: true });
+}
+more.onclick = e => { const b = e.target.closest('[data-do]'); if (!b) return; open(false); setTimeout(MORE[+b.dataset.do][2]); };
+addEventListener('pointerdown', e => { if (!more.hidden && !more.contains(e.target) && !e.target.closest('[data-more]')) open(false); }, true);
+addEventListener('keydown', e => { if (more.hidden) return; if (e.key === 'Escape') { open(false); button()?.focus(); e.stopImmediatePropagation(); } else if (/^Arrow(Up|Down)$/.test(e.key)) { const all = [...more.children], i = all.indexOf(document.activeElement); all[(i + (e.key === 'ArrowDown' ? 1 : -1) + all.length) % all.length].focus(); e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+addEventListener('resize', () => { hide(); open(false); });
+const tools = $('tools');
+tools.addEventListener('click', e => { if (!e.target.closest('[data-more]')) return; e.stopImmediatePropagation(); open(more.hidden); }, true);
+// Agora draws these two rows again at every change, so what is ours is put back each time.
+const each = (e, f) => { const o = new MutationObserver(() => { f(); o.takeRecords(); }); o.observe(e, { childList: true }); f(); };
+each(tools, () => {
+  if (!tools.querySelector('[data-fill]') || button()) return; // a lesson has its own
+  const u = tools.querySelector('[data-undo]'); u.innerHTML = BACK; u.title = 'Undo (Z)'; u.setAttribute('aria-label', 'Undo');
+  tools.insertAdjacentHTML('beforeend', `<button class="btn" type="button" data-more aria-haspopup="menu" aria-expanded="${!more.hidden}" aria-label="More" title="More">${DOTS}</button>`);
+});
+const bar = $('shopbar');
+each(bar, () => {
+  const x = bar.querySelector('[data-a=xp]'), r = bar.querySelector('[data-a=roll]'), l = bar.querySelector('[data-a=lock]'); if (!l || l.dataset.said) return; l.dataset.said = 1;
+  const shut = l.getAttribute('aria-pressed') === 'true'; l.innerHTML = LOCK(!shut); l.setAttribute('aria-label', shut ? 'Unlock the shop' : 'Lock the shop'); l.title = shut ? 'Locked: these offers stay for the next round' : 'Keep these offers for the next round';
+  const price = b => { const m = /^(.*\S)\s*·\s*(\d+)$/.exec(b.textContent.trim()); if (m) b.innerHTML = `<span>${m[1].replace(/^\+\d+ /, '<i class="buy">Buy </i>')}</span><em>${m[2]}</em>`; };
+  price(x); price(r); r.title = 'Deal a new shop (D)'; if (x.querySelector('em')) x.title = 'Buy 4 experience (F)';
+});
+export { ready };

@@ -20,6 +20,7 @@ All three games and Concord live on one web address, so the browser lets their p
 | `link/clear.js`, `clear.css` | **Where notices may stand.** Never on anything you press or read. See below |
 | `link/slip.js` | The strip of paper that says what has arrived |
 | `link/vassalia.js`, `agora.js`, `yew.js` | What each game tells the others, and how gifts land in it |
+| `traits/list.mjs`, `list.css` | Agora's team traits, always in sight, with a card beside each; and its seldom-used buttons under one. Taking `traits/list.mjs` out of `play/door.js` puts Agora's own back |
 | `lab/` | A bare page showing every letter as it is sent. It can send test ones |
 
 Letters wait. If a window is shut or asleep its post is there when it comes back, and each letter is read once.
@@ -42,6 +43,16 @@ Gifts land at the start of your turn (Vassalia), before the shop is dealt (Agora
 
 `shell/tideline.js` is the thin river at the foot of the strip. `shell/telling.js` writes the last page's account from the letters. When the court ends while the land is waiting, the land's turn waits for you too, for at most 25 seconds.
 
+## The shared rivals of match 1
+
+`link/cast.js` lists seven powers with a ruler, a homeland and a class for Agora. The names, capitals, colours and arms are Vassalia's. When match 1 starts with Vassalia and Agora in it, `shell/shell.js` picks two who hold land (Assyrians and Babans, or Babylonians and Adiabene, the two pairs Vassalia itself draws for Ur) and one who only sits at the table, and keeps them in the session as `cast`. A session without `cast`, or either game without the other, keeps its own rivals. To switch it off, take `cast: true` out of `shell/places.js`.
+
+- Agora: `dress()` in `link/agora.js` names the three seats when `foes` is set, before a creature is dealt. A saved match comes back as it was.
+- Vassalia: `newGame` in `link/vassalia.js` is asked again until its pair is the cast's.
+- You beat a rival with land: it loses 1 of its largest good (once a turn, not while you lead by 3). It beats you twice with no win: it gains 1. It is knocked out: its own next attack does not come and its capital loses 1 army. You take a province from it: it loses 5 health at the table, twice a match, never below 1.
+- Nobody in the cast may also be an adviser in Vassalia's Iraq. Hammurabi, Gilgamesh and Nebuchadnezzar are, so Babylon has Nabopolassar and Uruk has Enmerkar.
+- `tests/link/rivals.mjs` checks all of it in the real pages.
+
 ## Where notices may stand
 
 Every notice in the three games, and Concord's own, follows one rule in `link/clear.js`: it may only stand on open ground. Just before a notice is painted, the panels, buttons, cards and numbers on screen are measured, the empty space between them is worked out, and the notice goes to the free spot nearest to where the game wanted it. It is measured again whenever the screen changes, so new frames or a new window size need no change here. If nothing fits, the notice is made smaller, and then waits. A few that must be seen at once (the tide, a hint you asked for, a Yew lesson) may stand on an open panel instead, but not on the buttons outside it.
@@ -54,6 +65,7 @@ Every notice in the three games, and Concord's own, follows one rule in `link/cl
 ## What would break it
 
 - **Vassalia** renames `newGame`, `runTurn`, `beginTurn`, `bonuses`, `renderCouncilStrip`, `renderTreasury`, `doClaim`, `doAttack`, `doMarket`, `scoreOf`, `produce` or `finish`, or moves `js/flourish.js`.
+- **Agora** renames `#traits`, `#tools`, `#shopbar`, `.bond` or `data-bond`: the traits list and the short row of buttons go back to Agora's own, or lose their words.
 - **Agora** renames its Fight button (`#shopbar [data-a="fight"]`) or its philosopher cards (`.sage`), stops setting `foes` on a new match, or stops moving `round` on just before it deals the shop.
 - **Yew** stops setting `window.Yew.b`.
 

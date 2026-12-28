@@ -13,6 +13,7 @@
       if (!q.get('watch') && left(map)) resume = true; // link/vassalia.js opens the match itself, whichever it is
       play = { map, watch: !!q.get('watch') };
       return { url: 'Anatolia/play/index.html', show: 'Anatolia/play/', put: [
+        ['js/music.js', ['link/score-vassalia.js']], // its music, played once for all the windows (link/score.js)
         ...dir ? [['js/roster.js', [`maps/${dir}/map.js`]], ['js/easy-rules.js', ['look', ...more].map(f => `maps/${dir}/${f}.js`)]] : map === 'irq' ? [['js/world3d.js', ['maps/iraq/look.js']], ['js/easy-rules.js', ['maps/marshes/other-you.js']]] : [], // Iraq is Vassalia's own map in Concord's dress, and its first match is remembered for the last one
         ['js/boardfx.js', ['look/carved/board.js']], // number stones, army counts and arms in the look of the place
         ['js/title3d.js', ['link/straight.js']], // no menu, and no country behind it, before the match
@@ -28,15 +29,21 @@
       const deep = true; // the eleven deep classes in place of Agora's kinds and roles (origins/ten/CLASSES.md). false puts Agora's own back
       // origins/newcomers: Concord's own finished champions, ready before Agora counts who is playable (origins/finished.js lists them)
       // origins/again: Concord's new bodies for five of Agora's own champions
+<<<<<<< HEAD
       return { url: 'Agora/bestiary/modes/agora.html', put: [['../js/ui-style.js', ['origins/newcomers.mjs', 'origins/fair.mjs', 'origins/again.mjs', ...deep ? ['origins/ten/page.mjs'] : [], ...ships ? ['ten/letters/harbour.mjs'] : []]]], early: ['link/first.js', 'link/agora.js', 'link/sages.js', 'link/watch.js', 'origins/again.js'], courts: true, swap: { '../js/rank-forms.js': 'origins/forms.js', ...deep && { '../js/data.js': 'origins/ten/data.js', '../js/sim.js': 'origins/ten/battle.js', './js/agora/traits.js': 'origins/ten/traits.js' }, ...ships && { './js/agora/rules.js': 'ten/letters/rules.js' } } };
+=======
+      // traits/list: the team's traits always in sight, and fewer buttons
+      return { url: 'Agora/bestiary/modes/agora.html', put: [['../js/ui-style.js', ['origins/newcomers.mjs', 'origins/again.mjs', ...deep ? ['origins/ten/page.mjs'] : [], 'traits/list.mjs', ...ships ? ['ten/letters/harbour.mjs'] : []]]], early: ['link/first.js', 'link/agora.js', 'link/sages.js', 'link/watch.js', 'origins/again.js'], courts: true, swap: { '../js/music.js': 'link/score-agora.mjs', '../js/rank-forms.js': 'origins/forms.js', ...deep && { '../js/data.js': 'origins/ten/data.js', '../js/sim.js': 'origins/ten/battle.js', './js/agora/traits.js': 'origins/ten/traits.js' }, ...ships && { './js/agora/rules.js': 'ten/letters/rules.js' } } };
+>>>>>>> origin/main
     },
     yew: () => {
+      const swap = { [new URL('yew/sound/music.js', root).pathname]: 'link/score-yew.mjs' }; // Vassalia's music in every window
       for (const k of ['seed', 'watch', 'style', 'chapter']) if (q.get(k)) pass.set(k, q.get(k));
       // the Ishtar Gate is Concord's own battle, played with Yew's rules, and has a page of its own
-      if (q.get('battle') === 'ishtar') return { url: new URL('yew-mideast/index.html', here).href, put: [], early: ['link/yew.js'] };
+      if (q.get('battle') === 'ishtar') return { url: new URL('yew-mideast/index.html', here).href, put: [], early: ['link/yew.js'], swap };
       // and so are the short battles, which share one
-      if (['sundering', 'shrine', 'treasury', 'court', 'confluence'].includes(q.get('battle'))) { pass.set('battle', q.get('battle')); return { url: new URL('yew-short/index.html', here).href, put: [], early: ['link/yew.js'] }; }
-      return { url: 'yew/play.html', hash: q.get('battle') || 'agincourt', put: [], early: ['link/yew.js'] };
+      if (['sundering', 'shrine', 'treasury', 'court', 'confluence'].includes(q.get('battle'))) { pass.set('battle', q.get('battle')); return { url: new URL('yew-short/index.html', here).href, put: [], early: ['link/yew.js'], swap }; }
+      return { url: 'yew/play.html', hash: q.get('battle') || 'agincourt', put: [], early: ['link/yew.js'], swap };
     },
   };
   // a Vassalia game this session left half way
@@ -65,6 +72,7 @@
 
   // a module of the game's that Concord hands out its own copy of, through the page's import map
   if (g.swap) {
+    if (!/<script type="importmap">/.test(html)) html = html.replace(/<head[^>]*>/i, m => m + '<script type="importmap">{"imports": {"concord": "./"}}<\/script>'); // Yew has none of its own
     const map = /<script type="importmap">\s*\{\s*"imports":\s*\{/;
     if (!map.test(html)) return say('This game has changed since Concord was made, and the link no longer fits. The game itself still works on its own page.');
     html = html.replace(map, m => m + Object.entries(g.swap).map(([was, now]) => `${JSON.stringify(was)}: ${JSON.stringify(own(now))}, `).join(''));
@@ -86,7 +94,7 @@
     });
   } catch (e) { console.warn('Concord: Agora opens in its own rooms.', e); }
 
-  const early = `<script>window.CONCORD=${JSON.stringify({ game, session, resume, play, base: here.href })};<\/script>` + ['link/early.js', 'look/places.js', 'look/look.js', 'link/bus.js', 'link/ready.js', 'link/calm.js', 'link/links.js', 'link/slip.js', 'link/words.js', 'link/clear.js', 'link/guests.js', 'link/meet.js', 'link/flood.js', 'link/views.js', 'link/camera.js', ...g.early || []].map(tag).join('');
+  const early = `<script>window.CONCORD=${JSON.stringify({ game, session, resume, play, base: here.href })};<\/script>` + ['link/early.js', 'look/places.js', 'look/look.js', 'link/bus.js', 'link/ready.js', 'link/score.js', 'link/calm.js', 'link/links.js', 'link/cast.js', 'link/slip.js', 'link/words.js', 'link/clear.js', 'link/guests.js', 'link/meet.js', 'link/flood.js', 'link/views.js', 'link/camera.js', ...g.early || []].map(tag).join('');
   html = html.replace(/<head[^>]*>/i, m => m + early);
 
   // Games are built one at a time, in every window of the browser: two at once fight over the machine. link/ready.js passes the

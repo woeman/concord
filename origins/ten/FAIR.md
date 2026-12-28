@@ -32,4 +32,4 @@ A new champion below 40 or above 60 wants a line in `EVEN`. Then match 1, fiftee
 
 ## Speed
 
-Three sets of fights in the real page, each twice with `fair.mjs` and twice without, taking turns: the page needed 6.1 thousandths of a second a frame with it and 6.2 without (one last run without was not finished). A fourth set, against main, came out about one thousandth longer; there the evened champions ended the fights sooner, so more of what was timed was the crowded start. It adds nothing to draw. Not timed on a real computer.
+Three sets of fights in the real page, each twice with `fair.mjs` and twice without, taking turns: the page needed 6.1 thousandths of a second a frame with it and 6.2 without. A fourth set, against main, came out about one thousandth longer; there the evened champions ended the fights sooner, so more of what was timed was the crowded start. It adds nothing to draw. Not timed on a real computer.

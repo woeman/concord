@@ -15,7 +15,8 @@
   // ---------- sound: the game you are in is at full voice, the others drop to a murmur ----------
   const LOW = .16, gains = new Set(), media = new Set(); let loud = document.hasFocus() ? 1 : LOW;
   const vol = Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype, 'volume'), asked = new WeakMap();
-  Object.defineProperty(HTMLMediaElement.prototype, 'volume', { configurable: true, enumerable: true, get() { return asked.get(this) ?? vol.get.call(this); }, set(v) { asked.set(this, v); media.add(this); vol.set.call(this, Math.max(0, Math.min(1, v * loud))); } });
+  Object.defineProperty(HTMLMediaElement.prototype, 'volume', { configurable: true, enumerable: true, get() { return asked.get(this) ?? vol.get.call(this); }, set(v) { if (this.concordScore) return vol.set.call(this, v); // the one music is not any one game's (link/score.js)
+    asked.set(this, v); media.add(this); vol.set.call(this, Math.max(0, Math.min(1, v * loud))); } });
   const play = HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play = function () { this.volume = this.volume; return play.call(this); };
   const join = AudioNode.prototype.connect, masters = new WeakMap();
   AudioNode.prototype.connect = function (to, ...a) {
