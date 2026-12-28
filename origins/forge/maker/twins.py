@@ -34,8 +34,8 @@ for n,i in zip(HB,order):
     B.append((n,'neck_01' if n=='head' else n.replace('head','neck'),p+[0,HD[i]['h']*.16,.01]))
 B.append(('jaw','head',B[[b[0] for b in B].index('head')][2]+V3(0,.02,.05)))
 for S in 'LR':
-    sh,el,wr,tip=[J[f'{k}{S}'] for k in ('sh','el','wr','tip')];d=n_(tip-wr);m=1 if S=='L' else -1;g=V3(0,0,1.)
-    B+=[(f'arm_{S}_collar','spine_03',sh*[.55,1,1]+[0,-.02,0]),(f'arm_{S}_01',f'arm_{S}_collar',sh),(f'arm_{S}_02',f'arm_{S}_01',el),(f'arm_{S}_twist',f'arm_{S}_02',el*.45+wr*.55),(f'arm_{S}_03',f'arm_{S}_02',wr)]
+    sh,el,wr,tip=[J[f'{k}{S}'] for k in ('sh','el','wr','tip')];d=n_(tip-wr);m=1 if S=='L' else -1;g=V3(0,0,1.)      # the collar sits in the shoulder, so lifting an arm never shifts it and he stands exactly as painted
+    B+=[(f'arm_{S}_collar','spine_03',sh-[m*.012,0,0]),(f'arm_{S}_01',f'arm_{S}_collar',sh),(f'arm_{S}_02',f'arm_{S}_01',el),(f'arm_{S}_twist',f'arm_{S}_02',el*.45+wr*.55),(f'arm_{S}_03',f'arm_{S}_02',wr)]
     for n,z in (('thumb',.045),('index',.03),('fist',-.03)):
         for k in range(3):B.append((f'{n}_{S}_{k+1}',f'arm_{S}_03' if k==0 else f'{n}_{S}_{k}',wr+d*(.05+.03*k)+g*z-V3(m*.02*k,0,0)))
     hp,kn,an=[J[f'{k}{S}'] for k in ('hip','kn','an')]
@@ -111,7 +111,7 @@ def bodylook(p,n):
     if A['breaks']:
         b=broken(p);i=smf(b,-.013,-.007)[:,None];s=rd(SM,p)-0*b;core=np.minimum(np.maximum(s,0),rd(ZM,p)-np.abs(p[:,2]));t=smf(core,.014,.026)[:,None];e=CREAM*.74*(1-t)+EARTH*(.85+.30*N2(p,24)+.2*N3(p,60))[:,None]*t;c=c*(1-i)+e*i;h=h+i[:,0]*(.004*N2(p,32)+.002*N3(p,80));near=np.exp(-np.clip(-b,0,1)/.05)*smf(N1(p,9)+.4*N2(p,30),-.4,.7);c=c*(1-.40*near*(1-i[:,0]))[:,None]
     ft=smf(.10+.05*N1(p,8)-p[:,1],0,.12)*(.55 if STAR<3 else .8);c=c*(1-.45*ft)[:,None]+DIRT*(.45*ft)[:,None]
-    return np.clip(c,0,1),h,None
+    return np.clip(c*{1:1.10,2:1.03,3:1.}[STAR],0,1),h,None
 def closer(V):f=smf(V[:,2],-.10,.03);return V*(.62+.38*f)[:,None]
 m,i,uv=coat(FG,'body',BV,BF,BW,BN,bodylook,RES,*A['pics'],rough=.93,cav=40,q=84,boost=closer);FG.put('hide|body',BV[m],i,uv,BW[m],np.ones(3),BN[m]);now('body painted')
 # ------------------------------------------------------------------ the reeds he was built on

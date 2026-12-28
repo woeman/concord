@@ -44,7 +44,7 @@ def headlook(p,n):
         c=c*.45+np.array((206,180,138))/255.*(1+.05*N1(p,12)+.03*N2(p,40))[:,None]*.55;al=almond(rx,ry,EW*KX,EH)+j*.4;g=smf(-al,-.0004,.0010)*fr;lay(smf(.0016-np.abs(al-.0010),-.0006,.0006)*fr,(70,42,22),.85);r=np.hypot((x-ec[0]),(y-ec[1]));lay(np.exp(-((y-(ec[1]+.0195-(x-ec[0]+.003)**2*10))/.0036)**2)*smf(x,.010,.016)*smf(.052-x,0,.008)*fr,(64,40,22),.85)
         lay(np.exp(-((r-.0135)/.0045)**2)*fr*(1-g),(96,62,34),.45);lay(np.exp(-((y-.7225)/.0060)**2)*smf(.022-x,0,.009)*(z>.12),(150,104,70),.5);lay(np.exp(-((y-.7208-.02*x)/.0012)**2)*smf(.0220-x,0,.004)*(z>.12),(54,32,20),.85);lay(np.exp(-(((x-.0085)/.0045)**2+((y-.7440)/.0028)**2))*(z>.13),(60,38,24),.6)
         lay(g,(226,140,44));halo=np.exp(-np.maximum(r-.010,0)/.0085)*fr*(1-g);e=np.clip(V3(1.,.56,.12)*(g*(1-.35*np.exp(-((r-.0052)/.0012)**2)))[:,None]+V3(1.,.50,.10)*(.30*halo)[:,None],0,1)
-    low=smf(.665-y,0,.05);c=c*(1-.18*low)[:,None];return np.clip(c,0,1),h*.55,e
+    low=smf(.665-y,0,.05);c=c*(1-.18*low)[:,None];return np.clip(c*{1:1.20,2:1.10,3:1.03}[STAR],0,1),h*.55,e
 def faced(V):s=V/big+[0,.66,.045];return V*(.60+.55*smf(s[:,2],.03,.09)*smf(s[:,1],.66,.70))[:,None]
 HX=(HV*np.c_[jw(HV[:,1]),HV[:,1]*0+1,HV[:,1]*0+1]-[0,.66,.045])*big;HM_=n_(HN/big);m,i,uv=coat(FG,'head',HX,HF,np.zeros((len(HX),1)),HM_,headlook,RES,*{1:(640,640),2:(768,640),3:(896,640)}[STAR],rough=.80 if STAR<3 else .52,cav=40,q=86,boost=faced,es=512)
 if STAR==3:FG.tex['head']['glow']=[1.9,1.9,1.9]
