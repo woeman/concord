@@ -58,4 +58,4 @@ else:
     nr,na=15,64;A=np.linspace(0,2*np.pi,na+1);zz=Noise(12);V_=[]
     for i,u in enumerate(np.linspace(0,1,nr)):
         e=1+.07*np.sin(A*3+1)+.05*np.sin(A*5+2)+.03*np.sin(A*9);x_,z_=np.cos(A)*u*1.10*e,np.sin(A)*u*.66*e;q=np.stack([x_,0*x_,z_],-1)@RT;h=.030+.013*np.sin(u*26+1.5*np.sin(A*2))+.006*zz(q,6.);V_.append(q+v3(0,1,0)*(h*(1-u**5))[:,None])
-    V_=np.array(V_).reshape(-1,3);k=na+1;F=np.array([q for i in range(nr-1) for j in range(na) for q in ((i*k+j,i*k+j+1,i*k+k+j),(i*k+j+1,i*k+k+j+1,i*k+k+j))]);N=normals(V_,F);F=F if N[:,1].sum()>0 else F[:,::-1];FG.tex['water']=dict(rough=.50,metal=.85);FG.put('silk|water',V_,F,None,'water',G_(7,9,10),np.where(N[:,1:2]>0,N,-N))
+    V_=np.array(V_).reshape(-1,3);k=na+1;F=np.array([q for i in range(nr-1) for j in range(na) for q in ((i*k+j,i*k+j+1,i*k+k+j),(i*k+j+1,i*k+k+j+1,i*k+k+j))]);N=normals(V_,F);F=F if N[:,1].sum()>0 else F[:,::-1];N=np.where(N[:,1:2]>0,N,-N);ripple('water',(25,38,56),(112,150,186));FG.put('silk|water',V_,F,np.c_[np.tile(np.linspace(0,2,k),nr),np.repeat(np.linspace(0,1,nr),k)*1.3],'water',np.clip((.6+.5*smooth(N@n_(v3(-.45,.55,.7)),.72,.96))[:,None]*np.ones(3),0,1),N)

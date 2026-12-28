@@ -19,7 +19,12 @@ class flesh:
         N=normals(V,F);r=np.random.default_rng(seed);F=F if drop is None else F[~drop[F].any(1)];A=np.linalg.norm(np.cross(V[F[:,1]]-V[F[:,0]],V[F[:,2]]-V[F[:,0]]),axis=1);f=F[r.choice(len(F),n,p=A/A.sum())];u=r.random((n,2));u=np.where(u.sum(1,keepdims=True)>1,1-u,u);b=np.c_[1-u.sum(1),u][...,None];s.q=(V[f]*b).sum(1);s.n=n_((N[f]*b).sum(1));s.t=cKDTree(s.q);s.h=soft      # soft may be a function of place
     def __call__(s,p):
         d,i=s.t.query(p,k=16,workers=-1);h=s.h(p)[:,None] if callable(s.h) else s.h;w=np.exp(-(d*d-d[:,:1]**2)/(h**2+(.35*d[:,:1])**2));return (((p[:,None]-s.q[i])*s.n[i]).sum(-1)*w).sum(1)/w.sum(1)
-def carve(sdf,lo,hi,step,faces,coarse=5,keep='big'):
+def whittled(V,F,faces):      # fewer faces by Blender's own way, slower, but it never folds a face over or lays two on one another: for faces, where a fold shows as a black speck
+    import bpy
+    u=np.unique(F);k=np.zeros(len(V),int);k[u]=range(len(u));me=bpy.data.meshes.new('w');me.from_pydata(V[u].tolist(),[],k[F].tolist());ob=bpy.data.objects.new('w',me);bpy.context.scene.collection.objects.link(ob)
+    m=ob.modifiers.new('d','DECIMATE');m.ratio=faces/len(F);m.use_collapse_triangulate=True;e=ob.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh();e.calc_loop_triangles()
+    v=np.array([q.co[:] for q in e.vertices],float);f=np.array([t.vertices[:] for t in e.loop_triangles],int);bpy.data.objects.remove(ob);bpy.data.meshes.remove(me);return v,f
+def carve(sdf,lo,hi,step,faces,coarse=5,keep='big',whole=False):
     from skimage.measure import marching_cubes
     import fast_simplification as fs
     lo,hi=np.array(lo,float),np.array(hi,float);n=(np.ceil((hi-lo)/(step*coarse)).astype(int)+1);ax=[lo[i]+np.arange(n[i])*step*coarse for i in range(3)];g=np.stack(np.meshgrid(*ax,indexing='ij'),-1);c=sdf(g.reshape(-1,3)).reshape(n);m=(n-1)*coarse+1
@@ -33,7 +38,8 @@ def carve(sdf,lo,hi,step,faces,coarse=5,keep='big'):
         import scipy.sparse as sp;from scipy.sparse.csgraph import connected_components as cc
         l=cc(sp.coo_matrix((np.ones(len(F)*2),(np.r_[F[:,0],F[:,1]],np.r_[F[:,1],F[:,2]])),shape=(len(V),)*2),False)[1];F=F[l[F[:,0]]==np.bincount(l[F[:,0]]).argmax()]
     u=np.unique(F);m=np.zeros(len(V),int);m[u]=range(len(u));V,F=V[u],m[F]
-    if len(F)>faces:V,F=fs.simplify(V.astype(f4),F.astype(np.int32),target_count=faces,agg=4)
+    if whole:V,F=whittled(V,F,faces)
+    elif len(F)>faces:V,F=fs.simplify(V.astype(f4),F.astype(np.int32),target_count=faces,agg=4)
     V=V.astype(float);F=F.astype(int);a=V[F]
     if np.einsum('ij,ij->',np.cross(a[:,1]-a[:,0],a[:,2]-a[:,0]),a.mean(1)-V.mean(0))<0:F=F[:,::-1]
     return V,F

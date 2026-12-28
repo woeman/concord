@@ -52,7 +52,7 @@ if STAR==2:      # it weeps: runs of melt down from the eye, over the stones
     for x0,L,r0 in ((-.012,.50,.030),(.055,.24,.022),(-.075,.16,.018)):
         y=np.linspace(0,1,30);q=np.array([ec+u*(x0+.012*np.sin(t*9+x0*50))+v3(0,-er*1.02-t*L,.3) for t in y]);X=[]
         for a in q:h=TR.ray_cast(tuple(a),(0,0,-1),.6);X.append(np.array(h[0])+[0,0,.004] if h[0] is not None else a*[1,1,0]+[0,0,X[-1][2] if X else .3])
-        X=np.array(X);X[:,2]=nd.gaussian_filter1d(nd.maximum_filter1d(X[:,2],3),1.);R=r0*(1-.55*y)*(1+.25*np.sin(y*17+x0*90));R[-3:]*=[1.35,1.5,.6];v,f,uv,nn=tube(X,R,7);FG.put('silk|eye',v,f,np.c_[uv[:,0]*0+.3,np.full(len(v),.20)],nearest(v,14.,('hips','spine_01','spine_02')),np.ones(3),nn)
+        X=np.array(X);X[:,2]=nd.gaussian_filter1d(nd.maximum_filter1d(X[:,2],3),1.);R=r0*(1-.55*y)*(1+.25*np.sin(y*17+x0*90));R[-3:]*=[1.35,1.5,.6];v,f,uv,nn=tube(X,R,7);FG.put('silk|lava',v,f,np.c_[uv[:,0]*.30+x0*7,uv[:,1]/max(uv[:,1].max(),1e-6)*L*1.9],nearest(v,14.,('hips','spine_01','spine_02')),np.ones(3),nn)
 if STAR==2:      # the children: small men of stones, no two alike
     for i,(p,h) in enumerate(KIDS):
         t='child_%d'%i;tp=t+'_top';s=h;s_=np.random.default_rng(60+i);jt=lambda:s_.normal(size=3)*.012*s/.4

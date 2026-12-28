@@ -5,7 +5,7 @@ from rags import *;from skin import skin;from body import woman;from lioness imp
 from move import Mover
 HERE=os.path.dirname(os.path.abspath(__file__));STAR=int(sys.argv[1]);T0=time.time();now=lambda s:print(s,round(time.time()-T0),flush=True);KEEP=int(os.environ.get('KEEP') or 0);QUICK=bool(os.environ.get('QUICK'));v3=lambda *a:np.array(a,float)
 thin={1:1.,2:.55,3:.45}[STAR];fat={1:-.1,2:1.,3:1.15}[STAR]
-P=Person(woman({1:.55,2:.25,3:.25}[STAR],thin,{1:.55,2:.8,3:.9}[STAR],(.8,.2,0),{'torso/measure-shoulder-dist-incr':.35,'neck/neck-scale-horiz-incr':.5,'arms/*-lowerarm-muscle-incr':.6,'arms/*-upperarm-shoulder-muscle-incr':.5}),head=1.,hand={1:1.46,2:1.42,3:1.52}[STAR],height=1.70,foot=1.2,thick={k:v*fat for k,v in {'arm_*_01':.012,'arm_*_02':.012,'arm_*_twist':.012,'arm_*_collar':.008,'neck_01':.012,'spine_03':.006,'spine_02':.004}.items()});J=P.J
+P=Person(woman({1:.55,2:.25,3:.25}[STAR],thin,{1:.55,2:.8,3:.9}[STAR],(.8,.2,0),{'torso/measure-shoulder-dist-incr':.35,'neck/neck-scale-horiz-incr':.5,'neck/neck-scale-vert-decr':.55*(STAR>1),'arms/*-lowerarm-muscle-incr':.6,'arms/*-upperarm-shoulder-muscle-incr':.5}),head=1.,hand={1:1.46,2:1.42,3:1.52}[STAR],height=1.70,foot=1.2,thick={k:v*fat for k,v in {'arm_*_01':.012,'arm_*_02':.012,'arm_*_twist':.012,'arm_*_collar':.008,'neck_01':.012,'spine_03':.006,'spine_02':.004}.items()});J=P.J
 F_=np.array(tris([[c[0] for c in q] for q in P.F['body']]));ix=lambda *k:[i for i,b in enumerate(P.B) if b.startswith(k)];_h=P.W[:,ix('fist','index','thumb','head','jaw')].sum(1);V=P.V+(P.V-eased(P.V,F_,14))*({1:1.7,2:1.,3:1.2}[STAR]*(1-.7*np.clip(_h*1.3,0,1)))[:,None];P.V=V
 SK={1:G_(160,108,64),2:G_(164,109,60),3:G_(166,108,58)}[STAR];ROBE={1:G_(108,82,60),2:G_(126,102,82),3:G_(112,94,82)}[STAR];FUR={1:G_(170,122,72),2:G_(178,120,62),3:G_(188,122,58)}[STAR];CLAY=G_(150,104,66)
 M0=Mover(P);HR,HL=M0.hand['R'],M0.hand['L'];NKJ=J['neck_01'];HD=J['head']+v3(0,.062,-.012);TOPK=J['spine_01'][1]+.055;HEM={1:.30,2:.10,3:.055}[STAR]
@@ -13,6 +13,8 @@ FG=Figure(f'l{STAR}',P.B,P.J);SM=Smith(FG,P.B,1.4);R=Rags(FG,SM,P,V,F_,P.W,('hai
 def woven(r,g):      # heavy wool, worn smooth, with small creases in it
     n=512;y,x=np.mgrid[:n,:n];w=np.sin(x*np.pi/3.2)*np.where((y//3.2)%2<1,1,-1);cr=g((26,5))+.6*g((9,3));return (.92+.028*g(30)+.025*g(5)+.05*w+.018*cr)[...,None]*np.array([1,.985,.965]),1.3*w+1.0*cr+.4*g(3)
 tile(FG.tag+'-mud',FG.tex,woven,512,384,.88,.30,two=1);FG.tex['mud']=FG.tex.pop(FG.tag+'-mud')
+def ripple(name,deep,line,n=384):      # dark water with its light painted in: the courts' lamps would turn it to brass
+    r=np.random.default_rng(12);g=lambda s_:(lambda b:b/b.std())(nd.gaussian_filter(r.normal(size=(n,n)),s_,mode='wrap'));y,x=np.mgrid[:n,:n]/n;q=y*9+.30*g((16,60))+.12*g((8,30));l=np.exp(-((q%1-.5)/.075)**2)*smooth(g((10,44)),-.5,1.1)+.45*np.exp(-(((q*2.3)%1-.5)/.06)**2)*smooth(g((7,36)),.3,1.5);l=np.clip(l,0,1)[...,None];save(np.clip(G_(*deep)*(1+.18*g((5,22)))[...,None]*(1-l)+G_(*line)*l,0,1),f'{FG.tag}-{name}-c.png');FG.tex[name]=dict(c=f'{FG.tag}-{name}-c.png',unlit=1,rough=1,metal=0,size=n,q=84)
 R.joints(TOPK,HEM if STAR>1 else .52,{1:8,2:8,3:6}[STAR])
 for S,m in (('L',1),('R',-1)):
     if STAR>1:
