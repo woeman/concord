@@ -8,7 +8,7 @@ Agora on its own page is unchanged. In a Concord window, `play/door.js` points A
 - **Better made.** Folds in the robes, wool and linen that do not shine, softer shade in the creases.
 - **On the sideline.** Further out, a tenth smaller, on a low step where the tall podium and its rail were. No ring of light when he is seated, and fewer gestures. Spells and the wins are still played.
 
-`FIGURES` at the top of `counsellor.js` says which figures exist for which side. Built: Ibn Sina (ours), Al-Farabi (rival). To do once Will has said yes: Al-Farabi and Al-Ghazali (ours), Ibn Sina and Al-Ghazali (rival).
+`FIGURES` at the top of `counsellor.js` says which figures exist for which side. All six are built: Ibn Sina, Al-Farabi and Al-Ghazali, each in his own clothes for us and in court dress for the rival. `shell/ahead.json` fetches one of them early.
 
 ## Making a figure
 

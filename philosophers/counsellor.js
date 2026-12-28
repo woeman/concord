@@ -12,7 +12,7 @@ import {arm} from '../../Agora/bestiary/js/wand.js';
 import {welded} from '../../Agora/bestiary/js/welded.js';
 import {wear,shed} from '../../Agora/bestiary/js/detail.js';
 
-const FIGURES={ibnsina:['ours'],alfarabi:['rival']}; // which sides each has a figure of ours for
+const FIGURES={ibnsina:['ours','rival'],alfarabi:['ours','rival'],alghazali:['ours','rival']}; // which sides each has a figure of ours for
 const SEAT={x:4.6,z:1.43,step:.1,tall:1.5};
 const CALM={talk:['explain','weigh','reason','count','open'],gap:[15,9]};
 const HERE=new URL('./',import.meta.url).pathname;

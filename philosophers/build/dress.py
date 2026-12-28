@@ -21,7 +21,11 @@ hair = (y > HEAD - .09) & (zz > -.03) & (y < HEAD + .062) & (lum < .46) & (b > r
 skin = (r > g * 1.13) & (g > b * 1.02) & (lum > .28) & (sat < .55) & ((y > HEAD - .1) & (y < HEAD + .17) & (zz > 0) | (abs(x) > .36) & (y < 1.0) & (y > .6)) & ~white
 skin |= (y > HEAD + .062) & (y < HEAD + .19) & (abs(x) < .066) & (zz > .03) & (r > g * 1.06) & (g > b) & ~white & (sat > .24) & (lum > .2)
 eyes = (y > HEAD + .06) & (y < HEAD + .145) & (abs(x) < .062) & (zz > .02) # left exactly as sculpted
-cloth = ~skin & ~hair & ~eyes; white &= ~eyes
+grey = np.zeros_like(hair)
+if who == 'alghazali': skin &= ~((sat < .33) & (y < HEAD) & (y > 1.2)) # his scarf is nearly the colour of a face
+# Al-Ghazali's own grey beard and the hair at his ears, left as sculpted
+if who == 'alghazali': grey = gaussian_filter(((y > HEAD - .15) & (y < HEAD + .12) & (zz > -.06) & (abs(x) < .115) & (sat < .16) & (lum > .2)).astype(np.float32), 5) > .42; hair &= ~grey; skin &= ~grey
+cloth = ~skin & ~hair & ~eyes & ~grey; white &= ~eyes
 grain = gaussian_filter(np.random.default_rng(1).normal(size=lum.shape).astype(np.float32), .8) * .05
 # --- beard: the sculpture's is blue and shines like paint
 m = soft(hair); f = lum / max(.02, float(np.median(lum[hair]))) if hair.any() else lum
@@ -31,7 +35,9 @@ C = mix(C, np.clip(C * np.array([.93, .86, .80]) * (1 + grain * .7)[..., None], 
 rough = np.full(lum.shape, .92, np.float32); rough[skin] = .58; rough[hair] = .82
 metal = np.zeros_like(lum)
 if rival:
-    turban = cloth & (y > HEAD - .02); base = np.zeros_like(C); L = np.where(white, lum / .80, 1)
+    turban = cloth & (y > {'alfarabi': HEAD - .02, 'ibnsina': HEAD + .085 + .5 * np.minimum(zz + .055, 0), 'alghazali': HEAD - .06}[who])
+    if who == 'alghazali': turban &= ~((gaussian_filter(((lum > .3) & (sat < .4)).astype(np.float32), 6) > .45) & (y < HEAD + .10)) # his scarf comes up to it
+    base = np.zeros_like(C); L = np.where(white, lum / .80, 1)
     if who == 'alfarabi':
         coat = cloth & ~white & (r > b * 1.9) & (lum > .27); trim = cloth & ~white & ~coat & ~turban
         med = float(np.median(lum[coat])); wool = lum / med
@@ -42,6 +48,20 @@ if rival:
         shoe = cloth & (y < .10); base = np.where(shoe[..., None], dye((.055, .045, .042), lum / .3), base)
         shirt = white & ~turban; base = np.where(shirt[..., None], dye((.66, .61, .53), lum / .84, 1.4), base)
         base = np.where(turban[..., None], dye((.115, .108, .122), np.where(white, lum / .80, wool), 2.0), base)
+    else:
+        linen = cloth & ~turban & (gaussian_filter(((lum > (.42 if who == 'ibnsina' else .3)) & (sat < (.36 if who == 'ibnsina' else .4))).astype(np.float32), 2.5 if who == 'ibnsina' else 6) > .5) & (y > (.12 if who == 'ibnsina' else HEAD - .35)); med = float(np.median(lum[linen]))
+        if who == 'ibnsina': # his embroidery stays: gold thread on crimson where it lies thick, on black wool elsewhere
+            thread = cloth & ~turban & ~linen & (r > b * 1.12) & (lum > .2); sash = cloth & ~turban & ~linen & ~thread & (r > b * 1.35) & (r > g * 1.5)
+            thick = np.clip((gaussian_filter((thread & ~sash).astype(np.float32), 26) - .10) / .10, 0, 1); hi = np.clip((lum - .2) / .22, 0, 1) * thread
+            coat = cloth & ~turban & ~linen & ~sash; wool = lum / float(np.median(lum[coat & ~thread]))
+            ground = mix(dye((.118, .110, .122), .75 + .25 * wool), dye((.21, .026, .034), .8 + .2 * wool), thick[..., None]); base = mix(ground, dye((.74, .52, .22), .45 + lum), hi[..., None])
+        else: # plain man, plain wool: black coat, crimson robe under it, a thread of gold where the borders are woven
+            under = cloth & ~turban & ~linen & (gaussian_filter((b > r * .8).astype(np.float32), 5) > .5) & (y > .13); sash = np.zeros_like(under); coat = cloth & ~turban & ~linen & ~under; wool = lum / float(np.median(lum[coat])); fine = lum - gaussian_filter(lum, 9)
+            hi = np.clip(fine * 14 - .12, 0, 1) * coat * np.clip((gaussian_filter(np.abs(fine), 12) - .017) / .006, 0, 1); base = mix(dye((.118, .110, .122), np.clip(wool, .5, 1.6)), dye((.74, .52, .22), .8 + lum), hi[..., None])
+            base = np.where(under[..., None], dye((.24, .030, .038), np.clip(lum / float(np.median(lum[under])), .5, 1.25)), base)
+        base = np.where(sash[..., None], dye((.26, .030, .038), lum / max(.05, float(np.median(lum[sash]))) if sash.any() else lum), base); metal = np.where(coat, hi * .35, 0); rough = np.where(coat, .92 - .4 * hi, rough)
+        base = np.where(linen[..., None], dye((.66, .61, .53), lum / med, 1.4), base); shoe = cloth & (y < .10) & (abs(x) < .2) & (lum < .3) & (zz > .05); base = np.where(shoe[..., None], dye((.055, .045, .042), lum / .15), base)
+        base = np.where(turban[..., None], dye((.115, .108, .122), .8 + .35 * (lum - gaussian_filter(lum, 20)) / (gaussian_filter(lum, 20) + .05) * 2, 2.0), base)
     m = soft(cloth, .8); C = mix(C, base, m)
     # tiraz: the gold band on the upper sleeve that marked a man of the court
     IB = {}
@@ -61,6 +81,8 @@ else:
     if who == 'ibnsina': # the coat is wool with gold thread: the wool loses its plastic shine, the thread keeps some
         gold = cloth & (r > b * 1.25) & (lum > .27) & ~white; metal = np.where(gold, .3, 0); rough = np.where(gold, .6, rough); C = mix(C, C * np.array([1.12, 1.02, .82]), soft(gold, .7))
         blue = cloth & (b > r * 1.25); C = mix(C, np.clip(mix(C, lum[..., None] * np.array([.80, 1.02, 1.50]), .5) * 1.25, 0, 1), soft(blue))
+    if who == 'alghazali': C = mix(C, np.clip(C * 1.3, 0, 1), soft(cloth & (r > b * 1.3) & (lum < .3))) # his brown wool, light enough for its folds to show
+    if who == 'alfarabi': coat = cloth & (r > b * 1.9) & (lum > .27); C = mix(C, mix(C, lum[..., None] * np.array([1.12, .98, .72]), .22), soft(coat)) # ochre, not mustard
 C = C * (.6 + .4 * np.clip(ao * 1.15, 0, 1) ** .8)[..., None] # folds stay dark even in the court's own lamps
 orm = np.stack([np.clip(ao * 1.05, 0, 1), rough, metal], -1)
 NM = NM * 2 - 1; NM[..., :2] *= np.where(cloth, .8, 1)[..., None]; NM = NM / np.linalg.norm(NM, axis=-1, keepdims=True) * .5 + .5
