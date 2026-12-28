@@ -104,11 +104,11 @@ class Mover:
                 if w>=first:
                     for b,(r_,x_) in zip(B,out):G[b]=r_;X[b]=x_
 
-def write(tag,C,R,J,root='root'):     # the clips as build.mjs reads them, and the frames as strip.py and portrait.py do
+def write(tag,C,R,J,root='root',slide=()):     # the clips as build.mjs reads them, and the frames as strip.py and portrait.py do
     import json,pickle
     raw=[];o=[0];out=[];fr={}
     def push(a):a=np.asarray(a,'<f4').ravel();raw.append(a);i=o[0];o[0]+=len(a);return i
-    for n,c in R.items():out.append(dict(name=n,n=len(c['t']),t=push(c['t']),tracks=[[b,push(q)] for b,q in c['rot'].items()]+[['hips.move',push(c['move']['hips']-J[root])]]));fr[n]=[(G,X) for G,X in c['frames']]
+    for n,c in R.items():out.append(dict(name=n,n=len(c['t']),t=push(c['t']),tracks=[[b,push(q)] for b,q in c['rot'].items()]+[['hips.move',push(c['move']['hips']-J[root])]]+[[b+'.move',push(np.array([X[b] for G,X in c['frames']]))] for b in slide]));fr[n]=[(G,X) for G,X in c['frames']]
     np.concatenate(raw).tofile(tag+'-clips.bin');json.dump(out,open(tag+'-clips.json','w'));pickle.dump(fr,open(tag+'-frames.pkl','wb'));print({n:round(C[n][0],2) for n in R})
 def figure(tag):     # the skeleton a figure was built on, as Mover wants it
     import json

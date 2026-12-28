@@ -1,0 +1,10 @@
+// The black silhouette test: OF=<id> node shape.mjs out.jpg   three stars side by side, black on white, from the front and from where the player sits   (needs tools/serve.mjs on 8100)
+import {createRequire} from 'node:module';const r=createRequire('/root/work/nm/x.js'),{chromium}=r('playwright'),sharp=r('sharp'),W=1100,H=560;
+const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']}),p=await b.newPage({viewport:{width:W,height:H}});p.on('pageerror',e=>console.log('ERROR',e.message));
+await p.goto('http://localhost:8100/concord/origins/samples.html?of='+(process.env.OF||'watcher'));await p.waitForFunction(()=>window.SAMPLE&&document.getElementById('say').textContent.startsWith('One star'),null,{timeout:150000});await p.waitForTimeout(1500);
+const pics=await p.evaluate(async()=>{const {Color,MeshBasicMaterial,DoubleSide}=await import('three'),S=SAMPLE,B=S.board,R=B.R,black=new MeshBasicMaterial({color:0,side:DoubleSide}),figs=[...B.figs.values()],keep=new Set;let scene=figs[0].g;while(scene.parent)scene=scene.parent;
+  window.requestAnimationFrame=()=>0;await new Promise(r=>setTimeout(r,300));
+  for(const f of figs)f.g.traverse(o=>{if(o.isSkinnedMesh||(o.isMesh&&f.mesh?.getObjectById?.(o.id)))keep.add(o)});
+  scene.traverse(o=>{if((o.isMesh||o.isPoints||o.isLine||o.isSprite)&&!keep.has(o))o.layers.disableAll();if(keep.has(o)){o.material=black}});scene.background=new Color(1,1,1);scene.fog=null;scene.environment=null;
+  const out=[];for(const [yaw,pitch] of [[.0,.12],[.45,.75]]){Object.assign(S.eye,{yaw,pitch,far:6.6});S.look();R.setRenderTarget(null);R.render(scene,B.C);out.push(B.cv.toDataURL('image/jpeg',.9))}return out});
+await sharp({create:{width:W,height:H*2,channels:3,background:'#fff'}}).composite(await Promise.all(pics.map(async(u,i)=>({input:await sharp(Buffer.from(u.split(',')[1],'base64')).resize(W,H).toBuffer(),left:0,top:i*H})))).jpeg().toFile(process.argv[2]);await b.close();
