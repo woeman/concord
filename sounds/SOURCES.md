@@ -17,7 +17,7 @@ The recordings used are kept outside the repository, in the project's files unde
 | Fireworks as cannon (`cannon_01` to `05`) | rubberduck | https://opengameart.org/content/25-cc0-bang-firework-sfx |
 | Gongs | rubberduck | https://opengameart.org/content/100-cc0-sfx |
 | Spell bursts (fire, ice, lightning, earth, plants, healing) and knife slices | lentikula and Kenney, gathered in one pack | https://opengameart.org/content/150-combat-sound-effects |
-| Rock breaking (`rock_break_0`) | see the page | https://opengameart.org/content/breaking-rock |
+| Rock breaking (`rock_break_0`) | PFNienow | https://opengameart.org/content/breaking-rock |
 | Troll roars | Darsycho | https://opengameart.org/content/big-scary-troll-sounds |
 | Deep monster roar | trazzz123 | https://opengameart.org/content/cc0-deep-monster-roar |
 
