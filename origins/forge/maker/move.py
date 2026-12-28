@@ -104,19 +104,19 @@ class Mover:
                 if w>=first:
                     for b,(r_,x_) in zip(B,out):G[b]=r_;X[b]=x_
 
-def write(tag,C,R,J,root='root',slide=()):     # the clips as build.mjs reads them, and the frames as strip.py and portrait.py do
+def write(tag,C,R,J,root='root',slide=(),up=None):     # up: who carries whom, needed when a sliding bone doesn't hang from the root. The clips as build.mjs reads them, and the frames as strip.py and portrait.py do
     import json,pickle
     raw=[];o=[0];out=[];fr={}
     def push(a):a=np.asarray(a,'<f4').ravel();raw.append(a);i=o[0];o[0]+=len(a);return i
-    for n,c in R.items():out.append(dict(name=n,n=len(c['t']),t=push(c['t']),tracks=[[b,push(q)] for b,q in c['rot'].items()]+[['hips.move',push(c['move']['hips']-J[root])]]+[[b+'.move',push(np.array([X[b] for G,X in c['frames']]))] for b in slide]));fr[n]=[(G,X) for G,X in c['frames']]
+    for n,c in R.items():out.append(dict(name=n,n=len(c['t']),t=push(c['t']),tracks=[[b,push(q)] for b,q in c['rot'].items()]+[['hips.move',push(c['move']['hips']-J[root])]]+[[b+'.move',push(np.array([X[b] if not up else G[up[b]].T@(X[b]-X[up[b]]) for G,X in c['frames']]))] for b in slide]));fr[n]=[(G,X) for G,X in c['frames']]
     np.concatenate(raw).tofile(tag+'-clips.bin');json.dump(out,open(tag+'-clips.json','w'));pickle.dump(fr,open(tag+'-frames.pkl','wb'));print({n:round(C[n][0],2) for n in R})
 def figure(tag):     # the skeleton a figure was built on, as Mover wants it
     import json
     class Body:pass
     P=Body();i=json.load(open(tag+'.json'));b=json.load(open(tag+'-bones.json'));P.J={k:np.array(v) for k,v in i['joints'].items()};P.UP=b['up'];P.B=b['order'];return P
-def run(tag,Mv,C,only=None,slide=()):     # every clip at once, one a core
+def run(tag,Mv,C,only=None,slide=(),up=None):     # every clip at once, one a core
     from concurrent.futures import ProcessPoolExecutor
     import multiprocessing as mp
     global _one
     def _one(n):T,k,e,l=C[n];return n,Mv.clip(T,k,e,l)
-    with ProcessPoolExecutor(int(__import__("os").environ.get("N","4")),mp_context=mp.get_context("fork")) as ex:write(tag,C,dict(ex.map(_one,only or list(C))),Mv.J,slide=slide)
+    with ProcessPoolExecutor(int(__import__("os").environ.get("N","4")),mp_context=mp.get_context("fork")) as ex:write(tag,C,dict(ex.map(_one,only or list(C))),Mv.J,slide=slide,up=up)
