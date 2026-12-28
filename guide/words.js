@@ -23,13 +23,14 @@ export const ON = {
   yew: { held: 'You beat a wave', whole: 'You beat a wave and no company is lost', over: 'You win the battle' },
 };
 // A row that counts single events where another row counts the balance of a turn.
-export const ROW = { pay: 'You win a fight' };
+export const ROW = { pay: 'You win a fight', unseated: 'A rival who holds land is knocked out', wound: 'You take a province from a rival' };
 export const when = r => ROW[r.id] || ON[r.from]?.[r.on];
 const some = (one, many) => n => n === 1 ? one : many.replace('#', n);
 export const GIVE = {
   gold: n => `${n} gold`, xp: n => `${n} experience`, heal: n => `${n} health`, look: some('A free look at the shop', '# free looks at the shop'), part: some('An item part', '# item parts'),
   friend: some('A creature joins your bench', '# creatures join your bench'), goods: some('1 of whatever you are shortest of', '# of whatever you are shortest of'), theirs: some('Your strongest rival gets a good', 'Your strongest rival gets # goods'),
   flood: () => 'Low land pays nothing for a round. Then the silt leaves 2 Food', chair: some('One rival attack does not come', '# rival attacks do not come'), renown: some('1 point at the end', 'Up to # points at the end'),
+  unseat: () => 'Their own next attack does not come, and their capital loses 1 army', wound: n => `They lose ${n} health at the court`,
   guest: () => 'The same philosopher takes a chair at your council',
   crowns: n => `${n} crowns, or bricks at Babylon`, stakes: n => `${n} stakes, or bricks at Babylon`, course: () => 'The same part rises on the wall', heart: () => 'Your most tired company recovers',
 };
@@ -37,6 +38,7 @@ export const GIVE = {
 export const ALSO = [
   { from: 'agora', to: 'vassalia', art: 'lamp', on: 'You win a fight', give: 'Your lamp brightens. The Hint button tells you more' },
   { from: 'agora', to: 'vassalia', art: 'lamp', on: 'You lose two fights in a row', give: 'Your lamp dims. Hints are vaguer, never wrong' },
+  { from: 'agora', to: 'vassalia', only: 1, art: 'lamp', on: 'You beat a rival who holds land', give: 'They lose 1 of whatever they have most of' },
   { from: 'vassalia', to: 'agora', art: 'crown', on: 'You hold the crown', give: 'A free look at the shop, every round. Still yours if you hold it when Vassalia ends' },
 ];
 // Rows that stop for a reason the row itself keeps in code (`if` in link/links.js).

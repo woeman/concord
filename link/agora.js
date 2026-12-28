@@ -4,16 +4,35 @@
 (() => {
   const C = window.CONCORD; if (!C?.session) return;
   let G = null, R = null, D = null, L = null, was = null;
-  const me = () => G.players[0], mark = () => (G.concord ||= { seen: {} });
+  const up = s => s.replace(/^./, c => c.toUpperCase()), me = () => G.players[0], mark = () => (G.concord ||= { seen: {} });
   const own = (o, k, v) => Object.defineProperty(o, k, { value: v, writable: true, enumerable: true, configurable: true });
 
   function wait() {
-    Object.defineProperty(Object.prototype, 'foes', { configurable: true, enumerable: false, get() { return undefined; }, set(v) { own(this, 'foes', v); if (Array.isArray(this.players) && this.setup) take(this); } });
+    Object.defineProperty(Object.prototype, 'foes', { configurable: true, enumerable: false, get() { return undefined; }, set(v) { own(this, 'foes', v); if (Array.isArray(this.players) && this.setup) { try { dress(this); } catch (e) { console.error('Concord:', e); } take(this); } } });
+  }
+  // The shared rivals (link/cast.js). This is a new match, before any creature is dealt, so what a rival buys follows from who
+  // they are. Only a table of four, and only while Vassalia is being played beside it. A saved match comes back dressed as it was.
+  function dress(g) {
+    const c = C.cast?.(); if (!c || g.players.length !== 4 || !(g.setup.saga || g.setup.sundering)) return;
+    [...c.land, c.table].forEach((id, i) => { const x = C.CAST[id], p = g.players[i + 1]; Object.assign(p, { power: id, land: i < c.land.length, name: x.ruler, short: x.name, title: `of ${x.the}`, realm: x.realm, kind: x.kind, lines: [] }); });
+  }
+  const foeOf = p => p.power ? { foe: C.CAST[p.power].the, id: p.power, land: p.land ? 1 : 0 } : { foe: p.name };
+  // their arms and colours on the seats, and a small tower on whoever holds land too. Style only: nothing runs while you play.
+  let arms = null;
+  function crests() {
+    const on = G.players.filter(p => p.power); if (!on.length) return void (arms && (arms.textContent = ''));
+    arms ||= document.head.appendChild(Object.assign(document.createElement('style'), { id: 'concordArms' }));
+    const TOWER = `url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M3 15V6H1V1h3v2h2V1h4v2h2V1h3v5h-2v9H9v-4H7v4z" fill="#ffe3a6" stroke="#180e0b" stroke-width="1"/></svg>')}")`;
+    arms.textContent = on.map(p => { const s = `.pl[data-pid="${p.id}"]`, x = C.CAST[p.power]; return `
+      :is(#game #lobby,#box .overview) ${s}:not(#_) .sentinel{background:${x.col} url("${C.crestOf(p.power)}") 50%/contain no-repeat;border-color:${x.col};border-radius:4px}
+      :is(#game #lobby,#box .overview) ${s}:not(#_) .sentinel img{visibility:hidden}
+      :is(#game #lobby,#box .overview) ${s}:not(#_){box-shadow:inset 0 -3px ${x.col}}${p.land ? `
+      :is(#game #lobby,#box .overview) ${s}:not(#_)::after{content:"";position:absolute;right:1px;top:1px;width:14px;height:14px;background:${TOWER} 50%/contain no-repeat;filter:drop-shadow(0 1px 1px #000)}` : ''}`; }).join('') + '\n:is(#game #lobby,#box .overview) .pl{position:relative}';
   }
   // Watch the two moments that matter: `round` moves on just before the shop is dealt, and `over` is set when it ends.
   function take(g) {
     if (G && G !== g && mark().ended && !g.concord) g.concord = { seen: C.caughtUp() };
-    G = g; was = null;
+    G = g; was = null; crests();
     let round = g.round, over = g.over;
     Object.defineProperty(g, 'round', { configurable: true, enumerable: true, get: () => round, set: v => { round = v; try { turned(); } catch (e) { console.error('Concord:', e); } } });
     Object.defineProperty(g, 'over', { configurable: true, enumerable: true, get: () => over, set: v => { over = v; if (v) setTimeout(ended, 0); } });
@@ -36,6 +55,7 @@
     const v = C.standing('vassalia'), said = C.letters('vassalia').findLast(e => e.type === 'answered') || {};
     let looks = v?.crown ? 1 : 0; // held at the end counts as held: the land has nothing left to take it
     if (looks && !mark().crown) C.slip('The crown is yours', 'A free look at every shop', 'crown'); mark().crown = !!looks;
+    const slips = []; let told = null; // one event on the land is one slip, whatever it brings
     for (const x of C.post('agora', mark().seen, { behind, lead: me().hp - Math.max(0, ...G.players.slice(1).map(q => q.hp)) })) {
       const g = x.give, got = [];
       if (g.gold) { p.gold += g.gold; got.push(`${g.gold} gold`); }
@@ -43,9 +63,14 @@
       if (g.look) { looks += g.look; got.push('a free look at the shop'); }
       if (g.heal) { const h = Math.min(g.heal, G.startHp - p.hp); if (h > 0) { p.hp += h; got.push(`${h} health`); } else { p.gold += 2; got.push('2 gold'); } }
       if (g.friend) { const n = friend(p, HOME[v?.map] || 'mesopotamia'); if (n) got.push(`${n} joins your bench`); else { p.gold++; got.push('No room on your bench. 1 gold'); } if (said.lost) g.part = (g.part || 0) + 1; }
+      if (g.wound) { // their land fell to you, so they come to the table weaker. Never out: that is still yours to do here
+        const q = G.players.find(q => q.power === x.e.id), n = q ? Math.min(g.wound, q.hp - 1) : 0; if (!(n > 0)) continue;
+        q.hp -= n; const say = `${up(C.CAST[q.power].the)} down ${n} health`; if (told?.e === x.e) told.got.push(say); else slips.push(told = { e: x.e, say: x.say, got: [say], art: x.link.art }); continue;
+      }
       if (g.part) { for (let n = 0; n < g.part; n++) p.tray.push(PARTS[Math.floor(G.R() * PARTS.length)]); got.push('an item part'); }
-      C.slip(x.say, got.join(', '), x.link.art);
+      slips.push(told = { e: x.e, say: x.say, got, art: x.link.art });
     }
+    for (const s of slips) C.slip(s.say, s.got.join(', '), s.art);
     if (said.part && !mark().gift) { mark().gift = 1; p.tray.push(PARTS[Math.floor(G.R() * PARTS.length)]); C.slip('What you kept from the tomb', 'an item part', 'bundle'); }
     // dealing the round sets the free looks, a moment from now: add ours to whatever it sets
     if (looks) { const base = p.freeRolls; Object.defineProperty(p, 'freeRolls', { configurable: true, enumerable: true, get: () => base + looks, set: v => own(p, 'freeRolls', v + looks) }); }
@@ -66,8 +91,8 @@
   function news() {
     if (!was) return;
     const now = seen(), last = G.history?.at(-1), fought = now.hist > was.hist && last;
-    if (fought) { const foe = last.opp != null ? G.players[last.opp]?.name : ''; if (last.won) C.send('won', { foe }); else if (last.lost) C.send('lost', { foe, dmg: last.dmg }); }
-    for (const id of now.out) if (id && !was.out.includes(id)) C.send('fallen', { name: G.players[id].short || G.players[id].name });
+    if (fought) { const p = last.opp != null ? G.players[last.opp] : null, foe = p ? foeOf(p) : { foe: '' }; if (last.won) C.send('won', foe); else if (last.lost) C.send('lost', { ...foe, dmg: last.dmg }); }
+    for (const id of now.out) if (id && !was.out.includes(id)) { const p = G.players[id], { foe, ...who } = foeOf(p); C.send('fallen', { name: p.power ? foe : p.short || p.name, ...who }); }
     for (const id of now.built) if (!was.built.includes(id)) { const w = L?.GATE?.find(w => w.id === id); if (w) C.send('course', { id: ['lions', 'bulls', 'dragons'][L.GATE.indexOf(w)] || id, name: w.name }); }
     // whoever you invited first sits at your council in Vassalia too. Told once the round is over, so undo cannot send two.
     const guest = me().counsel[0]; if (C.GUESTS[guest] && !mark().guest) { mark().guest = guest; C.send('guest', { id: guest, name: C.GUESTS[guest].name }); }
@@ -83,8 +108,17 @@
   function stand() {
     if (!playing()) return;
     const foe = G.players.filter(p => p !== me() && p.hp > 0).sort((a, b) => b.hp - a.hp)[0];
-    C.stand({ round: R ? R.label(G) : '', stage: stage(), hp: Math.max(0, me().hp), full: G.startHp, left: G.players.filter(p => p.hp > 0).length, of: G.players.length, rank: 1 + G.players.filter(p => p !== me() && p.hp > 0 && p.hp >= me().hp).length, counsel: me().counsel.slice(), low: mark().low = Math.min(mark().low ?? G.startHp, Math.max(0, me().hp)), foe: foe && { name: foe.short || foe.name, hp: foe.hp }, over: G.over ? { won: !!G.over.won, place: G.over.place } : null });
+    C.stand({ round: R ? R.label(G) : '', stage: stage(), hp: Math.max(0, me().hp), full: G.startHp, left: G.players.filter(p => p.hp > 0).length, of: G.players.length, rank: 1 + G.players.filter(p => p !== me() && p.hp > 0 && p.hp >= me().hp).length, counsel: me().counsel.slice(), low: mark().low = Math.min(mark().low ?? G.startHp, Math.max(0, me().hp)), foe: foe && { name: foe.power ? C.CAST[foe.power].the : foe.short || foe.name, hp: foe.hp }, rivals: G.players.filter(p => p.power).map(p => ({ id: p.power, land: !!p.land, hp: Math.max(0, p.hp), out: p.out || 0 })), over: G.over ? { won: !!G.over.won, place: G.over.place } : null });
   }
+  // Whoever you open from the seats is told in two lines: whether they hold land too, and that nobody at this table met in life.
+  addEventListener('DOMContentLoaded', () => {
+    const box = document.getElementById('box'); if (!box || !C.cast?.()) return;
+    new MutationObserver(() => {
+      const h = box.querySelector(':scope > h2'), p = h && !h.dataset.told && G?.players.find(p => p.power && p.name === h.textContent); if (!p) return; h.dataset.told = 1;
+      const x = C.CAST[p.power], at = h.nextElementSibling?.querySelector('i') ? h.nextElementSibling : h;
+      at.insertAdjacentHTML('afterend', `<p class="fine">${p.land ? `They hold land in Vassalia too, from ${x.capital}. Beat them here and they lose goods there. Take a province there and they lose health here.` : 'They have no land in Vassalia this time.'} The powers at this table lived thousands of years apart.</p>`);
+    }).observe(box, { childList: true });
+  });
   // a page of Agora's own is up and waits for an answer: slips keep off it
   C.busy = () => [...document.querySelectorAll('#modal.show,#tale.on')].some(e => e.getClientRects().length);
   // ---------- meeting the land when the tide rises (link/meet.js) ----------
