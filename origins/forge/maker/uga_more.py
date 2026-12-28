@@ -15,7 +15,8 @@ now('feet')
 TP=tailpath(STAR);TC=curve([tuple(p) for p in TP],41);tb=np.linspace(0,1,41);bw=np.zeros((41,len(B)));u=np.interp(tb,np.linspace(0,1,6),np.arange(6.))
 for i,x in enumerate(u):x=np.clip(x-.35,0,4);k=int(min(x,3));f=x-k;f=f*f*(3-2*f);bw[i,IX(f'tail_{k+1}')]+=1-f;bw[i,IX(f'tail_{k+2}')]+=f
 TT=SKIN*.92 if not k3 else SKIN*.7+STEEL*.2;X,F,U,N=tube(TC,np.interp(tb,[0,.1,.6,1],[.040,.030,.021,.018])*1.15,9);n9=np.minimum(np.arange(len(X))//10,40);n9[-2:]=[0,40];FG.put(MN,X,F,U*[1,1.5],bw[n9],TT,N);tt=bvh(X,F)
-for i in range(30):a=i*2.4;j=int(30+10*((i%8)/7));d=n_(TC[min(j+1,40)]-TC[j-1]);e=n_(np.cross(d,[0,0,1.]));n=e*np.cos(a)+np.cross(d,e)*np.sin(a);t=np.linspace(0,1,7);L_=.17*rng.uniform(.8,1.15);Cn=TC[j]+d*(L_*t)[:,None]+n*(.012+.040*np.sin(t*2.4))[:,None]+np.array([0,1.,0])*(.03*t**2)[:,None];X,F,U,N=tube(Cn,.021*np.array([.6,.95,1.1,1.,.75,.4,.03]),6);FG.put(MN,X,F,U*[1,.3]+rng.random(2),bw[j],(MC[0]*.8+MC[1]*.2)*(.7+.5*U[:,1:2])*rng.uniform(.85,1.1),N)
+for i in range(26):      # the tuft
+    a=i*2.4;j=int(29+11*((i%8)/7));d=n_(TC[min(j+1,40)]-TC[j-1]);e=n_(np.cross(d,[0,0,1.]));n=e*np.cos(a)+np.cross(d,e)*np.sin(a);hair(TC[j]+n*.016,n,d+n*.30,.20*rng.uniform(.8,1.15),.062,(0,.06,0),.0,.04,6,a,0.,.85,bw[j],.35)
 now('tail')
 # ------------------------------------------------------------------ the skirt
 def cloth(r,g):n=512;t=threads(n,n,a=2.2,b=2.6);return (.86+.07*t+.05*g(2)+.06*g(26))[...,None]*np.array([1,.98,.95]),1.2*t+g(24)*2.6+.6*g(1.3)
@@ -62,11 +63,14 @@ def blade(o,ax,face,L_,w,mat,tone,W,th=.013,rows=12):      # a leaf of bronze wi
     ax=n_(ax);face=n_(face-ax*(face@ax));lat=np.cross(face,ax);t=np.linspace(0,1,rows);wd=w*np.where(t<.62,.86+.14*np.sin(t/.62*np.pi*1.25+.2),0)+w*np.where(t>=.62,np.clip(1-np.maximum((t-.62)/.38,0)**1.6,0,1)*.88,0)
     for sg in (1,-1):
         xs=np.array([-1,-.42,-.16,0,.16,.42,1.]);zs=np.array([0,.55,.62,1.,.62,.55,0]);X=o+ax*(L_*t)[:,None,None]+lat*(wd[:,None]*xs)[...,None]+face*(sg*th*zs*(1-.7*t[:,None]**2)*(wd[:,None]>1e-4))[...,None];F=grid(rows,7);Q=X.reshape(-1,3);fn=np.cross(Q[F[:,1]]-Q[F[:,0]],Q[F[:,2]]-Q[F[:,0]]);F=F[:,::-1] if (fn@(face*sg)).sum()<0 else F;c=np.broadcast_to(np.array([1.35,1.0,.78,1.15,.78,1.0,1.35])[None,:,None],(rows,7,1)).reshape(-1,1);X_=Q[F].reshape(-1,3);FG.put(mat,X_,np.arange(len(X_)).reshape(-1,3),np.stack([X_@lat,X_@ax],1)*4,W,(tone*c)[F].reshape(-1,3))
-FG.tex['spark']=dict(rough=.5,metal=0,glow=[1.,.80,.42]);SK='hide|spark'
+FG.tex['spark']=dict(unlit=1,rough=1,metal=0);SK='hide|spark';GLOW=G_(255,190,104)
 def zig(a,b,n,amp,seed):r=np.random.default_rng(seed);d=b-a;l=np.linalg.norm(d);e=n_(np.cross(d,[.1,.2,1.]));g=n_(np.cross(d,e));t=np.linspace(0,1,n);k=np.sin(np.pi*t)**.5;s=np.where(np.arange(n)%2,1,-1)*r.uniform(.4,1.,n);return a+d*t[:,None]+e*(s*amp*l*k)[:,None]+g*(r.normal(size=n)*amp*.5*l*k)[:,None]
-def bolt(C_,r0,r1,W,seed,forks=3,fl=.16,tone=SPARK):
-    r=np.random.default_rng(seed);n=len(C_);C2=np.concatenate([np.linspace(C_[i],C_[i+1],3)[:2] for i in range(n-1)]+[C_[-1:]]);X,F,U,N=tube(C2,np.linspace(r0,r1,len(C2)),5);FG.put(SK,X,F,U,W if isinstance(W,str) or np.ndim(W)==1 else W,tone,N)
-    for k in range(forks):i=int(r.integers(1,n-1));d=n_(C_[min(i+1,n-1)]-C_[i]);o=n_(r.normal(size=3)*[1,1,.5]);e=n_(d*.7+o);Q=zig(C_[i],C_[i]+e*fl*r.uniform(.6,1.2),5,.16,seed*7+k);X,F,U,N=tube(Q,np.linspace(r0*.55,.0012,5),4);FG.put(SK,X,F,U,W,tone,N)
+def strike(C_,R,W,sides=4):      # white hot, inside a thin warm skin of which only the far wall is drawn, so it shows as a rim of light
+    X,F,U,N=tube(C_,R,sides);FG.put(SK,X,F,U,W,G_(255,250,232),N);X,F,U,N=tube(C_,R*1.30+.0009*(R>.0012),sides);FG.put(SK,X,F[:,::-1],U,W,GLOW,-N)
+def bolt(C_,r0,r1,W,seed,forks=3,fl=.16,tone=None):
+    r=np.random.default_rng(seed);n=len(C_);k=np.linspace(0,1,n);strike(C_,(r0+(r1-r0)*k**.8)*(1+.35*np.sin(np.arange(n)*2.1+seed)*(1-k)),W,5 if r0>.012 else 4)
+    for q in range(forks):
+        i=int(r.integers(1,n-1));d=n_(C_[min(i+1,n-1)]-C_[i]);o=n_(r.normal(size=3)*[1,1,.5]);e=n_(d*.9+o);Q=zig(C_[i],C_[i]+e*fl*r.uniform(.6,1.3),6,.13,seed*7+q);strike(Q,np.linspace((r0+(r1-r0)*k[i])*.55,.0006,6),W,3)
 def held(S_):h=M0.hand[S_];g=n_(h['g']);return h['at'],g,n_(h['f']-g*(h['f']@g))
 def dagger(S_,k,L_,w):
     o,g,f=held(S_);bn=f'arm_{S_}_03';SM.lathe(np.array([(-.080,.0),(-.078,.022),(-.066,.027),(-.054,.020),(-.048,.0150),(-.02,.0170),(.02,.0160),(.048,.0150)])*[k,k*.95],o,g,CL if k1 else MT,bn,G_(110,74,44),12)

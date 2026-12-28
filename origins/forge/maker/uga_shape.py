@@ -19,6 +19,6 @@ def build_joints(P,STAR):
     if STAR>1:P.add('stream_1','head',c+[.16,.02,-.06]);P.add('stream_2','stream_1',c+[.34,.04,-.10]);P.add('panel','hips',[0,1.0,.16])
     if STAR==3:
         for q,m in (('L',1),('R',-1)):P.add('ear_'+q,'head',c+np.array([m*.075,.10,-.01])*HK_[3])
-        P.add('storm_1','spine_03',[.22,1.42,-.14]);P.add('storm_2','storm_1',[.50,1.72,-.26]);P.add('storm_3','storm_1',[.74,1.40,-.16]);P.add('storm_4','hips',[.40,.98,-.10])
+        P.add('storm_1','spine_03',[.22,1.42,-.14]);P.add('storm_2','storm_1',[.42,1.63,-.24]);P.add('storm_3','storm_1',[.59,1.41,-.16]);P.add('storm_4','hips',[.35,1.10,-.12])
     print(len(P.B),'joints')
 def lion(P,STAR):return P.J['head']+[0,.080,.000]      # the middle of the lion's head
