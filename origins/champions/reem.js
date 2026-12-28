@@ -61,7 +61,7 @@ const signature={
 export default {
   id:'reem',model:'models/reem.glb',sound:'sounds/reem.mp3',card:'art/reem-1.jpg',icon:'art/reem-spell.webp',focus:[50,35],stance:{size:[.92,1.10,1.44],light:1},
   forms:[['The Calf',50,40],['The Rope That Broke',50,38],['The Hill That Walks',50,40]],
-  data:{name:'The Re’em',cost:3,realm:'israel',kinds:['beast'],role:'bulwark',range:1,vellum:'',look:['#6d4b34','#e2a765'],
+  data:{name:'The Re’em',cost:3,realm:'israel',kinds:['beast'],role:'bulwark',range:1,hpMul:.95,atkMul:.95,vellum:'',look:['#6d4b34','#e2a765'],
     myth:'A wild ox of the Hebrew Bible, too strong to yoke. The Talmud says it was so big that only its nose fitted in Noah’s ark.',
     ab:{name:'Too Big for the Ark',type:'taunt',p:260,r:2,dur:2.5,txt:'Shields itself for {p}, and nearby rivals must attack it for 2.5 seconds.'}},
   lore:['A carpenter, before the rain','I measured the door, and then I measured him. I went back and measured the door again.'],
