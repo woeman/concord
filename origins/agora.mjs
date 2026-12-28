@@ -22,7 +22,7 @@ for(const c of added){
   atlas.set(c.id,['own-'+c.id,0]);css.push(`.relic-art[data-sheet="own-${c.id}"]{background-image:url("${here(c.icon)}");background-size:100% 100%!important;background-position:0 0!important}`);
 }
 // Agora's own champions, carved again: only what is named here changes, and the rest stays Agora's.
-const again=[kusarikku,simurgh,girtablilu];
+const again=[kusarikku,simurgh,girtablilu],dress=new Map(again.filter(c=>c.dress).map(c=>[c.id,c.dress]));
 for(const c of again)signatures[c.id]={...signatures[c.id],...c.moves};
 // The Headwaters' crest: Agora's own sheets have no place for it, so it is asked for by the number of a sheet that isn't there.
 css.push(`.trait-art[data-crest="-1"]{background-image:url("${here('art/headwaters.webp')}");background-size:100% 100%!important;background-position:0 0!important}`);
@@ -41,6 +41,7 @@ Board.prototype.swap=function(f){
   if(body&&!m.stood){const size=[s.size||1].flat(),k=size[Math.min(f.star||1,size.length)-1];m.stood=true;body.scale.multiplyScalar(k);body.position.multiplyScalar(k);body.position.z+=s.z||0;if('y' in s)body.position.y=s.y;
     const seen=new Set();body.traverse(o=>{for(const t of [o.material].flat())if(t?.color&&!seen.has(t)){seen.add(t);t.color.multiplyScalar(s.light||1)}})}
   const out=swap.call(this,f);
+  dress.get(f.cid)?.(f);
   // Agora changes from standing to flying in a sixth of a second; a bird this size needs longer to open or fold her wings.
   if(s?.settle)for(const n of ['idle','flight']){const a=f.acts?.[n];if(a)a.fadeIn=t=>Object.getPrototypeOf(a).fadeIn.call(a,Math.max(t,s.settle)),a.fadeOut=t=>Object.getPrototypeOf(a).fadeOut.call(a,Math.max(t,f.active?t:s.settle))}
   return out;

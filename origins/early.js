@@ -2,7 +2,7 @@
 (() => {
   const own = new Set(['shahmaran', 'karakoncolos', 'twineagle', 'vishap', 'tepegoz', 'ullikummi']);
   // Agora's own champions that Concord has carved again: the same skeleton and clips, a new body
-  const again = new Set(['kusarikku', 'simurgh']);
+  const again = new Set(['kusarikku', 'simurgh', 'girtablilu']);
   const base = window.CONCORD.base + 'origins/', real = window.fetch;
   window.fetch = function (what, ...rest) {
     const url = typeof what === 'string' ? what : what?.url || String(what), path = new URL(url, document.baseURI).pathname,
