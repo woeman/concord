@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>The Headwaters · Concord</title>
+<link rel="icon" href="../shell/icon.svg">
+<style>
+@font-face{font-family:Cinzel;font-weight:400 900;src:url(../shell/fonts/Cinzel-latin.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Alegreya Sans;font-weight:400;src:url(../shell/fonts/alegreya-sans-latin-400-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Alegreya Sans;font-weight:700;src:url(../shell/fonts/alegreya-sans-latin-700-normal.woff2) format("woff2");font-display:swap}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#0b1114;color:#dfe6e4;font:18px/1.5 'Alegreya Sans',system-ui,sans-serif}
+.hero{display:block;width:100%;height:min(58vh,46vw);object-fit:cover;object-position:50% 62%;-webkit-mask-image:linear-gradient(#000 72%,transparent);mask-image:linear-gradient(#000 72%,transparent)}
+main{max-width:1080px;margin:-36px auto 0;padding:0 24px 64px;position:relative}h1{font:600 clamp(38px,6vw,68px)/1 Cinzel,Georgia,serif;letter-spacing:.02em;color:#e9f3f2;margin:0 0 14px;text-wrap:balance}
+p{max-width:58ch;margin:0 0 14px}.row{display:flex;flex-wrap:wrap;gap:12px;margin:26px 0 12px}
+a.go,button{font:700 18px/1 'Alegreya Sans',system-ui,sans-serif;padding:15px 24px;min-height:48px;border:1px solid #7f9ea4;border-radius:3px;background:#16242a;color:#e9f3f2;text-decoration:none;cursor:pointer}
+a.go.first{background:#bfe3e6;border-color:#bfe3e6;color:#0b1a1f}a.go:hover,button:hover{border-color:#e0f4f5}:focus-visible{outline:3px solid #e8b26a;outline-offset:3px}#now{color:#a9bcbd;min-height:1.5em}
+ul{list-style:none;margin:40px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:26px 30px}li{display:grid;grid-template-columns:104px 1fr;gap:16px;align-items:start}li img{width:104px;height:138px;object-fit:cover;border-radius:3px}h2{font:600 21px/1.2 Cinzel,Georgia,serif;margin:0 0 6px;color:#e9f3f2}li p{font-size:16px;line-height:1.42;margin:0;color:#b9c8c8}
+</style></head><body>
+<img class="hero" src="art/six.jpg" alt="The six Headwaters creatures standing on Agora’s board">
+<main><h1>The Headwaters</h1>
+<p>Six creatures from where the Tigris rises. When one of them first falls below half health, the river rises under it and it heals.</p>
+<p>They are not in the game yet. Turn them on here and only this browser will see them.</p>
+<div class="row"><a class="go first" id="play" href="../play/?game=agora&amp;s=try-headwaters&amp;mode=saga">Play Agora with them</a><a class="go" id="all" href="../">Play Concord with them</a><button id="off">Put them away</button></div>
+<p id="now" role="status"></p><ul id="who"></ul></main>
+<script type="module">
+const K='concord.headwaters',now=document.getElementById('now'),has=()=>{try{return localStorage.getItem(K)==='1'}catch{return false}},say=()=>{now.textContent=has()?'They are on in this browser.':'They are off in this browser.'};
+for(const id of ['play','all'])document.getElementById(id).addEventListener('click',()=>{try{localStorage.setItem(K,'1');if(id==='play'&&JSON.parse(localStorage.getItem('concord.try-headwaters.st.agora')||'{}').over)for(const k of Object.keys(localStorage))if(k.startsWith('concord.try-headwaters.'))localStorage.removeItem(k)}catch{/* closed */}}); // a finished match makes way for a new one
+document.getElementById('off').onclick=()=>{try{localStorage.removeItem(K)}catch{/* closed */}say()};addEventListener('pageshow',say);say();
+const WHO=[['karakoncolos','Karakoncolos','A winter spirit from Turkish folk tales. He stops you in the snow and asks where you are going.'],['twineagle','Double-headed Eagle','Carved on the walls of Diyarbakır in 1208. How it fights is our invention.'],['shahmaran','Shahmaran','Queen of the snakes, betrayed for her wisdom. Told in Tarsus and Mardin.'],['vishap','Vishap','The dragon of the mountain springs in Armenian folklore.'],['tepegoz','Tepegöz','The one-eyed giant of the Book of Dede Korkut.'],['ullikummi','Ullikummi','A man of basalt, blind and deaf, who grew until he reached the sky. A Hurrian song kept by the Hittites.']];
+document.getElementById('who').innerHTML=WHO.map(([i,n,t])=>`<li><img src="art/${i}-1.jpg" alt=""><div><h2>${n}</h2><p>${t}</p></div></li>`).join('');
+</script></body></html>

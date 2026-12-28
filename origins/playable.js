@@ -1,0 +1,47 @@
+// Runs before anything that reads Agora's rules: they count who is playable, and which land each comes from, once, as they load.
+// It adds Concord's champions and the Headwaters, and opens three of the Middle East's four homelands for this match. With all four
+// open the shop is spread so thin that nobody finds three of a kind (DESIGN.md has the numbers).
+import {CREATURES,REALMS,TRAITS,byId} from '../../Agora/bestiary/js/data.js';
+import {RIGGED} from '../../Agora/bestiary/js/roster.js';
+import {arriving,leftBehind} from '../../Agora/bestiary/modes/js/saga-progress.js';
+import {SPRING} from './spring.js';
+import shahmaran from './champions/shahmaran.js';
+import karakoncolos from './champions/karakoncolos.js';
+import twineagle from './champions/twineagle.js';
+import vishap from './champions/vishap.js';
+import tepegoz from './champions/tepegoz.js';
+import ullikummi from './champions/ullikummi.js';
+
+const H='headwaters',M='mesopotamia',P='persia',A='arabia';
+// which three are open in each match, the match's own first
+export const OPEN={quick:[M,H,A],1:[M,H,A],2:[H,M,A],3:[A,M,P],4:[P,H,A],5:[M,H,A],6:[M,P,H]};
+
+// If Agora has dropped a creature, or has finished it itself, Agora's own stands.
+for(const c of [karakoncolos,twineagle,vishap,tepegoz,ullikummi])if(!byId[c.id]){const d={id:c.id,...c.data};CREATURES.push(d);byId[c.id]=d}
+export const added=[shahmaran,karakoncolos,twineagle,vishap,tepegoz,ullikummi].filter(c=>byId[c.id] && !RIGGED.has(c.id));
+for(const c of added)RIGGED.add(c.id);
+if(!REALMS[H]){
+  const share=SPRING.slice(1).map(x=>Math.round(x*100)+'%');
+  REALMS[H]=TRAITS[H]={region:'mideast',name:'Headwaters',col:'#8fd0dc',th:[2,4,6],txt:share.map((n,i)=>i?n:'The Spring: the first time a Headwaters creature falls below half health, it heals '+n+' of its health')};
+  const s=byId.shahmaran;s.realm=H; // told in Tarsus and Mardin
+  // Agora never finished her, and with its numbers she lost to nearly everyone of her cost (trial/, DESIGN.md)
+  s.hpMul=(s.hpMul||1)*1.35;s.atkMul=(s.atkMul||1)*1.15;s.ab={...s.ab,p:Math.round(s.ab.p*1.35)};
+}
+
+const q=new URLSearchParams(globalThis.location?.search||''),mode=q.get('mode')||'';
+// A match picked up again keeps the shop it began with: its own list of creatures says which lands were open.
+function saved(){try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!k.startsWith(`concord.${globalThis.CONCORD.session}.save.agora-court`))continue;const g=JSON.parse(globalThis.Storage.prototype.getItem.call(localStorage,k)||'null')?.game;if(g?.pool)return g}}catch{/* nothing kept */}return null}
+const lands=[M,H,P,A],folk=k=>CREATURES.filter(c=>c.realm===k&&RIGGED.has(c.id));
+export function choose(mode,game){
+  if(game){const held=new Set(Object.keys(game.pool));return lands.filter(k=>folk(k).filter(c=>held.has(c.id)).length>=5)}
+  const n=/^saga([2-6]?)$/.exec(mode)?.[1]||(mode==='saga'?1:mode==='quick'?'quick':0);if(!n)return lands; // any other match is left whole
+  const open=[...OPEN[n]],mine=n==='quick'?null:byId[arriving(+n)?.cid]?.realm; // the champion who travels with you brings their land
+  if(lands.includes(mine)&&!open.includes(mine))open[2]=mine;
+  return open;
+}
+export const game=mode==='resume'?saved():null,open=choose(mode,game);
+if(open.length>=2&&open.length<lands.length){
+  const keep=new Set(game?Object.keys(game.pool):[]);
+  if(!game){const n=+(/^saga(\d?)$/.exec(mode)?.[1]||1);try{for(const t of [arriving(n),...leftBehind(n)])if(t?.cid)keep.add(t.cid)}catch{/* nobody travels */}}
+  for(const k of lands)if(!open.includes(k)){for(const c of folk(k))if(!keep.has(c.id))RIGGED.delete(c.id);REALMS[k].region='closed'}
+}

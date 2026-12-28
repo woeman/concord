@@ -24,7 +24,7 @@
       pass.set('mode', kept() ? 'resume' : q.get('mode') || 'quick');
       pass.set('saves', '1'); // Agora keeps a match only when asked; early.js gives it Concord's own place to keep it
       for (const k of ['seed', 'auto', 'tut', 'flat', 'story']) if (q.get(k)) pass.set(k, q.get(k));
-      return { url: 'Agora/bestiary/modes/agora.html', put: [], early: ['link/first.js', 'link/agora.js', 'link/sages.js', 'link/watch.js'], courts: true };
+      return { url: 'Agora/bestiary/modes/agora.html', put: heads() ? [['../js/ui-style.js', ['origins/agora.mjs']]] : [], early: ['link/first.js', 'link/agora.js', 'link/sages.js', 'link/watch.js', ...heads() ? ['origins/early.js'] : []], courts: true, swap: heads() && { '../js/sim.js': 'origins/sim.js' } }; // origins: Concord's own champions, ready before Agora counts who is playable
     },
     yew: () => {
       for (const k of ['seed', 'watch', 'style', 'chapter']) if (q.get(k)) pass.set(k, q.get(k));
@@ -37,6 +37,9 @@
   };
   // a Vassalia game this session left half way
   function left(map) { try { const o = JSON.parse(localStorage.getItem(`concord.${session}.save.vassalia.easy.v1`)); return !!o?.concord && o.map === map; } catch { return false; } }
+  // Concord's own champions (origins/) wait to be approved: only a browser that has turned them on at origins/ sees them, and a
+  // match begun with them keeps them. To give them to everyone, return true.
+  function heads() { try { return localStorage.getItem('concord.headwaters') === '1' || Object.keys(localStorage).some(k => k.startsWith(`concord.${session}.save.agora-court`) && 'karakoncolos' in JSON.parse(localStorage.getItem(k)).game.pool); } catch { return false; } }
   // an Agora match this session left half way: Agora picks it up itself
   function kept() { try { return Object.keys(localStorage).some(k => k.startsWith(`concord.${session}.save.agora-court`) && !JSON.parse(localStorage.getItem(k)).game.over); } catch { return false; } }
   let resume = false, play = null;
@@ -52,13 +55,19 @@
   const say = t => { tell('failed'); document.getElementById('note').textContent = t; };
   if (!GAMES[game]) return say('There is no such game.');
   if (game !== 'vassalia' && rest()) return tell('rest'); // Vassalia keeps its last page itself
-  const g = GAMES[game](), tag = f => `<script src="${own(f)}"><\/script>`;
+  const g = GAMES[game](), tag = f => `<script${f.endsWith('.mjs') ? ' type="module"' : ''} src="${own(f)}"><\/script>`;
   let html;
   try {
     const r = await fetch(new URL(g.url, root)); if (!r.ok) throw Error(r.status);
     html = await r.text();
   } catch { return say('The game could not be reached. Check your connection and open this window again.'); }
 
+  // a module of the game's that Concord hands out its own copy of, through the page's import map
+  if (g.swap) {
+    const map = /<script type="importmap">\s*\{\s*"imports":\s*\{/;
+    if (!map.test(html)) return say('This game has changed since Concord was made, and the link no longer fits. The game itself still works on its own page.');
+    html = html.replace(map, m => m + Object.entries(g.swap).map(([was, now]) => `${JSON.stringify(was)}: ${JSON.stringify(own(now))}, `).join(''));
+  }
   // where each added script goes: straight after one of the game's own. If the game has moved it, say so and add nothing.
   for (const [after, files] of g.put) {
     const re = new RegExp(`<script[^>]*src="(?:\\./)?${after.replace(/[.]/g, '\\.')}(?:\\?[^"]*)?"[^>]*>\\s*</script>`), m = re.exec(html);
