@@ -660,25 +660,25 @@
   ]
  },
  {
-  "id": "cherub",
-  "name": "The Throne Sphinx",
+  "id": "wanderrocks",
+  "name": "The Wandering Rocks of Tyre",
   "cost": 3,
   "realm": "phoenicia",
   "kind": "guardian",
   "role": "mystic",
   "range": 3,
   "ab": {
-   "name": "Beside the Throne",
+   "name": "Safe Ground",
    "type": "shield",
    "txt": "shields the ally in most danger and those near it"
   },
   "made": "new",
-  "sure": "shown",
-  "source": "Winged sphinxes carry the king's throne on the coffin of Ahiram, Byblos, about 1000 BC",
+  "sure": "told",
+  "source": "Two rocks drifted on the sea until Tyre was founded on them. Between them an olive tree burned unharmed, with a serpent round it and an eagle in its branches. Nonnus, Dionysiaca 40, 400s AD. Also shown on Roman-era coins of Tyre",
   "stars": [
-   "Pale limestone, seated, wings folded",
-   "Ivory and gold leaf, blue glass in the wings",
-   "Two joined as a throne, cedar and ivory, four wings raised, lamp burning on the empty seat"
+   "Two low rocks and a young olive tree with embers in it",
+   "Taller crags, flames in the crown, an eagle",
+   "Great crags joined under a blazing tree, a purple serpent reared in front"
   ]
  },
  {

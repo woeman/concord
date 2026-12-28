@@ -336,15 +336,15 @@ Winged sea-horse above a murex shell on silver coins of Byblos, 365 to 360 BC.
 - **Two stars:** Silver scales, purple mane and wing, bronze strap.
 - **Three stars:** Carved prow and eye on his chest, mane breaking to foam, purple wing full.
 
-### The Throne Sphinx · 3 coins
-Guardian, Mystic. New. *Shown in ancient art, story unknown.*
+### The Wandering Rocks of Tyre · 3 coins
+Guardian, Mystic. New. *Told in an ancient or named text.*
 
-Winged sphinxes carry the king's throne on the coffin of Ahiram, Byblos, about 1000 BC.
+Two rocks drifted on the sea until Tyre was founded on them. Between them an olive tree burned unharmed, with a serpent round it and an eagle in its branches. Nonnus, Dionysiaca 40, 400s AD. Also shown on Roman-era coins of Tyre.
 
-- **Spell, Beside the Throne:** shields the ally in most danger and those near it.
-- **One star:** Pale limestone, seated, wings folded.
-- **Two stars:** Ivory and gold leaf, blue glass in the wings.
-- **Three stars:** Two joined as a throne, cedar and ivory, four wings raised, lamp burning on the empty seat.
+- **Spell, Safe Ground:** shields the ally in most danger and those near it.
+- **One star:** Two low rocks and a young olive tree with embers in it.
+- **Two stars:** Taller crags, flames in the crown, an eagle.
+- **Three stars:** Great crags joined under a blazing tree, a purple serpent reared in front.
 
 ### The Grinning Mask · 4 coins
 Deathless, Hexer. New. *Shown in ancient art, story unknown.*
