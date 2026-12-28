@@ -33,6 +33,10 @@ const MAPALIVE = typeof MAPLIGHT === 'object' && MAPLIGHT && MAPLIGHT.air && (()
     sau: { smoke: [22, 2.1, 0.8, '#e6d2ba', '#9a8280'], devils: [3, /Rub al Khali|Sharurah|Wadi ad-Dawasir/], walk: ['camel', 3, 8], birds: [{ way: 'line', n: 13, at: 'Jazan', to: 'Al Wajh', off: [-7, 0], up: 2.3, size: 0.61, body: '#f3b7ac', tip: '#26191b' }, { way: 'wheel', n: 5, at: 'AlUla', r: 6, up: 4.6, size: 0.69, body: '#4d3a2a', tip: '#191311' }], fires: 80 },
     irq: { smoke: [24, 2.2, 0.9, '#e6dccb', '#8f8a88'], devils: [2, /Anbar|Muthanna|Najaf/], walk: ['camel', 2, 7, 1.4], birds: [{ way: 'wheel', n: 8, at: 'Baghdad', r: 5.5, up: 4.6, size: 0.63, body: '#f6f1e6', tip: '#1d1b1c' }, { way: 'swarm', n: 80, at: 'Babil', r: 7, up: 3.6, size: 0.21, body: '#3a3432', tip: '#231f1f' }], fires: 90 },
   };
+  if (MAPLIGHT.LOOKS.bab?.night) { // the finale by night (light.js): lamps in every town from the start, and in the last rounds the storm that brings the flood
+    DAY.bab = { sun: [-0.50, 0.44, -0.50], sunCol: '#9fb4e8', sunK: 2.0, haze: ['#263252', '#56688f', 0.46], mist: ['#7488b0', 0.60], shade: [0.72, 0.90, 1.32], glow: [0.98, 1.03, 1.08], hor: '#3a4868', dim: 0.86 };
+    LIFE.bab.fires = 130; LIFE.bab.lit = 1;
+  }
   const here = () => typeof MAPD !== 'undefined' && MAPLIGHT.now() ? MAPD.id : null, rng = s => () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
   const still = () => typeof reduce !== 'undefined' && reduce, clamp = (x, a, b) => Math.max(a, Math.min(b, x)), mix = (a, b, k) => a + (b - a) * k, ease = k => k * k * (3 - 2 * k);
   const quiet = m => { m.frustumCulled = false; m.raycast = () => {}; m.userData.p = -1; return m; };
@@ -219,7 +223,7 @@ const MAPALIVE = typeof MAPLIGHT === 'object' && MAPLIGHT && MAPLIGHT.air && (()
     const L = MAPLIGHT.LOOKS[id], D = DAY[id], want = forced === null ? share() : forced; if (!D) return;
     if (day.on !== id || day.k < 0 || still() || forced !== null) { day.k = day.from = day.to = want; day.on = id; } // a map opens at its own hour; with reduced motion the light steps instead of sliding
     if (want !== day.to) { day.from = day.k; day.to = want; day.t0 = now; } if (day.k !== day.to) day.k = mix(day.from, day.to, ease(clamp((now - day.t0) / 7000, 0, 1)));
-    const k = day.k; U.uDusk.value = k; let sun = null; for (const l of scene.children) if (l.isDirectionalLight && l.castShadow) sun = l; if (!sun) return;
+    const k = day.k; U.uDusk.value = Math.max(k, LIFE[MAPD.id]?.lit || 0); let sun = null; for (const l of scene.children) if (l.isDirectionalLight && l.castShadow) sun = l; if (!sun) return;
     PV.set(...L.sun).normalize(); SV.set(...D.sun).normalize(); PV.lerp(SV, k).normalize();
     // the sun itself moves in small steps, because every step means drawing all the shadows again
     if (day.root !== seen || day.dir.angleTo(PV) > 0.007 || (day.k === day.to && !day.dir.equals(PV)) || !LOOK3D.SUN_DIR.equals(day.dir)) { day.root = seen; day.dir.copy(PV); LOOK3D.SUN_DIR.copy(PV); const r = sun.position.distanceTo(sun.target.position); sun.position.copy(sun.target.position).addScaledVector(PV, r); if (seaMesh) seaMesh.material.uniforms.uSun.value.copy(PV); renderer.shadowMap.needsUpdate = true; }

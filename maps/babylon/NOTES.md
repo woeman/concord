@@ -53,3 +53,7 @@ The pictures are rendered from the map's own models and are good enough to ship.
 ## The light (27 December 2026)
 
 `maps/light.js` now lights this map; see `docs/LIGHT.md`. Canals have lower, softer banks with reeds and moving water. The palm groves are real trees in rows. The game's stock boulders, barns, watchtowers and ruins were blocky and Turkish, so they are taken off this map.
+
+## The finale (match 10), on a branch, 28 December 2026
+When the session says it is match 10, this map is played by night (`light.js` and `alive.js`, the `night` part) and the last rival is the Other You (`maps/marshes/other-you.js`). Each southern governorate let go in match 1 gives them a town: Dhi Qar gives Diwaniyah, Maysan gives Kut, Basra gives Numaniyah. If someone already stands there, they get another open town instead. As match 5 the map is unchanged.
+In 500 games a case the player wins 54 to 67%, and the last rival 16 to 19% (`maps/marshes/build/other-you.test.mjs`). The light and mist change as the storm comes, but the water does not rise on the board. No match 10 is on the places list yet.

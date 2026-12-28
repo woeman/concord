@@ -44,6 +44,7 @@
   // localStorage 'concord.theme' is the player's choice of material
   root.CONCORD_THEME = () => { let t; try { t = localStorage.getItem('concord.theme'); } catch { /* closed */ } return root.CONCORD_THEMES[t] ? t : 'slate'; };
   // a place, as it looks in a material: its colours, and where its pieces are
+  root.CONCORD_PLACES[10] ||= root.CONCORD_PLACES[5]; // the finale is Babylon again, so it wears what Babylon wears
   root.CONCORD_WEAR = (n, theme = root.CONCORD_THEME()) => {
     const p = root.CONCORD_PLACES[n] || root.CONCORD_PLACES[1], t = root.CONCORD_THEMES[theme], own = theme === 'slate' || p.n === 1 ? {} : { accent: t.day ? p.glaze : p.accent, glaze: p.glaze, glaze2: p.glaze2 };
     return { floor: 'none', land: 'none', ...p, ...t, ...own, theme, name: p.name, title: t.name, day: !!t.day };

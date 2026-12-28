@@ -57,6 +57,12 @@ const MAPLIGHT = window.THREE && typeof LOOK3D !== 'undefined' && typeof BOARDFX
       land: [[0.74, 0.70, 0.52], [1.02, 0.94, 0.78], 0.80, 0.75], sat: 1.12, bank: ['#94744a', '#33241a'], leaf: '#d6cc6c', wind: ['#e8cf9a', '#d9b77a', '#f1dfb8'], trees: ['palm', 'broad', 'oak', 'poplar', 'scrub'],
     },
   };
+  // The finale (match 10) is played on Babylon by night, with the water coming up: moonlight, black lapis, silver on the river.
+  if (window.CONCORD?.session_?.()?.n === 10) Object.assign(LOOKS.bab, {
+    sun: [-0.62, 0.60, -0.34], sunCol: '#b4c8ff', sunK: 2.2, sky: ['#263c84', '#4e5a88', '#26242f'], skyK: 0.66,
+    haze: ['#33426e', '#7f8fc0', 0.34], mist: ['#8fa0c8', 0.34], shade: [0.76, 0.88, 1.36], glow: [1.0, 1.02, 1.10],
+    water: ['#020817', '#0a1f49', '#3f7f9a'], foam: 0.60, shine: ['#16306e', '#dfe8ff', 0.80], wind: ['#c4d0f0', '#93a6d6', '#dfe6fa'], leaf: '#7f98a0', sat: 0.55, land: [[0.44, 0.58, 0.62], [0.80, 0.84, 0.92], 0.90, 0.60], night: true,
+  });
   // The player can choose a material for the whole table (look/places.js), and the sea leans towards it: the same light and dark,
   // less blue. sea: the colour it leans to, how far, and how much it is lifted towards that colour's own lightness.
   const steep = hex => {
