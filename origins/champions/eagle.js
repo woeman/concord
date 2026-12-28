@@ -53,7 +53,7 @@ const signature={
   }
 };
 export default {
-  id:'eagle',model:'models/eagle.glb',sound:'sounds/eagle.mp3',card:'art/eagle-1.jpg',icon:'art/eagle-spell.webp',focus:[50,24],stance:{size:[1.10,1.12,1.22],light:1.4},
+  id:'eagle',model:'models/eagle.glb',sound:'sounds/eagle.mp3',card:'art/eagle-1.jpg',icon:'art/eagle-spell.webp',focus:[50,24],stance:{size:[1.62,1.66,2.15],light:1.4},
   move:'ground', // one star has a broken wing and three stars stands: he fights from his square
   // each star is a figure of its own (forms.js)
   forms:[['The Eagle of Baalshamin',50,24],['The Eagle with the Lightning',50,24],['The Eagle Who Is the Sky',50,28]],
