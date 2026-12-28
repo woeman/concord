@@ -1,0 +1,12 @@
+[
+  {"n": 1, "country": "Iraq", "people": "Sumer", "place": "Ur", "layers": ["scholarly", "water"], "map": "irq", "mapIs": "built"},
+  {"n": 2, "country": "Turkey", "people": "Hittites", "place": "Hattusa", "layers": ["divine"], "map": null, "mapIs": "new"},
+  {"n": 3, "country": "Iran", "people": "Persia", "place": "Susa", "layers": ["political"], "map": "irn", "mapIs": "built"},
+  {"n": 4, "country": "Saudi Arabia", "people": "Nabataeans", "place": "Hegra", "layers": ["mythic"], "map": "sau", "mapIs": "built"},
+  {"n": 5, "country": "Lebanon", "people": "Phoenicia", "place": "Tyre", "layers": ["letters"], "map": "phe", "mapIs": "new"},
+  {"n": 6, "country": "Yemen", "people": "Sheba", "place": "Marib", "layers": ["harvest"], "map": null, "mapIs": "new"},
+  {"n": 7, "country": "Jordan", "people": "Moab", "place": "Dhiban", "layers": ["roads"], "map": null, "mapIs": "new"},
+  {"n": 8, "country": "Syria", "people": "Palmyra", "place": "Palmyra", "layers": ["siege"], "map": null, "mapIs": "new"},
+  {"n": 9, "country": "Israel", "people": "Ancient Israel and Judah", "place": "Megiddo", "layers": ["tunnel"], "map": null, "mapIs": "new", "instead": "law code"},
+  {"n": 10, "country": "Iraq", "people": "Babylon", "place": "Babylon", "layers": ["wonder"], "map": "bab", "mapIs": "built", "acts": [["scholarly", "divine"], ["political", "mythic"], ["letters", "roads"], ["harvest", "tunnel"], "everyone: siege and wonder"], "remembers": 1}
+]
