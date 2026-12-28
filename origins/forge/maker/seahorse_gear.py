@@ -16,7 +16,7 @@ if STAR==2:
         if h[0] is None or i==0:continue
         nn=np.array(h[1]);w=bw[cKDTree(bv).query(x)[1]];rosette(x+nn*.013,nn,1.35 if i%2 else .85,w,'metal|metal',GOLD if i%2 else BRONZE)
     # the great disc on his breast: a sun of twelve rays
-    h=TB.ray_cast((0,1.0,.95),(0,0,-1),.9);c=np.array(h[0])+[0,-.012,.014];nn=n_(np.array(h[1])*[0,1,1]+[0,.12,.5]);W=FG.bone('chest',1)
+    h=TB.ray_cast((0,1.0,.95),(0,0,-1),.9);c=np.array(h[0])+[0,-.020,.046];nn=n_(np.array([0,.10,1.]));W=FG.bone('chest',1)
     SM.lathe([(-.02,.100),(.004,.112),(.014,.112),(.020,.104),(.014,.095),(.009,.090),(.009,.050),(.016,.046),(.020,.038),(.014,.032),(.020,.024),(.030,.014),(.033,0)],c,nn,'metal|metal',W,GOLD,36)
     u=np.array([1.,0,0]);v=np.cross(nn,u)
     for i in range(16):a=i*np.pi/8;o=np.cos(a)*u+np.sin(a)*v;X,F,U,N=tube(bez([c+o*.050+nn*.010,c+o*.07+nn*.020,c+o*.090+nn*.010],5),np.array([.004,.0085,.010,.008,.004]),6);FG.put('metal|metal',X,F,U*3,W,BRONZE*1.1,N)

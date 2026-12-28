@@ -9,8 +9,8 @@ def jj(d,*L):
     return d
 def fold(p):q=p.copy();q[...,0]=np.abs(q[...,0]);return q
 # ---- the line he is built along: down the neck, back through the barrel, round and forward again under him, to one side
-SPINE=[(0,1.52,.50),(0,1.26,.42),(0,1.03,.25),(0,.93,.04),(0,.905,-.16),(0,.83,-.37),(.01,.65,-.59),(.05,.44,-.73),(.14,.25,-.71),(.27,.17,-.54),(.39,.205,-.36)]
-GIRTH=[.120,.176,.262,.305,.296,.274,.232,.180,.128,.088,.062]      # half its height at each
+SPINE=[(0,1.52,.50),(0,1.26,.42),(0,1.03,.25),(0,.93,.04),(0,.905,-.16),(0,.83,-.37),(.01,.65,-.59),(.05,.45,-.73),(.15,.295,-.71),(.31,.245,-.55),(.50,.32,-.38)]
+GIRTH=[.120,.176,.262,.305,.296,.274,.232,.180,.128,.078,.026]      # half its height at each
 WIDE=[.74,.76,.80,.86,.88,.90,.94,1.,1.05,1.15,1.25]      # half its width, as a part of that
 LINE=curve(SPINE,241);_k=np.r_[0,np.cumsum(np.linalg.norm(np.diff(np.array(SPINE),axis=0),axis=1))];_k/=_k[-1];_u=np.linspace(0,1,241)
 from scipy.interpolate import PchipInterpolator as Pc
@@ -89,7 +89,7 @@ class Horse:
         import scipy.sparse as sp
         a,b,i=along(V);W=s.linew(i);A=np.array(LEG)
         for S,m in (('L',1),('R',-1)):      # the leg takes over below the breast; the shoulder slides with it
-            q=V*[m,1,1];side=smooth(q[:,0],.03,.09);D=np.stack([np.linalg.norm(q-(A[k]+np.clip((q-A[k])@(A[k+1]-A[k])/((A[k+1]-A[k])@(A[k+1]-A[k])),0,1)[:,None]*(A[k+1]-A[k])),axis=1) for k in range(4)],1)/np.array([.13,.10,.055,.06]);D=np.c_[D,np.linalg.norm(q-[.150,.045,.41],axis=1)/.06];w=1/np.maximum(D,.15)**5;w/=w.sum(1,keepdims=True)
+            q=V*[m,1,1];side=smooth(q[:,0],np.where(q[:,1]<.55,.0,.03),np.where(q[:,1]<.55,.02,.09));D=np.stack([np.linalg.norm(q-(A[k]+np.clip((q-A[k])@(A[k+1]-A[k])/((A[k+1]-A[k])@(A[k+1]-A[k])),0,1)[:,None]*(A[k+1]-A[k])),axis=1) for k in range(4)],1)/np.array([.13,.10,.055,.06]);D=np.c_[D,np.linalg.norm(q-[.150,.045,.41],axis=1)/.06];w=1/np.maximum(D,.15)**5;w/=w.sum(1,keepdims=True)
             leg=side*smooth(-q[:,1],-.86,-.66)*smooth(q[:,2],.08,.17);sh=side*smooth(q[:,1],.70,.80)*np.exp(-((q[:,1]-.90)/.16)**2)*np.exp(-((q[:,2]-.24)/.14)**2)*.45*smooth(q[:,0],.08,.17);U=np.zeros_like(W)
             for k in range(5):U[:,s.B.index(f'fore_{S}_{k}')]=w[:,k]
             W=W*(1-leg-sh*(1-leg))[:,None]+U*leg[:,None];W[:,s.B.index(f'fore_{S}_0')]+=sh*(1-leg)*.6;W[:,s.B.index(f'fore_{S}_1')]+=sh*(1-leg)*.4

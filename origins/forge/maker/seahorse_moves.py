@@ -27,22 +27,29 @@ class Swimmer(Mover):
             G[B[1]]=carry(u0,h0,e,h1);G[B[2]]=carry(f0,h0,W-e,h1);X[B[1]]=A;X[B[2]]=A+e;X[B[3]]=A+W;G[B[3]]=Rm;X[B[4]]=A+W+Rm@(d-c);G[B[4]]=between(base,Rm,np.clip(f[2]*4,0,.9) if h>.5 else .9)@rx(0)
             ra,sw,bd=v['wing'];w=lambda a_,b_:Rt.from_euler('YZ',[b_*m,a_*m],degrees=True).as_matrix();put(f'wing_{S}_1',C@w(ra,sw));put(f'wing_{S}_2',G[f'wing_{S}_1']@w(bd*.6,sw*.25));put(f'wing_{S}_3',G[f'wing_{S}_2']@w(bd,sw*.25))
         R=H;cu,la_,un=float(v['curl'][0]),float(v['lash'][0]),float(v['uncoil'][0])
-        for i in range(1,9):R=R@rx(cu*(1. if i>1 else .6)-un*(0 if i<3 else 1))@Rt.from_rotvec([0,-np.radians(la_)*(.5+.1*i),0]).as_matrix();put(f'tail_{i}',R)
+        for i in range(1,9):R=R@rx(-cu*(1. if i>1 else .6)+un*(0 if i<3 else 1))@Rt.from_rotvec([0,-np.radians(la_)*(.5+.1*i),0]).as_matrix();put(f'tail_{i}',R)
+        for _ in range(5):      # the tail never goes through the floor: it is lifted from the root just as far as it must be
+            low=[X[f'tail_{i}'][1]-GIRTH[i-1]*.95 for i in range(2,9)]+[(X['tail_8']+G['tail_8']@(q-J['tail_8']))[1] for q in TIPS];d=-min(low)
+            if d<.004:break
+            for i in range(1,9):
+                k=min(1,i/3);t=X['tail_8']-X['tail_1'];ax=n_(np.cross(t,[0,1.,0]));R=Rt.from_rotvec(ax*d*.95*k).as_matrix()@G[f'tail_{i}'];put(f'tail_{i}',R)
         fa=np.radians(float(v['fan'][0]))
         for S,m in (('L',1),('R',-1)):put(f'fin_{S}',G['tail_8']@Rt.from_rotvec(FAX*fa*m).as_matrix())
         for n in s.kids:
             if n not in G:put(n,G[s.UP[n]])
         return G,X
 STAR=int(sys.argv[1]);tag=f's{STAR}';I=json.load(open(tag+'.json'));Bn=json.load(open(tag+'-bones.json'))
+GIRTH=Bn['girth'];TIPS=[np.array(q) for q in Bn['tips']]
 class P_:pass
 P=P_();P.B=Bn['order'];P.UP=Bn['up'];P.J={k:np.array(v) for k,v in I['joints'].items()};J=P.J
 FAX=n_(np.array([.25,.95,-.15]))
+DL={1:.03,2:.03,3:.12}[STAR]      # how much higher the larger body lies when he has fallen
 UP=STAR==3      # at three stars he rears, balanced on the coil of his tail
-REAR=dict(hips=(0,.26,-.10),turn=(-46,0,0),chest=(2,0,0),neck=(16,0,0),head=(2,0,0),hold=(0,0),FR=(.02,.16,.30,58),FL=(.02,.27,.12,34),curl=(-13,),uncoil=(-9,),wing=(4,-4,2))
-LOW=dict(head=(3,0,0),FR=(0,.05,0,0),FL=(0,-.05,0,0),wing=(0,0,0))
+REAR=dict(hips=(0,.185,-.10),turn=(-46,0,0),chest=(2,0,0),neck=(4,5,0),head=(4,9,0),hold=(0,0),FR=(.02,.16,.30,58),FL=(.02,.27,.12,34),curl=(-3,),wing=(4,-4,2))
+LOW=dict(chest=(-5,0,0),neck=(-15,6,0),head=(0,10,0),curl=(9,),FR=(0,.05,0,0),FL=(0,-.05,0,0),wing=(0,0,0))
 STAND=REAR if UP else LOW
 def tips(i):a=J[f'mane_{i}_2'];return a+n_(a-J[f'mane_{i}_1'])*.26
-Mv=Swimmer(P,[dict(bones=[f'mane_{i}_1',f'mane_{i}_2'],tip=tips(i),k=[150,80],c=7.5,g=.6,lim=[26,40]) for i in (1,2,3)],STAND)
+Mv=Swimmer(P,[dict(bones=[f'mane_{i}_1',f'mane_{i}_2'],tip=tips(i),k=[150,80],c=7.5,g=.6,lim=[15,24]) for i in (1,2,3)],STAND)
 A=lambda **k:{q:tuple(np.array(STAND.get(q,Mv.BASE[q]),float)+np.array(w,float)) for q,w in k.items()}      # a pose, given as what it adds to how he stands
 def alive(n=1,a=1.):
     def f(u,v):
@@ -72,7 +79,7 @@ def fling(a):
     return (1.05,[(0,{}),(.26,A(hips=(0,.02,-.08),turn=(-7,-8*a,-2*a),chest=(-3,-8*a,0),head=(-8,6*a,0),wing=(34,-14,16),**{m:(0,-.02,.10,40)})),(.42,A(hips=(0,-.03,.12),turn=(5,8*a,2*a),chest=(5,8*a,0),head=(10,0,0),jaw=(12,),wing=(-30,24,-18),**{m:(0,.14,.0,0)})),(.58,A(hips=(0,-.03,.10),turn=(4,7*a,2*a),head=(8,0,0),jaw=(6,),wing=(-26,20,-14),**{m:(0,.14,0,0)})),(1,{})],None,False)
 C['attack']=fling(1);C['attack2']=fling(-1)
 C['attack3']=(1.15,[(0,{}),(.30,A(hips=(0,.12,-.10),turn=(-14 if UP else -34,0,0),neck=(6,0,0),head=(-6,0,0),jaw=(16,),wing=(24,-8,12),curl=(-3 if UP else -8,),FR=(0,.10,.18,30) if UP else (.0,.30,.62,70),FL=(0,.02,.22,40) if UP else (.0,.16,.56,80))),(.46,A(hips=(0,-.16,.18) if UP else (0,-.05,.08),turn=(44 if UP else 7,0,0),chest=(4,0,0),head=(12,0,0),jaw=(8,),wing=(-20,12,-12),curl=(8 if UP else 2,),FR=(0,.10,-.10,-40) if UP else (.02,.16,0,0),FL=(0,.02,-.02,-24) if UP else (.02,.10,0,0))),(.62,A(hips=(0,-.12,.14) if UP else (0,-.05,.06),turn=(36 if UP else 5,0,0),head=(10,0,0),curl=(7 if UP else 1,),FR=(0,.10,-.08,-38) if UP else (.02,.16,0,0),FL=(0,.02,-.02,-22) if UP else (.02,.10,0,0))),(1,{})],None,False)
-C['attack4']=(1.2,[(0,{}),(.24,A(turn=(0,-16,0),chest=(0,-10,0),head=(0,22,0),lash=(-9,),wing=(10,0,6),hips=(0,-.02,-.04))),(.46,A(turn=(6,40,3),chest=(0,14,0),head=(4,-28,0),lash=(17,),uncoil=(9,),wing=(-14,14,-8),fan=(22,),hips=(0,.03,.08),jaw=(10,))),(.60,A(turn=(5,44,2),chest=(0,12,0),head=(4,-26,0),lash=(13,),uncoil=(6,),fan=(10,),hips=(0,.02,.06))),(1,{})],None,False)
+C['attack4']=(1.2,[(0,{}),(.24,A(turn=(0,-16,0),chest=(0,-10,0),head=(0,22,0),lash=(-9,),wing=(10,0,6),hips=(0,-.02,-.04))),(.46,A(turn=(6,40,3),chest=(0,14,0),head=(4,-28,0),lash=(11 if UP else 17,),uncoil=(2 if UP else 9,),wing=(-14,14,-8),fan=(22,),hips=(0,.03,.08),jaw=(10,))),(.60,A(turn=(5,44,2),chest=(0,12,0),head=(4,-26,0),lash=(10 if UP else 13,),uncoil=(1.5 if UP else 6,),fan=(10,),hips=(0,.02,.06))),(1,{})],None,False)
 # Purple Wake: he gathers on the coil, and goes down the row like a breaking wave
 C['cast']=(1.7,[(0,{}),(.24,A(hips=(0,-.04 if UP else .10,-.20),turn=(-10 if UP else -40,0,0),neck=(10,0,0),head=(-10,0,0),jaw=(20,),wing=(30,-14,16),curl=(4 if UP else -9,),FR=(0,0,.10,20) if UP else (0,.28,.60,70),FL=(0,.06,.12,20) if UP else (0,.18,.52,80))),(.34,A(hips=(0,-.05 if UP else .11,-.22),turn=(-12 if UP else -42,0,0),neck=(10,0,0),head=(-14,0,0),jaw=(26,),wing=(34,-16,18),curl=(5 if UP else -9,),FR=(0,.02,.12,20) if UP else (0,.30,.62,66),FL=(0,.04,.14,20) if UP else (0,.16,.55,80))),
    (.48,A(hips=(0,.02,.46),turn=(44 if UP else 8,0,0),chest=(-6,0,0),neck=(-14,0,0),head=(10,0,0),jaw=(18,),wing=(-20,40,-18),curl=(9 if UP else -3,),uncoil=(12,),fan=(14,),FR=(0,.20,-.04,-30) if UP else (.02,.62,.26,30),FL=(0,.02,.05,0) if UP else (.02,.50,.12,40))),(.62,A(hips=(0,-.02,.40),turn=(40 if UP else 5,0,0),chest=(-4,0,0),neck=(-10,0,0),head=(8,0,0),jaw=(10,),wing=(-16,36,-14),curl=(8 if UP else -2,),uncoil=(8,),FR=(0,.18,-.04,-26) if UP else (.02,.44,0,0),FL=(0,.02,.04,0) if UP else (.02,.34,0,0))),(.82,A(hips=(0,.02,.12),head=(-4,0,0),wing=(8,6,4),FR=(0,.02,.02,0) if UP else (0,.14,.06,24),FL=(0,.02,.02,0) if UP else (0,.10,0,0))),(1,{})],None,False)
@@ -85,7 +92,7 @@ C['taunt']=(2.0,[(0,{}),(.18,A(neck=(-6,0,0),head=(-12,0,0),wing=(16,0,8))),(.34
 C['watch']=(3.3,[(0,{}),(.20,A(neck=(0,-18,0),head=(-3,-44,2))),(.40,A(neck=(0,-18,0),head=(-5,-46,2))),(.62,A(neck=(0,18,0),head=(-3,44,-2))),(.80,A(neck=(0,18,0),head=(-1,44,-2))),(1,{})],alive(1),False)
 # the legs fold, he tries once to rise, and he rolls onto his side with the tail going slack
 C['death']=(2.0,[(0,{}),(.14,A(hips=(0,.03,-.10),turn=(-12,5,3),neck=(-8,0,0),head=(-26,10,6),jaw=(26,),wing=(26,-8,14),FR=(0,.06,.12,30))),(.34,dict(hips=(0,-.36,.0),turn=(14,3,3),chest=(4,0,0),neck=(10,0,0),head=(26,4,8),jaw=(8,),wing=(-16,18,-12),hold=(1,1),FR=(.04,-.20,.03,88),FL=(.04,-.10,.03,86),curl=(-1,),uncoil=(4,))),(.48,dict(hips=(0,-.28,-.02),turn=(4,0,0),chest=(-2,0,0),neck=(-8,0,0),head=(-6,-6,0),jaw=(20,),wing=(6,8,2),hold=(1,1),FR=(.04,-.14,.03,80),FL=(.04,-.06,.03,76),uncoil=(4,))),
-   (.70,dict(hips=(-.16,-.60,.0),turn=(2,-8,-74),chest=(2,-4,-4),neck=(6,0,-4),head=(8,-12,-82),jaw=(10,),wing=(-6,30,-6),hold=(.0,.0),FR=(.0,.10,.12,50),FL=(-.02,.0,.16,66),curl=(-6,),uncoil=(3,),fan=(10,))),(.77,dict(hips=(-.16,-.58,.0),turn=(2,-8,-72),head=(6,-12,-78))),(1,dict(hips=(-.17,-.61,.0),turn=(2,-8,-77),chest=(2,-4,-4),neck=(8,0,-4),head=(10,-12,-86),jaw=(7,),wing=(-8,34,-8),hold=(0,0),FR=(.0,.06,.14,58),FL=(-.02,-.04,.18,74),curl=(-7,),uncoil=(3,),fan=(-8,)))],None,False)
+   (.70,dict(hips=(-.16,-.55+DL,.0),turn=(2,-8,-74),chest=(2,-4,-4),neck=(6,0,-4),head=(8,-12,-82),jaw=(10,),wing=((58,34,16) if UP else (38,30,8)),hold=(.0,.0),FR=(.0,.10,.12,50),FL=(-.02,.0,.16,66),curl=(-6,),uncoil=(3,),fan=(10,))),(.77,dict(hips=(-.16,-.53+DL,.0),turn=(2,-8,-72),head=(6,-12,-78),wing=((52,34,14) if UP else (34,30,6)))),(1,dict(hips=(-.17,-.56+DL,.0),turn=(2,-8,-77),chest=(2,-4,-4),neck=(8,0,-4),head=(10,-12,-86),jaw=(7,),wing=((66,36,20) if UP else (44,32,10)),hold=(0,0),FR=(.0,.06,.14,58),FL=(-.02,-.04,.18,74),curl=(-7,),uncoil=(3,),fan=(-8,)))],None,False)
 if __name__=='__main__':
     from concurrent.futures import ProcessPoolExecutor
     import multiprocessing as mp

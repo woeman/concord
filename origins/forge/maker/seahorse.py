@@ -20,13 +20,13 @@ else:
 now('carved')
 JOIN=at(-.27);bv,bf=S_['body'];bi=along(bv)[2];bf=bf[(bi[bf].min(1)<JOIN+9)|(bv[bf][:,:,2].mean(1)>.10)];u_=np.unique(bf);k_=np.zeros(len(bv),int);k_[u_]=range(len(u_));bv,bf=bv[u_],k_[bf];bw=P.follow(bv,bf)
 # ------------------------------------------------------------------ his colours
-HIDE={1:G_(116,107,95),2:G_(136,129,120),3:G_(98,74,56)}[STAR]
+HIDE={1:G_(112,101,87),2:G_(122,115,106),3:G_(88,63,46)}[STAR]
 def fish(i,I,back):      # a scale's colour: where on the line, its own number, how near his back
     t=np.clip((np.asarray(i,float)-110)/130,0,1)[...,None];I=np.asarray(I)[...,None];b=np.asarray(back)[...,None]
-    if STAR==1:c=G_(116,112,94)*(1-t)+G_(80,86,66)*t;c=c*(1-.30*b)*(.80+.36*I)
-    elif STAR==2:e=smooth(t,.72,1.);c=G_(172,169,164)*(1-e)+G_(98,56,110)*e;c=c*(1-.16*b)*(.72+.46*I)
+    if STAR==1:c=G_(118,114,94)*(1-t)+G_(92,100,72)*t;c=c*(1-.30*b)*(.80+.36*I)
+    elif STAR==2:e=smooth(t,.72,1.);c=G_(150,146,141)*(1-e)+G_(98,56,110)*e;c=c*(1-.16*b)*(.72+.46*I)
     else:
-        e=smooth(t,.05,.75);c=G_(150,126,106)*(1-e)+G_(104,54,88)*e;c=c*(.68+.50*I);q=np.modf(I*7.31)[0];c=np.where((q>.80)&(t>.10),c*.35+G_(204,150,84)*.65,c);c=np.where((q<.13)&(t>.12),c*.35+G_(74,112,130)*.65,c)
+        e=smooth(t,.05,.75);c=G_(134,108,88)*(1-e)+G_(98,48,80)*e;c=c*(.68+.50*I);q=np.modf(I*7.31)[0];c=np.where((q>.80)&(t>.10),c*.35+G_(204,150,84)*.65,c);c=np.where((q<.13)&(t>.12),c*.35+G_(74,112,130)*.65,c)
     return np.clip(c,0,1)
 def scaled(p,i):      # how far skin has given way to scales
     y,z,x=p[:,1],p[:,2],np.abs(p[:,0]);w=.05*N1(p,5)
@@ -39,11 +39,11 @@ def paint(parts,name,n,size,bumps,kind):
     for _ in range(3):bend=.5*bend+.5*(A@bend)/d[:,0]
     bend/=np.std(bend)+1e-9;m,i,uv=unwrap(V,F,n);Q,ok=spread(raster(uv,i,np.c_[V[m],N[m],bend[m]].astype('f4'),n));p=Q[...,:3].reshape(-1,3).astype(float);nr=n_(Q[...,3:6].reshape(-1,3));bd=np.clip(Q[...,6].ravel(),-3,3)
     x,y,z=np.abs(p[:,0]),p[:,1],p[:,2];c=np.ones((len(p),3))*HIDE;dap=smooth(N1(p,9)+.4*N2(p,19),-.2,1.1);c=c*(1+.13*(dap-.5)+.05*N2(p,30)+.03*N3(p,90))[:,None]      # dappled, wet hide
-    c=c*(1+.12*np.clip(bd,-2,1.6))[:,None]*np.where(bd[:,None]<0,1+np.clip(-bd,0,2)[:,None]*np.array([.00,-.03,-.06]),1)      # lighter on the ridges, darker and warmer in the hollows
+    c=c*(1+.20*np.clip(bd,-2,1.8))[:,None]*np.where(bd[:,None]<0,1+np.clip(-bd,0,2)[:,None]*np.array([.00,-.03,-.06]),1)      # lighter on the ridges, darker and warmer in the hollows
     h=.00035*N3(p,120)+.0007*N2(p,60);vein=np.exp(-(N1(p+1.7,8.5)/.060)**2)*smooth(N2(p,4),-.3,.8);rough=.40+.07*N2(p,26)
     if kind=='body':
         leg=smooth(-y,-.80,-.62);h+=.0032*vein*(.35+.65*leg);c*=(1-.10*vein)[:,None];st=np.sin((x*np.sin(1.)+z*.8)*260+3.*N1(p,6));h+=.0007*st*smooth(y,.55,.75)*smooth(1.25-y,0,.2)      # veins, and the grain of the muscle
-        low=smooth(-y,-.30,-.14);c=c*(1-low[:,None]*(.45 if STAR<3 else .30));hoof=smooth(.108-y,-.004,.004);ring=np.sin(y*420+.8*N1(p,9));c=c*(1-hoof[:,None])+{1:G_(66,58,48),2:G_(98,84,68),3:G_(74,56,42)}[STAR]*(1+.13*ring+.18*N1(p*[1,.12,1],34))[:,None]*hoof[:,None];h=h*(1-hoof)+hoof*.0011*ring;rough=rough-.10*hoof
+        low=smooth(-y,-.30,-.14);c=c*(1-low[:,None]*(.45 if STAR<3 else .30));hoof=smooth(.108-y,-.004,.004);ring=np.sin(y*420+.8*N1(p,9));c=c*(1-hoof[:,None])+{1:G_(48,41,34),2:G_(70,58,46),3:G_(50,37,28)}[STAR]*(1+.03*ring+.18*N1(p*[1,.12,1],34))[:,None]*hoof[:,None];h=h*(1-hoof)+hoof*.00015*ring;rough=rough-.10*hoof
         for yy,k in ((.452,1.),(.395,.7),(.165,1.),(.135,.8)):cr=np.exp(-((y-yy+.008*N1(p,12)-.05*(z-.33))/.0045)**2);c*=(1-.22*k*cr)[:,None];h-=.0014*k*cr      # folds at the joints
         a,b,i_=along(p);H,E_,S,X,I=scale(a,b);k=scaled(p,i_);back=smooth(-np.sin(a/AROUND*2*np.pi),.2,.95);sc=fish(i_,I,back)*(.58+.50*H)[:,None]*(1-.62*S)[:,None]*(1+.45*np.exp(-(E_/.05)**2))[:,None];small=smooth(k,.0,.55);k2=(k*(.75+.5*I)>.42)*1.;k2=nd.gaussian_filter(k2.reshape(n,n),.8).ravel()
         c=c*(1-k2[:,None])+sc*k2[:,None];h=h*(1-k2)+(.0100*H*small-.004*S)*k2;rough=rough*(1-k2)+(.30+.18*(1-H)+.2*S)*k2
@@ -90,7 +90,7 @@ ii=[];aa=[]
 for r,k in enumerate(np.linspace(at(.0),226,{1:18,2:24,3:27}[STAR])):
     for o in ((-.5,.5) if r%2 else (-1,0,1)):ii.append(k);aa.append(-np.pi/2+o*.30)
 plates(ii,aa,(.090,.120),.22,.004)
-kk=np.linspace(at(-.02),232,{1:15,2:19,3:22}[STAR]);plates(kk,[-np.pi/2]*len(kk),({1:.050,2:.062,3:.070}[STAR],{1:.10,2:.145,3:.17}[STAR]),{1:.55,2:.80,3:.85}[STAR],.006,{1:.85,2:.92,3:.9}[STAR])      # the crest, standing
+kk=np.linspace(at(-.02),232,{1:15,2:19,3:22}[STAR]);plates(kk,[-np.pi/2]*len(kk),({1:.050,2:.062,3:.070}[STAR],{1:.10,2:.145,3:.17}[STAR]),{1:.55,2:.80,3:.85}[STAR]*(1-.75*smooth(kk,165,215)),.006,{1:.85,2:.92,3:.9}[STAR])      # the crest, standing
 now('tail')
 # ------------------------------------------------------------------ fins and feathers, painted on two sheets
 def sheet(file,cells,n=1024):
@@ -98,7 +98,7 @@ def sheet(file,cells,n=1024):
     for i,f in enumerate(cells):
         yy,xx=np.mgrid[0:n,0:w];u=(xx+.5)/w*2-1;v=(yy+.5)/n;c,a,h=f(u,v);out[:,i*w:(i+1)*w,:3]=c;out[:,i*w:(i+1)*w,3]=a;hh[:,i*w:(i+1)*w]=h
     save(np.clip(out,0,1),file+'-c.png');gx,gy=np.gradient(nd.gaussian_filter(hh,.8),axis=1)*6,np.gradient(nd.gaussian_filter(hh,.8),axis=0)*6;z=1/np.sqrt(1+gx**2+gy**2);save(np.stack([-gx*z*.5+.5,gy*z*.5+.5,z*.5+.5],-1),file+'-n.png')
-FC={1:(G_(150,140,122),G_(92,84,72),G_(172,160,138)),2:(G_(108,58,116),G_(54,28,66),G_(196,132,60)),3:(G_(124,60,112),G_(58,26,66),G_(222,150,62))}[STAR]
+FC={1:(G_(138,128,110),G_(80,72,62),G_(150,136,112)),2:(G_(116,58,124),G_(62,30,76),G_(190,124,56)),3:(G_(122,56,114),G_(62,28,72),G_(204,130,54))}[STAR]
 def vane(seed,point,gold):
     r=np.random.default_rng(seed);nx=r.random((64,));sp=[(r.uniform(.35,.93),r.choice([-1,1]),r.uniform(.25,.55)) for _ in range(5)]
     def f(u,v):
@@ -109,7 +109,7 @@ def vane(seed,point,gold):
         rim=np.exp(-(ed/.055)**2)*(smooth(v,.15,.5) if STAR>1 else .5);g=np.clip(rim*gold+sh*(.8 if STAR>1 else .5),0,1)[...,None];c=c*(1-g)+FC[2]*(.75+.35*fine[...,None])*g;return c,a,.55*fine+1.2*clump+3.2*sh-3*np.abs(u)**2+1.2*rim
     return f
 sheet(tg+'feather',[vane(1,.30,.85),vane(2,.22,.75),vane(3,.40,.55),vane(4,.45,.9)]);FG.tex['feather']=dict(c=tg+'feather-c.png',n=tg+'feather-n.png',rough={1:.62,2:.40,3:.38}[STAR],metal=0,mask=1,size=512,bumps=512)
-FI={1:(G_(112,116,92),G_(70,74,56),G_(150,146,118)),2:(G_(112,64,122),G_(168,160,166),G_(200,142,78)),3:(G_(124,64,112),G_(92,106,130),G_(224,154,72))}[STAR]
+FI={1:(G_(92,94,74),G_(74,76,60),G_(132,126,98)),2:(G_(116,62,126),G_(128,120,128),G_(182,122,66)),3:(G_(122,58,112),G_(84,78,104),G_(208,136,62))}[STAR]
 def fin(seed):
     r=np.random.default_rng(seed);nr=11;j=r.uniform(-.25,.25,nr+3)
     def f(u,v):      # v from the root out, u across; rays fan with the sheet
@@ -126,13 +126,14 @@ def leaf(mat,cell,cells,root,d,face,L,w,W,tone=1.,rows=7,cols=5,cup=.22,bend=.10
     if (N@face).sum()<0:F=F[:,::-1];N=-N
     FG.put(mat,X,F,np.vstack(U),np.vstack(WW),np.vstack(C),N)
 # the flukes: two great lobes, one forward and up, one out and down to the floor
-E=LINE[-1];T=n_(LINE[-1]-LINE[-8]);B_=n_(np.array([.86,-.30,-.30])-T*(T@np.array([.86,-.30,-.30])));up=np.cross(T,B_);up=up*np.sign(up[1]);FL={1:.52,2:.68,3:.84}[STAR];tail8=P.linew([240])[0]
+E=LINE[-1];T=n_(LINE[-1]-LINE[-8]);B_=np.array([.42,-.72,-.22]);B_=n_(B_-T*(T@B_));up=np.cross(T,B_);up=up*np.sign(up[1]);E,T,B_=E.copy(),T.copy(),B_.copy();FLUKE=(E,T,B_);FL={1:.52,2:.68,3:.84}[STAR];tail8=P.linew([240])[0]
 for S,s_,cell in (('L',1,0),('R',-1,1)):
     wf=FG.bone(f'fin_{S}',1)[0];wt=lambda t:tail8[None]*(1-smooth(t,.0,.45))[:,None]+wf[None]*smooth(t,.0,.45)[:,None]
-    for lay,(ang,L,wd,lf,tn) in enumerate(((.62,1.,.62,.0,1.),(.36,.70,.40,.012,1.08))):
-        d=np.cos(ang)*T+np.sin(ang)*s_*B_;leaf('silk|fin',cell,2,E-T*.05+up*lf,d+up*.06,up,FL*L,FL*wd,wt,tn,rows=9,cols=9,cup=-.12,bend=.16 if s_<0 else .04,side=(-.24 if s_>0 else .24)*(1 if (np.cross(up,d)@B_)*1>0 else -1),wide=lambda t:.18+.82*smooth(t,0,.75))
-b,bq=boss(1.,60,1.);b=b*[GI[-1]*WI[-1],GI[-1],.05];FG.put('metal|plate',LINE[-1]+b[:,0:1]*LA[-1]-b[:,1:2]*DN[-1]+b[:,2:3]*TA[-1],orient(b,bq),None,tail8,fish(np.full(60,236),np.full(60,.5),np.zeros(60))*.8)
-SM.scales(np.array([ring(236,np.array([a]))[0] for a in np.linspace(0,2*np.pi,13)[:-1]]),np.array([n_(ring(236,np.array([a]))[0]-LINE[236]) for a in np.linspace(0,2*np.pi,13)[:-1]]),np.repeat(TA[236:237],12,0),np.repeat(tail8[None],12,0),(.055,.10),'metal|plate',fish(np.full(12,236),rng.random(12),np.zeros(12)),lift=.004,tilt=.05,rows=4,cols=3,point=1.)
+    for lay,(ang,L,wd,lf,tn) in enumerate(((.52,1.,.66,.0,1.),(.26,.66,.44,.014,1.08))):
+        d=np.cos(ang)*T+np.sin(ang)*s_*B_;leaf('silk|fin',cell,2,E-T*.13+up*lf,d+up*.06,up,FL*L,FL*wd,wt,tn,rows=9,cols=9,cup=-.12,bend=.16 if s_<0 else .04,side=(-.24 if s_>0 else .24)*(1 if (np.cross(up,d)@B_)*1>0 else -1),wide=lambda t:.26+.74*smooth(t,0,.70))
+b,bq=boss(1.,60,1.);b=b*[GI[-1]*WI[-1],GI[-1],.10];FG.put('metal|plate',LINE[-1]+b[:,0:1]*LA[-1]-b[:,1:2]*DN[-1]+b[:,2:3]*TA[-1],orient(b,bq)[:,::-1],None,tail8,fish(np.full(60,236),np.full(60,.5),np.zeros(60)))
+for m in (1,-1):      # small fins wrap the root of the flukes above and below, so the sleeve of scales never shows its end
+    for a in (-.42,0,.42):r=GI[-1]*WI[-1];leaf('silk|fin',0,2,E-T*r*1.5+up*m*r*.86+B_*np.sin(a)*r*.9,T*np.cos(a)+np.sin(a)*B_-up*m*.10,up*m,r*(4.6 if a else 5.4),r*2.1,lambda t:np.repeat(tail8[None],len(t),0),1.05,rows=6,cols=5,cup=.30,bend=-.10,side=0,wide=lambda t:.55+.45*smooth(t,0,.6))
 now('fins')
 # ------------------------------------------------------------------ wings
 def wing(S,m):
@@ -169,7 +170,7 @@ def lock(root,nor,d,L,w,W,seed,rows=9,sides=7,thick=.55,fall=.35,wave=.10,tone=n
         pts.append(p.copy());ns.append(nn)
     pts=np.array(pts);t=np.linspace(0,1,rows);T=n_(np.gradient(pts,axis=0));lat=n_(np.cross(T,np.array(ns)));up_=np.cross(lat,T);pts=pts+(lat*np.sin(t*tw+ph)[:,None]+up_*.6*np.cos(t*tw+ph)[:,None])*(wave*L*t)[:,None];R=w*.5*np.where(t<.35,.60+.40*np.sin(t/.35*np.pi/2),np.cos((t-.35)/.65*np.pi/2)**.75)+.0012
     X,F,U,N=tube(pts,R,sides,lambda v,a:.16*np.cos(3*a+ph+v*3),thick,u0=lat[0]);v=U[:,1];sh=(.50+.50*smooth(v,0,.40))*(1+.16*np.cos(3*U[:,0]*6.283+ph+v*3));c=np.asarray(tone)[None]*(1-smooth(v,.45,1.)[:,None])+np.asarray(tone if tipc is None else tipc)[None]*smooth(v,.45,1.)[:,None];WW=W(v) if callable(W) else W;FG.put(mat,X,F,np.c_[U[:,0]*2+r.random(),v*L*3.5+r.random()],WW,c*sh[:,None],N);return pts
-MC={1:(G_(74,64,46),G_(122,108,78)),2:(G_(88,40,104),G_(164,92,160)),3:(G_(236,216,196),G_(255,248,238))}[STAR]
+MC={1:(G_(96,84,60),G_(146,130,96)),2:(G_(118,54,138),G_(190,110,180)),3:(G_(236,216,196),G_(255,248,238))}[STAR]
 if STAR==3:a=np.asarray(Image.open('hair-c.png')).astype(float)/255;save(a*.55+.45,tg+'foam-c.png');FG.tex['hair'].update(c=tg+'foam-c.png',rough=.38)
 crest=lambda k:LINE[k]-DN[k]*GI[k]
 hank=lambda k:np.array([np.exp(-((k-c)/26)**2) for c,_ in MANE]);TIPS=[]
@@ -180,12 +181,13 @@ for lay,(n,ox,L,w) in enumerate((({1:12,2:15,3:15}[STAR],.075,.36,.082),({1:11,2
     for m in (1,-1):
         for i in range(n):
             k=int(np.clip(3+(94-3)*(i+.5*(lay%2)+rng.uniform(-.2,.2))/n,2,96));c=crest(k);nn=n_(-DN[k]+np.array([m*ox*16,0,0]));h=tree.ray_cast(tuple(c+nn*.3+[m*ox,0,0]),tuple(-nn),.6);c=np.array(h[0]) if h[0] is not None else c
-            d=np.array([m*(.55-.18*lay+rng.uniform(-.1,.1)),.22+.24*lay+.25*(1-k/96),-1.05]);t_=rng.uniform(.85,1.12);col=MC[0]*rng.uniform(.82,1.15)
-            if STAR==1 and rng.random()<.24:col=G_(98,104,44)*rng.uniform(.8,1.1)      # sea-weed
-            pt=lock(c,nn,d,L*big*rng.uniform(.8,1.15)*(1.12-.35*abs(k/96-.45)),w*big**.7*t_,mw(k),q,fall={1:.95,2:.42,3:.30}[STAR],wave={1:.05,2:.10,3:.11}[STAR],tone=col,tipc=MC[1]*rng.uniform(.9,1.1) if col is not None and not(STAR==1 and col[1]>col[0]) else col);TIPS.append((pt[-1],pt[-1]-pt[-3],k));q+=1
-hz=lambda z,y:_o((0,y,z))
+            d=np.array([m*([.62,.50,.16][lay]+rng.uniform(-.1,.1)),[-.42,.12,.70][lay]+.25*(1-k/96),[-.62,-1.,-1.05][lay]]);t_=rng.uniform(.85,1.12);col=MC[0]*rng.uniform(.82,1.15)
+            if STAR==1 and rng.random()<.24:col=G_(116,126,50)*rng.uniform(.8,1.1)      # sea-weed
+            pt=lock(c,nn,d,L*big*rng.uniform(.8,1.15)*(1.12-.35*abs(k/96-.45)),w*big**.7*t_,mw(k),q,fall={1:.95,2:.50,3:.36}[STAR]*[1.5,1.,.8][lay],wave={1:.05,2:.10,3:.11}[STAR],tone=col,tipc=MC[1]*rng.uniform(.9,1.1) if col is not None and not(STAR==1 and col[1]>col[0]) else col);TIPS.append((pt[-1],pt[-1]-pt[-3],k));q+=1
+for i in range(12):      # over the poll, so no bare skin shows behind the ears
+    a=(i-5.5)/5.5;c=np.array(_o((a*.060,.090-.03*a*a,-.03-.045*(i%2))));lock(c,n_(np.array([a*.8,1,-.1])),np.array([a*.8,.35,-.9]),.26*big*rng.uniform(.85,1.15),.066,mw(6),850+i,fall=.7,wave=.09,tone=MC[0]*rng.uniform(.85,1.1),tipc=MC[1])
 for i in range({1:7,2:10,3:10}[STAR]):      # forelock
-    x=(i/({1:6}.get(STAR,9))-.5)*.10;h=np.array(_o((x,.085,.045)));lock(h,n_(RH@np.array([x*4,1.,.1])),RH@np.array([x*7+rng.uniform(-.2,.2),.42,1.]),{1:.22,2:.27,3:.26}[STAR]*rng.uniform(.8,1.2),.050,FG.bone('head',1)[0],900+i,rows=8,fall=.35,wave=.12,tone=MC[0]*rng.uniform(.85,1.1),tipc=MC[1],clear=.40)
+    x=(i/({1:6}.get(STAR,9))-.5)*.10;h=np.array(_o((x,.085,.045)));lock(h,n_(RH@np.array([x*4,1.,.1])),RH@np.array([x*7+rng.uniform(-.2,.2),.42,1.]),{1:.22,2:.27,3:.26}[STAR]*rng.uniform(.8,1.2),.050,FG.bone('head',1)[0],900+i,rows=8,fall=.75,wave=.12,tone=MC[0]*rng.uniform(.85,1.1),tipc=MC[1],clear=.40)
 for S,m in (('L',1),('R',-1)):      # feather at the fetlocks
     for i in range(7):a=np.pi*(.62+.76*i/6);c=np.array([m*.150+.052*np.sin(a)*1.,.165,.318+.058*np.cos(a)*-1*-1]);lock(c,n_(np.array([np.sin(a),0,np.cos(a)])),np.array([np.sin(a)*.4,-.8,np.cos(a)*.55]),.11*rng.uniform(.85,1.15),.036,FG.bone(f'fore_{S}_3',1)[0],950+i,rows=5,sides=6,fall=.2,wave=.05,tone=HIDE*.62,tipc=HIDE*.95)
 now('mane')
@@ -212,4 +214,8 @@ def settle(n=16,far=.20):
     for k,l in FG.p.items():
         for i,(X,F,N,U,W,C) in enumerate(l):a=ambient(X,N,F,[tr],n,far);l[i]=(X,F,N,U,W,np.asarray(C)*(.36+.64*np.clip(a*1.25,0,1))[:,None]**np.array([.90,1.05,1.12]))
 if not os.environ.get('QUICK'):settle()
-FG.out();json.dump(dict(up=P.UP,order=P.B),open(FG.tag+'-bones.json','w'));now('done')
+# small enough for a full board: the pictures, trimmed to the guide's limits
+SZ=dict(body=(768,{1:640,2:768,3:768}[STAR]),head=(512,512),scale=(512,384),feather=(512,384),fin=(384,256),hair=(256,256) if STAR==1 else (384,384),metal=(384,256),prow=(512,512))
+for k,(a,b) in SZ.items():
+    if k in FG.tex:FG.tex[k].update(size=a,bumps=b)
+FG.out();json.dump(dict(up=P.UP,order=P.B,tips=[(FLUKE[0]+FL*(np.cos(.52)*FLUKE[1]+s_*np.sin(.52)*FLUKE[2])).tolist() for s_ in (1,-1)],girth=[float(GI[k]) for k in P.T]),open(FG.tag+'-bones.json','w'));now('done')
