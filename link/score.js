@@ -21,16 +21,23 @@
   const list = () => SETS[C.play?.map || C.session_?.()?.map] || SETS.irq, bad = new Set();
   const wanted = () => open && !document.hidden && want.on && want.vol > 0 && !refused;
 
+  // Some browsers only let a player start that was itself started by a click, and a new piece begins long after one. So the same few are used again
+  // and again, and the first click in a window starts each of them for a moment on nothing.
+  const NOTHING = 'data:audio/wav;base64,UklGRiwAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQgAAACAgICAgICAgA==', players = []; let blessed = false;
+  function player() { const el = new Audio(); el.concordScore = true; el.preload = 'auto'; players.push(el); return el; } // early.js leaves these alone when you go to another game
+  const spare = () => players.find(el => !voices.some(v => v.el === el)) || player();
+  function bless() { if (blessed) return; blessed = true; while (players.length < 3) player(); for (const el of players) if (!voices.some(v => v.el === el)) { el.src = NOTHING; el.play().catch(() => { }); } }
+
   function voice(id, at = 0, once = false) {
-    const el = new Audio(); el.concordScore = true; el.preload = 'auto'; el.volume = 0; // early.js leaves this one alone when you go to another game
+    const el = spare(); el.volume = 0;
     el.src = new URL(`../Anatolia/play/audio/music/${id}.mp3`, C.base).href;
     const v = { id, el, once, fade: 0, to: 1 }; voices.push(v);
-    if (at > 1) el.addEventListener('loadedmetadata', () => { if (at < el.duration - 8) el.currentTime = at; }, { once: true });
-    el.addEventListener('error', () => { if (!voices.includes(v)) return; bad.add(id); stop(v); if (give) next(); });
+    el.onloadedmetadata = () => { if (at > 1 && at < el.duration - 8) el.currentTime = at; };
+    el.onerror = () => { if (!voices.includes(v)) return; bad.add(id); stop(v); if (give) next(); };
     el.play().catch(e => { if (e?.name === 'NotAllowedError' && give) { refused = true; settle(); } }); // no click here yet: another window may have had one
     return v;
   }
-  const stop = v => { voices = voices.filter(x => x !== v); v.el.pause(); v.el.removeAttribute('src'); v.el.load(); };
+  const stop = v => { voices = voices.filter(x => x !== v); v.el.onerror = v.el.onloadedmetadata = null; v.el.pause(); v.el.removeAttribute('src'); v.el.load(); };
   function next() {
     const all = list().filter(id => !bad.has(id)), last = get(PLACE, {}).id, pool = all.filter(id => id !== last), from = pool.length ? pool : all;
     for (const v of voices) v.to = 0; if (from.length) voice(from[Math.floor(Math.random() * from.length)]);
@@ -66,7 +73,7 @@
     if ('end' in m && m.s === C.session) close(m.end);
   };
   function close(won) { if (!give) return; for (const v of voices) v.to = 0; voice(won ? 'tur-victory' : 'tur-defeat', 0, true); }
-  for (const e of ['pointerdown', 'pointerup', 'keydown', 'click']) addEventListener(e, () => { if (refused) { refused = false; settle(); } }, true);
+  for (const e of ['pointerdown', 'pointerup', 'keydown', 'click']) addEventListener(e, ev => { if (ev.isTrusted && e !== 'pointerdown') bless(); if (refused) { refused = false; settle(); } }, true);
   document.addEventListener('visibilitychange', settle); addEventListener('focus', lean);
   addEventListener('pagehide', () => { open = false; settle(); }); addEventListener('pageshow', e => { if (e.persisted) { open = true; settle(); } });
   C.score = {

@@ -1,8 +1,9 @@
 // One music for every window: opens the three games through Concord's door and checks that exactly one copy of Vassalia's music sounds,
 // that it changes hands without starting again, and that off and the loudness are shared.
+// STRICT=1 only asks if a second piece may start long after a click, under the strictest rule a browser has.
 //   YEW=<yew gh-pages> node tools/serve.mjs &  then  node tests/link/score.mjs
 import { chromium } from '/opt/node22/lib/node_modules/playwright/index.mjs';
-const base = process.env.BASE || 'http://127.0.0.1:8100', b = await chromium.launch({ args: ['--mute-audio', '--autoplay-policy=document-user-activation-required'] });
+const base = process.env.BASE || 'http://127.0.0.1:8100', b = await chromium.launch({ args: ['--mute-audio', `--autoplay-policy=${process.env.STRICT ? 'user-gesture' : 'document-user-activation'}-required`] });
 const ctx = await b.newContext({ viewport: { width: 700, height: 600 } }), s = 'score' + Date.now().toString(36), errs = []; let bad = 0;
 const ok = (is, what, more = '') => { if (!is) bad++; console.log(is ? 'ok  ' : 'BAD ', what, more); };
 await ctx.addInitScript(() => { window.__el = new Set(); const p = HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play = function () { if (!window.__clicked) return Promise.reject(new DOMException('no click yet', 'NotAllowedError')); window.__el.add(this); return p.call(this); }; }); // as Chrome and Safari refuse it before a click; this test browser would not
@@ -20,6 +21,12 @@ let o = await now(); ok(sounding(o).length === 0, 'silent until somebody clicks'
 for (const g of names) { await P[g].evaluate(() => { window.__clicked = true; }); await P[g].mouse.click(2, 300); }
 await wait(4500); o = await now(); const h = holders(o)[0], song = o[h]?.voices.at(-1);
 ok(holders(o).length === 1 && sounding(o).length === 1, 'one window plays', h + ' ' + sounding(o)); ok(/^irq-/.test(song?.id), "and it is Vassalia's music for Iraq", song?.id);
+if (process.env.STRICT) {
+  // Playwright's evaluate counts as a click for five seconds, so the piece is brought to its end by the page itself, well after the last one
+  await P[h].evaluate(() => { const el = [...window.__el].find(e => e.concordScore && e.duration > 20 && !e.paused); window.__was = el.src; setTimeout(() => { el.currentTime = el.duration - 2; }, 9000); setTimeout(() => { const s = CONCORD.score.state(); window.__say = { refused: s.refused, last: s.voices.at(-1), was: window.__was }; }, 15000); });
+  await wait(16500); const say = await P[h].evaluate(() => window.__say);
+  ok(!say.refused && say.last && !say.last.paused && say.last.t > .5 && !say.was.includes(say.last.id), 'the next piece starts with no new click', JSON.stringify(say)); await b.close(); process.exit(bad ? 1 : 0);
+}
 await P.yew?.evaluate(() => { CONCORD.score.duck(1); CONCORD.score.duck = () => { }; }); // in this browser every page thinks it has the focus, and Yew's captain is talking
 await P.agora.evaluate(() => dispatchEvent(new Event('focus'))); await wait(300); // the murmur of the games you are not in must not touch it
 await P[h].evaluate(() => dispatchEvent(new Event('blur'))); await wait(3000); const vols = []; for (let i = 0; i < 12; i++) { await wait(400); o = await now(); vols.push(o[h].voices.at(-1).vol); }
