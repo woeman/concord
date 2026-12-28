@@ -4,9 +4,9 @@ import sys,os,copy;sys.path[:0]=[os.path.dirname(os.path.abspath(__file__))]
 from flock import *;import bird as bd
 STAR=int(sys.argv[1]);tag=f'g{STAR}';S=copy.deepcopy(bd.EAGLE);S['wing']['scale']={1:.98,2:1.22,3:1.50}[STAR];S['wing'].update(arm=.46,root=.74) if STAR==3 else None
 AIR=STAR==2
-STAND={1:dict(wL=(32,-22,4,.30,2,2),wR=(8,-10,0,0,0,0),head=(-2,-16,0),body=(2,0,0),tail=(6,0,0),fL=(0,.03,0,8,0),fR=(0,-.03,0,8,0),neck=(2,-6,0)),
-       2:dict(hips=(0,.13,0),wL=(46,-22,8,.05,8,4),wR=(46,-22,8,.05,8,4),body=(-2,0,0),chest=(0,0,0),head=(4,-10,0),neck=(4,0,0),tail=(4,0,0),fan=(6,),hold=(0,0),fL=(-.01,.07,.06,0,0),fR=(-.01,.07,.06,0,0),curl=(42,)),
-       3:dict(wL=(56,-20,6,.03,8,4),wR=(56,-20,6,.03,8,4),head=(-2,-12,0),body=(-3,0,0),tail=(4,0,0),fL=(0,.02,0,10,0),fR=(0,-.02,0,10,0),fan=(4,))}[STAR]
+STAND={1:dict(wL=(32,-22,4,.30,2,2),wR=(8,-10,0,0,0,0),head=(-2,-16,0),body=(8,0,0),tail=(0,0,0),fL=(0,.03,0,8,0),fR=(0,-.03,0,8,0),neck=(2,-6,0)),
+       2:dict(hips=(0,.13,0),wL=(46,-22,8,.05,8,4),wR=(46,-22,8,.05,8,4),body=(8,0,0),chest=(0,0,0),head=(4,-10,0),neck=(0,0,0),tail=(-4,0,0),fan=(6,),hold=(0,0),fL=(-.01,.07,.06,0,0),fR=(-.01,.07,.06,0,0),curl=(42,)),
+       3:dict(wL=(56,-20,6,.03,8,4),wR=(56,-20,6,.03,8,4),head=(-2,-12,0),body=(8,0,0),tail=(-4,0,0),fL=(0,.02,0,10,0),fR=(0,-.02,0,10,0),fan=(4,))}[STAR]
 def extra(s,v,G,X,put):
     a=v['aux']      # sky turned (whole turns), wings of the small eagles, how wide the sky stands
     if STAR==2:
