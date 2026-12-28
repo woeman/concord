@@ -26,6 +26,7 @@ import seahorse from './champions/seahorse.js';
 import gugalanna from './champions/gugalanna.js';
 import baaras from './champions/baaras.js';
 import ramthicket from './champions/ramthicket.js';
+import ibex from './champions/ibex.js';
 import illuyanka from './champions/illuyanka.js';
 import gallu from './champions/gallu.js';
 import tombface from './champions/tombface.js';
@@ -35,7 +36,7 @@ const H='headwaters',M='mesopotamia',P='persia',A='arabia';
 export const OPEN={quick:[M,H,A],1:[M,H,A],2:[H,M,A],3:[A,M,P],4:[P,H,A],5:[M,H,A],6:[M,P,H]};
 
 // Samples wait for Will's word, behind a switch of their own (samples.html). They stand with the Headwaters until the Hittites have a land.
-const trying=(()=>{try{return localStorage.getItem('concord.samples')==='1'}catch{return false}})(),samples=trying?[kingsgate,ramthicket,tomblion,gallu,illuyanka,baaras,gugalanna,seahorse,incense,asag,bee,sherihurri,haftvad,allatlion,tombface,shamir]:[];
+const trying=(()=>{try{return localStorage.getItem('concord.samples')==='1'}catch{return false}})(),samples=trying?[kingsgate,ramthicket,ibex,tomblion,gallu,illuyanka,baaras,gugalanna,seahorse,incense,asag,bee,sherihurri,haftvad,allatlion,tombface,shamir]:[];
 // If Agora has dropped a creature, or has finished it itself, Agora's own stands.
 for(const c of [karakoncolos,twineagle,vishap,tepegoz,ullikummi,...samples])if(!byId[c.id]){const d={id:c.id,...c.data,realm:c.data.realm===H?H:home(c.data.realm,REALMS)};CREATURES.push(d);byId[c.id]=d;if(c.move)MOVES[c.id]=c.move}
 export const added=[shahmaran,karakoncolos,twineagle,vishap,tepegoz,ullikummi,...samples].filter(c=>byId[c.id] && !RIGGED.has(c.id));

@@ -1,10 +1,10 @@
 # The Goat in the Thicket (Ur), from his painting: python goat.py STAR. He stands on his hind legs with his forefeet in a tree, and is carved that way.
-# GoatBody bends cattle.py's head, meshing and weights to an upright body; leaves() lays the fleece and the flowers; the tree has bones of its own.
+# GoatBody bends caprine.py's head and cattle.py's meshing and weights to an upright body; leaves() lays the fleece and the flowers; the tree has bones of its own.
 import bpy,os,sys,time,json;sys.path[:0]=[os.path.dirname(os.path.abspath(__file__))]
-from cowhide import *
+from caprine import *
 STAR=int(sys.argv[1]);T0=time.time();now=lambda s:print(s,round(time.time()-T0),flush=True);rng=np.random.default_rng(80+STAR)
 TRUNK=[(0,0,.30),(.01,.16,.325),(.02,.40,.375),(-.01,.75,.510),(0,1.12,.625),(0,1.32,.685)]
-class GoatBody(Cattle):
+class GoatBody(Caprine):
     def __init__(s,look={}):
         s.k=k={**LOOK,**dict(leg=1.,head=(0,1.80,.13),tilt=17.,hk=.92,girth=1.,face=1.1),**look};s.pre='';s.x=0.;H=s.H=np.array(k['head'],float);t=np.radians(k['tilt']);s.R=np.array([[1,0,0],[0,np.cos(t),-np.sin(t)],[0,np.sin(t),np.cos(t)]])
         L=[('root',None,(0,0,0)),('hips','root',(0,.72,-.11)),('spine_01','hips',(0,.90,-.02)),('spine_02','spine_01',(0,1.08,.05)),('chest','spine_02',(0,1.25,.10)),('neck','chest',(0,1.46,.12)),('head','neck',tuple(H+s.R@np.array([0,-.05,.0]))),('jaw','head',tuple(s.o((0,-.085,.06)))),('tail_1','hips',(0,.86,-.29)),('tail_2','tail_1',(0,.90,-.39))]
@@ -27,19 +27,6 @@ class GoatBody(Cattle):
         d=J(d,P([(.10,1.40,.10),(.16,1.30,.20),(.185,1.14,.215)],[.085,.115,.092*l]),.05);d=J(d,s.arm(q),.035);d=J(d,E((.178,1.115,.195),(.036,.045,.040)),.025);d=J(d,P([(.200,1.17,.28),(.165,1.27,.42)],[.042*l,.022*l]),.022);d=J(d,E((.135,1.292,.488),(.062*l,.062*l,.060*l)),.016)
         a,b=s.J['fore_L_3'],s.J['fore_L_4'];d=J(d,P([tuple(a+[0,-.01,.01]),tuple(b)],[.046*l,.042*l]),.022);v=np.array([0,-.030,-.018]);d=J(d,P([tuple(a+v),tuple(b+v*1.1)],[.019*l,.018*l]),.012);d=J(d,E(tuple(b+[0,-.004,.004]),(.053*l,.050*l,.050*l)),.018);c,u=s.fh;d=J(d,P([tuple(b),tuple(c+u*.075)],[.044*l,.053*l]),.016)
         return d
-    def skull(s,p):      # a goat's: long, straight in the nose, narrow in the muzzle, ears like leaves
-        q=s.i(p);q[...,0]=np.abs(q[...,0]);E=lambda *a:ell(q,*a);C=lambda a,b,ra,rb:cap(q,a,b,ra,rb);P=lambda *a:path(q,*a);J=join
-        d=E((0,-.022,.040),(.098,.096,.112));d=J(d,E((0,.032,.080),(.080,.056,.105)),.03);d=J(d,E((0,.050,-.005),(.072,.046,.055)),.03)
-        d=J(d,P([(0,.018,.15),(0,-.002,.27),(0,-.026,.360)],[.071,.056,.046]),.035);d=J(d,E((.058,-.082,.085),(.046,.086,.100)),.035);d=J(d,P([(0,-.082,.08),(0,-.084,.24),(0,-.078,.33)],[.068,.045,.038]),.03);d=J(d,P([(.074,-.028,.17),(.050,-.052,.27),(.030,-.056,.35)],[.034,.029,.028]),.026)
-        d=J(d,E((0,-.046,.372),(.062,.053,.052)),.028);d=J(d,E((.032,-.074,.362),(.034,.030,.050)),.016);d=J(d,P([(.018,-.010,.404),(.044,-.016,.396),(.054,-.036,.384)],[.013,.017,.014]),.014);d=cut(d,P([(.024,-.022,.426),(.042,-.026,.416),(.054,-.040,.400)],[.006,.0095,.004]),.007)
-        d=cut(d,C((0,-.028,.432),(0,-.078,.424),.0025,.003),.008);d=cut(d,P([(0,-.092,.424),(.036,-.094,.400),(.050,-.092,.34),(.056,-.084,.28)],[.003,.004,.004,.002]),.008)      # nose cleft and the line of the mouth
-        d=J(d,P([(.030,.062,.110),(.062,.058,.142),(.096,.040,.134),(.108,.012,.108)],[.020,.026,.026,.018]),.022)      # brow
-        d=cut(d,E((.088,.012,.158),(.028,.023,.031)),.010);d=J(d,P([(.062,-.010,.186),(.090,-.018,.170),(.110,-.004,.135)],[.0095,.0105,.009]),.007);d=J(d,P([(.062,.022,.186),(.088,.040,.172),(.110,.022,.138)],[.008,.0105,.008]),.007)
-        d=J(d,C((.040,.062,.016),(.062,.098,-.008),.052,.050),.022)
-        r=q-np.array([.092,-.002,-.020],f4);u=n_(np.array([.92,-.10,-.38]));v=n_(np.cross(u,[0,.55,1.]));n=np.cross(u,v);e=np.stack([r@u.astype(f4),r@v.astype(f4),(r@n.astype(f4))*2.4],-1);er=path(e,[(0,0,0),(.08,.006,0),(.150,.004,0),(.255,-.012,0)],[.030,.056,.052,.006])/1.6;er=cut(er,path(e,[(.050,0,-.062),(.140,0,-.058),(.220,-.008,-.034)],[.036,.041,.010])/1.6,.006);d=J(d,er,.012)
-        return d*f4(s.k['hk'])
-    def jaw(s,p):
-        q=s.i(p);q[...,0]=np.abs(q[...,0]);d=path(q,[(.050,-.120,.055),(.042,-.138,.15),(.022,-.124,.27),(.012,-.114,.345)],[.036,.036,.030,.027]);return join(d,ell(q,(0,-.112,.338),(.046,.027,.042)),.016)*f4(s.k['hk'])
     def hoof(s,p,front=True):
         c,u=s.fh if front else s.hh;l=s.k['leg']*.86;x_=np.array([1.,0,0]);f_=np.cross(x_,u);q=(p-c.astype(f4))@np.stack([x_,u,f_],1).astype(f4)/f4(l);d=None
         for m in (1,-1):
