@@ -67,5 +67,5 @@ export default {
     ab:{name:'No Trespass',type:'silence',p:170,stun:.6,txt:'A door of stone shuts on its target: {p} damage, a short stun, and its power drained away.'}},
   lore:['Notice, cut in stone','This tomb is private. It is not to be opened, sold, let, shared or borrowed. The fine is payable to the god, the king and the governor, in that order. The face is not decoration. The face is how we will know.'],
   spell:[amber,null,null,.58],signature,
-  sounds:{strike0:[.05,.4817],strike1:[.6217,.4349],hit0:[1.1465,.2764],hit1:[1.513,.2352],cast:[1.8382,1.789],death:[3.7172,1.9943],lands:.62}, // Ullikummi's voice, for now
+  sounds:{strike0:[.05,.5529],strike1:[.6929,.5632],hit0:[1.3461,.228],hit1:[1.6641,.2546],cast:[2.0087,1.9322],death:[4.0309,2.0987],lands:.65}, // his own, from forge/voices/tombface.py
 };
