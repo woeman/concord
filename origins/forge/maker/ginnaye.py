@@ -8,20 +8,24 @@ HERE=os.path.dirname(os.path.abspath(__file__));STAR=int(sys.argv[1]);T0=time.ti
 from ginnaye_line import MEN,STAND,LINKS,FACES,KEEP_,INTO,GREAT
 TAG=f'j{STAR}'
 BASE={'eyebrows/eyebrows-trans-down':.4,'eyebrows/eyebrows-trans-forward':.7,'eyebrows/eyebrows-angle-down':.6,'cheek/*-cheek-bones-incr':.6,'mouth/mouth-angles-down':.35,'eyes/*-eye-height2-decr':.3,'nose/nose-scale-depth-incr':.35,'nose/nose-hump-incr':.3,'chin/chin-prominent-incr':.35,'mouth/mouth-laugh-lines-in':.4}
-BODY={'neck/neck-scale-horiz-incr':.5,'torso/measure-shoulder-dist-incr':.4,'torso/torso-vshape-incr':.4,'arms/*-lowerarm-muscle-incr':.6,'arms/*-upperarm-muscle-incr':.5,'legs/*-lowerleg-muscle-incr':.4}
+BODY={'neck/neck-scale-horiz-incr':.3,'torso/measure-shoulder-dist-incr':.1,'torso/torso-vshape-incr':.3,'arms/*-lowerarm-muscle-incr':.5,'legs/*-lowerleg-muscle-incr':.4}
 lean=STAR==1
 if lean:BODY={'neck/neck-scale-horiz-incr':.2,'arms/*-lowerarm-muscle-incr':.3,'torso/torso-scale-horiz-decr':.3}
 def thin(m):      # a lean man: sinew and no fat
     return m if not lean else {**{k:v for k,v in m.items() if 'universal' not in k},**{f'macrodetails/universal-male-{a}-{k}weight':w*q for a,w in (('old',.55),('young',.45)) for k,q in (('averagemuscle-min',.55),('maxmuscle-min',.30),('averagemuscle-average',.15))}}
-def person(face):return Person(thin(man({1:.55,2:.42,3:.42}[STAR],{1:.04,2:.42,3:.45}[STAR],{1:(.30,.62,.08),2:(.62,.33,.05),3:(.62,.33,.05)}[STAR],{**BASE,**face},BODY)),head={1:1.10,2:1.20,3:1.20}[STAR],hand={1:1.22,2:1.38,3:1.38}[STAR],foot=1.06 if lean else 1.18,height=None,thick={'arm_*_01':.004,'arm_*_02':.007,'arm_*_twist':.007,'neck_01':.004} if lean else {'arm_*_01':.008,'arm_*_02':.012,'arm_*_twist':.012,'neck_01':.010,'leg_*_02':.006})
+def person(face):return Person(thin(man({1:.55,2:.42,3:.42}[STAR],{1:.04,2:.42,3:.45}[STAR],{1:(.30,.62,.08),2:(.62,.33,.05),3:(.62,.33,.05)}[STAR],{**BASE,**face},BODY)),head={1:1.10,2:1.20,3:1.20}[STAR],hand={1:1.22,2:1.38,3:1.38}[STAR],foot=1.06 if lean else 1.18,height=None,thick={'arm_*_01':.004,'arm_*_02':.007,'arm_*_twist':.007,'neck_01':.004} if lean else {'arm_*_02':.010,'arm_*_twist':.012,'neck_01':.010,'leg_*_02':.006})
 P=person(FACES[0]);J=P.J;F_=np.array(tris([[c[0] for c in q] for q in P.F['body']]));ix=lambda *k:[i for i,b in enumerate(P.B) if b.startswith(k)]
 _h=P.W[:,ix('fist','index','thumb','head','jaw')].sum(1);V=P.V+(P.V-eased(P.V,F_,14))*({1:1.5,2:.6,3:.6}[STAR]*(1-np.clip(_h*1.3,0,1)))[:,None];P.V=V
-SK={1:G_(146,98,68),2:G_(156,106,74),3:G_(160,108,74)}[STAR];HAIR=G_(46,34,28) if lean else G_(34,26,22);ROBE={1:G_(178,132,82),2:G_(202,150,92),3:G_(212,156,92)}[STAR];SASH=ROBE*[.60,.52,.50];BRONZE={1:G_(196,152,92),2:G_(224,168,98),3:G_(222,156,94)}[STAR];SHOE=G_(112,68,36);WOOD=G_(112,78,50)
+SK={1:G_(146,98,68),2:G_(122,78,52),3:G_(124,79,52)}[STAR];HAIR=G_(46,34,28) if lean else G_(34,26,22);ROBE={1:G_(178,132,82),2:G_(146,113,79),3:G_(150,115,79)}[STAR];SASH=ROBE*[.60,.52,.50];BRONZE={1:G_(196,152,92),2:G_(172,112,76),3:G_(170,108,72)}[STAR];SHOE=G_(112,68,36);WOOD=G_(112,78,50)
 M0=Mover(P,(),STAND(0));NK=J['neck_01'];TOPK=J['spine_01'][1]+.045;HEM={1:.27,2:.24,3:.22}[STAR]
 FG=Figure(TAG,P.B,P.J);SM=Smith(FG,P.B,1.3);R=Rags(FG,SM,P,V,F_,P.W,('hair','grain'))
 def woven(r,g):      # homespun: a coarse weave gone soft, creased and dusty
     n=512;y,x=np.mgrid[:n,:n];w=np.sin(x*np.pi/3.2)*np.where((y//3.2)%2<1,1,-1);cr=g((30,5))+.6*g((10,3));d=smooth(g(24)+.4*g(7),.4,1.7);return (.88+.03*g(30)+.03*g(5)+.06*w+.022*cr-.055*d)[...,None]*np.array([1,.985,.955]),1.4*w+1.5*cr+.5*g(3)
-tile(TAG+'-mud',FG.tex,woven,512,{1:448,2:512,3:448}[STAR],.90,.34,two=1);FG.tex['mud']=FG.tex.pop(TAG+'-mud')
+def worn(r,g):      # thin old cloth: fine upright threads, faded in streaks, with nothing soft about it
+    n=512;y,x=np.mgrid[:n,:n];w=np.sin(x*np.pi/2)*.5+np.sin(y*np.pi/2)*.3;st=g((60,2.2));sl=g((90,9));return (.89+.038*sl+.030*st+.035*w)[...,None]*np.array([1,.985,.955]),.45*st+.45*w
+tile(TAG+'-mud',FG.tex,woven if STAR==1 else worn,512,{1:448,2:512,3:448}[STAR],.90 if STAR==1 else .95,.34 if STAR==1 else .30,two=1)
+FG.tex['blade']=dict(rough=.30,metal=.62)      # the spear points: clean, sharpened bronze
+FG.tex['mud']=FG.tex['headwrap']=FG.tex.pop(TAG+'-mud')
 def stripes(n=512):      # their trousers: bands of woven pattern down the leg, as on the reliefs of Palmyra
     r=np.random.default_rng(7);y,x=np.mgrid[:n,:n]/n;g=lambda s_:(lambda b:b/b.std())(nd.gaussian_filter(r.normal(size=(n,n)),s_,mode='wrap'));red,cream,blue,ochre=G_(128,52,34),G_(206,176,122),G_(46,58,76),G_(170,118,52);c=np.ones((n,n,3))*G_(120,86,52);H=np.zeros((n,n))
     def band(a,b,col,m=1.):nonlocal c,H;k=((y>=a)&(y<b))*1.*m;k=np.asarray(k,float);c=c*(1-k[...,None])+np.asarray(col)*k[...,None];H=H+k*.8
@@ -47,6 +51,8 @@ W1=lambda n:FG.bone(n,1)[0];pick=lambda n,k:np.repeat(W1(n)[None],k,0);arm=R.arm
 TROU=STAR>1
 hid=((V[:,1]<NK[1]-(-.01 if TROU else .16))&(V[:,1]>({1:.66,2:.02,3:-1.}[STAR]))&(arm<{1:.05,2:.9,3:.9}[STAR]))
 if TROU:hid|=(P.W[:,ix('arm_L_01','arm_R_01','arm_L_collar','arm_R_collar')].sum(1)>.35)|(V[:,1]<.14);hid|=(arm<.1)&(V[:,1]<NK[1]+.01)
+if TROU:      # the forearm inside the sleeve, down to a hand's length from the cuff
+    for S in 'LR':a,b=J[f'arm_{S}_02'],J[f'arm_{S}_03'];hid|=(P.W[:,ix(f'arm_{S}_02',f'arm_{S}_twist')].sum(1)>.5)&((V-a)@(b-a)/((b-a)@(b-a))<.52)
 if TROU:_q=(V-J['head'])/P.head+J['head']+[0,P.g,0];hid|=(_h>.8)&(arm<.1)&((_q[:,1]>P.S[:,1][P.W[:,B.index('head')]>.5].max()-.062)|((_q[:,2]<.035)))
 _c=f'/tmp/gin-skin{STAR}.pkl'
 if KEEP and os.path.exists(_c):a,b,P.eye=pickle.load(open(_c,'rb'));[FG.p.setdefault(k,[]).extend(l) for k,l in a.items()];FG.tex.update(b)
@@ -55,10 +61,10 @@ else:
 EYEAT=P.hd(P.eye)[1]
 for k,l in FG.p.items():      # the courts are lit from above and behind: his face carries a little light of its own
     if k=='hide|head':
-        for i,q in enumerate(l):c=np.broadcast_to(np.asarray(q[5],float),(len(q[0]),3));w=smooth(q[0][:,1],P.hd([0,.69,.1])[1],P.hd([0,.74,.1])[1])*smooth(q[0][:,2],.0,.10);l[i]=(*q[:5],c*(1+(1.35 if lean else .95)*w)[:,None])
+        for i,q in enumerate(l):c=np.broadcast_to(np.asarray(q[5],float),(len(q[0]),3));w=smooth(q[0][:,1],P.hd([0,.69,.1])[1],P.hd([0,.74,.1])[1])*smooth(q[0][:,2],.0,.10);l[i]=(*q[:5],c*(1+(1.35 if lean else .85)*w)[:,None])
 now('skin')
 exec(open(os.path.join(HERE,'ginnaye_dress.py')).read());now('dressed')
 if STAR==1:OUT=FG
 else:exec(open(os.path.join(HERE,'ginnaye_rank.py')).read())
-if not os.environ.get('QUICK'):settle(OUT,n=14,far=.20,dark=.30,skip=('silk|eye','hide|head','silk|ray'))
+if not os.environ.get('QUICK'):settle(OUT,n=14 if STAR==1 else 44,far=.20,dark=.30,skip=('silk|eye','hide|head','silk|ray'))
 OUT.out();json.dump(dict(up=UPS,order=OUT.B,man=dict(J={k:list(map(float,v)) for k,v in P.J.items()},UP=P.UP,B=P.B) if STAR>1 else None),open(TAG+'-bones.json','w'));print({k:sum(len(q[1]) for q in l) for k,l in OUT.p.items()},len(OUT.B),'joints');now('done')

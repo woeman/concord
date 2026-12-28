@@ -82,7 +82,7 @@ only=sys.argv[2].split(',') if len(sys.argv)>2 else None
 if STAR==1:
     S,C=script(0);M=Guard(P,ch,S);run(tag,M,C,only)
 else:
-    LINE=[script(i) for i in range(len(MEN))];MV=[Guard(P,ch,S) for S,_ in LINE];
+    LINE=[script(i) for i in range(len(MEN))];TIGHT=[12,22,20,30,30];MV=[Guard(P,[{**c,'lim':[TIGHT[i]]} for c in ch] if STAR==3 else ch,S) for i,(S,_) in enumerate(LINE)]      # close behind the great shield a robe has no room to swing
     if STAR==3:clear()
     Q=figure(tag);PRE=['','b_','c_','d_','e_'][:len(MEN)];YAW=[eu((0,m[2],0)) for m in MEN];C=LINE[0][1]
     class All:
@@ -106,6 +106,18 @@ else:
                     u=f/(len(fr)-1);v=tb(u);ex=LINE[0][1][n][2]
                     if ex:ex(u,v)
                     A['shield']=eu(v['sr']);foot=np.array([0,-Q.J['shield'][1],0]);h=Z['hips']-Q.J['hips'];Z['shield']=Q.J['shield']+v['sh']+[h[0],0,h[2]*.15]+foot-A['shield']@foot*1.;A['rays']=eu((0,0,2.2*sin(TAU*u)));fall=np.clip((u-.35)/.3,0,1) if n=='death' else 0;Z['rays']=Q.J['rays']+[h[0]*.5,min(0,h[1])*.4-3.1*fall,h[2]*.4]
+                if n!='death':      # nobody's hand or robe may come through it: where they reach forward, it goes ahead of them
+                    push=[]
+                    for A,Z in fr:
+                        pt=[(Z['arm_L_03']+A['arm_L_03']@[0,0,0]+[0,0,.10])]
+                        for pre in PRE[:3]:
+                            for S,m in (('L',1),('R',-1)):
+                                b=f'{pre}tail_{S}_1'
+                                for x,y,z in ((.07,-.62,.02),(-.10,-.60,.14),(-.10,-.35,.12)):pt.append(Z[b]+A[b]@[m*x,y,z])
+                        push.append(max(p[2]-(Z['shield'][2]-.075-.10*min(1,abs(p[0])/.4)**2) if abs(p[0])<.42 else -1 for p in pt))
+                    rest=max(push[0],push[-1],0);push=np.maximum(np.array(push)-rest,0)*1.4;print(n,'shield ahead by up to',push.max().round(3),'at rest',round(rest,3));import scipy.ndimage as nd
+                    push=nd.gaussian_filter1d(nd.maximum_filter1d(push,5),1.6);push*=np.clip(np.minimum(np.arange(len(push)),np.arange(len(push))[::-1])/3,0,1)
+                    for (A,Z),q in zip(fr,push):Z['shield']=Z['shield']+[0,0,q]
             t=np.linspace(0,T,len(fr));rot={}
             for b in Q.B:
                 p=Q.UP[b];q=Rt.from_matrix(np.array([(A[p].T if p else np.eye(3))@A[b] for A,Z in fr])).as_quat()
