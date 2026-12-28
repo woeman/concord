@@ -35,7 +35,7 @@ export function rivals(C) {
   const nth = n => ['first', 'second', 'third', 'last'][n - 1] || 'last';
   return [...c.land, c.table].map(id => {
     const l = v?.rivals?.find(x => x.id === id), t = a.rivals.find(x => x.id === id), x = C.CAST[id];
-    return { id, name: x.name, col: x.col, text: [!l ? 'No land' : l.alive ? `${up(nth(l.place))} on the land, ${many(l.score, 'point')}` : 'Lost all their land', !t ? '' : t.out ? `${nth(a.rivals.length + 2 - t.out)} out at court` : `${t.hp} health left at court`].filter(Boolean).join('. ').replace(/\. (\w)/, (m, w) => '. ' + w.toUpperCase()) };
+    return { id, name: x.name, col: x.col, text: [!l ? 'No land' : l.alive ? `${up(nth(l.place))} on the land` : 'Lost all their land', !t ? '' : t.out ? `${nth(a.rivals.length + 2 - t.out)} out at court` : `${t.hp} health left at court`].filter(Boolean).join('. ').replace(/\. (\w)/, (m, w) => '. ' + w.toUpperCase()) };
   });
 }
 
