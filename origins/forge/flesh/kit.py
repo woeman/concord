@@ -145,8 +145,9 @@ class Figure:
     def __init__(s,tag,B,J):s.tag=tag;s.B=B;s.J=J;s.p={};s.tex={}
     def bone(s,n,k):W=np.zeros((k,len(s.B)));W[:,s.B.index(n)]=1;return W
     def put(s,mat,P,F,UV=None,W=None,C=None,N=None):
-        P=np.asarray(P,float);F=np.asarray(F,int);N=normals(P,F) if N is None else N;W=s.bone(W,len(P)) if isinstance(W,str) else W
+        P=np.asarray(P,float);F=np.asarray(F,int);assert F.max()<len(P),(mat,F.max(),len(P));N=normals(P,F) if N is None else N;W=s.bone(W,len(P)) if isinstance(W,str) else W;W=np.repeat(W,len(P),0) if len(W)==1 else W
         C=np.ones((len(P),3)) if C is None else np.broadcast_to(np.asarray(C,float),(len(P),3));s.p.setdefault(mat,[]).append((P,F,N,np.zeros((len(P),2)) if UV is None else UV,W,C))
+        for q in s.p[mat][-1][2:]:assert len(q)==len(P),(mat,len(P),[len(z) for z in s.p[mat][-1]])
     def out(s):
         man=[]
         for k,L in s.p.items():

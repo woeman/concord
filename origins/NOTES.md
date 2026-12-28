@@ -41,3 +41,15 @@ Both stand in for Agora's files of the same names (`again` in `early.js` and `ag
 - Weight: 77,000 to 103,000 triangles, 4 to 7 pieces, 11 MB of pictures in memory for the Simurgh (Agora's: 15) and 20 to 21 for Girtablilu (Agora's: 10 to 12). Not timed on a real graphics card.
 - Agora's flat stand-in pictures of both still show for a moment while the figures load.
 - When the switch is opened to everyone, run `tools/ahead.mjs` again: `shell/ahead.json` still fetches Agora's own Girtablilu early, which would then go unused.
+
+### Sample champions, made from nothing (28 Dec 2026)
+
+The first is the Watcher at the King's Gate (Hittites). Nothing in the game shows him: he waits behind a switch of his own, `localStorage['concord.samples'] = '1'`, read by `playable.js` and by `heads()` in `play/door.js`. With it off, Agora loads exactly what it did before.
+
+- See him at `origins/samples.html`: three stars side by side, every movement, and a real fight. It works without the switch.
+- `forge/maker/` builds him. From a work folder that holds the pictures: `KEEP=1 python watcher.py STAR`, then `node build.mjs wSTAR wSTAR.glb Watcher`. `person.py` makes a body and its own skeleton (MakeHuman, CC0), `skin.py` the skin and face, `gear.py` plates, scales, horns and weaving, `move.py` keyed poses with springs for cloth, hair and plume. `watcher_armour.py` is worn from two stars, `watcher_moves.py` is how he moves.
+- To look: `peek.py` and `strip.py` (still and strip in Blender), `portrait.py` (a finished picture), `court.mjs` (moments on Agora's own board), `film.mjs` (every frame of it). The last two step the page's clock by hand, so a slow machine shows the same frames.
+- `forms.js` stands in for Agora's `rank-forms.js`, so a champion can have a different figure for each star. `flesh/kit.py` now checks sizes in `put()`.
+- Metal is packed at 42% metallic: Agora's courts have almost nothing to reflect, and pure metal goes black there.
+- Weight, one to three stars: 82,000, 118,000 and 144,000 triangles; 26, 28 and 29 MB of pictures. Three stars is above the 128,000 of the last six.
+- Stand-ins: his sounds are Ullikummi's, his cards are pictures of the figure (`cards.py`) until the paintings arrive, he belongs to the Headwaters until the Hittites have a land, and his spell strikes without its two-second taunt.

@@ -12,11 +12,13 @@ import kusarikku from './champions/kusarikku.js';
 import simurgh from './champions/simurgh.js';
 import girtablilu from './champions/girtablilu.js';
 import {begin} from './solids.js';
+import {addForms} from './forms.js';
 import {atlas} from '../../Agora/bestiary/modes/js/agora/equipment.js';
 import {cardCatalogue} from '../../Agora/bestiary/modes/js/portraits.js';
 
 const here=f=>new URL(f,import.meta.url).href,css=[];
 for(const c of added){
+  if(c.forms)addForms(c.id,c.forms);
   spells[c.id]=c.spell;signatures[c.id]=c.signature;SOUNDS[c.id]=c.sounds;if(c.lore)LORE[c.id]=c.lore;
   cardCatalogue[c.id]=[{...(cardCatalogue[c.id]?.[0]||{x:c.focus[0],y:c.focus[1],ratio:1,zoom:1,limit:1.35}),file:here(c.card)}];
   atlas.set(c.id,['own-'+c.id,0]);css.push(`.relic-art[data-sheet="own-${c.id}"]{background-image:url("${here(c.icon)}");background-size:100% 100%!important;background-position:0 0!important}`);

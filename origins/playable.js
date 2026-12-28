@@ -11,14 +11,17 @@ import twineagle from './champions/twineagle.js';
 import vishap from './champions/vishap.js';
 import tepegoz from './champions/tepegoz.js';
 import ullikummi from './champions/ullikummi.js';
+import watcher from './champions/watcher.js';
 
 const H='headwaters',M='mesopotamia',P='persia',A='arabia';
 // which three are open in each match, the match's own first
 export const OPEN={quick:[M,H,A],1:[M,H,A],2:[H,M,A],3:[A,M,P],4:[P,H,A],5:[M,H,A],6:[M,P,H]};
 
+// Samples wait for Will's word, behind a switch of their own (samples.html). They stand with the Headwaters until the Hittites have a land.
+const trying=(()=>{try{return localStorage.getItem('concord.samples')==='1'}catch{return false}})(),samples=trying?[watcher]:[];
 // If Agora has dropped a creature, or has finished it itself, Agora's own stands.
-for(const c of [karakoncolos,twineagle,vishap,tepegoz,ullikummi])if(!byId[c.id]){const d={id:c.id,...c.data};CREATURES.push(d);byId[c.id]=d}
-export const added=[shahmaran,karakoncolos,twineagle,vishap,tepegoz,ullikummi].filter(c=>byId[c.id] && !RIGGED.has(c.id));
+for(const c of [karakoncolos,twineagle,vishap,tepegoz,ullikummi,...samples])if(!byId[c.id]){const d={id:c.id,...c.data};CREATURES.push(d);byId[c.id]=d}
+export const added=[shahmaran,karakoncolos,twineagle,vishap,tepegoz,ullikummi,...samples].filter(c=>byId[c.id] && !RIGGED.has(c.id));
 for(const c of added)RIGGED.add(c.id);
 if(!REALMS[H]){
   const share=SPRING.slice(1).map(x=>Math.round(x*100)+'%');
