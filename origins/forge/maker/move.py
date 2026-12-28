@@ -114,9 +114,9 @@ def figure(tag):     # the skeleton a figure was built on, as Mover wants it
     import json
     class Body:pass
     P=Body();i=json.load(open(tag+'.json'));b=json.load(open(tag+'-bones.json'));P.J={k:np.array(v) for k,v in i['joints'].items()};P.UP=b['up'];P.B=b['order'];return P
-def run(tag,Mv,C,only=None):     # every clip at once, one a core
+def run(tag,Mv,C,only=None,slide=()):     # every clip at once, one a core
     from concurrent.futures import ProcessPoolExecutor
     import multiprocessing as mp
     global _one
     def _one(n):T,k,e,l=C[n];return n,Mv.clip(T,k,e,l)
-    with ProcessPoolExecutor(4,mp_context=mp.get_context('fork')) as ex:write(tag,C,dict(ex.map(_one,only or list(C))),Mv.J)
+    with ProcessPoolExecutor(int(__import__("os").environ.get("N","4")),mp_context=mp.get_context("fork")) as ex:write(tag,C,dict(ex.map(_one,only or list(C))),Mv.J,slide=slide)
