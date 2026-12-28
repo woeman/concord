@@ -175,32 +175,32 @@ if STAR==3:
         for i in range(0,len(R1)-1,5):e,ef=boss(.015,34,.8);x.put('metal|metal',R1[i]+D[i]*.012+e,ef,None,wr[i][None],BR*1.15)
         # tongues of fire: gold on the one, blue on the other. Their picture runs from root to tip, its left half fire and its right half blue
         r=np.random.default_rng(50+a)
-        def tongue(p,nn,d,L,w,W,wave=.16):
-            k=8;t=np.linspace(0,1,k);d=n_(d);lat=n_(np.cross(d,nn));ph=r.uniform(0,6.28);C0=p-nn*.012+d*(t*L)[:,None]+np.array([0,1.,0])*(t**1.7*L*.55)[:,None]+lat*(np.sin(t*5.5+ph)*wave*L*t)[:,None];R=w*.5*np.where(t<.3,.55+.45*np.sin(t/.3*np.pi/2),(1-(t-.3)/.7)**.9)+.0008;P,F,U,N=tube(C0,R,5,None,.42,u0=lat);x.put('silk|flame',P,F,np.c_[U[:,0]*.40+.05+.5*a,U[:,1]*.96+.02],W,np.ones(3),N)
-        crest=smooth(BN[:,1],.20,.6)*smooth(.15-np.abs(BF[:,0]),0,.05)*smooth(BF[:,2],-.10,.10)*(BF[:,1]>.98);pt,fi,bc=scatter(BF,BFf,crest,.052,3+a)
-        for i in range(len(pt)):nn=n_(bc[i]@BN[BFf[fi[i]]]);tongue(pt[i],nn,nn*.55+np.array([np.sign(pt[i][0])*.15,.35,-.95]),r.uniform(.15,.30)*(1.15 if a==0 else 1),r.uniform(.050,.078),bc[i]@BW[BFf[fi[i]]])
-        rump=smooth(BN[:,1],.25,.7)*smooth(.13-np.abs(BF[:,0]),0,.05)*smooth(-BF[:,2],.10,.22)*smooth(BF[:,2],-.86,-.74);pt,fi,bc=scatter(BF,BFf,rump,.074,7+a)
-        for i in range(len(pt)):nn=n_(bc[i]@BN[BFf[fi[i]]]);tongue(pt[i],nn,nn*.40+np.array([0,.30,-1.]),r.uniform(.10,.19),r.uniform(.042,.060),bc[i]@BW[BFf[fi[i]]])
+        def tongue(p,nn,d,L,w,W,wave=.17):
+            k=10;t=np.linspace(0,1,k);d=n_(d);lat=n_(np.cross(d,nn));ph=r.uniform(0,6.28);C0=p-nn*.012+d*(t*L)[:,None]+np.array([0,1.,0])*(t**1.7*L*.55)[:,None]+lat*((np.sin(t*6.2+ph)-np.sin(ph)*(1-t))*wave*L*t**.8)[:,None];R=w*.5*np.where(t<.3,.55+.45*np.sin(t/.3*np.pi/2),(1-(t-.3)/.7)**.9)+.0008;P,F,U,N=tube(C0,R,3,None,.42,u0=lat);x.put('silk|flame',P,F,np.c_[U[:,0]*.40+.05+.5*a,U[:,1]*.96+.02],W,np.ones(3),N)
+        crest=smooth(BN[:,1],.20,.6)*smooth(.15-np.abs(BF[:,0]),0,.05)*smooth(BF[:,2],-.10,.10)*(BF[:,1]>.98);pt,fi,bc=scatter(BF,BFf,crest,.043,3+a)
+        for i in range(len(pt)):nn=n_(bc[i]@BN[BFf[fi[i]]]);tongue(pt[i],nn,nn*.55+np.array([np.sign(pt[i][0])*.15,.35,-.95]),r.uniform(.14,.33)*(1.15 if a==0 else 1),r.uniform(.050,.082),bc[i]@BW[BFf[fi[i]]])
+        rump=smooth(BN[:,1],.25,.7)*smooth(.13-np.abs(BF[:,0]),0,.05)*smooth(-BF[:,2],.10,.22)*smooth(BF[:,2],-.86,-.74);pt,fi,bc=scatter(BF,BFf,rump,.058,7+a)
+        for i in range(len(pt)):nn=n_(bc[i]@BN[BFf[fi[i]]]);tongue(pt[i],nn,nn*.40+np.array([0,.30,-1.]),r.uniform(.10,.21),r.uniform(.042,.062),bc[i]@BW[BFf[fi[i]]])
         for leg,z0,y0 in (('fore',.33,.34),('hind',-.70,.36)):
             for S,m in (('L',1),('R',-1)):
                 for i in range(4):tongue(np.array([m*(.196+.02*(i%2)),y0+.085*(i-1),z0-.02]),np.array([0,0,-1.]),np.array([m*.12,.45,-1.]),r.uniform(.10,.17),.040,f'{leg}_{S}_{3 if y0+.085*(i-1)<.38 else 2}')
     im=np.zeros((128,128,3));v=np.linspace(0,1,128)[:,None]
     def ramp(st):return np.stack([np.interp(v[:,0],[s_[0] for s_ in st],[s_[1][k] for s_ in st]) for k in range(3)],-1)[:,None]/255
-    im[:,:64]=ramp([(0,(255,240,180)),(.25,(255,196,70)),(.6,(248,120,22)),(1,(150,34,6))]);im[:,64:]=ramp([(0,(226,244,255)),(.25,(120,186,255)),(.6,(38,96,236)),(1,(18,26,120))]);save(im,'s3-flame-c.png');FG.tex['flame']=dict(c='s3-flame-c.png',rough=.9,metal=0,lift=1.,size=128);now('fire')
-    # the storm: a wreath of heaped puffs over their backs, open in the middle, so that from behind the bulls still show. Each puff is a ball that stays crisp where it meets the next
+    im[:,:64]=ramp([(0,(255,240,180)),(.25,(255,196,70)),(.6,(248,120,22)),(1,(150,34,6))]);im[:,64:]=ramp([(0,(226,244,255)),(.25,(120,186,255)),(.6,(38,96,236)),(1,(18,26,120))]);save(im,'s3-flame-c.png');FG.tex['flame']=dict(c='s3-flame-c.png',rough=.9,metal=0,unlit=1,size=128);now('fire')
+    # the storm: one torn mass of smoke in an arch over their backs, open in the middle, so that from behind the bulls still show. It is carved from heaped balls, broken up by
+    # noise at four sizes, and its light is painted into its own picture: black in the folds, grey where it swells, lit from inside near the lightning. Unlit, so no court rims it
     r=np.random.default_rng(12);BL=[]
-    def puff(c,rr,dep,out):
-        BL.append((c,rr))
-        if dep:
-            for _ in range(4 if dep==2 else 2):d=n_(r.normal(size=3)*[1,1,1.1]+out*.9);puff(c+d*rr*r.uniform(.55,.80),rr*r.uniform(.54,.74),dep-1,out)
-    for g_ in np.linspace(.05,.95,14):th=np.pi*g_;out=np.array([-np.cos(th),np.sin(th),0]);c=np.array([-np.cos(th)*.96,1.40+np.sin(th)*.78,-.52-.10*np.sin(th)])+r.normal(size=3)*[.03,.03,.05];puff(c,(.120+.095*np.sin(th))*r.uniform(.9,1.15),2 if g_>.1 and g_<.9 else 1,out)
-    cs=np.array([c for c,_ in BL]);rs=np.array([q_ for _,q_ in BL]);cx=np.array([J[f'cloud_{i}'][0] for i in (1,2,3)]);LT=[(J['bolt_1'],G_(255,190,96),.30),(J['bolt_2'],G_(255,196,104),.32),(J['bolt_3'],G_(255,190,96),.26),(np.array([-.95,1.35,-.55]),G_(244,128,40),.36),(np.array([.95,1.35,-.55]),G_(64,120,255),.36)]
-    for n_i,(c,rr) in enumerate(BL):
-        if (np.linalg.norm(cs-c,axis=1)+rr<rs*1.02)[np.arange(len(BL))!=n_i].any():continue      # wholly inside another
-        e,ef=boss(rr,84 if rr>.15 else 60 if rr>.09 else 40,1.);e=e*(1+.07*N1(c+e,9.)+.045*N2(c+e,21.))[:,None];v=c+e;N=n_(normals(v,ef)+n_(e)*.6);dd=np.min(np.linalg.norm(v[:,None]-cs[None],axis=2)/rs+9.*(np.arange(len(BL))==n_i),1);cv=smooth(dd,.86,1.35);up=smooth(N[:,1]*.8+N[:,2]*.25,-.6,.95);k=mixc(np.ones((len(v),3))*G_(12,18,44),G_(92,116,178),up**1.6)*(.30+.70*cv)[:,None]
-        for p_,cl,q_ in LT:k=mixc(k,cl,np.exp(-(np.linalg.norm(v-p_,axis=1)/q_)**2)*.60*(.35+.65*cv))
-        W=np.zeros((len(v),len(B)));w=np.exp(-((c[0]-cx)/.36)**2);w/=w.sum();W[:,[B.index(f'cloud_{i+1}') for i in range(3)]]=w;FG.put('silk|cloud',v,ef,None,W,k,N)
-    FG.tex['cloud']=dict(rough=1.,metal=0,glow=[.012,.016,.032]);print('puffs',len(BL));now('storm')
+    for g_ in np.linspace(.03,.97,17):
+        th=np.pi*g_;out=np.array([-np.cos(th),np.sin(th),0]);c=np.array([-np.cos(th)*.96,1.38+np.sin(th)*.80,-.52-.10*np.sin(th)])+r.normal(size=3)*[.03,.04,.06];rr=(.085+.120*np.sin(th)**1.3)*r.uniform(.85,1.2);BL.append((c,rr))
+        for _ in range(4):d=n_(r.normal(size=3)*[1,1,1.1]+out*.8);BL.append((c+d*rr*r.uniform(.6,1.05),rr*r.uniform(.40,.78)))
+    cs=np.array([c for c,_ in BL],f4);rs=np.array([q_ for _,q_ in BL],f4);cx=np.array([J[f'cloud_{i}'][0] for i in (1,2,3)]);NC=Noise(61);LT=[(J['bolt_1'],G_(255,176,84),.24),(J['bolt_2'],G_(255,182,90),.26),(J['bolt_3'],G_(255,176,84),.22),(np.array([-.90,1.36,-.50]),G_(236,112,34),.34),(np.array([.90,1.36,-.50]),G_(60,110,240),.30),(np.array([.1,1.95,-.60]),G_(210,96,34),.30)]
+    def swell(p):sh=p.reshape(-1,3);bil=lambda N,f_:np.abs(N(sh,f_)).reshape(p.shape[:-1]);return bil(N1,3.1),bil(N2,6.5),bil(NC,13.)
+    def smoke(p):
+        w=p+f4(.050)*np.stack([N1(p.reshape(-1,3)+q_,2.6).reshape(p.shape[:-1]) for q_ in (0,5,9)],-1).astype(f4);sh=w.reshape(-1,3).astype(f4);a=np.concatenate([(lambda q:-.022*np.log(np.exp(-np.clip((np.linalg.norm(q[:,None]-cs[None],axis=2)-rs)/.022,-60,60)).sum(1)+1e-26))(sh[i:i+60000]) for i in range(0,len(sh),60000)]).reshape(p.shape[:-1]);b1,b2,b3=swell(p);torn=np.clip(N3(p.reshape(-1,3)*[1,.6,1],5.).reshape(p.shape[:-1])-.55,0,2);return (a-.060*b1-.034*b2-.016*b3+.055+.055*torn).astype(f4)
+    v,ef=sparse(smoke,(-1.45,1.05,-1.10),(1.45,2.62,-.05),.0155);v,ef=thin(v,ef,13500);nc=768;fn=np.cross(v[ef[:,1]]-v[ef[:,0]],v[ef[:,2]]-v[ef[:,0]]);ef=ef if (fn*slope(smoke,v[ef[:,0]],.012)).sum()>0 else ef[:,::-1];m_,i_,uv=unwrap(v,ef,nc);NV=n_(slope(smoke,v,.012));Q,_=spread(raster(uv,i_,np.c_[v[m_],NV[m_]],nc));p=Q[...,:3].reshape(-1,3);nn=n_(Q[...,3:6].reshape(-1,3));b1,b2,b3=swell(p);b4=np.abs(N1(p,27.));b5=np.abs(N2(p,52.))
+    crease=smooth(b1,.02,.55)*.30+smooth(b2,.0,.60)*.32+smooth(b3,.0,.65)*.24+smooth(b4,0,.7)*.14;lit=smooth(nn[:,1]*.85+nn[:,2]*.25+.22*(crease-.5)*2,-.75,1.05);val=(.16+.84*lit)*(.12+.88*crease**1.25)*(.90+.16*b5);k=mixc(np.ones((len(p),3))*G_(13,13,20),G_(128,130,148),np.clip(val,0,1)**1.55);k=mixc(k,G_(52,40,40),smooth(-nn[:,1],.1,.9)*.35)
+    for p_,cl,q_ in LT:d=np.exp(-(np.linalg.norm(p-p_,axis=1)/q_)**2);k=k+cl*(d*(.10+1.25*(1-crease)**2.2+.22*lit*crease))[:,None]      # the light comes out through the folds
+    save(np.clip(k,0,1).reshape(nc,nc,3),'s3-cloud-c.png');W=np.zeros((len(m_),len(B)));w=np.exp(-((v[m_][:,:1]-cx)/.36)**2);w/=w.sum(1,keepdims=True);W[:,[B.index(f'cloud_{i+1}') for i in range(3)]]=w;FG.put('silk|cloud',v[m_],i_,uv,W,np.ones(3),NV[m_]);FG.tex['cloud']=dict(c='s3-cloud-c.png',rough=1.,metal=0,size=640,q=78,unlit=1);now('storm')
     # the broken wheel of his chariot
     class Wh_:
         put=staticmethod(lambda mat,P,F,U=None,W=None,C=None,N=None:FG.put(mat,P,F,U,'wheel',C,N));bone=staticmethod(lambda n,k:FG.bone('wheel',k))
