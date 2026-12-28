@@ -3,7 +3,7 @@
 import bpy,sys,os,time,pickle,copy;sys.path[:0]=[os.path.dirname(os.path.abspath(__file__))]
 from bird import *
 STAR=int(sys.argv[1]);T0=time.time();now=lambda s:print(s,round(time.time()-T0),flush=True);rng=np.random.default_rng(90+STAR)
-S=copy.deepcopy(EAGLE);S['wing']['scale']={1:.98,2:1.22,3:1.50}[STAR];S['wing'].update(arm=.46,root=.74) if STAR==3 else None
+S=copy.deepcopy(EAGLE);S['wing']['scale']={1:.98,2:1.22,3:1.50}[STAR];S['wing'].update(arm=.54,root=.92) if STAR==3 else None
 bird=Bird(S);J=bird.J;B=bird.B
 if STAR==2:bird.add('bolt','hips',(0,.0,.02))
 if STAR==3:
@@ -25,7 +25,7 @@ def cracks(p):a=np.abs(N1(p,3.3)+.40*N2(p,8.5)+.10*N3(p,28));b=np.abs(N2(p+3.1,4
 _c='/tmp/eagle-solids.pkl'
 if os.environ.get('KEEP') and os.path.exists(_c):S_=pickle.load(open(_c,'rb'))
 else:
-    h=bird.L['head'][0];S_=dict(body=mesh(bird.body,(-.50,.10,-.60),(.50,1.62,.56),.010,11000),head=mesh(bird.headsolid,(-.24,h[1]-.24,h[2]-.27),(.24,h[1]+.26,h[2]+.31),.0055,6500),beak=mesh(bird.beak,(-.12,h[1]-.20,h[2]+.07),(.12,h[1]+.14,h[2]+.42),.0038,2600),lower=mesh(bird.lower,(-.10,h[1]-.12,h[2]+.07),(.10,h[1]+.04,h[2]+.38),.0045,700),foot=mesh(bird.foot,(.0,-.01,-.22),(.42,.36,.34),.0052,4200));pickle.dump(S_,open(_c,'wb'))
+    h=bird.L['head'][0];S_=dict(body=mesh(bird.body,(-.50,.10,-.66),(.50,1.55,.62),.010,11000),head=mesh(bird.headsolid,(-.24,h[1]-.24,h[2]-.27),(.24,h[1]+.26,h[2]+.31),.0055,6500),beak=mesh(bird.beak,(-.12,h[1]-.20,h[2]+.07),(.12,h[1]+.14,h[2]+.42),.0038,2600),lower=mesh(bird.lower,(-.10,h[1]-.12,h[2]+.07),(.10,h[1]+.04,h[2]+.38),.0045,700),foot=mesh(bird.foot,(.0,-.01,-.22),(.42,.36,.34),.0052,4200));pickle.dump(S_,open(_c,'wb'))
 now('carved')
 bv,bf=S_['body'];hv,hf=S_['head'];bw=bird.follow(bv,bf);hw=bird.follow(hv,hf,4,['neck_2','head']);hN=normals(hv,hf)
 k=smooth(((hv-J['head'])@[0,1,.6])/S['head'],-.10,.0)[:,None];hw=hw*(1-k)+FG.bone('head',len(hv))*k
@@ -71,9 +71,8 @@ def gilt(c,p,t):      # at three stars the light of the wings catches the feathe
     if STAR==3:k=smooth(-p[:,2],-.12,.10)*smooth(p[:,1],1.0,1.25)*smooth(t,.35,1.);return c*(1-.55*k[:,None])+G_(226,150,62)*.55*k[:,None]
     return c
 front=lambda V:smooth(V[:,2],-.25,.0)
-size=np.interp(bv[:,1],[.24,.33,.55,.80,1.0,1.18,1.36],[.050,.075,.105,.125,.125,.105,.075])*(bv[:,1]>.255)*(bv[:,1]<1.40);near=np.linalg.norm(bv-(J['tail_1']+[0,-.05,-.05]),axis=1);size[near<.07]=0;size*=bv[:,1]<.45      # the rest of him is carved and painted: laid feathers there leave holes when seen from behind
-c=coat(bv,bf,bw,bN,size,flow(bv),lambda p,t:gilt(tone_(p,t),p,t),gap=.42,ratio=.62,puff=.035,tilt=.060,seed=2)
-if STAR>1:FG.put('hide|feather',**c)
+stand=lambda p:gilt(lime(p)*1.02,p,np.full(len(p),.8))
+plumage(FG,bird,(bv,bf,bw,bN),stand,shoulder=(lambda p,u:stand(p)) if STAR<3 else (lambda p,u:stand(p)*(1-.72*smooth(u,.45,1.))+NIGHT*2.2*smooth(u,.45,1.)),gap=.70 if STAR>1 else .82,shade=.84 if STAR>1 else .94)
 BL={}
 def bl(name):return lambda kind:BL.setdefault(name+kind,Blades())
 def stonecol(lo=.52,warm=0.):
@@ -122,7 +121,7 @@ else:
     def sky(seed,centre,moon):
         r=np.random.default_rng(seed);P=np.stack([xx,yy,0*xx+seed*.37],-1);a=N1(P,5.,5,.62);b=N2(P,4.1,5,.6);w=N3(P,11.,3);c=NIGHT*(.70+.40*a)[...,None];nb=smooth(a+.6*b+.35*w,.35,2.1)[...,None];c=c+G_(24,66,140)*nb*.46;nr=smooth(b-.4*a+.3*w,.6,1.9)[...,None];c=c+G_(150,62,72)*nr*.26
         d=np.hypot(xx-centre[0],yy-centre[1]);an=np.arctan2(yy-centre[1],xx-centre[0]);arm=np.exp(-((d-.20-.035*np.sin(an*2+d*14)-.03*w)/.055)**2)[...,None];c=c+(G_(150,96,70) if not moon else G_(60,110,170))*arm*.42*(.6+.5*smooth(a,-1,1)[...,None])
-        glow=np.exp(-(d/.13)**1.6)[...,None];c=c+(G_(255,160,50) if not moon else G_(90,150,200))*glow*(.75 if not moon else .30);L=np.zeros((n,n))
+        glow=np.exp(-(d/.13)**1.6)[...,None];glow=glow if moon else glow*.8+(np.exp(-(d/.085)**2.2)*1.2+np.exp(-(d/.17)**2)*(.35+.65*np.abs(np.cos(an*6))**6))[...,None];c=c+(G_(255,160,50) if not moon else G_(90,150,200))*glow*(.75 if not moon else .30);L=np.zeros((n,n))
         for _ in range(2600):
             x,y=r.integers(2,n-2,2);v=r.random()**4;L[y,x]+=.35+1.5*v
         s=L*1.6+nd.gaussian_filter(L,.8)*3.2;tint=1+.25*np.stack([w,0*w,-w],-1)
@@ -149,7 +148,7 @@ else:
     now('sky')
     def ball(c,r,bone_,mat,tone,n_=420,sq=(1,1,1)):
         v,q=boss(r,n_,1.);v=v*sq;u=np.c_[np.arctan2(v[:,0],v[:,2])/6.283+.5,.5-np.arcsin(np.clip(v[:,1]/r,-1,1))/np.pi];FG.put(mat,v+c,orient(v,q),u,bone_,tone)
-    n=256;yy,xx=np.mgrid[0:n,0:2*n]/n;P=np.stack([np.sin(xx*np.pi)*np.sin(yy*np.pi),np.cos(yy*np.pi),np.cos(xx*np.pi)*np.sin(yy*np.pi)],-1);a=N1(P,2.4,4);b=N3(P,6.,3);sun=np.stack([1.0+0*a,.66+.13*a+.05*b,.18+.10*a],-1);save(np.clip(sun,0,1),tg+'sun-c.png');FG.tex['sun']=dict(c=tg+'sun-c.png',e=tg+'sun-c.png',rough=1,metal=0,size=256)
+    n=256;yy,xx=np.mgrid[0:n,0:2*n]/n;P=np.stack([np.sin(xx*np.pi)*np.sin(yy*np.pi),np.cos(yy*np.pi),np.cos(xx*np.pi)*np.sin(yy*np.pi)],-1);a=N1(P,2.4,4);b=N3(P,6.,3);u_=np.clip(xx-1,0,1)[...,None];sun=(G_(255,246,205)*(1-u_**2)+G_(255,190,84)*u_**2)*(1+0*a[...,None]);save(np.clip(sun,0,1),tg+'sun-c.png');FG.tex['sun']=dict(c=tg+'sun-c.png',e=tg+'sun-c.png',rough=1,metal=0,size=256)
     band=np.sin(P[...,1]*22+.9*a);w_=np.stack([.70+.10*band+.08*a,.60+.09*band+.07*a,.46+.07*band+.05*a],-1);save(np.clip(w_,0,1),tg+'world-c.png');FG.tex['world']=dict(c=tg+'world-c.png',rough=.8,metal=0,size=256,lift=.22)
     save(np.ones((8,8,3)),tg+'light-c.png');FG.tex['moon']=dict(rough=.6,metal=0,glow=[.06,.08,.10]);FG.tex['gold']=dict(rough=.4,metal=0,glow=[.95,.50,.10])
     for m,at2,kind in ((1,SUN,'sun'),(-1,MOON,'moon')):
@@ -157,9 +156,7 @@ else:
         for s_ in (1,-1):      # it stands out of the wing on both faces
             C=c+R[:,2]*s_*.020
             if kind=='sun':
-                ball(C,.105*k,W[None],'silk|sun',(1,1,1),500,(1,1,1))
-                for i in range(14):
-                    a_=i/14*2*np.pi;d=np.cos(a_)*R[:,0]+np.sin(a_)*R[:,1];sd=np.cross(d,R[:,2]);l=(.075 if i%2 else .115)*k;p=np.array([C+d*.108*k+sd*.020*k,C+d*.108*k-sd*.020*k,C+d*(.112*k+l),C+d*.12*k+R[:,2]*s_*.016*k]);f=np.array([[0,3,2],[3,1,2],[0,1,3],[0,2,1]]);FG.put('silk|gold',p,orient(p,f),None,W[None],(1,1,1))
+                v,qf=boss(.105*k,700,1.);v=v*[1,1,.55];rr=np.hypot(v[:,0],v[:,1])/(.105*k);FG.put('silk|sun',v@R.T+C,orient(v,qf),np.c_[np.clip(.5+rr*.49,0,1),v[:,1]*0+.5],W[None],(1,1,1))      # white hot in the middle, orange at its rim: it melts into the light round it
             else:      # a thick crescent
                 t=np.linspace(-1,1,23);A=t*2.05+np.pi;pt=C+np.cos(A)[:,None]*R[:,0]*.088*k+np.sin(A)[:,None]*R[:,1]*.088*k;P_,F_,U_,N_=tube(pt,.036*k*np.sqrt(np.clip(1-t**2,0,1))+.001,10,None,1.);FG.put('silk|moon',P_,F_,U_,W[None],G_(150,176,196),N_)
     FG.tex['sun']['size']=256

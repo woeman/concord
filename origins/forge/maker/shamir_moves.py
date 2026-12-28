@@ -39,7 +39,7 @@ def put(v,G,X):
         if cr>0:      # each goes in its own time, the top first
             d=.30*rn[i,3]+(.25*(1-J[b][1]/2.4) if STAR==3 else 0);t=np.clip((cr-d)/(1-.55),0,1);E,an=END[b];s=t**.8;y=p[1]+(E[1]-p[1])*t*t+(.10*np.sin(np.pi*np.clip((cr-d-.45)/.16,0,1)) if STAR>1 else 0);p=np.array([p[0]+(E[0]-p[0])*s,y,p[2]+(E[2]-p[2])*s]);R=R@turn(i,an*s)
         G[b]=R;X[b]=p
-    for b in P.B:      # the light in the cuts goes out by sinking away
+    for b in P.B:      # the light goes out by sinking away
         if b=='core':G[b]=np.eye(3);X[b]=J[b]-[0,2.6*smooth(A_(max(cr*6,out*3)),.1,1.) if STAR==3 else .5*smooth(A_(max(cr*6,out*6)),.0,.6),0]
         if b[:3]=='cut':c=int(b[4:]);G[b]=yaw(0);X[b]=J[b]+[0,am*c/11+out*.030*(c-.5)-3*smooth(A_(cr*5),.1,1.),0]
     G['hips']=np.eye(3);X['hips']=J['hips'].copy();T=eu(v['tip']);M=v['move']
