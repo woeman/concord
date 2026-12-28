@@ -79,11 +79,13 @@ def paint(parts,name,n,size,bumps):
             s=s*smooth(np.hypot((X-.0545)*1.0,(Y-.063)*1.4),.030,.040)*(1-smooth(Z,.195,.225)*smooth(.06-Y,0,.02));fc=np.maximum(smooth(np.maximum(Z-.10,0)*3-np.abs(Y+.03)*4,-.05,.20),smooth(-.05-Y,0,.03))[:,None]*.75;c=c*(1-fc)+CREAM*fc
         tl=smooth(-p[:,2],1.02,1.12)*(np.sin(np.linalg.norm(p-np.array([0,.45,-1.35]),axis=1)*42)>.0)*0;c=c*(1-.93*s[:,None])+np.array([.085,.050,.045])*.93*s[:,None];bmp=.8;rf=.50
     else:
-        k=wet(p)[:,None];s,inn=spots(p);b,deep,a_,b_=flow(p);tn=smooth(N2(p*[1,.5,1],3.)+.2*N1(p,9),.2,1.2)[:,None]*.10;w=np.array([.058,.158,.200])*(1-deep[:,None])+np.array([.410,.622,.672])*deep[:,None];w=w*(1-tn)+np.array([.50,.35,.23])*(.40+1.0*deep[:,None])*tn;w=w*(1+.45*back)*(1-.22*under);w=w*(1-.95*b[:,None])+np.array([.93,.985,.97])*.95*b[:,None];gl=(b**1.5*.60+.16*deep+.105)*k[:,0]
+        k=wet(p)[:,None];s,inn=spots(p);b,deep,a_,b_=flow(p)      # clear water, its own light and shade painted in: the courts' lamps turn anything wet to metal, so none of this is lit by them
+        sh=np.clip(.84+.24*nr[:,1]+.12*nr[:,2],.55,1.10)[:,None];w=np.array([.325,.425,.455])*(1-deep[:,None])+np.array([.655,.755,.785])*deep[:,None];tn=smooth(N2(p*[1,.6,1],3.4)+.35*N1(p,9)+(.55 if hd else .15),.0,1.3)[:,None]*(.62 if hd else .42);w=w*(1-tn)+np.array([.860,.670,.520])*(.74+.32*deep[:,None])*tn      # the warm stone behind, seen through it
+        w=w*(1-(.60 if hd else .24)*s[:,None])+np.array([.260,.225,.215])*(.60 if hd else .24)*s[:,None];w=w*sh;lin=np.exp(-(a_/.13)**2)*smooth(b,.25,.8)+.55*np.exp(-(b_/.11)**2)*smooth(b,.12,.5);lin=np.clip(lin,0,1)[:,None]*(.55 if hd else .75);w=w*(1-lin)+np.array([.97,.995,.99])*(.72+.28*sh)*lin
         c=marble(p);c=c*(1-.60*s[:,None]*.75)+np.array([.33,.20,.13])*.45*s[:,None];sc=scroll(p) if name=='body' else np.zeros(len(p));c=c*(1-.40*(1-sc[:,None])*(smooth(-p[:,2],.36,.46)*smooth(y,.22,.30)*(np.abs(p[:,0])>.07))[:,None]);c=c*(1+.10*sc[:,None]);edge=np.exp(-((k-.5)/.22)**2);c=c*(1-k)+w*k;c=c*(1-.5*edge)+np.array([.93,.97,.94])*.5*edge
         h=(1-k[:,0])*(.0110*sc+.0007*N3(p,60)-.0006*s)+k[:,0]*(.0052*a_+.0018*b_+.0030*b);bmp=1.;rf=.5
-        if hd:st=smooth(.55*N1(p,5.)+.4*N2(p,11)+3.2*(np.abs(Y-.055)<.06)*0+(.5-6*np.hypot(X-.0,(Y-.01)))*smooth(Z,.14,.22),.45,1.0)[:,None]*.45;c=c*(1-st)+(marble(p)*np.array([1.,.88,.78])*(1-.8*s[:,None])+np.array([.10,.06,.05])*.8*s[:,None])*st;gl=gl*(1-st[:,0])
-        e=np.stack([gl*.39,gl*.76,gl*.88],-1);rg=np.stack([np.zeros(len(p)),(1-k[:,0])*.62+k[:,0]*(.46+.12*(1-b)),np.zeros(len(p))],-1)
+        if hd:st=smooth(.55*N1(p,5.)+.4*N2(p,11)+3.2*(np.abs(Y-.055)<.06)*0+(.5-6*np.hypot(X-.0,(Y-.01)))*smooth(Z,.14,.22),.45,1.0)[:,None]*.45;c=c*(1-st)+(marble(p)*np.array([1.,.88,.78])*(1-.8*s[:,None])+np.array([.10,.06,.05])*.8*s[:,None])*st
+        rf=.62
     if hd and STAR==1:
         re=np.linalg.norm(np.c_[(X-.060)*.82,Y-.0565,(Z-.149)*.7],axis=1);ey=(1-smooth(re,.0200,.0265))*(Z>.09);tear=np.exp(-((X-.030-.40*(Y-.006))/.0046)**2)*smooth(Y,.004,.024)*smooth(.062-Y,0,.01)*(Z>.14);ns=smooth(1-np.linalg.norm(np.c_[X/.036,(Y-.021)/.023,(Z-.315)/.050],axis=1),-.05,.12);lip=np.exp(-((Y+.066)/.0085)**2)*(Z>.10)*(X>.038)
         wh=np.exp(-((((Y+.026+.012*np.sin(X*60))*105)%1-.5)/.17)**2)*np.exp(-((((X+Z)*88)%1-.5)/.20)**2)*(X>.024)*(X<.076)*(Y<-.018)*(Y>-.054)*(Z>.19)
@@ -97,7 +99,13 @@ def paint(parts,name,n,size,bumps):
         if e is not None:m_=1-np.max([M[k_] for k_ in ('fold','mouth','lip','eye','nose','tear')],axis=0)*.95;e=e*m_[:,None]
     nm=height_normal(h.reshape(n,n),Q[...,:3],bmp);cv=nd.gaussian_filter(h.reshape(n,n),6)-h.reshape(n,n);c=c.reshape(n,n,3)*(1-np.clip(cv*{1:34,2:30,3:40}[STAR],-.12,.38))[...,None];f=f'{FG.tag}-{name}';save(np.clip(c,0,1),f+'-c.png');save(nm,f+'-n.png');t=dict(c=f+'-c.png',n=f+'-n.png',rough=rf,metal=0,size=size,bumps=bumps,q=88)
     if e is not None:save(nd.gaussian_filter(np.clip(e,0,1).reshape(n,n,3),(1,1,0)),f+'-e.png');save(rg.reshape(n,n,3),f+'-s.png');t.update(e=f+'-e.png',s=f+'-s.png')
-    FG.tex[name]=t;FG.put(('silk|' if STAR==3 else 'hide|')+name,V[m],i,uv,W[m],np.ones(3),N[m]);now('painted '+name)
+    FG.tex[name]=t
+    if STAR==3:      # the same picture on two skins: the marble takes the light of the court, the water carries its own
+        kv=wet(V)>.5;ww=kv[F].all(1);FG.tex[name+'water']=dict(c=t['c'],q=88,size=size,rough=1.,metal=0,unlit=1)
+        for key,on in (('silk|'+name+'water',ww),('hide|'+name,~ww)):
+            if on.any():FG.put(key,V[m],i[on],uv,W[m],np.ones(3),N[m])
+    else:FG.put('hide|'+name,V[m],i,uv,W[m],np.ones(3),N[m])
+    now('painted '+name)
 one=lambda b,v:FG.bone(b,len(v))
 paint([(bv,bf,bw,NN.get('b')),(tv,tf,tw,NN.get('t'))],'body',2048,1024,768);paint([(hv,hf,one('head',hv),NN.get('h')),(jv,jf,one('jaw',jv),NN.get('j'))],'head',1024,768 if STAR>1 else 640,512)
 ST='hide|stone';ec,er=eyes()
@@ -179,6 +187,6 @@ def settle(n=16,far=.20):
     al=[(k,q) for k,l in FG.p.items() for q in l if k not in ('silk|water','hide|pool')];tr=bvh(np.vstack([q[0] for k,q in al]),np.vstack([q[1]+o for (k,q),o in zip(al,np.r_[0,np.cumsum([len(q[0]) for k,q in al])[:-1]])]))
     for k,l in FG.p.items():
         if k in ('silk|water','silk|eye'):continue
-        for i,(X,F,N,U,W,C) in enumerate(l):a=ambient(X,N,F,[tr],n,far);l[i]=(X,F,N,U,W,np.asarray(C)*(.36+.64*np.clip(a*1.25,0,1))[:,None]**np.array([1.,1.05,1.05]))
+        for i,(X,F,N,U,W,C) in enumerate(l):a=ambient(X,N,F,[tr],n,far);lo=.50 if k.endswith('water') else .36;l[i]=(X,F,N,U,W,np.asarray(C)*(lo+(1-lo)*np.clip(a*1.25,0,1))[:,None]**np.array([1.,1.05,1.05]))
 if not os.environ.get('QUICK'):settle()
 TALL.fit(FG);FG.out();json.dump(dict(up=P.UP,order=P.B),open(FG.tag+'-bones.json','w'));now('done')
