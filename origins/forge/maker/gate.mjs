@@ -19,7 +19,7 @@ for(const id of process.argv.slice(2)){
   say(c.id===id&&/^[a-z]+$/.test(id),'its name is small letters only, and the same everywhere');say(!byId[id],'Agora has nobody of that name');
   say(d.kinds?.length===1&&KINDS.includes(d.kinds[0]),`one kind, which Agora knows: ${d.kinds}`);say(ROLES.includes(d.role),`a role Agora knows: ${d.role}`);say([1,2,3,4,5].includes(d.cost),`cost ${d.cost}`);
   if(list){const l=list.find(x=>x.id===id);say(l&&l.cost===d.cost&&l.kind===d.kinds?.[0]&&l.role===d.role&&l.realm===d.realm,l?`as the list has it: ${l.cost}, ${l.realm}, ${l.kind}, ${l.role}`:'in the list of 64')}
-  say(d.name&&d.myth&&d.ab?.name&&d.ab.txt?.includes('{p}')&&c.lore?.length===2,'a name, a card, a spell with its number, and a story');say(!/[—–→]/.test(d.name+d.myth+d.ab.txt+c.lore),'no dashes or arrows in its words');
+  say(d.name&&d.myth&&d.ab?.name&&(d.ab.txt?.includes('{p}')||d.ab.type==='haste'&&d.ab.txt?.includes(`${d.ab.p*100}%`))&&c.lore?.length===2,'a name, a card, a spell with its number, and a story');say(!/[—–→]/.test(d.name+d.myth+d.ab.txt+c.lore),'no dashes or arrows in its words');
   say(!JSON.stringify(d).match(/urartu|dilmun|elam|akkad/i),'none of the four lands that were taken out');say(c.forms?.length===3,'three stars');
   const f=[`sounds/${id}.mp3`,`art/${id}.webp`,`art/${id}-spell.webp`,...[1,2,3].map(n=>`art/${id}-${n}.jpg`),`models/${id}.glb`,`ranks/${id}-2.glb`,`ranks/${id}-3.glb`].filter(x=>!fs.existsSync(new URL(x,O)));say(!f.length,f.length?'missing: '+f:'every file is there');if(f.length)continue;
   [`models/${id}`,`ranks/${id}-2`,`ranks/${id}-3`].forEach((m,i)=>{const w=weigh(new URL(m+'.glb',O)),[a,b,p]=LIMIT[i],no=CLIPS.filter(k=>!w.clips.some(x=>x===k||k==='hit'&&x.startsWith('hit')));
