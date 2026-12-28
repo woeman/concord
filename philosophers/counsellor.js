@@ -62,7 +62,7 @@ export function counselLamps(world){
 }
 function lightSeat(world,h,rival){
   const lamp=counselLamps(world)[rival];
-  lamp.color.setHex(0xffe6c4);lamp.intensity=1.75;lamp.distance=2.45;lamp.decay=1.55;
+  lamp.color.setHex(0xffe6c4);lamp.intensity=2.5;lamp.distance=2.45;lamp.decay=1.55;
   h.lampSpot.getWorldPosition(lamp.position);
 }
 
