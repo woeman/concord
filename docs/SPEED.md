@@ -70,12 +70,12 @@ Counted in cloud Chromium, not timed on a real graphics card. `node tests/speed/
 | Kusarikku, second pass (0364057), five of him in the court | 80 draw calls, 318,000 faces; 13.7 MB of pictures a star | about 115, 333,000; 24.4 MB (the first pass was 31.7) |
 | Simurgh and Girtablilu (ef8f33c), five of them in the court | 73 draw calls, 273,000 faces, 210 MB | 79, 304,000, 212 MB |
 | Court at Susa (4b80ea3), draw calls | 107 | 106 |
-| Court at Ur (2f1223a), dry half, whole court | 114 draw calls, 280,000 faces, 190 MB | 107, 159,000, 233 MB (both halves are kept ready) |
+| Court at Ur (2f1223a), dry half, with the same five Simurghs | 71 draw calls, 249,000 faces, 208 MB | 57, 125,000, 251 MB (both halves are kept ready) |
 | Ur under the flood | 141 draw calls, 504,000 faces, 196 MB | 88, 128,000, 233 MB |
 | The flood closing over it: shaders built on the way (FALL=1) | 67, all in the hold before the fall | 1, and no wait over 90 ms |
 | All of it with the headwaters creatures, a whole match 1, most picture memory in the court | 465 MB | 628 MB (different champions were bought, so this is rough) |
 
-In that joined match no wait in either game passed a quarter of a second once both were open. Agora lets go of models that nobody has wanted for three minutes once its pictures pass 420 MB. The scripted match is over in a minute, so it hardly gets the chance: a real match should hold less.
+In that joined match opening the two games took one wait of 2.3 seconds and a few shorter ones. After that no wait in either game passed a quarter of a second. Agora lets go of models that nobody has wanted for three minutes once its pictures pass 420 MB. The scripted match is over in a minute, so it hardly gets the chance: a real match should hold less.
 
 A rough budget for a figure: up to 100,000 faces close up, because Agora makes lighter shapes for its own camera; about 8 separate pieces; about 20 MB of pictures a star, with the same picture shared between stars where it can be.
 
