@@ -30,17 +30,17 @@ BN=['storm_1','storm_2','storm_3','storm_4'];BC=ctr+(np.array([(.30,1.50,-.18),(
 def stormw(X):d=np.linalg.norm(X[:,None]-BC,axis=2);w=np.exp(-(d/.17)**2*1.3)+1e-9;w/=w.sum(1,keepdims=True);W=np.zeros((len(X),len(B)));W[:,[IX(b) for b in BN]]=w;return W
 def smoke(n=512):      # drifting smoke for the mass of it, and four torn wisps for its edge: root at the bottom
     r=np.random.default_rng(9);g=lambda s,m=n,mode='wrap':(lambda a:a/a.std())(nd.gaussian_filter(r.normal(size=(m,m)),s,mode=mode));w=np.stack([g(34)*26,g(34)*26]);Y,X=np.mgrid[0:n,0:n].astype(float);wp=lambda a:nd.map_coordinates(a,[Y+w[0],X+w[1]],order=1,mode='wrap')
-    t=wp(g(26))*.5+wp(g(11))*.38+wp(g(5))*.24;t=(t-t.min())/np.ptp(t);save((.62+.46*t)[...,None]*np.array([.97,.99,1.03]),tg+'cloud-c.png')
+    t=wp(g(26))*.5+wp(g(11))*.38+wp(g(5))*.24;t=(t-t.min())/np.ptp(t);save((.62+.46*t)[...,None]*np.array([1.,1.,1.]),tg+'cloud-c.png')
     h=n//2;out=np.zeros((n,n,4))
     for c in range(4):
         y,x=np.mgrid[0:h,0:h]/(h-1.);y=1-y;gg=lambda s:g(s,h,'reflect');D=np.full((h,h),9.);x=x+gg(16)*.012+gg(6)*.006;y=y+gg(16)*.012+gg(6)*.006;lit=np.zeros((h,h))
         for i in range(46):      # round puffs, large at the root, small and parted from each other at the tip
             t=(i+.5)/46;R=(.17*(1-t)**.75+.022)*r.uniform(.75,1.15);cx=.5+.13*np.sin(t*4.2+c*1.6)*t+r.normal()*.115*(1-.35*t);cy=.05+.83*t+r.normal()*.03;cx=np.clip(cx,R+.03,.97-R);cy=min(cy,.96-R);q=np.hypot(x-cx,(y-cy)*1.08)-R;up=q<D;D=np.where(up,q,D);lit=np.where(up,np.clip((y-cy)/R,-1,1)*np.clip(-q/R*1.5+.2,0,1),lit)
         a=-D*9+(gg(8)*.16+gg(4)*.11+gg(2)*.05)*(.35+.9*y);lit=nd.gaussian_filter(lit,3)
-        k=(c//2*h,c%2*h);v=.83+.10*lit+.03*gg(12)+.02*gg(5);out[k[0]:k[0]+h,k[1]:k[1]+h]=np.dstack([v*.97,v*.99,v*1.03,smooth(a,-.06,.10)])
+        k=(c//2*h,c%2*h);v=.83+.10*lit+.03*gg(12)+.02*gg(5);out[k[0]:k[0]+h,k[1]:k[1]+h]=np.dstack([v,v,v,smooth(a,-.06,.10)])
     save(np.clip(out,0,1),tg+'wisp-c.png')
 smoke();FG.tex['cloud']=dict(c=tg+'cloud-c.png',rough=1,metal=0,unlit=1,size=384,q=84);FG.tex['wisp']=dict(c=tg+'wisp-c.png',rough=1,metal=0,unlit=1,mask=1,cut=.45,size=512,q=84);CD='hide|cloud';WS='hide|wisp'
-DEEP,LOW,HIGH=G_(34,40,62),G_(70,81,114),G_(136,149,184);WARM=G_(255,196,116)
+DEEP,LOW,HIGH=G_(26,29,36),G_(57,62,74),G_(133,138,150);WARM=G_(255,196,116)
 BOLT=[[(.92,1.98),(.76,1.84),(.80,1.64),(.60,1.50),(.62,1.34)],[(.42,1.20),(.56,1.04),(.46,.86)],[(1.02,1.98),(.86,1.82),(.82,1.64),(.62,1.52),(.44,1.44)],[(.92,1.44),(1.06,1.34),(1.22,1.24)],[(.44,1.12),(.58,.98),(.58,.80)]];BOLT=[[tuple(ctr[:2]+(np.array(p)-ctr[:2])*SC) for p in b] for b in BOLT]
 LIT=cKDTree(np.array([np.array(b[i])*(1-t)+np.array(b[i+1])*t for b in BOLT for i in range(len(b)-1) for t in np.linspace(0,1,8)]))
 def paintc(X,N,up=0.):      # light from above, deep blue in the folds, warm where lightning runs
