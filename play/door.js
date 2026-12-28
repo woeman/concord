@@ -29,12 +29,8 @@
       const deep = true; // the eleven deep classes in place of Agora's kinds and roles (origins/ten/CLASSES.md). false puts Agora's own back
       // origins/newcomers: Concord's own finished champions, ready before Agora counts who is playable (origins/finished.js lists them)
       // origins/again: Concord's new bodies for five of Agora's own champions
-<<<<<<< HEAD
-      return { url: 'Agora/bestiary/modes/agora.html', put: [['../js/ui-style.js', ['origins/newcomers.mjs', 'origins/fair.mjs', 'origins/again.mjs', ...deep ? ['origins/ten/page.mjs'] : [], ...ships ? ['ten/letters/harbour.mjs'] : []]]], early: ['link/first.js', 'link/agora.js', 'link/sages.js', 'link/watch.js', 'origins/again.js'], courts: true, swap: { '../js/rank-forms.js': 'origins/forms.js', ...deep && { '../js/data.js': 'origins/ten/data.js', '../js/sim.js': 'origins/ten/battle.js', './js/agora/traits.js': 'origins/ten/traits.js' }, ...ships && { './js/agora/rules.js': 'ten/letters/rules.js' } } };
-=======
       // traits/list: the team's traits always in sight, and fewer buttons
-      return { url: 'Agora/bestiary/modes/agora.html', put: [['../js/ui-style.js', ['origins/newcomers.mjs', 'origins/again.mjs', ...deep ? ['origins/ten/page.mjs'] : [], 'traits/list.mjs', ...ships ? ['ten/letters/harbour.mjs'] : []]]], early: ['link/first.js', 'link/agora.js', 'link/sages.js', 'link/watch.js', 'origins/again.js'], courts: true, swap: { '../js/music.js': 'link/score-agora.mjs', '../js/rank-forms.js': 'origins/forms.js', ...deep && { '../js/data.js': 'origins/ten/data.js', '../js/sim.js': 'origins/ten/battle.js', './js/agora/traits.js': 'origins/ten/traits.js' }, ...ships && { './js/agora/rules.js': 'ten/letters/rules.js' } } };
->>>>>>> origin/main
+      return { url: 'Agora/bestiary/modes/agora.html', put: [['../js/ui-style.js', ['origins/newcomers.mjs', 'origins/fair.mjs', 'origins/again.mjs', ...deep ? ['origins/ten/page.mjs'] : [], 'traits/list.mjs', ...ships ? ['ten/letters/harbour.mjs'] : []]]], early: ['link/first.js', 'link/agora.js', 'link/sages.js', 'link/watch.js', 'origins/again.js'], courts: true, swap: { '../js/music.js': 'link/score-agora.mjs', '../js/rank-forms.js': 'origins/forms.js', ...deep && { '../js/data.js': 'origins/ten/data.js', '../js/sim.js': 'origins/ten/battle.js', './js/agora/traits.js': 'origins/ten/traits.js' }, ...ships && { './js/agora/rules.js': 'ten/letters/rules.js' } } };
     },
     yew: () => {
       const swap = { [new URL('yew/sound/music.js', root).pathname]: 'link/score-yew.mjs' }; // Vassalia's music in every window
