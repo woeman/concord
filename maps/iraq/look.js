@@ -28,7 +28,7 @@
     for (const k of ['fields', 'paddy', 'orchard', 'pasture', 'fish']) s.delete(k); if (!/oil/i.test(pr)) s.delete('quarry');
     const has = s.has.bind(s), p = P.find(q => q.pr === pr && !told.has(q)) || P.find(q => q.pr === pr); told.add(p); s.has = k => { dressing = p.n; if (k === 'urban' && plain >= 0 && P[plain] === p) { bare = true; return false; } return has(k); }; return s; }; }
   let told = new Set();
-  if (typeof THEMES !== 'undefined' && THEMES[ID]) THEMES[ID].landmark = 'none'; // the drawn ziggurat beside the three great cities: the real sights stand near by
+  if (typeof THEMES !== 'undefined' && THEMES[ID]) THEMES[ID].landmark = 'ziggurat'; // beside the three great cities. Vassalia draws the American Capitol for any name it does not know, 'none' included
 
   // ---------- the models ----------
   // the game's own pieces: file, footprint in its scenery units, and the one used in the hills
