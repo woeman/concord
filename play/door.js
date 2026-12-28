@@ -24,7 +24,8 @@
       pass.set('mode', kept() ? 'resume' : q.get('mode') || 'quick');
       pass.set('saves', '1'); // Agora keeps a match only when asked; early.js gives it Concord's own place to keep it
       for (const k of ['seed', 'auto', 'tut', 'flat', 'story']) if (q.get(k)) pass.set(k, q.get(k));
-      return { url: 'Agora/bestiary/modes/agora.html', put: [], early: ['link/first.js', 'link/agora.js', 'link/sages.js', 'link/watch.js'], courts: true };
+      const ships = !!q.get('letters'); // the sea trade trial, only ever opened from its own page (ten/letters/)
+      return { url: 'Agora/bestiary/modes/agora.html', put: ships ? [['../js/ui-style.js', ['ten/letters/harbour.mjs']]] : [], early: ['link/first.js', 'link/agora.js', 'link/sages.js', 'link/watch.js'], courts: true, swap: ships && { './js/agora/rules.js': 'ten/letters/rules.js' } };
     },
     yew: () => {
       for (const k of ['seed', 'watch', 'style', 'chapter']) if (q.get(k)) pass.set(k, q.get(k));
@@ -52,13 +53,19 @@
   const say = t => { tell('failed'); document.getElementById('note').textContent = t; };
   if (!GAMES[game]) return say('There is no such game.');
   if (game !== 'vassalia' && rest()) return tell('rest'); // Vassalia keeps its last page itself
-  const g = GAMES[game](), tag = f => `<script src="${own(f)}"><\/script>`;
+  const g = GAMES[game](), tag = f => `<script${f.endsWith('.mjs') ? ' type="module"' : ''} src="${own(f)}"><\/script>`;
   let html;
   try {
     const r = await fetch(new URL(g.url, root)); if (!r.ok) throw Error(r.status);
     html = await r.text();
   } catch { return say('The game could not be reached. Check your connection and open this window again.'); }
 
+  // a module of the game's that Concord hands out its own copy of, through the page's import map
+  if (g.swap) {
+    const map = /<script type="importmap">\s*\{\s*"imports":\s*\{/;
+    if (!map.test(html)) return say('This game has changed since Concord was made, and the link no longer fits. The game itself still works on its own page.');
+    html = html.replace(map, m => m + Object.entries(g.swap).map(([was, now]) => `${JSON.stringify(was)}: ${JSON.stringify(own(now))}, `).join(''));
+  }
   // where each added script goes: straight after one of the game's own. If the game has moved it, say so and add nothing.
   for (const [after, files] of g.put) {
     const re = new RegExp(`<script[^>]*src="(?:\\./)?${after.replace(/[.]/g, '\\.')}(?:\\?[^"]*)?"[^>]*>\\s*</script>`), m = re.exec(html);
