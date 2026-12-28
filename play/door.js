@@ -26,8 +26,9 @@
       for (const k of ['seed', 'auto', 'tut', 'flat', 'story']) if (q.get(k)) pass.set(k, q.get(k));
       const ships = !!q.get('letters'); // the sea trade trial, only ever opened from its own page (ten/letters/)
       const deep = true; // the eleven deep classes in place of Agora's kinds and roles (origins/ten/CLASSES.md). false puts Agora's own back
-      // origins/again: Concord's new bodies for the Simurgh and Girtablilu
-      return { url: 'Agora/bestiary/modes/agora.html', put: [['../js/ui-style.js', ['origins/again.mjs', ...deep ? ['origins/ten/page.mjs'] : [], ...ships ? ['ten/letters/harbour.mjs'] : []]]], early: ['link/first.js', 'link/agora.js', 'link/sages.js', 'link/watch.js', 'origins/again.js'], courts: true, swap: { ...deep && { '../js/data.js': 'origins/ten/data.js', '../js/sim.js': 'origins/ten/battle.js', './js/agora/traits.js': 'origins/ten/traits.js' }, ...ships && { './js/agora/rules.js': 'ten/letters/rules.js' } } };
+      // origins/newcomers: Concord's own finished champions, ready before Agora counts who is playable (origins/finished.js lists them)
+      // origins/again: Concord's new bodies for five of Agora's own champions
+      return { url: 'Agora/bestiary/modes/agora.html', put: [['../js/ui-style.js', ['origins/newcomers.mjs', 'origins/again.mjs', ...deep ? ['origins/ten/page.mjs'] : [], ...ships ? ['ten/letters/harbour.mjs'] : []]]], early: ['link/first.js', 'link/agora.js', 'link/sages.js', 'link/watch.js', 'origins/again.js'], courts: true, swap: { '../js/rank-forms.js': 'origins/forms.js', ...deep && { '../js/data.js': 'origins/ten/data.js', '../js/sim.js': 'origins/ten/battle.js', './js/agora/traits.js': 'origins/ten/traits.js' }, ...ships && { './js/agora/rules.js': 'ten/letters/rules.js' } } };
     },
     yew: () => {
       for (const k of ['seed', 'watch', 'style', 'chapter']) if (q.get(k)) pass.set(k, q.get(k));
@@ -75,11 +76,11 @@
     const at = m.index + m[0].length;
     html = html.slice(0, at) + files.map(tag).join('') + html.slice(at);
   }
-  // Agora's courts at Birkleyn and Hegra are Concord's own places (courts/). The page's own import map says so; if either has moved, Agora keeps its rooms.
+  // Agora’s courts at Ur, Birkleyn, Hegra and Susa are Concord's own places (courts/). The page's own import map says so; if either has moved, Agora keeps its rooms.
   if (g.courts) try {
     const { COURTS } = await import(own('courts/courts.js')), saga = new URL('../js/saga/', new URL(g.url, root)).href;
     html = html.replace(/(<script type="importmap">)([\s\S]*?)(<\/script>)/, (m, a, json, z) => {
-      const map = JSON.parse(json); for (const [theirs, ours] of Object.entries(COURTS)) map.imports[saga + theirs] = own('courts/' + ours);
+      const map = JSON.parse(json); for (const [theirs, ours] of Object.entries(COURTS)) map.imports[new URL(theirs, saga).href] = own('courts/' + ours);
       map.imports[new URL('../js/counsellor.js', new URL(g.url, root)).href] = own('philosophers/counsellor.js'); // and the philosophers at its side (philosophers/)
       return a + JSON.stringify(map) + z;
     });

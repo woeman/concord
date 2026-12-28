@@ -87,3 +87,9 @@ Each release below was tested as a whole. To go back, `git revert` what came aft
 | 28 Dec, 11:15 pm | `b676372` | The sea trade trial at `ten/letters/`, which nothing links to. Will said yes to it going online |
 | 28 Dec, 11:40 pm | `2def863` | New bodies for the Simurgh and Girtablilu in Agora (`origins/again.*`). Will said yes to both |
 | 29 Dec, 12:01 am | `c42c5c9` | No American Capitol beside the key towns: stepped temples in Iraq, small mosques in Saudi Arabia |
+| 29 Dec, 12:24 am | `53fc770` | Agora's courts at Ur (match 1, with its flood) and Susa (match 4); your back row stays clear of the bench in every painted court |
+| 29 Dec, 12:34 am | `c6a17bb` | New bodies for Kusarikku, Humbaba and the Karkadann in Agora (origins/again.*) |
+| 29 Dec, 12:50 am | `894cf01` | Eleven deep classes in Agora (origins/ten/, the word deep in play/door.js) |
+| 29 Dec, 1:00 am | `9403036` | Eight new champions in Agora (origins/finished.js lists them) |
+| 29 Dec, 1:12 am | `b47c4d5` | Asag, Hannahanna's Bee, the Worm of Haftvad and the Lion of Al-Lat (origins/finished.js lists them) |
+| 29 Dec, 1:32 am | `c1c3994` | Sheri and Hurri, the Face over the Door, the Goat in the Thicket, and a lighter Watcher (origins/finished.js lists them) |
