@@ -68,6 +68,9 @@ Counted in cloud Chromium, not timed on a real graphics card. `node tests/speed/
 | --- | --- | --- |
 | Philosophers, all six (8f7ff7a), whole court | 111 draw calls, 295,000 faces, 265 MB of pictures | 106, 280,000, 273 MB |
 | Kusarikku, second pass (0364057), five of him in the court | 80 draw calls, 318,000 faces; 13.7 MB of pictures a star | about 115, 333,000; 24.4 MB (the first pass was 31.7) |
+| Humbaba (e733739), five of him in the court | 107 draw calls, 319,000 faces, 180 MB | 113, 336,000, 230 MB |
+| Karkadann (e733739), five of him in the court | 116 draw calls, 293,000 faces, 223 MB | 102, 335,000, 245 MB |
+| Tepegöz, ours (first figure, then e733739), five of him in the court | 60 draw calls, 225,000 faces, 188 MB | 96, 387,000, 194 MB |
 | Simurgh and Girtablilu (ef8f33c), five of them in the court | 73 draw calls, 273,000 faces, 210 MB | 79, 304,000, 212 MB |
 | Court at Susa (4b80ea3), draw calls | 107 | 106 |
 | Court at Ur (2f1223a), dry half, with the same five Simurghs | 71 draw calls, 249,000 faces, 208 MB | 57, 125,000, 251 MB (both halves are kept ready) |
