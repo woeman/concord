@@ -24,6 +24,8 @@ for(const id of process.argv.slice(2)){
   const f=[`sounds/${id}.mp3`,`art/${id}.webp`,`art/${id}-spell.webp`,...[1,2,3].map(n=>`art/${id}-${n}.jpg`),`models/${id}.glb`,`ranks/${id}-2.glb`,`ranks/${id}-3.glb`].filter(x=>!fs.existsSync(new URL(x,O)));say(!f.length,f.length?'missing: '+f:'every file is there');if(f.length)continue;
   [`models/${id}`,`ranks/${id}-2`,`ranks/${id}-3`].forEach((m,i)=>{const w=weigh(new URL(m+'.glb',O)),[a,b,p]=LIMIT[i],no=CLIPS.filter(k=>!w.clips.some(x=>x===k||k==='hit'&&x.startsWith('hit')));
     say(w.faces<=a*1.01&&w.pics<=b&&w.pieces<=p&&w.bones<=95&&w.mb<=3.5&&!no.length,`${i+1} star: ${Math.round(w.faces)} faces, ${w.pics.toFixed(1)} MB of pictures, ${w.pieces} pieces, ${w.bones} bones, ${w.mb.toFixed(2)} MB to fetch${no.length?', no '+no:''}`)});
+  const kept=['models','ranks','art','sounds'].flatMap(k=>fs.readdirSync(new URL(k+'/',O)).filter(n=>new RegExp(`^${id}[.-]`).test(n)).map(n=>fs.statSync(new URL(`${k}/${n}`,O)).size)).reduce((a,b)=>a+b,0)/1e6;
+  say(kept<=7.5,`${kept.toFixed(1)} MB to keep on the site, all its files together (aim for 5.5; over 6.5, trim it)`);
   // one place in a team of five: the same four friends on both sides, this champion on one side and another of its cost on the other
   const mates=CREATURES.filter(x=>x.cost===d.cost&&RIGGED.has(x.id)&&!x.dragon),pals=CREATURES.filter(x=>RIGGED.has(x.id)&&!x.dragon&&x.cost<=3&&REALMS[x.realm].region==='mideast'),me={id,...d,realm:REALMS[d.realm]?d.realm:'mesopotamia'};byId[id]=me;if(c.move)MOVES[id]=c.move;
   let z=1;const rnd=n=>(z=z*48271%2147483647)%n,put=l=>{let f=0,k=0;return l.map(u=>({...u,items:[],...byId[u.cid].range>1?{c:1+k++*2,r:7}:{c:1+f++,r:4}}))},over=l=>l.map(u=>({...u,r:7-u.r,c:6-u.c}));
