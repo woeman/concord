@@ -36,13 +36,13 @@ def dyed(p):      # how purple he is at a point, 0 to 1. The edge is ragged, as 
     return np.ones(p.shape[:-1])
 def fur(p,nr):
     p=np.asarray(p,float);lg=(1-smooth(p[...,1],.52,.72));hd=smooth(p[...,1]-.6*(p[...,2]-.5),1.22,1.34);a=p*[46,30,11];b=p*[62,13,62];w=lg[...,None]
-    s=N3(p*[1.,.62,.13],118)*(1-lg)+N3(p*[1.,.14,1.],120)*lg;s2=N2(p*[1.,.7,.14],190)*(1-lg)+N2(p*[1.,.15,1.],200)*lg;return s,s2
+    va=.35+.65*smooth(N1(p,7)+.5*N2(p,19),-.9,1.1);s=N3(p*[1.,.75,.30],125)*(1-lg)+N3(p*[1.,.30,1.],125)*lg;s2=N2(p*[1.,.8,.34],210)*(1-lg)+N2(p*[1.,.34,1.],210)*lg;s,s2=s*va,s2*va;return s,s2
 def coat(p,nr):
     p=np.asarray(p,float);s,s2=fur(p,nr);y=p[...,1];under=smooth(-nr[...,1],-.10,.75);back=smooth(nr[...,1],.15,.95)
     c=np.array([.600,.420,.205])*(1+.05*N1(p,3.)[...,None]);dk=(.34*back+.16*smooth(N1(p,5),.1,1.4))[...,None];c=c*(1-dk)+np.array([.330,.200,.085])*dk;c=c*(1-.55*under[...,None])+np.array([.60,.47,.31])*.55*under[...,None]
     bl=smooth(.085-np.abs(p[...,0])-.35*np.abs(y-.86)+.02*N2(p,14),0,.04)*smooth(p[...,2],.44,.52)*(y<1.1);c=c*(1-bl[...,None]*.8)+np.array([.93,.87,.75])*bl[...,None]*.8
-    k=dyed(p)[...,None];u=np.clip(.30+.22*np.tanh(.8*s)+.16*np.tanh(s2)+.26*back+.09*smooth(N1(p,5.5)+.4*N2(p,12),.2,1.5)*(.4+back),0,1.4)[...,None];pu=np.array([.190,.030,.185])*(1-u)+np.array([.500,.150,.455])*u;pu=pu*(1+.10*N1(p,3.4)[...,None])*(.86+.28*back[...,None]);pu=pu*(1-.22*(1-smooth(y,.0,.5)))[...,None]
-    c=c*(1+.085*np.tanh(s)+.06*np.tanh(s2))[...,None];c=c*(1-k)+pu*k;fold_=np.exp(-((np.sin((y-.55*p[...,2])*62+2.2*N1(p,4))-1)/.35)**2)*smooth(y-.35*p[...,2],.84,.92)*(1-smooth(y-.6*(p[...,2]-.5),1.20,1.30))*smooth(p[...,2],.22,.42);c=c*(1-.20*fold_)[...,None];return c,s*.0008+s2*.0004-.0055*fold_      # the last: loose skin of the neck, in folds
+    k=dyed(p)[...,None];u=np.clip(.30+.13*np.tanh(.8*s)+.12*np.tanh(s2)+.26*back+.09*smooth(N1(p,5.5)+.4*N2(p,12),.2,1.5)*(.4+back),0,1.4)[...,None];pu=np.array([.190,.030,.185])*(1-u)+np.array([.500,.150,.455])*u;pu=pu*(1+.10*N1(p,3.4)[...,None])*(.86+.28*back[...,None]);pu=pu*(1-.22*(1-smooth(y,.0,.5)))[...,None]
+    c=c*(1+.050*np.tanh(s)+.042*np.tanh(s2))[...,None];c=c*(1-k)+pu*k;fold_=np.exp(-((np.sin((y-.55*p[...,2])*62+2.2*N1(p,4))-1)/.35)**2)*smooth(y-.35*p[...,2],.84,.92)*(1-smooth(y-.6*(p[...,2]-.5),1.20,1.30))*smooth(p[...,2],.22,.42);c=c*(1-.20*fold_)[...,None];return c,s*.00042+s2*.00026-.0055*fold_      # the last: loose skin of the neck, in folds
 def paint(parts,name,n,size,bumps):
     V=np.vstack([v for v,f,w in parts]);k=np.r_[0,np.cumsum([len(v) for v,f,w in parts])];F=np.vstack([f+a for (v,f,w),a in zip(parts,k)]);W=np.vstack([w for v,f,w in parts]);N=normals(V,F);m,i,uv=unwrap(V,F,n);Q,ok=spread(raster(uv,i,np.c_[V[m],N[m]].astype('f4'),n));p=Q[...,:3].reshape(-1,3).astype(float);nr=n_(Q[...,3:6].reshape(-1,3))
     c,h=coat(p,nr)
@@ -65,7 +65,7 @@ for a,b,r,n in teeth():X,F,U,N=tube(bez([a,(a+b)/2+[0,0,.004],b],6),r*np.array([
 X,F,U,N=tube(bez(tongue(),8),HK*np.array([.022,.026,.027,.027,.025,.022,.016,.005]),10,flat=.36,u0=np.array([1.,0,0]));FG.put(ST,X,F,U,'jaw',G_(186,92,98) if STAR==1 else G_(120,50,130),N)
 for S,m in (('L',1),('R',-1)):
     for leg,(c,s_) in FEET.items():
-        for i,o in enumerate((-.046,-.016,.016,.046)):a=np.array([m*(c[0]+o*1.06*s_),.030,c[2]+(.050-.020*abs(i-1.5)+.040)*s_]);X,F,U,N=tube(bez([a,a+[0,.006,.026],a+[0,-.026,.038]],6),np.array([.0105,.0100,.0085,.006,.0035,.0006])*s_,7);FG.put(ST,X,F,U,f'{leg}_{S}_4',G_(74,54,42) if STAR<3 else G_(60,34,60),N)
+        for i,o in enumerate((-.046,-.016,.016,.046)):a=np.array([m*(c[0]+o*1.06*s_),.030,c[2]+(.050-.020*abs(i-1.5)+.040)*s_]);X,F,U,N=tube(bez([a-[0,0,.012],a+[0,.004,.010],a+[0,-.022,.016]],6),np.array([.0095,.0088,.0070,.0045,.0025,.0006])*s_*.8,7);FG.put(ST,X,F,U,f'{leg}_{S}_4',G_(74,54,42) if STAR<3 else G_(60,34,60),N)
 # ------------------------------------------------------------------ shells
 def murex(at,axis,up,size,W,seed,spk=1.,tone=1.,sp=4):      # a spiny dye-shell. axis: from its point to its long canal; up: which way its largest spines go
     r=np.random.default_rng(seed);a=n_(np.asarray(axis,float));u=n_(up-a*(a@up));v=np.cross(a,u);t=np.array([0,.05,.09,.14,.17,.23,.26,.33,.37,.44,.52,.60,.67,.74,.82,.91,1.]);R=np.array([.004,.045,.050,.095,.090,.150,.140,.215,.205,.262,.275,.245,.185,.120,.078,.056,.030]);n=26;an=np.linspace(0,2*np.pi,n+1);X=[];C=[]
@@ -162,4 +162,4 @@ def settle(n=16,far=.20):
     for k,l in FG.p.items():
         for i,(X,F,N,U,W,C) in enumerate(l):a=ambient(X,N,F,[tr],n,far);l[i]=(X,F,N,U,W,np.asarray(C)*(.38+.62*np.clip(a*1.25,0,1))[:,None]**np.array([1.,1.04,1.02]))
 if not os.environ.get('QUICK'):settle()
-FG.out();json.dump(dict(up=P.UP,order=P.B),open(FG.tag+'-bones.json','w'));now('done')
+TALL.fit(FG);FG.out();json.dump(dict(up=P.UP,order=P.B),open(FG.tag+'-bones.json','w'));now('done')
