@@ -97,3 +97,6 @@ the painting. Send the champion in only when every answer is yes.
    with a pattern on it? Is anything smeared or blurred close up?
 4. **Cloth and stone.** Does cloth hang and fold against the body? Does stone break in sharp planes?
 5. **Placing.** Is it on its base, and is three stars plainly the grandest of the three?
+
+Agora stands a figure by the middle of its whole box, so a lopsided one (a wing out, a tail behind) stands off its square: `footing()` at
+the end of `bird.py` puts that right.

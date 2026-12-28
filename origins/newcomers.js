@@ -16,7 +16,7 @@ for(const c of added){const d={id:c.id,...c.data,realm:home(c.data.realm,REALMS)
 
 // The shop stays the size Agora made it. With all the new champions in it at once a third copy is hardly ever found, and nobody would
 // see a champion at three stars. So each match in the Middle East draws its own twenty: as many of each cost as Agora has, at least
-// five from each land and never more than eight. The newest are always among them, and so are the champion who travels with you and
+// five from each land and never more than eight. The newest (the first three in finished.js) are always among them, and so are the champion who travels with you and
 // those you left on the way. (1,200 matches: origins/NOTES.md)
 const SIZE=[0,4,5,4,4,3],NEWEST=3,LANDS=['mesopotamia','persia','arabia'];
 export function draw(list,must,random){
@@ -35,7 +35,7 @@ const n=/^saga([2-6]?)$/.exec(mode),folk=()=>CREATURES.filter(c=>RIGGED.has(c.id
 let keep=null;
 if(game){if(LANDS.some(r=>folk().some(c=>c.realm===r&&c.id in game.pool)))keep=new Set(Object.keys(game.pool))}
 else if(added.length&&(n||mode==='quick')){
-  const must=new Set(added.slice(-NEWEST).map(c=>c.id)),m=n?+(n[1]||1):0;if(m)try{for(const t of [arriving(m),...leftBehind(m)])if(t?.cid)must.add(t.cid)}catch{/* nobody travels */}
+  const must=new Set(added.slice(0,NEWEST).map(c=>c.id)),m=n?+(n[1]||1):0;if(m)try{for(const t of [arriving(m),...leftBehind(m)])if(t?.cid)must.add(t.cid)}catch{/* nobody travels */}
   let s=+q.get('seed')||Math.floor(Math.random()*2147483646)+1;const random=()=>(s=s*48271%2147483647)/2147483647;
   keep=new Set(draw(folk(),must,random).map(c=>c.id));
 }
