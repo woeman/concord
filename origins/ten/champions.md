@@ -426,7 +426,7 @@ Red and gold bird that flies from Arabia with its father in an egg of myrrh. Her
 - **Spell, Egg of Myrrh:** bursts into flame, burning all near its target.
 - **One star:** Eagle-shaped, dull red, an egg of resin in its claws.
 - **Two stars:** Gold and crimson, nest of cinnamon sticks, sparks.
-- **Three stars:** A bird made of flame and scented smoke, old bird and new in one body, wings filling the frame.
+- **Three stars:** A bird made of flame and scented smoke, wings filling the frame.
 
 ## Moab, Jordan
 
@@ -500,7 +500,7 @@ Camels and their loads are carved all over caravan Palmyra, 100s to 200s AD.
 - **Spell, Next Well:** allies move and strike faster.
 - **One star:** A dusty camel with one water skin.
 - **Two stars:** Woven saddle, bells, bales of silk.
-- **Three stars:** Silk canopy, lamps and gold tassels, star map glowing on the saddle cloth, a line of ghostly camels behind.
+- **Three stars:** Silk canopy, lamps and gold tassels, star map glowing on the saddle cloth.
 
 ### The Ginnaye · 2 coins
 Guardian, Brawler. New. *Shown in ancient art, story unknown.*
@@ -510,7 +510,7 @@ Kindly guardian spirits of desert villages, in a row of armed men. Relief of Bet
 - **Spell, Village Guard:** strike together at all in front.
 - **One star:** One lean spearman, desert robe, round shield.
 - **Two stars:** Three side by side, matching shields, woven trousers.
-- **Three stars:** Six as one line with a single great shield, sun rays behind their heads, robes blowing into sand.
+- **Three stars:** Five as one line with a single great shield, sun rays behind their heads.
 
 ### The Lion of Al-Lat · 3 coins
 Guardian, Bulwark. New. *Shown in ancient art, story unknown.*
