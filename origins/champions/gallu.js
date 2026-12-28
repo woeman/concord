@@ -56,7 +56,7 @@ const signature={
 export default {
   id:'gallu',model:'models/gallu.glb',sound:'sounds/gallu.mp3',card:'art/gallu-1.jpg',icon:'art/gallu-spell.webp',focus:[50,26],stance:{size:[1.20,1.24,1.22],light:1.35},
   forms:[['The Gallu',50,26],['The Gallu, Bailiff',50,24],['The Four Gallu',50,34]],
-  data:{name:'The Gallu',cost:1,realm:'mesopotamia',kinds:['deathless'],role:'trapper',range:1,vellum:'',look:['#8d8274','#ff7a34'],
+  data:{name:'The Gallu',cost:1,realm:'sumer',kinds:['deathless'],role:'trapper',range:1,vellum:'',look:['#8d8274','#ff7a34'],
     myth:'Officers of the underworld. In a Sumerian poem they follow Inana up from the land of the dead and hem her in like a reed fence, until somebody is given to them in her place. They eat nothing, drink nothing and accept no gifts.',
     ab:{name:'Take Her Away',type:'web',p:95,stun:1.2,txt:'Seizes its target and one beside it: {p} damage, and neither can move for 1.2 seconds.'}},
   lore:['Notice of removal','They called at supper. We offered water, and they did not drink. We offered bread, and they did not eat. We asked whom they had come for, and they looked round the table as if it made no difference.'],
