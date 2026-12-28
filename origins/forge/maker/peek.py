@@ -25,6 +25,7 @@ for p in M['parts']:
     if x.get('e'):L(tex(x['e']).outputs[0],b.inputs['Emission Color'])
     else:b.inputs['Emission Color'].default_value=(*x['glow'],1)
   m.materials.append(t)
+MODE='RGBA' if __import__('os').environ.get('CLEAR') else 'RGB';sc.render.film_transparent=MODE=='RGBA'      # CLEAR=1: no background, for a cut-out (.png)
 sc.render.engine='CYCLES';sc.cycles.samples=24;sc.cycles.use_denoising=True;sc.view_settings.view_transform='AgX'
 w=bpy.data.worlds.new('w');sc.world=w;w.use_nodes=True;b=w.node_tree.nodes['Background'];b.inputs[0].default_value=(.30,.36,.50,1);b.inputs[1].default_value=.8
 for e,r,c in ((4.2,(.85,0,.55),(1,.93,.82)),(2.6,(1.15,0,-2.5),(.7,.82,1)),(1.0,(1.2,0,-.9),(1,.9,.8))):
@@ -32,7 +33,7 @@ for e,r,c in ((4.2,(.85,0,.55),(1,.93,.82)),(2.6,(1.15,0,-2.5),(.7,.82,1)),(1.0,
 c=bpy.data.cameras.new('c');c.type='ORTHO';co=bpy.data.objects.new('c',c);sc.collection.objects.link(co);sc.camera=co
 Vw=[list(map(float,v.split(','))) for v in views.split(';')];sc.render.resolution_x=sc.render.resolution_y=res;R=[]
 for az,el,cx,cz,s,*fz in Vw:   # and how far forward the middle of the picture is
-  z,e=math.radians(az),math.radians(el);t=Vector((cx,-(fz or [0])[0],cz));co.location=t+Vector((math.sin(z)*math.cos(e),-math.cos(z)*math.cos(e),math.sin(e)))*6;co.rotation_euler=(t-co.location).to_track_quat('-Z','Y').to_euler();c.ortho_scale=s;sc.render.filepath=f'/tmp/v-{tag}.png';bpy.ops.render.render(write_still=True);R.append(I.open(f'/tmp/v-{tag}.png').convert('RGB'))
-n=min(3,len(R));o=I.new('RGB',(res*n,res*((len(R)+n-1)//n)))
+  z,e=math.radians(az),math.radians(el);t=Vector((cx,-(fz or [0])[0],cz));co.location=t+Vector((math.sin(z)*math.cos(e),-math.cos(z)*math.cos(e),math.sin(e)))*6;co.rotation_euler=(t-co.location).to_track_quat('-Z','Y').to_euler();c.ortho_scale=s;sc.render.filepath=f'/tmp/v-{tag}.png';bpy.ops.render.render(write_still=True);R.append(I.open(f'/tmp/v-{tag}.png').convert(MODE))
+n=min(3,len(R));o=I.new(MODE,(res*n,res*((len(R)+n-1)//n)))
 for i,m in enumerate(R):o.paste(m,(i%n*res,i//n*res))
-o.save(out,quality=90)
+o.save(out,**({} if MODE=='RGBA' else dict(quality=90)))

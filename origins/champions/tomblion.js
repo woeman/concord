@@ -1,5 +1,5 @@
 // The Lion of the Tombs: winged lions are cut above a tomb door at Hegra (IGN 39) and gave a temple at Petra its modern name.
-// The Nabataeans left no story about them, so none is told here. A SAMPLE, waiting to be judged (28 Dec 2026).
+// The Nabataeans left no story about them, so none is told here.
 import {Vector3} from 'three';
 import {bump} from '../../../Agora/bestiary/js/signatures/moves.js';
 import {TAU,on,near,joint,bend,falling,shed,clamp,ease} from './kit.js';

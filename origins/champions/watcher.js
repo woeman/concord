@@ -1,5 +1,5 @@
 // The Watcher at the King's Gate: the armed figure carved on the inner side of a city gate at Hattusa in the 14th or 13th century BC.
-// Nobody knows his name. He is taken for a god, and he faces the city, not the road. A SAMPLE, waiting to be judged (28 Dec 2026).
+// Nobody knows his name. He is taken for a god, and he faces the city, not the road.
 import {Vector3} from 'three';
 import {bump,swell} from '../../../Agora/bestiary/js/signatures/moves.js';
 import {TAU,on,near,bend,falling,shed,clamp,ease} from './kit.js';
