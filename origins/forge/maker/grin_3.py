@@ -38,7 +38,7 @@ def length(n,m=54,w=21):
     if (N*up).sum()<0:F=F[:,::-1];N=-N
     L=np.r_[0,np.cumsum(np.linalg.norm(np.diff(C,axis=0),axis=1))];return X,F,N,np.c_[(U*wd[:,None]).ravel()*1.6,np.repeat(L,w)*1.6],V.ravel(),(pl*flat).ravel(),fr.repeat(w),np.abs(U).ravel()
 def baseW(p):hb=smf(p[:,1],.55,1.15);W=np.zeros((len(p),len(P.B)));up=smf(p[:,1],1.0,1.25)*.7;W[:,BI['root']]=(1-hb)*.55;W[:,BI['hips']]=(1-hb)*.45;W[:,BI['spine']]=hb*(1-up);W[:,BI['head']]=hb*up;return W
-def dye(r,g_):n=512;yy,xx=np.mgrid[:n,:n];th=np.sin(xx*np.pi/2)*.5+np.sin(yy*np.pi/2)*.5;a=nd.gaussian_filter(r.normal(size=(n,n)),(40,2.),mode='wrap');a/=a.std();return G_(118,72,122)*(1+.03*th+.012*a+.04*g_(40))[...,None],1.*th+.25*a      # sea-snail purple gone to plum: a weave, and long soft creases
+def dye(r,g_):n=512;yy,xx=np.mgrid[:n,:n];th=np.sin(xx*np.pi/2)*.5+np.sin(yy*np.pi/2)*.5;a=nd.gaussian_filter(r.normal(size=(n,n)),(40,2.),mode='wrap');a/=a.std();return G_(110,66,112)*(1+.03*th+.012*a+.04*g_(40))[...,None],1.*th+.25*a      # sea-snail purple gone to plum: a weave, and long soft creases
 tile('m-shroud',FG.tex,dye,512,640,.88,.14);FG.tex['shroud']={**FG.tex.pop('m-shroud'),'bumps':512}
 for n in BD:
     X,F,N,uv_,t_,pl,fr,ed=length(n);W=baseW(X)
@@ -51,7 +51,7 @@ th,ph=np.mgrid[0:11,0:21];th=th/10*np.pi;ph=ph/20*2*np.pi;kv=np.c_[(np.sin(th)*n
 now('shroud laid')
 # the great face
 def painted():_clay.unwrap=laid_front(fv,ff);m,i,uv=coat(FG,'face',fv,ff,np.zeros((len(fv),1)),fn,clayed(g,fv,ff,fn,CRK,HAIR,SPL),PX,1152,768,rough=.74,cav=0,q=86,es=512);_clay.unwrap=_unwrap;return m,i,uv,FG.tex['face']
-m,i,uv,FG.tex['face']=kept('paint',painted) if KEEP>1 else painted();FG.tex['face']['glow']=[1.7,1.6,1.4];jw=g.jaw(fv);W=np.zeros((len(fv),len(P.B)));W[:,BI['jaw']]=jw;W[:,BI['head']]=1-jw;FG.put('hide|face',fig(fv[m]),i,uv,W[m],V3(.82,.79,.76),fn[m]);now('face painted')
+m,i,uv,FG.tex['face']=kept('paint',painted) if KEEP>1 else painted();FG.tex['face']['glow']=[1.7,1.6,1.4];jw=g.jaw(fv);W=np.zeros((len(fv),len(P.B)));W[:,BI['jaw']]=jw;W[:,BI['head']]=1-jw;FG.put('hide|face',fig(fv[m]),i,uv,W[m],V3(.74,.64,.56),fn[m]);now('face painted')
 # the small ones: one mask carved once, set round it
 g1_=Grin(1,small=True)
 def mini():
@@ -64,7 +64,7 @@ def minted():
     m,i,uv=coat(FG,'mini',mv,mf,np.zeros((len(mv),1)),mn,lk,768,512,512,rough=.80,cav=0,q=86);_clay.unwrap=_unwrap;return m,i,uv,FG.tex['mini']
 m,i,uv,FG.tex['mini']=kept('mpaint',minted) if KEEP>1 else minted();rr=np.random.default_rng(4)
 for q,(R,c,k) in enumerate(PLACE):
-    s=(mv[m]-V3(0,.772,.075))*[1+.06*rr.normal(),1+.05*rr.normal(),1.05]*k;tn=(.98+.10*rr.normal())*V3(1,1+.02*rr.normal(),1+.03*rr.normal());FG.put('hide|mini',s@R.T+c,i,uv,f'mask_{q}',np.clip(tn,.75,1)*V3(.76,.73,.70),n_(mn[m]+[0,0,.40*1.])@R.T)
+    s=(mv[m]-V3(0,.772,.075))*[1+.06*rr.normal(),1+.05*rr.normal(),1.05]*k;tn=(.98+.10*rr.normal())*V3(1,1+.02*rr.normal(),1+.03*rr.normal());FG.put('hide|mini',s@R.T+c,i,uv,f'mask_{q}',np.clip(tn,.75,1)*V3(.68,.58,.50),n_(mn[m]+[0,0,.40*1.])@R.T)
 th,ph=np.mgrid[0:13,0:25];th=th/12*np.pi;ph=ph/24*2*np.pi;cv_=np.c_[(np.sin(th)*np.sin(ph)*.60).ravel(),(1.92+np.cos(th)*.66).ravel(),(-.12+np.sin(th)*np.cos(ph)*.46).ravel()];ci=np.array([k for a in range(12) for b in range(24) for k in ((a*25+b,(a+1)*25+b,a*25+b+1),(a*25+b+1,(a+1)*25+b,(a+1)*25+b+1))]);FG.put('hide|mini',cv_,ci,np.full((len(cv_),2),uv[np.argmax(mv[m][:,1])]),'head',V3(.20,.13,.11),n_(cv_-[0,1.92,-.12]))      # and dark between them
 # fire
 n=256;v_,u_=np.mgrid[:n,:n]/n;r=np.random.default_rng(9);nz=nd.gaussian_filter(r.normal(size=(n,n)),(16,5),mode='wrap');nz/=nz.std();h=np.clip(1.05-v_*1.02+.16*nz,0,1);fire=np.stack([np.clip(.25+h*1.6,0,1),np.clip(h*1.3-.10,0,1)**1.1,np.clip(h*1.6-1.05,0,1)],-1);save(fire,'m3-fire-c.png');save(fire,'m3-fire-e.png');FG.tex['fire']=dict(c='m3-fire-c.png',e='m3-fire-e.png',rough=1.,metal=0,size=256,es=256,glow=[1.5,1.35,1.1],q=84)
