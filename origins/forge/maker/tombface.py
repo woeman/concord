@@ -135,5 +135,7 @@ for i,s in enumerate(SN):
     for m in (1,-1):      # two fangs
         a=V3(m*.34,-.22,2.45);X,F2,U2,N2_=tube(bez([a,a+[0,-.22,.10],a+[0,-.46,-.02]],4),np.array([.10,.085,.05,.008]),5);FG.put('hide|scale',X@M.T*r+C[-1]-z*r*.25,F2,U2*[.05,.05]+[.72,.02],P.one(B_[-1],len(X)),V3(.95,.78,.56),N2_@M.T)
 now('snakes')
+for k,x in FG.tex.items():
+    if 'c' in x:x.update(q=64,nq=58)      # stone hides what a smaller file loses
 if not QUICK:settle(FG,skip=('ember',),far=.22,low=.34)
 print({k:sum(len(q[1]) for q in v) for k,v in FG.p.items()},sum(len(q[1]) for v in FG.p.values() for q in v));done(FG,P)

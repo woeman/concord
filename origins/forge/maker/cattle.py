@@ -88,7 +88,9 @@ class Cattle:
         for i in range(4):o.append((O((.098-.004*i,-.040-.012*i,.150+.022*i),(.094-.004*i,-.075-.008*i,.125+.024*i),(.080,-.115,.105+.026*i)),.008,.006))      # loose skin of the cheek
         for i in range(2):o.append((O((.066,-.028-.012*i,.205+.008*i),(.092,-.040-.014*i,.182+.004*i),(.114,-.034-.014*i,.150)),.0055,.0045))      # bags under the eye
         for i in range(3):o.append((O((0,.032-.004*i,.330+.020*i),(.030,.028-.004*i,.335+.020*i),(.055,.012,.345+.018*i)),.005,.003))
-        P,Wd,D=[],[],[];fc=k.get('face',1.6);hx=lambda p:s.i(np.array(p,f4))[2]>.0 and s.i(np.array(p,f4))[1]>-.17;o=[(p,w,dp*fc if hx(p[1]) else dp) for p,w,dp in o]
+        return s.press(o)
+    def press(s,o):      # lays each line on the surface and keeps it for score()
+        k=s.k;P,Wd,D=[],[],[];fc=k.get('face',1.6);hx=lambda p:s.i(np.array(p,f4))[2]>.0 and s.i(np.array(p,f4))[1]>-.17;o=[(p,w,dp*fc if hx(p[1]) else dp) for p,w,dp in o]
         for pts,w,dp in o:
             c=curve(pts,max(12,int(np.linalg.norm(np.diff(np.array(pts),axis=0),axis=1).sum()/(w*.45))));f=lambda v:s.solid(v.astype(f4))
             for _ in range(5):e=f(c);g_=slope(s.solid,c,.006);c=c-g_*np.clip(e,-.05,.05)[:,None]*.8
