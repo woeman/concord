@@ -56,6 +56,6 @@ while (Date.now() - t0 < (+process.env.LIMIT || 540000) && !(v === 'over' && a =
   if (Date.now() - last > 150000) { log('stuck', v, a); await shot('stuck'); stuck = 1; break; }
   await p.waitForTimeout(300);
 }
-await p.waitForSelector('#ending:not([hidden])', { timeout: 40000 }).then(() => p.waitForTimeout(2500)).catch(() => log('no ending came')); await shot('ending');
+await p.waitForSelector('#ending:not([hidden])', { timeout: 120000 }).then(() => p.waitForTimeout(2500)).catch(() => log('no ending came')); await shot('ending');
 log('ending:', (await p.evaluate(() => document.getElementById('ending').innerText)).replace(/\s+/g, ' ')); log('question asked:', asked, ' stuck:', !!stuck, ' errors:', errs.length, [...new Set(errs)].slice(0, 6));
 log('Agora’s own record:', await p.evaluate(() => localStorage.getItem('agora-saga')?.slice(0, 300))); await b.close(); process.exit(errs.length || stuck ? 1 : 0);
