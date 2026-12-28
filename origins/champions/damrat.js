@@ -40,9 +40,9 @@ const signature={
       // the flood through the gap: dark water with white on top, low along the floor
       const n=k.lite?4:7,run=ease(after*2.6),f=1-ease((after-.55)/.5);
       if(f>0)for(let i=0;i<n;i++){const j=seed+i*5.3,b=way+(i-(n-1)/2)*.26,L=(1.7+.7*k.rand(j))*size,bw=(.24+.12*k.rand(j+1))*size;
-        for(const [w,c,a,lift] of [[1,water,.9,0],[.42,foam,.75,.05]])k.curve((at,v)=>{const u=v*run,o=.10*size*sin(u*8+j-s*9)*u;return at.set(wx+cos(b)*L*u-sin(b)*o,(.42*(1-u)**3+.07+lift)*size,wz+sin(b)*L*u+cos(b)*o)},bw*w*(1-.35*after),c,a*f,16,6,s*2+i)}
+        for(const [w,c,a,lift] of [[1,water,.62,0],[.30,foam,.34,.05]])k.curve((at,v)=>{const u=v*run,o=.10*size*sin(u*8+j-s*9)*u;return at.set(wx+cos(b)*L*u-sin(b)*o,(.42*(1-u)**3+.07+lift)*size,wz+sin(b)*L*u+cos(b)*o)},bw*w*(1-.35*after),c,a*f,16,6,s*2+i)}
       for(let i=0;i<(k.lite?9:18);i++){const j=seed+i*2.9,b=way+(k.rand(j)-.5)*1.9,v=(1.1+1.6*k.rand(j+1))*size,y=.3*size+(1.5+1.6*k.rand(j+2))*size*after-4.6*after*after;if(y>.05){C.set(wx+cos(b)*v*after,y,wz+sin(b)*v*after);k.gleam(C,.09*size,i%3?foam:water,1.1*f)}}
-      C.copy(to).setY(.08);k.floor(C,(.4+.9*run)*size,water,.32*f,7,after);C.setY(.5*size);k.gleam(C,.8*size,pale,(1-clamp(after/.35))**1.5);
+      C.copy(to).setY(.08);k.floor(C,(.4+.9*run)*size,water,.13*f,7,after);C.setY(.5*size);k.gleam(C,.6*size,pale,.7*(1-clamp(after/.35))**1.5);
     },
     mark(k,e,t){const p=near(k,e.p),{size,seed}=e;teeth(k,p,1.5*size,t,pale);k.gleam(p,.6*size,amber,(1-t)**1.4);k.sparks(p,t*.6,seed,foam,.9,k.lite?6:10)}
   },
@@ -64,5 +64,5 @@ export default {
     ab:{name:'Through the Wall',type:'devour',p:300,exec:.24,txt:'Bites through for {p}; a rival under 24% health is finished.'}},
   lore:['A keeper of the dam','I put my ear to the stone to hear the water. I heard teeth.'],
   spell:[amber,null,null,.9],signature,
-  sounds:{},
+  sounds:{"strike0":[0.05,0.4443],"strike1":[0.5843,0.4666],"hit0":[1.1409,0.2225],"hit1":[1.4534,0.2206],"cast":[1.764,2.0997],"death":[3.9536,1.7496],"lands":0.95},
 };
