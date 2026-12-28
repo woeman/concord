@@ -44,7 +44,7 @@ Build in a work folder outside the repository (`~/w`): every script writes its p
 4. `origins/champions/<id>.js`: its strikes, spell, hit, death and data. Copy the nearest one. Then add the id once to each list: the import and `samples` in `playable.js`, both sets in `early.js`. One line each, so branches join easily. It stays behind `concord.samples`.
 5. Cards: crop the painting to 512 by 512 for `art/<id>-1.jpg` to `-3.jpg`, face in the upper half.
 
-Tools by body: `person.py`, `skin.py`, `gear.py`, `move.py` (people, armour, cloth, springs); `beast.py`, `prowl.py` (four legs; bend `body` and `head` into other animals); `../flesh/sculpt.py` (carve any smooth solid from formulas: use it for serpents, roots and shells); `watcher_gate.py` (large carved stone).
+Tools by body: `person.py`, `skin.py`, `gear.py`, `move.py` (people, armour, cloth, springs); `beast.py`, `prowl.py` (four legs; bend `body` and `head` into other animals); `../flesh/sculpt.py` (carve any smooth solid from formulas: use it for serpents, roots and shells); `watcher_gate.py` (large carved stone); `bird.py`, `flock.py` (birds: a carved body with painted feathers, wings of real great feathers that fold, open and bend, and how they beat; `eagle.py` shows it used). Paint the body feathers on. Feathers laid over the body leave dark holes at board distance, and thick wing arms read as a man in a bird suit.
 
 ## Before you call it done
 
