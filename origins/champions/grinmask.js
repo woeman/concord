@@ -67,7 +67,7 @@ const signature={
   }
 };
 export default {
-  id:'grinmask',model:'models/grinmask.glb',sound:'sounds/grinmask.mp3',card:'art/grinmask-1.jpg',icon:'art/grinmask-spell.webp',focus:[50,40],stance:{size:[1.06,1.22,1.42],light:1.15},
+  id:'grinmask',model:'models/grinmask.glb',sound:'sounds/grinmask.mp3',card:'art/grinmask-1.jpg',icon:'art/grinmask-spell.webp',focus:[50,40],stance:{size:[.86,1.22,1.42],light:1.15},
   forms:[['The Cracked Grin',50,42],['The Grin with Hands',50,38],['A Whole Room Laughing',50,40]],
   data:{name:'The Grinning Mask',cost:4,realm:'phoenicia',kinds:['deathless'],role:'hexer',range:3,hpMul:1.30,atkMul:1.22,vellum:'',look:['#6a3226','#ff8a3a'],
     myth:'People of Phoenicia\'s western colonies laid clay masks with a fixed grin in their graves. This one follows a mask from San Sperate in Sardinia, made in the 300s BC. They were probably meant to frighten evil away from the dead.',

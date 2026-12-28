@@ -17,19 +17,19 @@ def clayed(g,V,F,N,cr,hair,spl):      # the paint of any of the faces; s is Make
     T=cKDTree(V);A_=rings(V,F);b_=eased(V,F,8,A=A_);ev=eased(np.clip(((b_-eased(b_,F,60,A=A_))*N).sum(1)/.0021,-1.6,1.6),F,3,A=A_);CZ=Craze(V,.030,3,.5);f=g.f
     def look(s,n):
         x,y,z=np.abs(s[:,0]),s[:,1],s[:,2];g1,g2,g3,g4=NZ[0](s,70.,3),NZ[1](s,260.,2),NZ[2](s,22.,2),NZ[3](s,9.,2);form=ev[T.query(s,k=3,workers=-1)[1]].mean(1);front=smf(z,.05,.08);Zm=g.zf(s[:,0],y)
-        base={1:G_(192,118,76),2:G_(186,110,76),3:G_(170,106,72)}[g.star];c=base*(1+.05*g1+.03*g2+.06*g3)[:,None];h=.00007*g1+.00005*g2+.00010*g3;e=None
+        base={1:G_(182,142,112),2:G_(172,132,106),3:G_(180,138,106)}[g.star];c=base*(1+.05*g1+.03*g2+.06*g3)[:,None];h=.00007*g1+.00005*g2+.00010*g3;e=None
         def lay(m,col,k=1.):nonlocal c;m=np.clip(m*k,0,1)[:,None];c=c*(1-m)+np.asarray(col)*m
-        lay(smf(g3+.5*g1,.5,1.6),G_(222,162,118),.45);lay(smf(-g3+.6*g4+.4*g1,.7,1.8),G_(150,88,62),.38);lay(smf(g4+.5*g2,.9,1.8),G_(128,78,58),.28)
-        c=c*(1+.24*np.clip(form,0,1.3)-.56*np.clip(-form,0,1.25))[:,None]**np.array([.85,1.05,1.2])
+        lay(smf(g3+.5*g1,.5,1.6),G_(212,180,150),.50);lay(smf(-g3+.6*g4+.4*g1,.7,1.8),G_(140,98,76),.38);lay(smf(g4+.5*g2,.9,1.8),G_(118,84,66),.28)
+        c=c*(1+.24*np.clip(form,0,1.3)-.56*np.clip(-form,0,1.25))[:,None]**np.array([.93,1.03,1.10]);lay(smf(form+.25*g1,.35,1.3),G_(216,188,160),.42)      # dust where it stands out
         G=lambda P,w:np.exp(-(line2(x,y,P)[0]/w)**2)*front
         lay(G(soft([[.0100,.7975],[.016,.8045],[.034,.8130],[.052,.8050],[.0590,.7930]]),.0048),G_(112,66,48),.62 if not f else .35)      # brows, dark in the hollow
         lay(G([[.0185,.7540],[.0290,.7580],[.0430,.7590],[.0525,.7510],[.0550,.7370],[.0510,.7190],[.0430,.7040]],.0030),G_(88,46,34),.62)
         E=g.eye(x,y);inm=front*(z>.09);lay(np.exp(-(np.maximum(E,0)/.0026)**2)*(E>-.001)*inm,G_(70,36,28),.62)
         # inside the mouth: dark, but for the teeth
-        m=g.mouth(x,y);q=ab(s);a,b=g.teeth(q);tn=smf(.0011-np.minimum(a,b),0,.0008)*(z>.06);ins=smf(-m,-.0006,.0008)*(z>.05)*(z<Zm-.0008);bk=smf(np.minimum(a,b),.0004,.0014)*ins;lay(bk,G_(22,12,10),.97);lay(np.exp(-(np.abs(m)/.0020)**2)*inm*(1-tn),G_(120,56,44),.55)
-        th=np.maximum(tn*ins,0);w0=.0122 if not f else .0128;lay(th,G_(222,182,146) if not f else G_(214,186,150),.72)
+        m=g.mouth(x,y);q=ab(s);a,b=g.teeth(q);tn=smf(.0011-np.minimum(a,b),0,.0008)*(z>.06) if not g.small else smf(-m,-.0002,.0010)*(z>.06);ins=smf(-m,-.0006,.0008)*(z>.05)*(1 if g.small else z<Zm-.0008);bk=smf(np.minimum(a,b),.0004,.0014)*ins*(0 if g.small else 1);lay(bk,G_(22,12,10),.97);lay(np.exp(-(np.abs(m)/.0020)**2)*inm*(1-tn),G_(120,56,44),.55)
+        th=np.maximum(tn*ins,0);w0=.0122 if not f else .0128;lay(th,G_(228,208,178) if not f else G_(222,200,168),.92)
         for k_,sh in ((0,0),(1,.5)):
-            row=(b<a) if k_ else (a<=b);u=x/w0*(1+1.6*x/.04*.18)+sh;gp=.5-np.abs((u-np.floor(u))-.5);lay(np.exp(-(gp*w0/.0011)**2)*th*row,G_(48,24,18),.88)
+            row=(b<a) if k_ else (a<=b);u=x/w0*(1+1.6*x/.04*.18)+sh;gp=.5-np.abs((u-np.floor(u))-.5);lay(np.exp(-(gp*w0/(.0008 if g.small else .0011))**2)*th*row,G_(84,56,42) if g.small else G_(48,24,18),.80 if g.small else .88)
         if not f:lay(np.exp(-((y-g.mid(x))/.0012)**2)*th,G_(40,20,16),.92)
         lay(np.exp(-(np.abs(m)/.0024)**2)*th,G_(66,34,26),.72)
         lay(np.exp(-(((x-.0100)/.0052)**2+((y-.7505)/.0026)**2))*(z>.10)*(n[:,1]<.1),G_(40,20,16),.9)      # nostrils

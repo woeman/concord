@@ -61,7 +61,7 @@ def hung(V):
     return W/W.sum(1,keepdims=True)
 # paint and put
 def painted():_clay.unwrap=laid_front(fv,ff);m,i,uv=coat(FG,'face',fv,ff,np.zeros((len(fv),1)),fn,clayed(g,fv,ff,fn,CRK,HAIR,SPL),PX,1152,896,rough=.60,cav=0,q=86,es=512);_clay.unwrap=_unwrap;return m,i,uv,FG.tex['face']
-m,i,uv,FG.tex['face']=kept('paint',painted) if KEEP>1 else painted();FG.tex['face']['glow']=[.9,1.,.8];jw=g.jaw(fv);W=np.zeros((len(fv),len(P.B)));W[:,BI['jaw']]=jw;W[:,BI['head']]=1-jw;FG.put('hide|face',fig(fv[m]),i,uv,W[m],V3(.80,.77,.72),fn[m]);now('face painted')
+m,i,uv,FG.tex['face']=kept('paint',painted) if KEEP>1 else painted();FG.tex['face']['glow']=[.9,1.,.8];jw=g.jaw(fv);W=np.zeros((len(fv),len(P.B)));W[:,BI['jaw']]=jw;W[:,BI['head']]=1-jw;FG.put('hide|face',fig(fv[m]),i,uv,W[m],V3(.74,.64,.56),fn[m]);now('face painted')
 A_=rings(hv,hf);hev=eased(np.clip(((hv-eased(hv,hf,14,A=A_))*hn).sum(1)/.0045,-1.6,1.6),hf,2,A=A_);HT=cKDTree(hv)
 def hand_look(p,n):
     g1,g2,g3=NZ[0](p,16.,3),NZ[1](p,70.,2),NZ[2](p,5.,2);form=hev[HT.query(p,k=3,workers=-1)[1]].mean(1);c=G_(146,138,122)*(1+.05*g1+.03*g2+.06*g3)[:,None];q=smf(g3+.5*g1,.3,1.4)[:,None]*.35;c=c*(1-q)+G_(150,128,132)*q;c=c*(1+.22*np.clip(form,0,1.3)-.74*np.clip(-form,0,1.25))[:,None]**np.array([1.,1.02,1.05])
