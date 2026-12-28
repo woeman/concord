@@ -25,7 +25,7 @@ else:
     EY3=[(m*x,y,w) for x,y,w in EYES for m in ((1,-1) if x else (1,))]
     def foot(x):return .640+.55*np.abs(x)+.020*np.sin(x*150+1)+.018*np.sin(x*333+.4)+.5*np.maximum(np.abs(x)-.06,0)
     def mask(s):
-        q=AB(s);x,y,z=q.T;f=FZ(x,y);wd=np.interp(y,[.60,.70,.76,.84,.90,.95,.985,1.005],[.060,.082,.090,.096,.094,.082,.060,.036]);d=np.maximum((z-f)*.86,(x-wd)*.8);d=np.maximum(d,f-.030-z);d=join(d,np.maximum(ell(q,[0,.872,.045],[.092,.118,.100]),.035-z),.010);d=np.maximum(d,(foot(s[:,0])-y)*.7)
+        q=AB(s);x,y,z=q.T;f=FZ(x,y);wd=np.interp(y,[.60,.70,.76,.84,.90,.95,.975,.990,1.000,1.006,1.02],[.060,.082,.090,.096,.094,.083,.068,.050,.030,.0,-.03]);d=np.maximum((z-f)*.86,(x-wd)*.8);d=np.maximum(d,f-.030-z);d=join(d,np.maximum(ell(q,[0,.872,.045],[.092,.118,.100]),.035-z),.010);d=np.maximum(d,(foot(s[:,0])-y)*.7)
         d=join(d,path(q,[[0,.868,f_(0,.868)],[0,.830,f_(0,.83)+.012],[0,.782,f_(0,.782)+.022]],[.0085,.0095,.0125]),.009);d=join(d,ell(q,[.0115,.7785,f_(0,.778)+.010],[.0095,.0080,.0130]),.005)
         d=join(d,path(q,[[.008,.861,f_(.01,.86)+.004],[.034,.866,f_(.034,.866)+.004],[.060,.852,f_(.06,.852)]],[.0060,.0072,.0045]),.008);d=cut(d,np.maximum(almond(x-HX,y-HYm,.0225,.0100,.06),f-.022-z),.003);d=join(d,np.maximum(np.maximum(np.abs(almond(x-HX,y-HYm,.0225,.0100,.06)-.003)-.0024,np.abs(z-f)-.0050),-1),.003)
         d=cut(d,np.maximum(almond(x,y-.7450,.0270,.0085),f-.020-z),.003);d=join(d,np.maximum(np.abs(almond(x,y-.7450,.0270,.0085)-.0040)-.0040,np.abs(z-f)-.0060),.004)
