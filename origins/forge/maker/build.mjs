@@ -24,6 +24,6 @@ for(const p of info.parts){const rd=(k,A)=>{const b=fs.readFileSync(p.file+'.'+k
 const at=(o,n)=>new Float32Array(raw.buffer.slice(raw.byteOffset+o*4,raw.byteOffset+(o+n)*4));
 for(const c of clips){const a=d.createAnimation(c.name),t=d.createAccessor().setType('SCALAR').setArray(at(c.t,c.n)).setBuffer(buf);
  for(const [k,o] of c.tracks){const move=k.endsWith('.move'),s=d.createAnimationSampler().setInput(t).setOutput(d.createAccessor().setType(move?'VEC3':'VEC4').setArray(at(o,c.n*(move?3:4))).setBuffer(buf)).setInterpolation('LINEAR');a.addSampler(s).addChannel(d.createAnimationChannel().setTargetNode(node[k.replace('.move','')]).setTargetPath(move?'translation':'rotation').setSampler(s))}}
-await d.transform(F.dedup(),F.prune({keepExtras:true,keepLeaves:true}),F.resample({tolerance:1.5e-4}));await io.write(out.replace('.glb','-plain.glb'),d);
-await d.transform(F.reorder({encoder:MeshoptEncoder}),F.quantize({quantizePosition:14,quantizeTexcoord:12,quantizeNormal:10,quantizeColor:8,quantizeWeight:8}),F.meshopt({encoder:MeshoptEncoder,level:'medium'}));await io.write(out,d);
+await d.transform(F.dedup(),F.prune({keepExtras:true,keepLeaves:true}),F.resample({tolerance:6e-4}));await io.write(out.replace('.glb','-plain.glb'),d);
+await d.transform(F.reorder({encoder:MeshoptEncoder}),F.quantize({quantizePosition:13,quantizeTexcoord:12,quantizeNormal:10,quantizeColor:8,quantizeWeight:8}),F.meshopt({encoder:MeshoptEncoder,level:'high'}));await io.write(out,d);
 const mem=R.listTextures().reduce((a,t)=>{const s=t.getSize();return a+s[0]*s[1]*4*1.333},0);console.log(out,(fs.statSync(out).size/1e6).toFixed(2)+' MB',(mem/1e6).toFixed(1)+' MB of pictures',faces+' triangles',info.parts.length+' pieces',bones.order.length+' joints');
