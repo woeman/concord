@@ -54,7 +54,8 @@ h1,#scene h2,#ending h2{font:400 clamp(58px,6.6vw,112px)/1 var(--show);letter-sp
 #marks button:hover{color:var(--pale)}#marks .shut{color:#77736b}#marks .shut:hover{color:#b5ae9f}
 #marks [aria-pressed=true],#marks [aria-pressed=true]:hover{color:#ffe9c6;background:radial-gradient(75% 90% at 50% 100%,#ff9d3a3d,#ff9d3a00)}#marks [aria-pressed=true]::after{content:"";position:absolute;left:14%;right:14%;bottom:0;height:2px;background:linear-gradient(90deg,#ffbd7300,#ffcf94,#ffbd7300);box-shadow:0 0 12px #ff9d3a}
 #marks button:focus-visible{outline-offset:-4px}
-#ask,#credits summary{font:400 16px/44px var(--show);letter-spacing:.08em;color:#ddd5c4;text-shadow:0 1px 6px #000}#ask:hover,#credits summary:hover{color:#fff}
+#ask,#fly,#credits summary{font:400 16px/44px var(--show);letter-spacing:.08em;color:#ddd5c4;text-shadow:0 1px 6px #000}#ask:hover,#fly:hover,#credits summary:hover{color:#fff}
+#fly{position:absolute;left:clamp(16px,2.6vw,48px);top:12px;text-decoration:none;z-index:2}
 #credits{position:absolute;right:clamp(16px,2.6vw,48px);top:12px;max-width:330px;font-size:16px;color:#d8cfbd;z-index:2;text-align:right}#credits summary{cursor:pointer;list-style:none}#credits summary::-webkit-details-marker{display:none}
 #credits[open]{background:#0c0f14f2;box-shadow:inset 0 0 0 1px #c9c0ae55,0 18px 50px #000b;padding:0 18px 16px;margin-right:-18px}#credits p{margin:0;text-align:left}#credits a{color:var(--glaze2)}
 

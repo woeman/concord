@@ -34,6 +34,7 @@ Each folder has one owner, so that two people never edit the same file.
 | `yew-short/`, `docs/YEW-SHORT.md` | The short Yew battles | Yew |
 | `maps/saudi/`, `tests/saudi/` | Saudi Arabia for Vassalia | Saudi Arabia |
 | `yew-mideast/`, `docs/YEW-MIDEAST.md`, `tests/yew/` | The Ishtar Gate battle for Yew | Yew |
+| `roam/`, `tests/roam/` | Simurgh, a flight over the six maps | Link and shell |
 | `STATUS.md`, `DECISIONS.md`, `README.md`, `ART-WANTED.md`, `docs/LINK.md`, `docs/OFFLINE.md` | Shared pages | Link and shell only |
 
 Work on a branch and leave notes for the shared pages in a `NOTES.md` inside your own folder. The lead checks each branch in a browser and brings it into `main`.

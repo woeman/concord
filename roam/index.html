@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Simurgh · Concord</title>
+<meta name="description" content="Fly as Simurgh over the six places of Concord.">
+<meta name="theme-color" content="#07060f">
+<link rel="icon" href="../shell/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="roam.css">
+</head>
+<body>
+<canvas id="sky" tabindex="0" aria-label="Simurgh over the six places"></canvas>
+<div id="veil">
+  <p class="kicker">Concord</p>
+  <h1>Simurgh</h1>
+  <p class="lede">The six places, from the wing. The land is the same land. The light is not.</p>
+  <button id="take" class="take">Take the wing</button>
+  <p class="hint">Drag the sky to look, or click it to hold the mouse. Esc frees it. W and S climb and dive. 2, 5 and 0 for hyperspeed. Z loop, X and C barrel rolls, V falling leaf.</p>
+</div>
+<header id="hud" hidden>
+  <a href="../">Concord</a>
+  <p id="where"><b>Ur</b><span>Iraq</span></p>
+  <div id="speeds" role="group" aria-label="Hyperspeed">
+    <button data-speed="1" aria-pressed="true">Cruise</button>
+    <button data-speed="2" aria-pressed="false">2×</button>
+    <button data-speed="5" aria-pressed="false">5×</button>
+    <button data-speed="10" aria-pressed="false">10×</button>
+  </div>
+</header>
+<p id="keys">Z loop · X and C barrel rolls · V falling leaf · 2, 5, 0 hyperspeed</p>
+<p id="say" hidden></p>
+<script type="module" src="roam.js"></script>
+</body>
+</html>
