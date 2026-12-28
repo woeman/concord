@@ -9,8 +9,8 @@ export const FIRST = {drops: .4, nemeses: 0};
 SAGA_FOES[1] ||= FIRST;
 
 // Matches 2 to 6 grow easier or harder with each group of new champions, by who arrives. This is how many parts their rivals find next to
-// Agora's own number, set to keep those matches where they were. Set for 37 new champions; measure again as others arrive (origins/ten/FAIR.md).
-export const MORE = .87;
+// Agora's own number, set to keep those matches where they were. Set for 39 new champions; measure again as others arrive (origins/ten/FAIR.md).
+export const MORE = .77;
 for (const n of [2, 3, 4, 5, 6]) if (SAGA_FOES[n]) SAGA_FOES[n] = {...SAGA_FOES[n], drops: SAGA_FOES[n].drops * MORE};
 
 // Over 1 is stronger, under 1 weaker: half of it goes to body and blows, all of it to the power. A new champion wants a line here when

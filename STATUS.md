@@ -102,3 +102,4 @@ Each release below was tested as a whole. To go back, `git revert` what came aft
 | 29 Dec, 4:16 am | `5cd694f` | Litan, the Caravan Camel, the Scorpion Bird-man and the Pataikos (origins/finished.js lists them), with new numbers in origins/fair.mjs |
 | 29 Dec, 4:53 am | `5e17ebb` | The Fountain Leopard, the Ibex, the Re'em, the Masked Dancer and the Serpent of Bel's Temple (origins/finished.js lists them), with new numbers in origins/fair.mjs |
 | 29 Dec, 5:44 am | `f9ffc58` | Lamashtu, the Twins of Ain Ghazal, Behemoth, Ashmedai and Kulullu (origins/finished.js lists them), with new numbers in origins/fair.mjs, and touch-ups to the Warrior of Shihan, Og and Asag |
+| 29 Dec, 6:08 am | `e88fc42` | Ugallu and the Rat of the Dam (origins/finished.js lists them), with a new number in origins/fair.mjs, and touch-ups to Ashmedai, Kulullu and Behemoth |
