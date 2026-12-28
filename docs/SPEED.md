@@ -60,6 +60,19 @@ Will found the game laggy in general and the Mac froze once, with a lot of other
 
 The light on the maps is never taken away. `tests/speed/pressed.mjs` checks all of this with a made-up clock, in a second. None of it has been tried on a real busy Mac.
 
+## What new art costs (28 December 2026)
+
+Counted in cloud Chromium, not timed on a real graphics card. `node tests/speed/weigh.mjs file.glb` weighs one figure; `tests/speed/court.mjs` counts Agora's whole court with both philosophers seated.
+
+| | Before | After |
+| --- | --- | --- |
+| Philosophers, first pair (118ff51), whole court | 111 draw calls, 295,000 faces, 265 MB of pictures | 108, 283,000, 273 MB |
+| Kusarikku (7b78433), one star, pictures | 13.7 MB | 31.7 MB: more than he needs, and asked to come down |
+| Court at Susa (4b80ea3), draw calls | 107 | 106 |
+| All of it with the headwaters creatures, a whole match 1, most picture memory in the court | 465 MB | 548 MB (the two courts bought different champions, so this is rough) |
+
+A rough budget for a figure: up to 100,000 faces close up, because Agora makes lighter shapes for its own camera; about 8 separate pieces; about 20 MB of pictures a star, with the same picture shared between stars where it can be.
+
 ## What was done
 
 1. **`link/calm.js`: the game you are in comes first.** Open together, three games fought over one graphics card. Worse, Vassalia answers a slow stretch by dropping its painted light for the rest of the visit, so another game could take the beauty off the map. Now the game you are using runs at full speed and the others draw 20 pictures a second (30 for a fight in Agora). A game that is held back does not lower its own sharpness because of it. `CONCORD.calm` says who is held. The session setting `calm: false` turns it off.
