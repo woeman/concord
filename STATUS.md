@@ -82,3 +82,4 @@ Each release below was tested as a whole. To go back, `git revert` what came aft
 | 28 Dec, 2:47 am | `0011f00` | One set of camera keys, one loading picture, the speed work, and nine fixes from playing all six matches |
 | 28 Dec, 3:39 am | `6cccb48` | The games rest behind the last page; room for words on carved buttons; no small map over a map you can see whole |
 | 28 Dec, 6:53 am | `1a6e34d` | The first page's backdrop no longer waits for the mouse |
+| 28 Dec, 10:07 am | `5819994` | The last match remembers the first, and Agora's courts at Birkleyn and Hegra |

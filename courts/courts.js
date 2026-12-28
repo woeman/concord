@@ -1,0 +1,9 @@
+// The places where Concord sets Agora's courts. In Agora these matches are held in rooms of its own; in a linked window the same
+// match, with the same floor, camera and rules, is held in the real place Concord gives it on the river (shell/places.js).
+// Agora loads each court as a module only when a match needs it. play/door.js points that one module at ours, in the page's own
+// import map, so no file of Agora's is changed and Agora on its own page keeps its own rooms.
+//   Agora's module (under bestiary/js/saga/)  →  Concord's (in this folder)
+export const COURTS = {
+  'sanctuary.js': 'birkleyn.js',        // II, the Drowned Shrine: the cave at Birkleyn where the Tigris comes out of the mountain
+  'buried-treasury.js': 'hegra.js',     // III, the Buried Treasury: the tombs of Hegra
+};

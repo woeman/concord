@@ -1,15 +1,18 @@
-// The Other You. In match 6 the last rival is you, holding the land you let go in match 1 (DESIGN.md, section 9).
-// Loaded after link/vassalia.js. At the end of a match 1 game in Iraq it notes who held the three southern governorates. In the
-// marshes it reads that note and gives the last rival one more territory in each governorate you did not hold. With no note, that
-// is Basra and Maysan. It never takes land you or another house start with, or a key territory.
+// The Other You. In match 6 the last rival is the one who made every choice you did not (DESIGN.md, section 9).
+// Loaded after js/easy-rules.js. At the end of a match 1 game in Iraq it keeps a short note: which southern governorates you let go,
+// what you carried out of Ur, and whether the land was yours. In the marshes it reads the note. Each governorate you let go gives the
+// last rival a territory there. If you held Basra or Maysan they have more men instead, and if you held both they
+// start with a stretch of open marsh, so a good match 1 meets a rival as strong as a poor one does (build/other-you.test.mjs). With no note it is as if you had
+// let Basra and Maysan go. It never takes land you or another house start with, or a key territory.
 (() => {
   const NOTE = 'concord.remembers.south', SOUTH = { 'Dhi Qar': 'Dhi Qar', Maysan: 'Maysan', Basra: 'Basra' }, NAME = 'The Other You', C = typeof window !== 'undefined' && window.CONCORD;
-  const read = () => { try { const o = JSON.parse(localStorage.getItem(NOTE)); return Array.isArray(o?.lost) ? o.lost.filter(g => SOUTH[g]) : null; } catch { return null; } };
+  const note = () => { try { const o = JSON.parse(localStorage.getItem(NOTE)); return Array.isArray(o?.lost) ? { ...o, lost: o.lost.filter(g => SOUTH[g]) } : null; } catch { return null; } };
+  const read = () => note()?.lost || null, list = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a.at(-1), own = p => P[p].a.split('· ').pop();
 
   // ---------- match 1: remember ----------
   const match = (C && C.session_ && C.session_() || {}).n;
   if (typeof finish === 'function') { const was = finish; finish = function () {
-    try { if (match === 1 && S && S.map === 'irq' && S.hi >= 0 && !S.watched) localStorage.setItem(NOTE, JSON.stringify({ lost: Object.keys(SOUTH).filter(g => { const p = P.findIndex(q => q.n === g); return p >= 0 && S.pv[p].o !== S.hi; }) })); } catch { /* no room to remember */ }
+    try { if (match === 1 && S && S.map === 'irq' && S.hi >= 0 && !S.watched) localStorage.setItem(NOTE, JSON.stringify({ lost: Object.keys(SOUTH).filter(g => { const p = P.findIndex(q => q.n === g); return p >= 0 && S.pv[p].o !== S.hi; }), said: S.concord?.said || null, won: ranking()[0].i === S.hi })); } catch { /* no room to remember */ }
     return was.apply(this, arguments);
   }; }
 
@@ -21,13 +24,30 @@
     if (!S || S.map !== 'ahw' || S.hi < 0 || !S.f[S.hi].human) return null;
     const j = S.f.length - 1; if (j === S.hi) return null; const f = S.f[j], got = [];
     const steps = from => { const d = P.map(() => 99), q = [from]; d[from] = 0; for (const a of q) for (const b of P[a].adj) if (d[b] > d[a] + 1) { d[b] = d[a] + 1; q.push(b); } return d; }, D = steps(f.cap), Y = steps(S.f[S.hi].cap);
-    for (const g of lost) { const p = where(g).filter(p => S.pv[p].o < 0 && !isKey(p) && Y[p] > 2).sort((a, b) => D[a] - D[b] || Y[b] - Y[a])[0]; if (p === undefined) continue; Object.assign(S.pv[p], { o: j, a: 1, un: 0 }); got.push(p); }
-    Object.assign(f, { name: NAME, col: '#5d7080', dk: '#222c34' }); S.otherYou = got; return got;
+    const open = a => a.filter(p => S.pv[p].o < 0 && !isKey(p) && Y[p] > 2).sort((a, b) => D[a] - D[b] || Y[b] - Y[a])[0], take = p => { if (p !== undefined) { Object.assign(S.pv[p], { o: j, a: 1, un: 0 }); got.push(p); } };
+    for (const g of lost) take(open(where(g)));
+    const near = lost.filter(g => g !== 'Dhi Qar').length; // Dhi Qar is a long way from them, so on its own it is little help
+    if (!near) take(open(P.map((_, p) => p))); // you held Basra and Maysan, so they had to go further up the marsh
+    S.pv[f.cap].a += 3 - near;
+    Object.assign(f, { name: NAME, col: '#5d7080', dk: '#222c34' }); S.otherYou = { j, got, lost, back: [], said: note()?.said || null, known: !!note() }; return got;
   }
   if (typeof EASY_RULES !== 'undefined') { const was = EASY_RULES.headStart; EASY_RULES.headStart = function () {
     const r = was.apply(this, arguments), g = meet(); // the last thing done before a quick game begins
-    if (g && g.length && typeof log === 'function') log(S.f.length - 1, `${NAME} began with ${g.map(p => P[p].n).join(' and ')}: the south you let go.`);
+    if (g && typeof addEventListener === 'function') { const [say, why] = told(); if (typeof log === 'function') log(S.f.length - 1, `${say}. ${why}.`); addEventListener('pointerdown', () => setTimeout(() => window.CONCORD?.slip?.(say, why, 'seal'), 900), { once: true }); } // at the first touch: until then the goals may be standing in front
     return r;
   }; }
-  if (typeof window !== 'undefined') window.OTHER_YOU = { meet, read };
+  // why they stand where they do, in two short lines
+  function told() {
+    const o = S.otherYou, at = list(o.got.map(p => P[p].n));
+    return [`${NAME} ${at ? `holds ${at}` : 'is here'}`, !o.known ? `They kept ${list(o.lost)}` : o.lost.length ? `The first time, you let ${list(o.lost)} go. They did not` : 'The first time, you kept the south. They had to start again, with more men'];
+  }
+  // taking back the land you let go is worth a word
+  if (typeof doAttack === 'function') { const was = doAttack; doAttack = function (fi, a, b) {
+    const r = was.apply(this, arguments), o = S && S.otherYou;
+    if (r?.won && o?.got && fi === S.hi && o.got.includes(b) && !o.back.includes(b)) { o.back.push(b); const g = own(b); if (o.known && o.lost.includes(g)) setTimeout(() => window.CONCORD?.slip?.(`${P[b].n} is yours`, `You let ${g} go once`, 'seal'), 600); }
+    return r;
+  }; }
+  // how it stands with them, for the last page
+  const stand = () => { const o = S && S.otherYou; if (!o?.got) return null; const rk = ranking(), i = rk.findIndex(x => x.i === o.j); return { place: i + 1, of: rk.length, score: rk[i]?.s.total, lost: o.lost, back: [...new Set(o.back.filter(p => S.pv[p].o === S.hi).map(own))], known: o.known, said: o.said }; };
+  if (typeof window !== 'undefined') window.OTHER_YOU = { meet, read, told, stand };
 })();

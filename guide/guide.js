@@ -76,6 +76,15 @@ export function makeGuide({ relief, refit, GAMES, PLACES, get, put, esc, order, 
 
   // ================================================================ the brief for one place
   let story = null;
+  // The last match remembers the first. What each of you carried out of Ur, and who kept the south: maps/marshes/other-you.js keeps the note.
+  const LEFT = { grain: ['the grain', 'the people'], tablets: ['the tablets', 'the grain'], people: ['the people', 'the tablets'] };
+  function first() {
+    let o; try { o = JSON.parse(localStorage.getItem('concord.remembers.south')); } catch { /* nothing kept */ } if (!Array.isArray(o?.lost)) return '';
+    const and = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a.at(-1), c = LEFT[o.said], you = [], they = [];
+    if (c) { you.push(`carried ${c[0]} out of Ur`); they.push(`carried ${c[1]}`); }
+    if (o.lost.length) { you.push(`let ${and(o.lost)} go`); they.push('let nothing go'); } else { you.push('kept the south'); they.push('lost it, and came back with more men'); }
+    return `<dl class="first"><dt>The first time, you</dt><dd>${esc(and(you))}.</dd><dt>The Other You</dt><dd>${esc(and(they))}.</dd></dl>`;
+  }
   async function brief(p, games, begin) {
     story ||= fetch('story/matches.json').then(r => r.json()).then(j => j.matches).catch(() => []);
     const s = (await story).find(m => m.n === p.n) || { open: [p.line] }, look = LOOKS[p.n];
@@ -83,7 +92,7 @@ export function makeGuide({ relief, refit, GAMES, PLACES, get, put, esc, order, 
     move({ at: p.at });
     const who = { vassalia: `You lead the ${p.house || HOUSES[p.map]}`, agora: p.name, yew: 'The wall' };
     show(`<p class="land">${esc(p.land)}</p><h2>${esc(p.place)}</h2><p class="lines">${s.open.map(l => `<span>${esc(l)}</span>`).join(' ')}</p>
-      <ul class="aims">${games.map(g => `<li><b>${GAMES[g].name}</b><span>${esc(who[g])}</span><em>${VOICES[g].wins}</em></li>`).join('')}</ul>
+      ${p.n === 6 ? first() : ''}<ul class="aims">${games.map(g => `<li><b>${GAMES[g].name}</b><span>${esc(who[g])}</span><em>${VOICES[g].wins}</em></li>`).join('')}</ul>
       ${s.idea ? `<p class="idea">${esc(s.idea)}</p>` : ''}
       <div data-stone></div>
       <div class="go"><button class="big" data-begin data-first>Begin</button><button class="quiet" data-guide>What crosses</button><button class="quiet" data-back>Back</button></div>`, `${p.place}, ${p.land}`);

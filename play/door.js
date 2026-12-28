@@ -24,7 +24,7 @@
       pass.set('mode', kept() ? 'resume' : q.get('mode') || 'quick');
       pass.set('saves', '1'); // Agora keeps a match only when asked; early.js gives it Concord's own place to keep it
       for (const k of ['seed', 'auto', 'tut', 'flat', 'story']) if (q.get(k)) pass.set(k, q.get(k));
-      return { url: 'Agora/bestiary/modes/agora.html', put: heads() ? [['../js/ui-style.js', ['origins/agora.mjs']]] : [], early: ['link/first.js', 'link/agora.js', 'link/sages.js', 'link/watch.js', ...heads() ? ['origins/early.js'] : []], swap: heads() && { '../js/sim.js': 'origins/sim.js' } }; // origins: Concord's own champions, ready before Agora counts who is playable
+      return { url: 'Agora/bestiary/modes/agora.html', put: heads() ? [['../js/ui-style.js', ['origins/agora.mjs']]] : [], early: ['link/first.js', 'link/agora.js', 'link/sages.js', 'link/watch.js', ...heads() ? ['origins/early.js'] : []], courts: true, swap: heads() && { '../js/sim.js': 'origins/sim.js' } }; // origins: Concord's own champions, ready before Agora counts who is playable
     },
     yew: () => {
       for (const k of ['seed', 'watch', 'style', 'chapter']) if (q.get(k)) pass.set(k, q.get(k));
@@ -75,6 +75,15 @@
     const at = m.index + m[0].length;
     html = html.slice(0, at) + files.map(tag).join('') + html.slice(at);
   }
+  // Agora's courts at Birkleyn and Hegra are Concord's own places (courts/). The page's own import map says so; if either has moved, Agora keeps its rooms.
+  if (g.courts) try {
+    const { COURTS } = await import(own('courts/courts.js')), saga = new URL('../js/saga/', new URL(g.url, root)).href;
+    html = html.replace(/(<script type="importmap">)([\s\S]*?)(<\/script>)/, (m, a, json, z) => {
+      const map = JSON.parse(json); for (const [theirs, ours] of Object.entries(COURTS)) map.imports[saga + theirs] = own('courts/' + ours);
+      return a + JSON.stringify(map) + z;
+    });
+  } catch (e) { console.warn('Concord: Agora opens in its own rooms.', e); }
+
   const early = `<script>window.CONCORD=${JSON.stringify({ game, session, resume, play, base: here.href })};<\/script>` + ['link/early.js', 'look/places.js', 'look/look.js', 'link/bus.js', 'link/ready.js', 'link/calm.js', 'link/links.js', 'link/slip.js', 'link/words.js', 'link/clear.js', 'link/guests.js', 'link/meet.js', 'link/flood.js', 'link/views.js', 'link/camera.js', ...g.early || []].map(tag).join('');
   html = html.replace(/<head[^>]*>/i, m => m + early);
 

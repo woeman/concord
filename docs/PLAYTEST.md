@@ -62,6 +62,53 @@ Not built, because it changes the shape of a match: **more meetings between the 
 
 ## Still not known
 
-No person has played a whole match. Whether the tide feels slow, and whether matches 2 to 6 are too hard at court, needs one.
+No person has played a whole match. Whether the tide feels slow needs one.
 
 The check for all of this is `tests/link/shared.mjs`.
+
+---
+
+# All six in order, 28 December
+
+Claude played the six matches one after another as one player, choosing every move and looking at each screen, then two of the Yew battles. Vassalia and Agora side by side, the Saga unlocked in a test browser only.
+
+| Match | The land | The court | What it was like |
+|---|---|---|---|
+| 1 Ur | won 24 to 13 | won | Easy to start on |
+| 2 Birkleyn | won 31 to 17 | won | The crown lost, and taken back on the last turn |
+| 3 Hegra | won 27 to 18 | won with 7 health | Close at court |
+| 4 Susa | won 29 to 19 | lost the last fight, 1 health to 5 | The crown at Kermanshah settled it |
+| 5 Babylon | level on 18, won by the court's 2 points | won 14 fights to none | The gate missed its second course by one brick |
+| 6 Qurna | 2 behind, drawn level by the court, won on more ground | won, after eight fights in a row | The best of the six |
+
+Yew: Ur held all three waves, two easy and one hard. Qurna was lost in the third because the bows were lowered late. The intro explains it, so it is fair. Its test passes for both.
+
+One careful player winning five courts of six says the matches are not too hard. It does not say how they feel to a person.
+
+## Fixed
+
+1. The answers to the big question were dark on dark in the carved look.
+2. The last page missed the drama. It now says first what decided the match: a crown, the court's points, a last fight.
+3. When two rivals took land in one round, one name stood for both.
+4. Slips sat on Agora's own pages while they waited for an answer.
+5. The ribbon said "Won" while the count was still sealed.
+6. In half a window, Agora's trait counts stood on the names.
+7. So did the gold held back for upkeep.
+8. A place that changed hands three times was told as lost or won once.
+9. "Pay nothing" for one place is now "Pays nothing for a round".
+
+![The question, in four of the stones](playtest/after-question.jpg)
+
+## The last match remembers the first
+
+Will said yes on 28 December. If you did well in match 1 the Other You had nothing, and won 4 games in 100. It now has more men and a stretch of marsh, and wins 16. If you did badly it has the land you let go, and wins 18 to 25. The player wins 53 to 60 either way.
+
+![Before the match](playtest/remember-before.jpg)
+
+![At the end, with one result set up for the picture](playtest/remember-end.jpg)
+
+## Seen, and left
+
+- The land ends well before the court, so its count is sealed for a long time.
+
+Fixed later the same night: carved buttons too small for their words, numbers on the philosopher plaques growing over the words beside them, and Vassalia's small map covering a corner of the flat map when all of it is already in view.
