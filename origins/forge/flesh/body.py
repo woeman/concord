@@ -15,3 +15,10 @@ def tris(q):
     for f in q:
         for i in range(1,len(f)-1):o.append((f[0],f[i],f[i+1]))
     return np.array(o)
+def woman(age=.4,lean=.6,muscle=.6,ethnic=(.75,.25,0),extra={}):      # lean: 0 of common weight, 1 as thin as she can be; muscle: 0 common, 1 all of it
+    m={}
+    for n,w in zip(('caucasian','african','asian'),ethnic):m[f'macrodetails/{n}-female-old']=w*age;m[f'macrodetails/{n}-female-young']=w*(1-age)
+    for a,w in (('old',age),('young',1-age)):
+        for u,k in (('maxmuscle',muscle),('averagemuscle',1-muscle)):
+            for z,q in (('minweight',lean),('averageweight',1-lean)):m[f'macrodetails/universal-female-{a}-{u}-{z}']=w*k*q
+    m.update(extra);return {k:v for k,v in m.items() if v}

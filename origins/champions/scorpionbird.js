@@ -46,7 +46,7 @@ const signature={
   }
 };
 export default {
-  id:'scorpionbird',model:'models/scorpionbird.glb',sound:'sounds/scorpionbird.mp3',card:'art/scorpionbird-1.jpg',icon:'art/scorpionbird-spell.webp',focus:[50,26],stance:{size:[1.68,1.80,2.25],light:1.35},
+  id:'scorpionbird',model:'models/scorpionbird.glb',sound:'sounds/scorpionbird.mp3',card:'art/scorpionbird-1.jpg',icon:'art/scorpionbird-spell.webp',focus:[50,26],stance:{size:[1.40,1.62,2.25],light:1.35},
   move:'ground', // he guards a gate: he never leaves the ground for long
   // each star is a figure of its own (forms.js)
   forms:[['The Scorpion Bird-man, Broken',50,26],['The Scorpion Bird-man at the Gate',50,26],['The Scorpion Bird-man, Pieced Together',50,28]],

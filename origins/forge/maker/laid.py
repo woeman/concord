@@ -29,6 +29,12 @@ class Laid:
         for i,n in enumerate(s.names[:-1]):X[n]=p[i];G[n]=pair_(t[i],d[i])@pair_(t0[i],d0[i]).T
         h=s.names[-1];X[h]=C[-1];G[h]=R@s.R0.T;j=s.pre+'jaw'
         if j in s.J:X[j]=X[h]+G[h]@(s.J[j]-s.J[h]);G[j]=R@eu((jaw,0,0))@s.R0.T
+class Vine(Laid):      # a snake that grows out of a body: both ends are held, and what lies between is shared out along whatever line it takes. grip: how far each base point goes with the body it grows from
+    def __init__(s,pre,base,out,head,look,n,grip=None,a=.45,b=.45):
+        s.pre=pre;s.base=np.asarray(base,float);s.out=np.broadcast_to(np.asarray(out,float),s.base.shape).copy();s.head=np.asarray(head,float);s.look=np.asarray(look,float);s.a=a;s.b=b;s.grip=np.zeros(len(s.base)) if grip is None else np.asarray(grip,float);s.n=n;s.names=[f'{pre}b{i}' for i in range(n)]+[pre+'head']
+        C,T,D,k,R=s.rope();s.L=L=k[-1];s.s=np.linspace(L/(2*n)*.6,L,n+1);s.R0=R;s.rest=s.sample(C,T,D,k,s.s);q=np.linspace(0,L,max(60,int(L/.01)));p,t,d=s.sample(C,T,D,k,q);s.S=Serpent(p,L*.5,2,2,pre);S=s.S;S.T=n_(np.stack([np.interp(S.t,q,t[:,i]) for i in range(3)],1));S.D=n_(np.stack([np.interp(S.t,q,d[:,i]) for i in range(3)],1));S.L=S.t[-1]
+    def sample(s,C,T,D,k,q):z=np.asarray(q)/s.L*k[-1];return tuple(np.stack([np.interp(z,k,M[:,i]) for i in range(3)],1) for M in (C,T,D))
+    def dump(s):return dict(pre=s.pre,base=s.base,out=s.out,head=s.head,look=s.look,n=s.n,grip=s.grip,a=s.a,b=s.b)
 def footing(C,T,D,h,top,r):      # a neck's root inside the trunk: where it runs before it comes out, from wherever the trunk is now. h: where the head rests; top: the trunk's top at rest
     d=np.asarray(h,float)-top;side=np.cross(T,D);g=r*.50*np.linspace(.15,1.,len(C))[:,None];dx=np.clip(d[0]/.7,-1.1,1.1)*(-1 if FACE@side[-1]<0 else 1);dz=np.clip((d[2]-.31)/.5,-.8,.8)-.35*(d[1]>.9);return C+side*dx*g-D*dz*g*.8,D
 FACE=np.array([1.,0,0])
