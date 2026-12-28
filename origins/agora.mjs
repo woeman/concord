@@ -37,7 +37,9 @@ Board.prototype.swap=function(f){
   const s=stance.get(f.cid),m=s&&this.models[f.modelKey||f.cid],body=m?.scene?.children[0];
   if(body&&!m.stood){m.stood=true;body.scale.multiplyScalar(s.size||1);body.position.multiplyScalar(s.size||1);body.position.z+=s.z||0;
     const seen=new Set();body.traverse(o=>{for(const t of [o.material].flat())if(t?.color&&!seen.has(t)){seen.add(t);t.color.multiplyScalar(s.light||1)}})}
-  return swap.call(this,f);
+  swap.call(this,f);
+  // Some of ours put on more as they gain stars: a part named at2 or at3 is worn from that star on
+  if(own.has(f.cid))f.body.traverse(o=>{const n=/^at([23])/.exec(o.name)?.[1];if(n)o.visible=f.star>=+n});
 };
 // The solid pieces of their moves are drawn afresh in every frame.
 const paint=Board.prototype.paintFrame;
