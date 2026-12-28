@@ -7,6 +7,7 @@ P=P_();P.B=Bn['order'];P.UP=Bn['up'];P.J=J={k:np.array(v) for k,v in I['joints']
 class Rat(Prowler):
     BASE=dict(Prowler.BASE,wag=(0,0))
     def solve(s,v):
+        v={**v,'jaw':np.minimum(v['jaw'],19)}      # a long jaw: any wider and it sinks into the throat
         G,X=super().solve(v);mz=np.array(Bn['muzzle'])
         for _ in range(12):      # its nose may touch the ground, never go through it
             if abs(v['head'][2])>45 or (X['head']+G['head']@(mz-J['head']))[1]>.045:break
