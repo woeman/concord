@@ -45,7 +45,7 @@ class Surface:
 def tidy(L):    # a run of points spaced evenly
     k=np.r_[0,np.cumsum(np.linalg.norm(np.diff(L,axis=0),axis=1))];return k
 class Smith:
-    def __init__(s,FG,B):s.FG=FG;s.B=B
+    def __init__(s,FG,B,fat=1.):s.FG=FG;s.B=B;s.fat=fat      # fat: how much thicker than life every run of metal edging is
     def shell(s,Q,mat,tone,off=.006,th=.004,uv=6.,rim=None,rimmat=None,rimtone=None,bulge=None,W=None,inside=True):
         """Q: a cut Surface, lifted by off (a number or one a corner) with a turned-in edge; rim: thickness of a bead run along every cut edge"""
         o=np.broadcast_to(np.asarray(off,float),(len(Q.V),)).copy();P=Q.V+Q.N*o[:,None];w=Q.W if W is None else (s.FG.bone(W,len(P)) if isinstance(W,str) else W);c=np.arctan2(P[:,0]-P[:,0].mean()*0,P[:,2])*.16;U=np.c_[c,P[:,1]]*uv;N=normals(P,Q.F);s.FG.put(mat,P,Q.F,U,w,tone,N)
@@ -59,6 +59,7 @@ class Smith:
             if rim:s.bead(a-N[L]*rim*.3,rim,rimmat or mat,rimtone if rimtone is not None else tone,w[L])
         return P,N,w
     def bead(s,pts,r,mat,tone,W,sides=6,closed=None,twist=0,step=None):
+        if mat.startswith('metal'):r=r*s.fat
         pts=np.asarray(pts,float);k=tidy(pts);n=max(6,int(k[-1]/(step or max(.007,r*3))));t=np.linspace(0,k[-1],n);C=np.stack([np.interp(t,k,pts[:,i]) for i in range(3)],1);cl=np.linalg.norm(pts[0]-pts[-1])<1e-4 if closed is None else closed
         C=nd.gaussian_filter1d(C,1.2,axis=0,mode='wrap' if cl else 'nearest')
         if cl:C[-1]=C[0]
@@ -66,10 +67,10 @@ class Smith:
         ridge=(lambda q,a:.18*np.sin(a*2+q*twist)) if twist else None;P,F,U,N=tube(C,np.full(n,r),sides,ridge,cap=not cl);j=np.r_[np.repeat(np.arange(n),sides+1),[0,n-1] if not cl else []].astype(int);s.FG.put(mat,P,F,U*[1,k[-1]*12],W if w is None else w[j],tone,N)
     def scales(s,pts,nor,down,W,size,mat,tone,vary=.10,lift=.0035,tilt=.16,seed=0,point=.0,rows=5,cols=5):
         """one curved plate a point, laid like roof tiles; size (width, height)"""
-        r=np.random.default_rng(seed);n=len(pts);w,h=[np.broadcast_to(np.asarray(q,float),(n,)) for q in size];u=np.linspace(-1,1,cols);v=np.linspace(0,1,rows);d=n_(down-nor*(down*nor).sum(1,keepdims=True));lat=np.cross(d,nor);P=[];N=[];C=[]
+        r=np.random.default_rng(seed);n=len(pts);w,h=[np.broadcast_to(np.asarray(q,float),(n,)) for q in size];u=np.linspace(-1,1,cols);v=np.linspace(0,1,rows) if rows!=4 else np.array([0,.58,.87,1.]);d=n_(down-nor*(down*nor).sum(1,keepdims=True));lat=np.cross(d,nor);P=[];N=[];C=[]
         T=np.broadcast_to(np.asarray(tone,float),(n,3))*(1+vary*r.normal(size=(n,1)))
         for j in v:
-            half=np.sqrt(max(0,1-max(0,(j-.55)/.45)**2)) if point==0 else 1-max(0,(j-.45)/.55)**1.4;half=max(half,.12)
+            half=np.sqrt(max(0,1-max(0,(j-.55)/.45)**2)) if point==0 else 1-max(0,(j-.45)/.55)**1.4;half=max(half,.12 if rows!=4 else .42)
             for i in u:
                 x=i*half;bul=(1-x*x)*.10+.07*np.sin(np.pi*min(1,j*1.05))+.055*np.exp(-(x/.13)**2)*(j<.9);P.append(pts+lat*(x*w*.5)[:,None]+d*((j-.12)*h)[:,None]+nor*(lift+bul*w+j*h*tilt)[:,None]);N.append(n_(nor+lat*(x*.75)+d*(.55*(j-.45))-lat*(.5*np.sign(x)*np.exp(-((abs(x)-.13)/.1)**2)*(j<.9))));C.append(T*(.50+.5*smooth(j,.10,.55))*(1-.16*abs(x)**3))
         k=rows*cols;P=np.array(P).transpose(1,0,2).reshape(-1,3);N=np.array(N).transpose(1,0,2).reshape(-1,3);C=np.array(C).transpose(1,0,2).reshape(-1,3);f=np.array([q for a in range(rows-1) for b in range(cols-1) for q in ((a*cols+b,a*cols+b+1,(a+1)*cols+b),(a*cols+b+1,(a+1)*cols+b+1,(a+1)*cols+b))]);F=(f[None]+np.arange(n)[:,None,None]*k).reshape(-1,3)
@@ -103,19 +104,29 @@ def stuffs(tex,seed=2,n=512,tarnish=1.,tag=''):    # tarnish: how blotchy the me
     scr=np.zeros((n,n));from PIL import Image,ImageDraw;im=Image.new('L',(n,n));D=ImageDraw.Draw(im)
     for _ in range(150):x,y,a,l=r.random()*n,r.random()*n,r.normal()*.5+.6,r.uniform(8,50);D.line([(x,y),(x+np.cos(a)*l,y+np.sin(a)*l)],fill=int(r.uniform(60,220)))
     scr=np.asarray(im)/255.;tar=tarnish*smooth(b2*.7+b4*.6,.1,1.7);save(np.stack([.97-.40*tar+.03*b3+.05*scr,.95-.36*tar+.03*b3+.05*scr,.92-.27*tar+.03*b3+.05*scr],-1),tag+'metal-c.png');save(bump(ham*.55+.10*b1-1.1*scr,.12),tag+'metal-n.png');save(np.stack([np.ones((n,n)),np.clip(.30+.30*tar+.04*b1-.05*scr,.16,.9),1-.45*smooth(tar,.5,1)],-1),tag+'metal-s.png')
-    tex['metal']=dict(c=tag+'metal-c.png',n=tag+'metal-n.png',s=tag+'metal-s.png',size=512,bumps=512)
+    tex['metal']=dict(c=tag+'metal-c.png',n=tag+'metal-n.png',s=tag+'metal-s.png',size=512,bumps=384)
+    # engraved bronze: vines that run along the level lines of a smooth field, raised, with dark old wax lying in the ground between them
+    q=g(15)*1.25+g(30)*.8;ln=np.abs(q%1-.5);vine=np.exp(-((.5-ln)/.13)**2);q2=g(6);leaf=np.exp(-((np.abs(q2%1.4-.7))/.13)**2)*(ln<.27)*.75;up=nd.gaussian_filter(np.maximum(vine,leaf),1.0,mode='wrap');lo=(1-up)
+    save(np.clip(np.stack([1.02-.60*lo-.14*tar,1.0-.62*lo-.14*tar,.97-.62*lo-.12*tar],-1)+.03*b3[...,None],0,1),tag+'engraved-c.png');save(bump(up*7+.10*b1,.22),tag+'engraved-n.png');save(np.stack([np.ones((n,n)),np.clip(.30+.30*lo+.15*tar,.16,.9),1-.35*lo],-1),tag+'engraved-s.png')
+    tex['engraved']=dict(c=tag+'engraved-c.png',n=tag+'engraved-n.png',s=tag+'engraved-s.png',size=512,bumps=384)
+    # a fringe: twisted cords hanging from a woven edge, each its own length
+    fw,fh=1024,192;cw=8;nc=fw//cw;k=np.repeat(np.arange(nc),cw);xx=(np.arange(fw)%cw+.5)/cw*2-1;ln_=np.repeat(.80+.20*r.random(nc)-.22*(r.random(nc)>.9),cw);yy=(np.arange(fh)[:,None]+.5)/fh;sh=np.sqrt(np.clip(1-xx**2,0,1))[None]*(.80+.20*np.sin(yy*90+xx*2.2+np.repeat(r.random(nc)*6,cw)));tn=np.repeat(r.uniform(.72,1.05,nc),cw)[None];al=((yy<ln_)&(np.abs(xx)<.80)|(yy<.07))*1.;top_=np.exp(-(yy/.10)**2)
+    save(np.dstack([np.clip((.35+.65*sh)*tn*(1-.30*yy)*(1-.35*top_),0,1)[...,None]*np.array([1,.96,.90]),al]),'fringe-c.png');save(np.dstack([.5+.42*np.broadcast_to(xx,(fh,fw)),np.full((fh,fw),.5),np.full((fh,fw),.86)]),'fringe-n.png');tex['fringe']=dict(c='fringe-c.png',n='fringe-n.png',rough=.9,metal=0,mask=1,size=512,bumps=256)
     save(np.clip(.80+.05*b1+.10*b2+.03*b3,0,1)[...,None]*np.ones(3),'leather-c.png');save(bump(.8*b1+.4*b3+2*b2,.22),'leather-n.png');tex['leather']=dict(c='leather-c.png',n='leather-n.png',rough=.60,metal=0,size=256)
-    y=np.arange(n)[:,None]/n;st=nd.gaussian_filter(r.normal(size=(n,n)),(46,.9),mode='wrap');st/=st.std();s2=nd.gaussian_filter(r.normal(size=(n,n)),(70,5),mode='wrap');s2/=s2.std();save(np.clip(.70+.17*st+.12*s2,.12,1)[...,None]*np.array([1,.985,.97]),'hair-c.png');save(bump(st*1.0+s2*2.2,.50),'hair-n.png');tex['hair']=dict(c='hair-c.png',n='hair-n.png',rough=.46,metal=0,size=384)
+    y=np.arange(n)[:,None]/n;st=nd.gaussian_filter(r.normal(size=(n,n)),(46,.9),mode='wrap');st/=st.std();s2=nd.gaussian_filter(r.normal(size=(n,n)),(70,5),mode='wrap');s2/=s2.std();save(np.clip(.70+.17*st+.12*s2,.12,1)[...,None]*np.array([1,.985,.97]),'hair-c.png');save(bump(st*1.0+s2*2.2,.50),'hair-n.png');tex['hair']=dict(c='hair-c.png',n='hair-n.png',rough=.66,metal=0,size=256)
     save(np.clip(.78+.08*st+.10*s2+.04*b1,0,1)[...,None]*np.ones(3),'wood-c.png');save(bump(st*.5+s2,.3),'wood-n.png');tex['wood']=dict(c='wood-c.png',n='wood-n.png',rough=.55,metal=0,size=256)
-    pit=np.clip(b1-1.1,0,2);save(np.clip(np.stack([.84+.05*b2+.06*b4+.035*b3-.10*pit,.83+.05*b2+.055*b4+.035*b3-.10*pit,.81+.05*b2+.04*b4+.035*b3-.10*pit],-1),0,1),'stone-c.png');save(bump(b2*2.4+b1*.5+b3*.35-1.6*pit,.30),'stone-n.png');tex['stone']=dict(c='stone-c.png',n='stone-n.png',rough=.93,metal=0,size=384)
+    pit=np.clip(b1-1.1,0,2);save(np.clip(np.stack([.84+.05*b2+.06*b4+.035*b3-.10*pit,.83+.05*b2+.055*b4+.035*b3-.10*pit,.81+.05*b2+.04*b4+.035*b3-.10*pit],-1),0,1),'stone-c.png');save(bump(b2*2.4+b1*.5+b3*.35-1.6*pit,.30),'stone-n.png');tex['stone']=dict(c='stone-c.png',n='stone-n.png',rough=.93,metal=0,size=256)
     ph=y*26;saw=ph%1;ring=smooth(saw,0,.75)*smooth(1-saw,0,.12)*(1-smooth(y,.35,.75));save(np.clip((.74+.22*ring+.05*st)[...,None]*np.array([1,.97,.92]),0,1),'horn-c.png');save(bump(3.0*ring*np.ones((1,n))+.25*st,.5),'horn-n.png');tex['horn']=dict(c='horn-c.png',n='horn-n.png',rough=.40,metal=0,size=256)
 # ---------------------------------------------------------------- woven patterns: madder red on cream, in bands
 def weave(file,w,h,bands,ground,red,dark,seed=4,fray=.02,wear=.5,border=None,size=1024,tex=None,name='cloth',rep=24):
     """bands: (top, bottom, kind) down the cloth, 0 to 1. kinds: line, diamonds, rings, stars, steps, waves, keys, dots, solid. border adds the same down both sides"""
     r=np.random.default_rng(seed);U,V=np.meshgrid((np.arange(w)+.5)/w,(np.arange(h)+.5)/h);g=lambda s_:(lambda b:b/b.std())(nd.gaussian_filter(r.normal(size=(h,w)),s_,mode='wrap'));s1,s2,big=g((1,22)),g((22,1)),g(40);thr=np.sin(U*w*np.pi/2.5)*np.where(np.floor(V*h/2.5)%2,1,-1);R=np.zeros((h,w));Dk=np.zeros((h,w))
+    fld=nd.zoom((lambda b:b/b.std())(nd.gaussian_filter(r.normal(size=(h//4,w//4)),2.6*(h/768),mode='wrap')),4,order=1);fld=np.pad(fld,((0,h-fld.shape[0]),(0,w-fld.shape[1])),mode='edge')
     def motif(kind,a,b):     # a runs along the band in cells, b across it 0..1
         u=a%1;x,y=(u-.5)*2,(b-.5)*2;rr=np.hypot(x,y);an=np.arctan2(y,x);k=np.floor(a)
         if kind=='solid':return np.ones_like(x),0*x
+        if kind=='sparse':return (np.abs(fld*.55%1-.5)<np.clip(.13+.10*big,0,.24))*1.,0*x
+        if kind=='vines':return (np.abs(fld%1-.5)<.27)*1.,0*x
         if kind=='line':return (np.abs(y)<.55)*1.,0*x
         if kind=='diamonds':m=np.abs(x)+np.abs(y);return ((m<.92)&(m>.62)|(m<.32))*1.,((m>=.32)&(m<.42))*1.
         if kind=='rings':return ((rr<.88)&(rr>.62)|(rr<.24))*1.,((rr<.46)&(rr>.36))*1.
@@ -125,8 +136,9 @@ def weave(file,w,h,bands,ground,red,dark,seed=4,fray=.02,wear=.5,border=None,siz
         if kind=='keys':return ((np.abs(x)<.72)&(np.abs(y)<.8)&~((np.abs(x)<.42)&(y>-.45)&(y<.8))|((np.abs(x)<.14)&(y>-.1)&(y<.8)))*1.,0*x
         if kind=='dots':return (rr<.42)*1.,0*x
         if kind=='checks':return (((a*2).astype(int)+(b*2).astype(int))%2)*1.,0*x
-    asp=w/h
     for a,b,kind in bands:
+        if kind=='vines':     # a broken scrolling pattern, more red than cream at the top and thinning downwards
+            m=(V>=a)&(V<b);t_=(V-a)/(b-a);R=np.where(m,(np.abs(fld%1-.5)<.40-.27*t_)*1.,R);continue
         m=(V>=a)&(V<b);cell=round(rep*.05/(b-a)) if kind not in('line','solid') else 1;r_,d_=motif(kind,U*max(1,cell),(V-a)/(b-a));R=np.where(m,r_,R);Dk=np.where(m,d_,Dk)
     if border:
         for (a,b,kind) in border:
@@ -135,4 +147,4 @@ def weave(file,w,h,bands,ground,red,dark,seed=4,fray=.02,wear=.5,border=None,siz
     R=nd.gaussian_filter(R.astype('f4'),.9);Dk=nd.gaussian_filter(Dk.astype('f4'),.9);R*=np.clip(1-.18*wear*(1+s2*.6+big*.5),0,1);c=ground*(1-R[...,None])+red*R[...,None];c=c*(1-Dk[...,None])+dark*Dk[...,None];c=c*(1+.10*thr+.07*s1+.07*s2+.07*big)[...,None];dirt=smooth(V+.10*big,.55,1.05)*wear;c*=1-dirt[...,None]*np.array([.22,.28,.34])
     e=1-fray*(.35+np.clip(nd.gaussian_filter1d(r.normal(size=w),7,mode='wrap')*3,-.2,2));al=(V<e[None])*1.;th=(r.random(w//3+1)>.42).repeat(3)[:w]*(e+fray*1.2*np.repeat(r.random(w//3+1),3)[:w]);al=np.maximum(al,(V<np.minimum(th,.999)[None])*1.)
     hh=.5*thr+.35*s1+.35*s2+1.2*R;gx,gy=np.gradient(hh,axis=1)*.30,np.gradient(hh,axis=0)*.30;z=1/np.sqrt(1+gx**2+gy**2);save(np.dstack([np.clip(c,0,1),al]),file+'-c.png');save(np.stack([-gx*z*.5+.5,gy*z*.5+.5,z*.5+.5],-1),file+'-n.png')
-    if tex is not None:tex[name]=dict(c=file+'-c.png',n=file+'-n.png',rough=.88,metal=0,mask=1,size=size,bumps=512)
+    if tex is not None:tex[name]=dict(c=file+'-c.png',n=file+'-n.png',rough=.88,metal=0,mask=1,size=size,bumps=size//2)
