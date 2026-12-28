@@ -16,20 +16,18 @@ for(const c of added){const d={id:c.id,...c.data,realm:home(c.data.realm,REALMS)
 
 // The shop stays the size Agora made it. With all the new champions in it at once a third copy is hardly ever found, and nobody would
 // see a champion at three stars. So each match in the Middle East draws its own twenty: as many of each cost as Agora has, at least
-// five from each land and never more than eight. The newest are always among them, and so are the champion who travels with you and
+// four from each land and never more than eight, or twelve where most of the newcomers are lodging (finished.js). The newest (the first three in finished.js) are always among them, and so are the champion who travels with you and
 // those you left on the way. (1,200 matches: origins/NOTES.md)
-const SIZE=[0,4,5,4,4,3],NEWEST=3,LANDS=['mesopotamia','persia','arabia'];
+const SIZE=[0,4,5,4,4,3],NEWEST=3,LANDS=['mesopotamia','persia','arabia'],LEAST=[5,4,4],MOST=[12,8,8];
 export function draw(list,must,random){
   const mix=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-  // The rivals who come hunting for your champion need somebody to come as, or the match cannot begin: two of each kind of hunter are
-  // seated first, besides the champion who travels. (Left to luck, one match in a dozen had nobody once all 42 new champions were in.)
-  const hunters=Object.values(HUNTERS.mideast||{}).map(l=>l.filter(id=>!must.has(id)&&list.some(d=>d.id===id)));
   let best=null,least=Infinity;
   for(let k=0;k<400&&least;k++){
-    const seated=new Set([...must,...hunters.flatMap(l=>mix(l).slice(0,2))]);
-    const out=[];for(const c of [1,2,3,4,5]){const all=list.filter(d=>d.cost===c),in_=all.filter(d=>seated.has(d.id));out.push(...in_,...mix(all.filter(d=>!seated.has(d.id))).slice(0,Math.max(0,SIZE[c]-in_.length)))}
+    // The rivals who come hunting for your champion need somebody to come as, or the match can't start: two of each kind of hunter first.
+    const hold=new Set(must);for(const l of Object.values(HUNTERS.mideast||{})){const here=mix(list.filter(d=>l.includes(d.id)));let n=here.filter(d=>hold.has(d.id)).length;for(const d of here)if(n<2&&!hold.has(d.id)){hold.add(d.id);n++}}
+    let over=0;const out=[];for(const c of [1,2,3,4,5]){const all=list.filter(d=>d.cost===c),in_=all.filter(d=>hold.has(d.id));over+=Math.max(0,in_.length-SIZE[c]);out.push(...in_,...mix(all.filter(d=>!hold.has(d.id))).slice(0,Math.max(0,SIZE[c]-in_.length)))}
     const n=LANDS.map(r=>out.filter(d=>d.realm===r).length);
-    const wrong=n.reduce((a,x)=>a+Math.max(0,5-x)+Math.max(0,x-8),0)+Math.max(0,out.length-SIZE.reduce((a,b)=>a+b));
+    const wrong=over+n.reduce((a,x,i)=>a+Math.max(0,LEAST[i]-x)+Math.max(0,x-MOST[i]),0);
     if(wrong<least){least=wrong;best=out}
   }
   return best;
@@ -38,7 +36,7 @@ const n=/^saga([2-6]?)$/.exec(mode),folk=()=>CREATURES.filter(c=>RIGGED.has(c.id
 let keep=null;
 if(game){if(LANDS.some(r=>folk().some(c=>c.realm===r&&c.id in game.pool)))keep=new Set(Object.keys(game.pool))}
 else if(added.length&&(n||mode==='quick')){
-  const must=new Set(added.slice(-NEWEST).map(c=>c.id)),m=n?+(n[1]||1):0;if(m)try{for(const t of [arriving(m),...leftBehind(m)])if(t?.cid)must.add(t.cid)}catch{/* nobody travels */}
+  const must=new Set(added.slice(0,NEWEST).map(c=>c.id)),m=n?+(n[1]||1):0;if(m)try{for(const t of [arriving(m),...leftBehind(m)])if(t?.cid)must.add(t.cid)}catch{/* nobody travels */}
   let s=+q.get('seed')||Math.floor(Math.random()*2147483646)+1;const random=()=>(s=s*48271%2147483647)/2147483647;
   keep=new Set(draw(folk(),must,random).map(c=>c.id));
 }

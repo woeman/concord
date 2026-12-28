@@ -8,14 +8,16 @@ A simple scripted player plays whole matches with Agora's own rules. A person wh
 | With the first fifteen (29 Dec, 01:33) | 82% | | 36% |
 | With `origins/fair.mjs` | 68% | 70% | 38% |
 | The same, with all 27 still to come | | 72% | 39% |
+| Eight more, 23 new champions in all, `fair.mjs` as first set (matches 2 to 6: Agora's own parts) | | | 40% |
+| The same, `fair.mjs` as it is now | | 70% | 36% |
 
 The aim is about 71% for match 1 with the shared rivals in. Nobody has played it at this setting yet.
 
 ## What changed
 
 - **Match 1's rivals wear items.** They begin with one item part and find another about two wild rounds in five. Before, they had none. It is Agora's own rule for matches 2 to 6, at a smaller size: `FIRST` in `origins/fair.mjs`.
-- **Four new champions are level with the rest.** Sheri and Hurri won 72 fights in a hundred against others of their cost, the Bull of Heaven 67, the Face over the Door 35 and the Sea-horse 37 to 42. Now they win 45 to 53: `EVEN` in `origins/fair.mjs`.
-- **Rivals in matches 2 to 6 find a tenth fewer parts,** because evening out the champions had made those matches about four points harder: `LESS`.
+- **Six new champions are level with the rest.** Sheri and Hurri won 72 fights in a hundred against others of their cost, the Bull of Heaven 67, the Face over the Door 35 and the Sea-horse 37 to 42. Now they win 43 to 55. Of the next eight, Og won 69 and the Tyrian dog 34 to 38; now 57 and 41: `EVEN` in `origins/fair.mjs`.
+- **Rivals in matches 2 to 6 find a little more than Agora gave them:** `MORE`, 1.08 with 23 new champions. It was .9 with fifteen. More champions share a land now, so its bonus is lit further and those matches had grown easier. Expect to raise it again as more arrive, and to set it afresh when the ten lands go live. MORE=1.2 in front of a trial tries another number.
 - **Every match has somebody to hunt your champion.** In matches 2 to 6 rivals come hunting for the champion you carry, from a short list of Agora's own. With 27 more champions in the draw, that list was sometimes empty and the match could not begin. Counted on 1,500 draws, one of the three lists was empty in none with today's champions, 3% with 7 more and 24% with all 27; now in none. `draw` in `origins/newcomers.js`.
 
 ## When new champions arrive

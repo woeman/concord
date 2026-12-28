@@ -12,7 +12,7 @@ const at = process.argv.indexOf('--home'), home = at > 0 ? +process.argv[at + 1]
 export const list = JSON.parse(fs.readFileSync(process.env.LIST || new URL('../list.json', import.meta.url)));
 export const open = want === 'all' ? Object.keys(ORIGINS) : want === 'match' ? OPEN[home] : want.split(',');
 // NEW: saga, saga2 and so on: the new champions that are live, and the shop that match would draw, by DRAW. TOUGH: match 1 as match1.js makes it
-if (process.env.NEW) { globalThis.location = {search: '?mode=' + process.env.NEW + '&seed=' + process.env.DRAW}; if (process.env.LATER) await later(+process.env.LATER); await import('../../newcomers.js'); if (process.env.FAIR !== '0') { const F = await import('../../fair.mjs'); if (process.env.DROPS) F.FIRST.drops = +process.env.DROPS; } }
+if (process.env.NEW) { globalThis.location = {search: '?mode=' + process.env.NEW + '&seed=' + process.env.DRAW}; if (process.env.LATER) await later(+process.env.LATER); await import('../../newcomers.js'); if (process.env.FAIR !== '0') { const F = await import('../../fair.mjs'), { SAGA_FOES } = await import('../../../../Agora/bestiary/modes/js/agora/layers.js'); if (process.env.DROPS) F.FIRST.drops = +process.env.DROPS; if (process.env.MORE) for (const n of [2, 3, 4, 5, 6]) SAGA_FOES[n].drops *= +process.env.MORE / F.MORE; } }
 // LATER: this many of the champions still to come, in an order of their own for each DRAW, with the numbers list.json and bodies.js give them
 async function later(n) {
   const {finished} = await import('../../finished.js'), {byId} = await import('../../../../Agora/bestiary/js/data.js'), {fill} = await import('../bodies.js'), mix = x => { let h = +process.env.DRAW; for (const c of x.id) h = (h * 31 + c.charCodeAt()) % 1000003; return h; };
