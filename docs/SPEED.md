@@ -66,13 +66,16 @@ Counted in cloud Chromium, not timed on a real graphics card. `node tests/speed/
 
 | | Before | After |
 | --- | --- | --- |
-| Philosophers, first pair (118ff51), whole court | 111 draw calls, 295,000 faces, 265 MB of pictures | 108, 283,000, 273 MB |
-| Kusarikku (7b78433), one star, pictures | 13.7 MB | 31.7 MB: more than he needs, and asked to come down |
+| Philosophers, all six (8f7ff7a), whole court | 111 draw calls, 295,000 faces, 265 MB of pictures | 106, 280,000, 273 MB |
+| Kusarikku, second pass (0364057), five of him in the court | 80 draw calls, 318,000 faces; 13.7 MB of pictures a star | about 115, 333,000; 24.4 MB (the first pass was 31.7) |
+| Simurgh and Girtablilu (ef8f33c), five of them in the court | 73 draw calls, 273,000 faces, 210 MB | 79, 304,000, 212 MB |
 | Court at Susa (4b80ea3), draw calls | 107 | 106 |
-| Court at Ur (046ea70), dry half, whole court | 114 draw calls, 280,000 faces, 190 MB | 101, 159,000, 206 MB |
-| Ur under the flood | 141 draw calls, 504,000 faces, 196 MB | 88, 128,000, 206 MB |
-| The flood closing over it: shaders built on the way (FALL=1) | 67, all in the hold before the fall | 5, with one wait of 0.2 seconds as the water closes |
-| All of it with the headwaters creatures, a whole match 1, most picture memory in the court | 465 MB | 548 MB (the two courts bought different champions, so this is rough) |
+| Court at Ur (2f1223a), dry half, whole court | 114 draw calls, 280,000 faces, 190 MB | 107, 159,000, 233 MB (both halves are kept ready) |
+| Ur under the flood | 141 draw calls, 504,000 faces, 196 MB | 88, 128,000, 233 MB |
+| The flood closing over it: shaders built on the way (FALL=1) | 67, all in the hold before the fall | 1, and no wait over 90 ms |
+| All of it with the headwaters creatures, a whole match 1, most picture memory in the court | 465 MB | 628 MB (different champions were bought, so this is rough) |
+
+In that joined match no wait in either game passed a quarter of a second once both were open. Agora lets go of models that nobody has wanted for three minutes once its pictures pass 420 MB. The scripted match is over in a minute, so it hardly gets the chance: a real match should hold less.
 
 A rough budget for a figure: up to 100,000 faces close up, because Agora makes lighter shapes for its own camera; about 8 separate pieces; about 20 MB of pictures a star, with the same picture shared between stars where it can be.
 
