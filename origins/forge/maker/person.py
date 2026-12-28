@@ -6,7 +6,7 @@ H=os.path.dirname(os.path.abspath(__file__));sys.path[:0]=[H,os.path.join(H,'..'
 from human import shape,joint,weights
 from body import man
 class Person:
-    def __init__(s,mods,head=1.,hand=1.,height=None):
+    def __init__(s,mods,head=1.,hand=1.,height=None,foot=1.,thick=None):
         V,T,F=shape(mods);g=joint(V,'ground')[1];s.S=V.copy();s.g=g;V=V-[0,g,0];s.V=V;s.T=np.array(T);s.F=F
         if height:V*=height/V[[c[0] for q in F['body'] for c in q]][:,1].max()
         jn=lambda n:joint(V,n);s.jn=jn;J={};UP={}
@@ -47,6 +47,16 @@ class Person:
             if k==1:continue
             kids=[b for b in s.B if s.under(b,n)];w=s.W[:,[s.B.index(b) for b in kids]].sum(1)[:,None];V[:]=V+(V-J[n])*(k-1)*w
             for b in kids:J[b]=J[n]+(J[b]-J[n])*k
+        for S in 'LR' if foot!=1 else ():      # broader, longer feet, still flat on the floor
+            w=s.W[:,[s.B.index(f'leg_{S}_03'),s.B.index(f'toe_{S}')]].sum(1)[:,None];V[:]=V+(V-J[f'leg_{S}_03'])*[1,.0,1]*(foot-1)*w;J[f'toe_{S}']=J[f'leg_{S}_03']+(J[f'toe_{S}']-J[f'leg_{S}_03'])*[foot,1,foot]
+        if thick:      # flesh laid on, bone by bone, in metres: a figure read from a board's height wants weight in its limbs
+            from kit import tris,normals;f=tris([[c[0] for c in q] for q in F['body']]);n=normals(V,np.array(f));d=np.zeros(len(V))
+            for b,q in thick.items():
+                for k in ([b.replace('*',S) for S in 'LR'] if '*' in b else [b]):d+=s.W[:,s.B.index(k)]*q
+            import scipy.sparse as sp;f=np.array(f);E=np.vstack([f[:,[0,1]],f[:,[1,2]],f[:,[2,0]]]);A=sp.coo_matrix((np.ones(len(E)*2),(np.r_[E[:,0],E[:,1]],np.r_[E[:,1],E[:,0]])),shape=(len(V),)*2).tocsr();A.data[:]=1;m=np.maximum(np.asarray(A.sum(1)).ravel(),1);d0=d.copy()
+            for _ in range(8):d=.5*d+.5*(A@d)/m
+            for _ in range(3):n=n+(A@n)/m[:,None];n/=np.linalg.norm(n,axis=1,keepdims=True)+1e-9
+            u=np.unique(f);V[u]+=n[u]*d[u,None]
         s.V=V
     def hd(s,p):p=np.asarray(p,float)-[0,s.g,0];return (p-s.J['head'])*s.head+s.J['head']     # a place on the still head (MakeHuman's own numbers) in the figure's space
     def under(s,b,n):
