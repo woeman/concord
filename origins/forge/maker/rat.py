@@ -65,6 +65,16 @@ for m in (1,-1):
     incisor((m*.0135,-.052,.338),(m*.0125,-.066-LT,.352),.0148,.0120,'head',(0,.2,1));incisor((m*.0100,-.098,.272),(m*.0095,-.098+LT*.55,.312),.0095,.0085,'jaw',(0,.2,1))
     if STAR==2:
         for i in range(4):x=(.030+.004*i,-.070,.290-.032*i);incisor((m*x[0],x[1],x[2]),(m*x[0],x[1]-.030+.002*i,x[2]+.004),.0080,.0080,'head',(m*1.,0,.2));incisor((m*(x[0]-.006),-.108,x[2]-.030),(m*(x[0]-.004),-.080,x[2]-.026),.0070,.0070,'jaw',(m*1.,0,.2))
+# long coarse fur over his back, neck and haunches, so he is as fat and rough as he is painted
+furpicture(FG);BN=two_(b[2]);TRb=TR;q_=C.i(BF.astype(f4)).astype(float);y_,z_=BF[:,1],BF[:,2]
+LT_={1:1.62,2:np.array([1.50,1.44,1.46]),3:1.62}[STAR];lift_={1:.13,2:.20,3:.16}[STAR];CB=paint(BF,BN,np.zeros(len(BF),int))[0];HN=two_(hd[2]);CH=paint(HF,HN,np.zeros(len(HF),int))[0]
+def tone_(V,K):T=cKDTree(V);return lambda p:K[T.query(p,k=24)[1]].mean(0)*LT_      # each tuft takes the colour of the skin about its root, so there is no line where the long hair ends
+furm=smooth(y_,.24*l_,.38*l_)*(1-smooth(q_[:,2],-.06,-.02)*smooth(q_[:,1],-.20,-.12))*(z_>-.60)*smooth(BN[:,1],-.85,-.5)*(1-(np.abs(q_[:,0])>.075)*(q_[:,1]>.03)*(q_[:,2]>-.10))
+back=lambda p:np.array([np.sign(p[0]+.001)*.12,-.55 if p[1]>.55 else -.9,-1. if p[2]<.25 else -.7])
+nf=X_.fur(BF,BFf,BN,BW,furm,{1:.026,2:.026,3:.028}[STAR],back,{1:(.075,.125),2:(.09,.16),3:(.09,.15)}[STAR],(.024,.036),tone_(BF,CB),TR,9,tip=np.array([1.13,1.11,1.08]),lift=lift_,fall=.28,root=.93,lie=lambda p:.22+.78*smooth(-C.i(np.asarray(p,f4)[None])[0,2:3].astype(float)+1.6*np.clip(-C.i(np.asarray(p,f4)[None])[0,1:2].astype(float)-.13,0,.3),.03,.22)[0])
+qh=C.i(HF.astype(f4)).astype(float);cheek=smooth(-qh[:,2]-.45*np.maximum(0,np.abs(qh[:,0])-.06),-.11,-.01)*(np.linalg.norm(np.c_[np.abs(qh[:,0]),qh[:,1:]]-[.105,.115,-.030],axis=1)>.082)
+nf+=X_.fur(HF,HFf,HN,HW,cheek,.019,lambda p:C.R@np.array([np.sign(p[0]+.001)*.10,-.25,-1.]),(.045,.075),(.016,.024),tone_(HF,CH),TR,10,tip=np.array([1.12,1.11,1.09]),lift=.02,fall=.15,root=.95,rows=4,lie=lambda p:.12)
+now(f'fur {nf}')
 now('head dressed')
 # the tail: thick, ringed, bare
 tl=curve([np.array([0,.40,-.50])]+[C.J[f'tail_{i}'] for i in range(1,6)]+[np.array(C.tip)],72);tl[:,1]=np.maximum(tl[:,1],np.interp(np.linspace(0,1,72),[0,.35,1],[.05,.050,.018]));R=np.interp(np.linspace(0,1,72),[0,.10,.35,.7,1],[.086,.074,.054,.034,.012])*l_
@@ -88,7 +98,10 @@ def stone(c,size,R,W,seed,tone,jit=.05,ch=.10,mat='hide|stone',rep=2.6):      # 
         ax=np.argmax(np.abs(n0));o=[i for i in range(3) if i!=ax];n1=R@n0
         for i in f:P.append(c+R@v[i]);N.append(n1);U.append(v[i][o]*rep+of);K.append(tn*(.80+.24*n1[1]))
     X_.put(mat,np.array(P),np.arange(len(P)).reshape(-1,3),np.array(U),W,np.array(K),np.array(N))
-if STAR>1:rockpicture(FG,'stone',(226,218,206) if STAR==2 else (236,222,198),n=512,seed=8)
+def stonepicture(n=512):      # dressed limestone: pecked all over with a point, pitted, a little weathered
+    r=np.random.default_rng(8);g=noise2(r,n);f,a,k=g(1),g(4.2),g(46);pit=np.clip(g(3.4)-1.55,0,1);c=np.ones((n,n,3))*(G_(232,226,216) if STAR==2 else G_(240,228,206))*(.95+.03*f+.055*a+.06*k)[...,None];c=mixc(c,G_(120,100,78),np.clip(pit*1.2,0,.6));c=mixc(c,G_(168,142,108),np.clip(k-.9,0,1)*.30);h=.42*a+.14*f-1.5*pit
+    T=FG.tag+'-stone';save(np.clip(c,0,1),T+'-c.png');save(bumpmap(nd.gaussian_filter(h,.6),1.6),T+'-n.png');FG.tex['stone']=dict(c=T+'-c.png',n=T+'-n.png',rough=.90,metal=0,size=n//2,bumps=n//2)
+if STAR>1:stonepicture()
 if STAR==2:      # a collar gnawed out of the wall itself, strung on a cord
     cc=np.array([0,.745,.235]);ax_=n_(np.array([0,.42,.90]));R,D,ax=ringed(C,cc,ax_,.030,AV,AF,96);CL=np.array(R)[:-1] if np.allclose(R[0],R[-1]) else np.array(R);n=len(CL);wR=nd.gaussian_filter1d(near_(CL),3,axis=0,mode='wrap');kt=cKDTree(CL);rope(X_.put,list(CL)+[CL[0]],.016,lambda P:wR[kt.query(P)[1]],G_(150,112,72),sides=7,closed=True)
     ln=np.r_[0,np.cumsum(np.linalg.norm(np.diff(CL,axis=0),axis=1))];m_=10;tone=G_(172,162,146)
@@ -96,27 +109,52 @@ if STAR==2:      # a collar gnawed out of the wall itself, strung on a cord
         k=int(np.searchsorted(ln,(i+.5)/m_*ln[-1]))%n;t=n_(CL[(k+2)%n]-CL[k-2]);d=n_(D[k]-t*(D[k]@t));B_=np.stack([t,np.cross(d,t),d],1)@Rt.from_euler('xyz',rng.uniform(-20,20,3)+[0,0,rng.uniform(-14,14)],degrees=True).as_matrix();e=rng.uniform(.128,.158);stone(CL[k]+d*.022,(e*1.02,e*1.10,e*.98),B_,wR[k][None],40+i,tone,jit=.10,ch=.17,rep=3.2)
     now('collar')
 if STAR==3:
-    WL=bn('wall');SAND=G_(226,190,138);zc=-.20;TH=.44
-    def chunk(m,x0,x1,top,seed,yaw,roll,lean):      # one side of the break: big fitted stones, a cornice near the top, and a ragged edge where the water came through
-        g=np.random.default_rng(seed);R=Rt.from_euler('YZX',[yaw,roll,lean],degrees=True).as_matrix();pv=np.array([m*(x0+x1)/2,.90,zc]);y0=.82;rh=.074;cw_=.05;nr=int((top-y0)/rh);nc=int((x1-x0)/cw_);cor=int(nr*.72);i=0
-        lo=[];hi=[]
-        for r_ in range(nr):u=r_/(nr-1);lo.append(x0+.035*np.sin(r_*1.3+seed)+g.uniform(-.02,.03)+.05*(u<.25));hi.append(x1-.24*(1-smooth(u,-.05,.50))+g.uniform(-.035,.03)-.09*(u>.86))
-        put=lambda x,e,y,h,z,d,i,tone,**k:stone(pv+R@(np.array([m*(x+e)/2,y+h/2,z])-pv),(e-x,h,d),R@Rt.from_euler('xyz',g.normal(size=3)*.7,degrees=True).as_matrix(),WL,seed*100+i,tone,**k)
-        put(x0+.05,x1-.22,y0,(top-y0)*.80,zc,TH*.84,999,SAND*.30,jit=.02,ch=.05)      # the dark behind the joints
+    WL=bn('wall');SAND=G_(214,186,144);zc=-.20;TH=.44
+    def clip2(P,a,n):      # the part of a flat outline on this side of a line
+        o=[]
+        for i in range(len(P)):
+            p,q=P[i],P[(i+1)%len(P)];u,v=(p-a)@n,(q-a)@n
+            if u<=0:o.append(p)
+            if u*v<0:o.append(p+(q-p)*u/(u-v))
+        return np.array(o)
+    def fitted(P,z0,z1,at,R,seed,tone,cut):      # one stone of the wall: it fills the outline P, with worn edges and a face of its own
+        g=np.random.default_rng(seed);c=P.mean(0);r=np.linalg.norm(P-c,axis=1).min();sg=np.sign(z1-z0);v=[];tl=g.normal(size=2)*.10
+        for p in P:
+            e=n_(p-c)*[1,1];q=p-e*.0022;w=cut*g.uniform(.6,1.8)*(2.6 if g.random()<.14 else 1.);v+=[[*q,z0],[*q,z1-sg*w*.8],[*(q-e*min(w,r*.5)),z1+(q-c)@tl*.35]]
+        v=np.array(v);H_=ConvexHull(v,qhull_options='QJ');F=orient(v,H_.simplices);T=v[F];fn=n_(np.cross(T[:,1]-T[:,0],T[:,2]-T[:,0]));tn=np.asarray(tone)*g.uniform(.80,1.14)*(1+g.normal(size=3)*.025);of=g.random(2);X=[];N=[];U=[];K=[]
+        for f,n0 in zip(F,fn):
+            ax=np.argmax(np.abs(n0));o=[a for a in range(3) if a!=ax];n1=R@n0
+            for a in (f if np.linalg.det(R)>0 else f[::-1]):X.append(at(v[a]));N.append(n1);U.append(v[a][o]*2.6+of);K.append(tn*(.80+.24*n1[1])*(1. if abs(n0[2])>.8 else .84))
+        X_.put('hide|stone',np.array(X),np.arange(len(X)).reshape(-1,3),np.array(U),WL,np.array(K),np.array(N))
+    def chunk(m,x0,x1,top,seed,yaw,roll,lean):      # one side of the break: old masonry of fitted stones, no two alike, a cornice near the top, and a ragged edge where the water came through
+        g=np.random.default_rng(seed);R=Rt.from_euler('YZX',[yaw,roll,lean],degrees=True).as_matrix();pv=np.array([m*(x0+x1)/2,.90,zc]);y0=.80;at=lambda q:pv+R@(np.array([m*q[0],q[1],zc+q[2]])-pv) if m>0 else pv+R@(np.array([-q[0],q[1],zc+q[2]])-pv);yc=y0+(top-y0)*.70;yd=yc+.085
+        Rm=R@np.diag([m,1.,1.])
+        lo=lambda y:x0+.03*np.sin(y*17+seed)+.07*(1-smooth(np.array(y),y0,y0+.30))+.05*smooth(np.array(y),yd,top);hi=lambda y:x1+.028*np.sin(y*23+seed*2)-.22*(1-smooth(np.array(y),y0-.05,y0+.40))-.07*smooth(np.array(y),yd+.05,top)
         for side in (1,-1):
-            busy=np.zeros((nr,nc+3),bool)
-            for r_ in range(nr):
-                c_=0;hh=1
-                while c_<nc+1:
-                    if busy[r_,c_]:c_+=1;continue
-                    f=1
-                    while f<6 and c_+f<nc+1 and not busy[r_,c_+f]:f+=1
-                    w=min(f,int(g.integers(3,6)));w=f if f-w==1 else w;h=1 if r_ in (cor-1,cor) or r_>=nr-1 else min(int(g.choice([1,2,2,3])),(cor-r_ if r_<cor else nr-r_));busy[r_:r_+h,c_:c_+w]=True
-                    a=x0+c_*cw_;e=a+w*cw_;q=slice(r_,r_+h);a=max(a,np.mean(lo[q]));e=min(e,np.mean(hi[q]))
-                    if e-a>.045 and not(r_>=nr-2 and g.random()<.35):out=.030 if r_==cor else 0.;d=TH*.5+out+g.uniform(-.010,.012);put(a+.003,e-.003+out,y0+r_*rh+.003,h*rh-.006 if r_!=cor else rh*.8,zc+side*d/2,d,i,SAND*(1.10 if r_==cor else g.uniform(.86,1.08)),jit=.045,ch=.085);i+=1
-                    c_+=w
-        for j in range(13):c=np.array([m*g.uniform(x0,x1-.16),.88+g.uniform(-.07,.05),zc+g.choice([-1,1])*g.uniform(.15,.24)]);rock(X_.put,c,g.uniform(.12,.22,3),WL,seed*7+j,moss=0,mat='hide|stone',tone=SAND*.74)
-    chunk(1,.13,.76,1.60,3,-13,-4,-4);chunk(-1,.15,.72,1.68,5,10,5,-3)
+            for ya,yb in ((y0,yc),(yd,top)):
+                S=[];nr=max(2,int(round((yb-ya)/.088)));rh=(yb-ya)/nr
+                for r_ in range(-1,nr+1):
+                    x=x0-.35+g.uniform(0,.12)
+                    while x<x1+.35:w=g.choice([.085,.12,.155,.20]);S.append((x+w/2,ya+(r_+.5)*rh+g.uniform(-.020,.020)));x+=w
+                S=np.array(S)
+                for a,(sx,sy) in enumerate(S):
+                    if not(lo(sy)<sx<hi(sy)) or not ya<sy<yb or (yb==top and sy>yb-rh and g.random()<.30):continue
+                    P=np.array([[sx-.2,ya-.03 if ya==y0 else ya],[sx+.2,ya-.03 if ya==y0 else ya],[sx+.2,yb if yb!=top else yb+.02],[sx-.2,yb if yb!=top else yb+.02]])
+                    for b in np.argsort(((S-[sx,sy])**2).sum(1))[1:15]:
+                        d_=(S[b]-[sx,sy])*[1.,1.7];P=clip2(P,(S[b]+[sx,sy])/2,d_)
+                        if len(P)<3:break
+                    if len(P)<3:continue
+                    d=TH*.5*g.uniform(.93,1.05)*(1-.10*(yb==top));fitted(P,-side*.06,side*d,at,Rm,seed*1000+a+500*(side>0)+(7000 if yb==top else 0),SAND,.011)
+        x=float(lo(yc))-.035;b=0
+        while x<hi(yd)+.01:      # the cornice, in two courses, the upper standing further out
+            w=g.uniform(.13,.24);e=min(x+w,float(hi(yd))+.035)
+            for y_,h_,o_ in ((yc,.040,.020),(yc+.040,.045,.048)):
+                P=np.array([[x,y_],[e,y_],[e,y_+h_],[x,y_+h_]])
+                for side in (1,-1):fitted(P,-side*.01,side*(TH*.5+o_+g.uniform(-.006,.006)),at,Rm,seed*77+b,SAND*1.08,.008);b+=1
+            x=e
+            if e>=hi(yd)+.03:break
+        for j in range(12):c=np.array([m*g.uniform(x0+.05,x1-.20),.86+g.uniform(-.06,.05),zc+g.choice([-1,1])*g.uniform(.12,.22)]);rock(X_.put,c,g.uniform(.12,.21,3),WL,seed*7+j,moss=0,mat='hide|stone',tone=SAND*.70)
+    chunk(1,.13,.70,1.66,3,-13,-6,-4);chunk(-1,.15,.68,1.74,5,10,7,-3)
     for i,(x,y) in enumerate([(x,y) for y in (.90,1.03,1.15,1.26) for x in (-.13,.0,.13)]):stone(np.array([x+.03*(i//3%2),y,zc-.12+.02*np.sin(i*2.)]),(.14,.125,.17),np.eye(3),WL,900+i,SAND*.80,jit=.04,ch=.08)      # what still stands between them
     for i,(x,y,z,s_) in enumerate(((.235,1.02,.12,.15),(-.10,1.035,.20,.14),(-.27,.98,.14,.16),(.08,1.02,.27,.10),(-.40,.86,.17,.12))):h=TR.find_nearest((x,y,z));q=np.array(h[0]);nr=np.array(h[1]);stone(q+nr*s_*.32,(s_*1.35,s_*.8,s_),Rt.from_euler('YXZ',[35*i-50,20*np.sin(i*3),25*np.cos(i*2)],degrees=True).as_matrix(),sw(q),950+i,SAND*.84,jit=.07,ch=.13)
     for z in (-.33,-.27):      # tied on, round the belly
@@ -147,5 +185,5 @@ if STAR==3:
     for i in range(46):      # spray thrown off the crest and the shoulders
         a_=rng.uniform(0,6.283);c=np.array([rng.normal()*.16,1.16+rng.uniform(-.08,.26),.10+rng.normal()*.10])+[.12*np.cos(a_),0,.10*np.sin(a_)];v,f=boss(rng.uniform(.005,.012),12,1.);X_.put('silk|foam',v+c,f,v[:,:2]*4,WL,np.ones(3)*1.35)
     now('water')
-if not os.environ.get('QUICK'):settle(FG,skip=('lampeye','water','foam','pool'))
+if not os.environ.get('QUICK'):settle(FG,skip=('lampeye','fur','water','foam','pool'))
 FG.out();json.dump(dict(up=C.UP,order=C.B,tip=C.tip,star=STAR,muzzle=list(map(float,C.o((0,-.06,.37))))),open(FG.tag+'-bones.json','w'));now('done')
