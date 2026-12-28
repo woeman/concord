@@ -4,7 +4,7 @@ import {CREATURES, REALMS} from '../../../../Agora/bestiary/js/data.js';
 import {RIGGED} from '../../../../Agora/bestiary/js/roster.js';
 import {createBattle, rng} from '../../../../Agora/bestiary/js/sim.js';
 import {placeArmy, flip} from '../../../../Agora/bestiary/js/lobby.js';
-const {added} = await import('../../newcomers.js'); if (process.env.FAIR !== '0') await import('../../fair.js'); const fresh = new Set(added.map(c => c.id));
+const {added} = await import('../../newcomers.js'); if (process.env.FAIR !== '0') await import('../../fair.mjs'); const fresh = new Set(added.map(c => c.id));
 const list = CREATURES.filter(c => RIGGED.has(c.id) && !c.dragon && REALMS[c.realm].region === 'mideast'), N = +process.env.N || 500, PART = +process.env.PART || 0, R = rng((+process.env.SEED || 31) + PART), pick = a => a[Math.floor(R() * a.length)];
 list.forEach((x, i) => {
   if (i % 4 !== PART) return; const peers = list.filter(y => y.cost === x.cost && y.id !== x.id && !fresh.has(y.id)); let w = 0;
