@@ -58,5 +58,5 @@ export default {
     ab:{name:'Village Guard',type:'cleave',p:170,txt:'They strike together at all in front: the target and those beside it take {p}.'}},
   lore:['From a well-digger at Beth Phasiel','We set out bread for them on the wall at night. In the morning the bread is gone and so are the raiders. My daughter counted the footprints. She says there was one man when they came and five when they left.'],
   spell:[sun,null,null,1.0],signature,
-  sounds:{strike0:[0.05,0.4844],strike1:[0.6244,0.4657],hit0:[1.1801,0.2386],hit1:[1.5087,0.2435],cast:[1.8422,1.915],death:[3.8472,2.0995],lands:1.0},
+  sounds:{feel:['pierce','flesh','light_','giant'],strike0:[0.05,0.4844],strike1:[0.6244,0.4657],hit0:[1.1801,0.2386],hit1:[1.5087,0.2435],cast:[1.8422,1.915],death:[3.8472,2.0995],lands:1.0},
 };
