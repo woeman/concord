@@ -7,3 +7,4 @@ const A=new URL('../../../Agora/bestiary/js/',import.meta.url).href,T=process.en
 registerHooks({resolve(s,c,n){if(s==='three')return n(three,c);const r=n(s,c);return swap[r.url]&&!s.endsWith('?own')?{...r,url:swap[r.url]}:r}});
 const at=k=>process.argv[process.argv.indexOf(k)+1];globalThis.location={search:'?mode=saga'+(at('--map')==='1'?'':at('--map'))+'&seed='+(process.env.DRAW||at('--seed'))};
 if(process.env.LINE!=='old')await import('../newcomers.js');
+if(process.env.LINE!=='old'&&process.env.DEEP)await import('file://'+process.env.DEEP+'/origins/fair.mjs'); // the difficulty and evening-out the live game has
