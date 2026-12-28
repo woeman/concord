@@ -83,13 +83,13 @@ def look(p,n):
     c=c*(1-gs_)+ch*gs_;c=c*(1-ks_)+pc*ks_;h=h+.0009*gs+.0008*ks
     if (k==5).any():m=k==5;t=smooth(med+big,.2,1.6)[m][:,None];c[m]=G_(158,106,52)*(1+.10*g2[m][:,None])*(1-t)+G_(84,92,66)*t
     c=c*(1+.34*np.clip(form,0,1.3)-.62*np.clip(-form,0,1.0))[:,None]**(np.array([.9,1.05,1.15])*(1-.5*face*(1-hr))[:,None]);c=c*(1-.86*crack)[:,None];lit=face*(1-hr)*(k==0);c=c*({1:1.14}.get(STAR,1.)+.85*lit+.28*face*hr)[:,None]      # the courts are lit from above and behind, so his face is painted lighter than the rest of him
-    hq=(k<2)&(y>J['neck_01'][1]-.25)
+    hq=(k<2)&(y>J['neck_01'][1]-.36)
     if hq.any():      # the gouge ran between every lock and the next, and left fine lines along each
         s=back(p[hq]);b1,i1,m1=BEARD.seam(s);b2,i2,m2=HAIR.seam(s);sel=m1<m2;sm=np.where(sel,b1,b2);on=smooth(-np.minimum(m1,m2),-.0032,-.0010);gr=np.exp(-(sm/.0013)**2)*on;fine=np.sin(sm/.0052*2*np.pi)*on*smooth(sm,.001,.003);c[hq]=c[hq]*(1-.52*gr)[:,None]**np.array([.85,1.05,1.2])*(1+.16*fine+.22*on*smooth(sm,.002,.0075))[:,None];h[hq]=h[hq]-.0042*gr+.0006*fine
     m=(k<2)&(face>.12)
     if m.any():      # teeth paler than lips, eyes worn smooth, dark between
-        s=back(p[m]);x=np.abs(s[:,0]);yy=s[:,1]-SM_(x);op=np.sqrt(np.clip(1-(x/MW)**2,0,1))*.0180;te=smooth(op-np.abs(yy),-.0008,.0010)*(s[:,2]>.127)*(x<MW)*smooth(BEARD(s),.0004,.0014);z0=.1520-7.5*x*x;dp=smooth(s[:,2],z0-.004,z0+.0018)*te;wx=np.where(yy>-.0004,.0102,.0092);gap=np.exp(-((np.abs((x/wx)%1-.5)-.5)*wx/.0007)**2)+np.exp(-((yy+.0006)/.0007)**2);tc=G_(226,200,152)*(1+.06*g1[m])[:,None];cm=c[m]*(1-.80*te*(1-dp))[:,None];cm=cm*(1-dp[:,None])+tc*dp[:,None]*(1-.75*np.clip(gap,0,1))[:,None]
-        e=np.hypot((x-ex)/.0172,(s[:,1]-ey+.0005)/.0090);b_=smooth(-e,-1.0,-.80);cm=cm*(1-b_[:,None])+G_(206,174,126)*b_[:,None]*(1+.10*g1[m])[:,None];rim=np.exp(-((e-1.07)/.12)**2);cm=cm*(1-.80*rim)[:,None];ir=np.hypot((x-ex)/.0066,(s[:,1]-ey-.0005)/.0066);cm=cm*(1-.52*smooth(-ir,-1.1,-.9)*b_-.42*smooth(-ir,-.60,-.45)*b_)[:,None];c[m]=cm
+        s=back(p[m]);x=np.abs(s[:,0]);yy=s[:,1]-SM_(x);op=np.sqrt(np.clip(1-(x/MW)**2,0,1))*.0152;te=smooth(op-np.abs(yy),-.0008,.0010)*(s[:,2]>.127)*(x<MW)*smooth(BEARD(s),.0004,.0014);z0=.1520-7.5*x*x;dp=smooth(s[:,2],z0-.004,z0+.0018)*te;wx=np.where(yy>-.0004,.0102,.0092);gap=np.exp(-((np.abs((x/wx)%1-.5)-.5)*wx/.0007)**2)+np.exp(-((yy+.0006)/.0007)**2);tc=G_(226,200,152)*(1+.06*g1[m])[:,None];cm=c[m]*(1-.80*te*(1-dp))[:,None];cm=cm*(1-dp[:,None])+tc*dp[:,None]*(1-.75*np.clip(gap,0,1))[:,None]
+        e=np.hypot((x-ex)/.0172,(s[:,1]-ey+.0010)/.0072);b_=smooth(-e,-1.0,-.80);cm=cm*(1-b_[:,None])+G_(196,160,112)*b_[:,None]*(1+.10*g1[m])[:,None];rim=np.exp(-((e-1.07)/.12)**2);cm=cm*(1-.80*rim)[:,None];ir=np.hypot((x-ex)/.0066,(s[:,1]-ey-.0005)/.0066);cm=cm*(1-.52*smooth(-ir,-1.1,-.9)*b_-.42*smooth(-ir,-.60,-.45)*b_)[:,None];c[m]=cm
     return c,h,None
 def closer(V):q=np.concatenate([np.full(len(z[0]),1.) for z in PC]);k=smooth(V[:,1],J['neck_01'][1]-.04,J['neck_01'][1]+.04)*(AW[:,IX('head')]>.5);return V+(V-J['head'])*(k*.62)[:,None]
 SZ={1:(1280,1024),2:(1280,1024),3:(896,896)}[STAR]
