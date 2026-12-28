@@ -53,12 +53,13 @@ def relief(p,n):   # height in metres
     return h
 def crack(p):    # how near a split in the stone: 0 on it
     a=np.abs(N1(p,4.2)+.45*N2(p,9.5)+.10*N3(p,30));b=np.abs(N2(p+3.1,5.1)+.35*N3(p,12));return np.minimum(a,b*1.25)
+ec,er=eyes(P);EYE=(ec[0]-[0,1.23,.68])/HK;EYR=er/HK      # the dark line is painted by how near the skin is to the eyeball itself, so it always lies on the lids
 def paint(parts,name,n=2048,Nn=None):
     V=np.vstack([v for v,f,w in parts]);o=np.r_[0,np.cumsum([len(v) for v,f,w in parts])];F=np.vstack([f+k for (v,f,w),k in zip(parts,o)]);W=np.vstack([w for v,f,w in parts]);N=normals(V,F) if Nn is None else np.vstack(Nn);m,i,uv=unwrap(V,F,n);Q,ok=spread(raster(uv,i,np.c_[V[m],N[m]],n));p=Q[...,:3].reshape(-1,3);nr=n_(Q[...,3:].reshape(-1,3));c=strata(p);h=relief(p,nr);e=np.zeros(len(p))
     hd=np.linalg.norm((p-[0,1.24,.90])/[.21,.24,.32],axis=1)
     if name=='head':      # the face: plainer ochre, a dark nose, lines round the eyes and mouth, pale lips and chin
         q=(p-[0,1.23,.68])/HK;x,y,z=np.abs(q[:,0]),q[:,1],q[:,2];k=.80*smooth(1.25-hd,0,.4);c=c*(1-k[:,None])+(OCHRE*(1+.10*N1(p,9)+.06*N3(p,30))[:,None])*{1:.80,2:1.,3:.98}[STAR]*k[:,None]
-        re=np.hypot((x-.060-.15*(y-.055))/1.75,y-.055-.22*(x-.060));ey=np.exp(-((re-.0135)/.0050)**2)*(z>.10);tear=np.exp(-((x-.034+.10*(y-.05))/.005)**2)*smooth(y,.0,.02)*smooth(.052-y,0,.01)*(z>.15);pale=np.exp(-((x-.062)/.03)**2-((y-.030)/.013)**2)*(z>.1)+.9*np.exp(-((y+.060)/.022)**2)*(z>.17)*(x>.012)+.9*smooth(-y,.10,.13)*(z>.15)
+        re=np.linalg.norm(np.c_[x,y,z]-EYE,axis=1)-EYR;ey=smooth(.0125-re,0,.0055)*(z>.10);tear=np.exp(-((x-.031-.40*(y-.004))/.0048)**2)*smooth(y,.0,.02)*smooth(.062-y,0,.01)*(z>.15);pale=np.exp(-((x-.062)/.03)**2-((y-.030)/.013)**2)*(z>.1)+.9*np.exp(-((y+.060)/.022)**2)*(z>.17)*(x>.012)+.9*smooth(-y,.10,.13)*(z>.15)
         ns=smooth(np.maximum(1-np.linalg.norm(np.c_[x/.040,(y+.004)/.024,(z-.292)/.030],axis=1),1-np.linalg.norm(np.c_[x/.014,(y+.022)/.022,(z-.294)/.022],axis=1)),-.05,.10);lip=np.exp(-((y+.082)/.007)**2)*(z>.12)*(x<.085);wh=np.exp(-((((y+.034+.012*np.sin(x*60))*95)%1-.5)/.20)**2)*np.exp(-((((x+z)*85)%1-.5)/.22)**2)*(x>.022)*(x<.075)*(y<-.030)*(y>-.068)*(z>.2)
         c=c*(1+.32*np.clip(pale,0,1))[:,None];dk=np.clip(.90*ey+.75*tear+.92*ns+.70*lip+.55*wh,0,.95)[:,None];c=c*(1-dk)+np.array([.16,.070,.050])*dk;c=np.clip(c,0,1)
     if STAR==1:
@@ -75,12 +76,9 @@ _k=f'/tmp/lion-skin{STAR}.pkl'
 if os.environ.get('KEEP')=='2' and os.path.exists(_k):FG.p,t=pickle.load(open(_k,'rb'));FG.tex.update(t)
 else:paint([(bv,bf,bw),(tv,tf,tailw(P,tv))],'body',2048,[bn_,tn_] if STAR==1 else None);paint([(hv,hf,one('head',hv)),(jv,jf,one('jaw',jv))],'head',1024,[hn_,jn_] if STAR==1 else None);pickle.dump((FG.p,{k:FG.tex[k] for k in ('body','head')}),open(_k,'wb'))
 ST='hide|stone'
-ec,er=eyes(P)
 for c in ec:
-    b,bq=boss(er,420 if STAR>1 else 110,1.)
-    if STAR==1:FG.put(ST,b+c,bq,b[:,:2]*9,'head',strata(b+c)*.75)
-    else:
-        z=(b/er)@n_(np.array([np.sign(c[0])*.34,-.06,1.]));FG.tex['eye']=dict(rough=.12,metal=0,glow=[.10,.05,.01] if STAR==2 else [.20,.11,.02]);FG.put('silk|eye',b+c,bq,None,'head',np.where((z>.965)[:,None],G_(22,12,8),np.where((z>.70)[:,None],G_(236,170,60),G_(70,34,22))))
+    b,bq=boss(er,420,1.)
+    z=(b/er)@n_(np.array([np.sign(c[0])*.34,.10,1.]));FG.tex['eye']=dict(rough=.12,metal=0,glow={1:[.02,.010,.002],2:[.03,.015,.003],3:[.06,.032,.006]}[STAR]);FG.put('silk|eye',b+c,bq,None,'head',np.where((z>.965)[:,None],G_(22,12,8),np.where((z>.70)[:,None],G_(255,176,44),G_(70,34,22))))
 for a,b,r,n in teeth():X,F,U,N=tube(bez([a,(a+b)/2+[0,0,.004],b],6),r*np.array([1,.96,.85,.65,.38,.05]),7);FG.put(ST,X,F,U,n,G_(236,206,172)*(1 if STAR>1 else .74),N)
 X,F,U,N=tube(bez([*tongue()],8),HK*np.array([.030,.032,.033,.033,.031,.027,.02,.006]),10,flat=.36,u0=np.array([1.,0,0]));FG.put(ST,X,F,U,'jaw',G_(150,70,56),N)
 # ------------------------------------------------------------------ the mane: every lock carved, each lying over the next

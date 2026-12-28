@@ -53,9 +53,9 @@ const signature={
   }
 };
 export default {
-  id:'incense',model:'models/incense.glb',sound:'sounds/incense.mp3',card:'art/incense-1.jpg',icon:'art/incense-spell.webp',focus:[55,30],stance:{size:[1.26,1.22,1.24],light:1.05},
+  id:'incense',model:'models/incense.glb',sound:'sounds/incense.mp3',card:'art/incense-1.jpg',icon:'art/incense-spell.webp',focus:[55,30],stance:{size:[1.26,1.22,1.24],light:1.05},move:'ground', // they guard one tree, and it has roots: Agora would carry tree and altar through the air
   forms:[['A Snake on a Twig',60,35],['The Tree That Weeps',50,30],['The Altar Still Burning',50,30]],
-  data:{name:'Incense Serpents',cost:1,realm:'arabia',kinds:['winged'],role:'hunter',range:3,vellum:'',look:['#c98a34','#c4dc3c'],
+  data:{name:'Incense Serpents',cost:1,realm:'sheba',kinds:['winged'],role:'hunter',range:3,vellum:'',look:['#c98a34','#c4dc3c'],
     myth:'Small winged snakes of many colours guard the frankincense trees of Arabia, a great many round every tree. So Herodotus was told, about 2,450 years ago. Those who sold the incense may have liked the story.',
     ab:{name:'Guard the Grove',type:'multi',n:2,p:120,txt:'Spits venom at the two nearest rivals: {p} damage each.'}},
   lore:['Notice to buyers','The price of frankincense has gone up again. This is because of the snakes. There are a great many snakes, they have wings, and no, you may not come and see them. Payment in silver.'],

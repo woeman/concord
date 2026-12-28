@@ -7,8 +7,9 @@ import baaras from './champions/baaras.js';
 import gugalanna from './champions/gugalanna.js';
 import seahorse from './champions/seahorse.js';
 import gallu from './champions/gallu.js';
+import incense from './champions/incense.js';
 
-export const finished=[baaras,illuyanka,kingsgate,seahorse,gugalanna,tomblion,gallu]; // the last three are in every match (newcomers.js)
+export const finished=[gallu,incense,baaras,illuyanka,kingsgate,seahorse,gugalanna,tomblion]; // the last three are in every match (newcomers.js)
 // Most of their own lands are still to come. Until then each stands with the nearest land the Middle East already has, and its
 // card says who its people were. When a land arrives, take its line out here.
 const until={headwaters:'mesopotamia',sumer:'mesopotamia',hittites:'mesopotamia',phoenicia:'mesopotamia',moab:'mesopotamia',palmyra:'mesopotamia',israel:'mesopotamia',babylon:'mesopotamia',nabataeans:'arabia',sheba:'arabia'};

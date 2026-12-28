@@ -63,7 +63,7 @@ const signature={
 export default {
   id:'seahorse',model:'models/seahorse.glb',sound:'sounds/seahorse.mp3',card:'art/seahorse-1.jpg',icon:'art/seahorse-spell.webp',focus:[42,26],stance:{size:[.95,1.12,1.20],light:1.0},
   forms:[['Foal of the Tide',42,26],['The Sea-horse of Byblos',42,26],['The Prow of Byblos',42,26]],
-  data:{name:'Sea-horse of Byblos',cost:2,realm:'phoenicia',kinds:['winged'],role:'hunter',range:2,vellum:'',look:['#6a2a86','#fff0f6'],
+  data:{name:'Sea-horse of Byblos',cost:2,realm:'phoenicia',kinds:['winged'],role:'hunter',range:2,hpMul:.93,atkMul:.93,vellum:'',look:['#6a2a86','#fff0f6'],
     myth:'A winged sea-horse swims above a murex shell, the source of purple dye, on silver coins of Byblos struck about 365 BC. What story he belonged to is not known.',
     ab:{name:'Purple Wake',type:'row',p:120,stun:.4,txt:'Surges down its target’s row: {p} damage and a short stun to each.'}},
   lore:['Harbour dues','One horse, front half. One fish, back half. The customs house of Byblos has no line for this. The owner asks to be taxed on the average. The Faculty has ruled that he is a ship, on the grounds that he has begun to dress as one.'],
