@@ -22,7 +22,8 @@ await wait(4500); o = await now(); const h = holders(o)[0], song = o[h]?.voices.
 ok(holders(o).length === 1 && sounding(o).length === 1, 'one window plays', h + ' ' + sounding(o)); ok(/^irq-/.test(song?.id), "and it is Vassalia's music for Iraq", song?.id);
 await P.yew?.evaluate(() => { CONCORD.score.duck(1); CONCORD.score.duck = () => { }; }); // in this browser every page thinks it has the focus, and Yew's captain is talking
 await P.agora.evaluate(() => dispatchEvent(new Event('focus'))); await wait(300); // the murmur of the games you are not in must not touch it
-await P[h].evaluate(() => dispatchEvent(new Event('blur'))); await wait(1200); o = await now(); ok(o[h].voices.at(-1).vol > .35 * .537 * o[h].heard * .8, 'it stays at its loudness when you go to another game', `${o[h].voices.at(-1).vol}, asked for ${o[h].heard}`);
+await P[h].evaluate(() => dispatchEvent(new Event('blur'))); await wait(3000); const vols = []; for (let i = 0; i < 12; i++) { await wait(400); o = await now(); vols.push(o[h].voices.at(-1).vol); }
+ok(Math.min(...vols) > .35 * .537 * .95 && Math.max(...vols) - Math.min(...vols) < .002, 'it stays at its loudness, without swelling, when you go to another game', vols.join(' ')); // a window at the back is only given a tick a second
 const was = o[h].voices.at(-1); await P[h].close(); delete P[h]; names.splice(names.indexOf(h), 1);
 await wait(2500); o = await now(); const h2 = holders(o)[0], v2 = o[h2]?.voices.at(-1);
 ok(holders(o).length === 1 && sounding(o).length === 1, 'close that window and another takes over', h2); ok(v2?.id === was.id && v2.t >= was.t - 1.5 && v2.t < was.t + 6, 'with the same piece, where it was', `${was.id} ${was.t} then ${v2?.id} ${v2?.t}`);

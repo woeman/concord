@@ -39,7 +39,7 @@
     const dt = Math.min(2, (performance.now() - ticked) / 1000); ticked = performance.now(); // by the clock: a busy machine ticks late
     now += (heard - now) * (1 - Math.exp(-dt / .35));
     for (const v of [...voices]) {
-      v.fade = v.to > v.fade ? Math.min(1, v.fade + dt / FADE) : Math.max(0, v.fade - dt / FADE);
+      v.fade = v.to ? Math.min(1, v.fade + dt / FADE) : Math.max(0, v.fade - dt / FADE);
       if (!v.to && !v.fade) { stop(v); continue; }
       v.el.volume = Math.min(1, want.vol * 10 ** ((GAIN[v.id] || 0) / 20) * v.fade * now);
       if (v.to && (v.el.ended || v.el.duration && v.el.duration - v.el.currentTime < FADE)) next();
