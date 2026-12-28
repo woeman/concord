@@ -53,6 +53,16 @@ export const FEEL = words(`
   ramthicket maul bronze light_ bull
   gallu maul clay fire_ demon
   incense bite scale venom_ snake
+  shamir stone rock earth_ snake
+  tyredog bite flesh water_ beast
+  eagle claw flesh wind_ bird
+  phoenix claw flesh fire_ bird
+  ziz claw flesh storm_ bird
+  og maul flesh earth_ giant
+  coppersnake bite bronze venom_ snake
+  ibex pierce flesh light_ bull
+  shihan blade bronze dark_ giant
+  reem pierce flesh earth_ bull
   mummy maul clay dark_ giant
   scarab maul scale light_ snake
   sphinx claw rock light_ lion
@@ -83,7 +93,7 @@ export function createVoices(o) {
     const squeeze = ctx.createDynamicsCompressor(), soft = ctx.createWaveShaper(), curve = new Float32Array(1025);
     squeeze.threshold.value = -14; squeeze.knee.value = 10; squeeze.ratio.value = 3; squeeze.attack.value = .008; squeeze.release.value = .16; // slow enough to let the crack of a blow through
     for (let i = 0; i < 1025; i++) { const x = (i - 512) / 512, a = Math.abs(x); curve[i] = Math.sign(x) * (a < .7 ? a : .7 + .26 * Math.tanh((a - .7) / .26)); }
-    soft.curve = curve; light = ctx.createGain(); great = ctx.createGain(); const all = ctx.createGain(); all.gain.value = 1.02; light.connect(squeeze); great.connect(squeeze); squeeze.connect(soft); soft.connect(all); all.connect(ctx.destination);
+    soft.curve = curve; light = ctx.createGain(); great = ctx.createGain(); const all = ctx.createGain(); all.gain.value = .92; light.connect(squeeze); great.connect(squeeze); squeeze.connect(soft); soft.connect(all); all.connect(ctx.destination);
   }
   const ready = ctx => { if (!ctx || ctx.state !== 'running') return false; if (!clip || clipOf !== ctx) { fetchBank(ctx); return false; } bus(ctx); instead(ctx); return true; };
   function pick(kind) { const n = BLOWS[kind].length; let i = Math.floor(Math.random() * n); if (i === past[kind]) i = (i + 1) % n; past[kind] = i; return BLOWS[kind][i]; }
@@ -139,8 +149,8 @@ export function createVoices(o) {
       if (crit || big && Math.random() < .3) roar(ctx, cid, voice, LEVEL.cry * vol * .8, { pan, rate: tall, wait: .02 });
     } else if (part === 'hit') { if (live.size < CROWD || gain > 1) sound(ctx, body, LEVEL.body * vol * gain, { pan, speed, rate: tall * fast }); }
     else if (part === 'cast') {
-      const land = LAND / tall, meets = contact / speed, early = land - meets; // the burst falls on the very frame the spell lands
-      sound(ctx, element, LEVEL.cast * vol * Math.min(1.25, gain) * (1 + (star - 1) * .06), { pan, speed: 1, rate: tall, from: Math.max(0, early), wait: Math.max(0, -early), matters: true }); dip(ctx, Math.max(0, meets), .45);
+      const land = LAND / tall, meets = contact / speed, early = land - meets, late = Math.max(0, Math.min(.1, early)); // the burst falls as the spell lands, or a tenth of a second behind it so that more of the rush is heard
+      sound(ctx, element, LEVEL.cast * vol * Math.min(1.25, gain) * (1 + (star - 1) * .06), { pan, speed: 1, rate: tall, from: Math.max(0, early - late), wait: Math.max(0, -early), matters: true }); dip(ctx, Math.max(0, meets + late), .45);
       roar(ctx, cid, voice, LEVEL.cry * vol, { pan, rate: tall, matters: true });
     } else if (part === 'death') { const huge = star > 2; sound(ctx, huge ? 'crash' : 'fall', LEVEL[huge ? 'crash' : 'fall'] * vol, { pan, rate: tall, matters: true, wait: .05 }); sound(ctx, voice + '_die', LEVEL.die * vol, { pan, rate: tall, matters: true }); if (body !== 'flesh') sound(ctx, body, LEVEL.body * vol * 1.3, { pan, rate: .82, wait: .16 }); }
     return true;

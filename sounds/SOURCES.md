@@ -16,6 +16,8 @@ The recordings used are kept outside the repository, in the project's files unde
 | Splashes and slime | rubberduck | https://opengameart.org/content/40-cc0-water-splash-slime-sfx |
 | Fireworks as cannon (`cannon_01` to `05`) | rubberduck | https://opengameart.org/content/25-cc0-bang-firework-sfx |
 | Gongs | rubberduck | https://opengameart.org/content/100-cc0-sfx |
+| Spell bursts (fire, ice, lightning, earth, plants, healing) and knife slices | lentikula and Kenney, gathered in one pack | https://opengameart.org/content/150-combat-sound-effects |
+| Rock breaking (`rock_break_0`) | see the page | https://opengameart.org/content/breaking-rock |
 | Troll roars | Darsycho | https://opengameart.org/content/big-scary-troll-sounds |
 | Deep monster roar | trazzz123 | https://opengameart.org/content/cc0-deep-monster-roar |
 
@@ -47,7 +49,6 @@ craigsmith's are from the old Hollywood sound effects libraries kept at the Univ
 | R27-43-Metal Gear Rattles on Army.wav | craigsmith | https://freesound.org/s/481932/ |
 | R28-04-Sword Hits ans Slides.wav | craigsmith | https://freesound.org/s/481962/ |
 | R23-15-Several Water Splashes.wav | craigsmith | https://freesound.org/s/482852/ |
-| R19-27-Big Fight Punches.wav | craigsmith | https://freesound.org/s/483272/ |
 | R30-09-Fires Burns Wood and Metal Crackling.wav | craigsmith | https://freesound.org/s/483323/ |
 | R30-30-Classic Thunder Clap.wav | craigsmith | https://freesound.org/s/486275/ |
 | Slicing through flesh | NeoSpica | https://freesound.org/s/504615/ |
@@ -67,8 +68,38 @@ craigsmith's are from the old Hollywood sound effects libraries kept at the Univ
 | S34-04 Small monster or bats screaming (made from gulls?).wav | craigsmith | https://freesound.org/s/675504/ |
 | S27-11 Prehistoric lizard; alligator; & growl fight; misc mash.wav | craigsmith | https://freesound.org/s/675517/ |
 | S42-03 Dragon spits fire; breathy roar; gas jet burning.wav | craigsmith | https://freesound.org/s/675519/ |
-| S31-02 Dragon spits flame.wav | craigsmith | https://freesound.org/s/675520/ |
 | S34-01 Many demons scream for Sinbad; nested loops.wav | craigsmith | https://freesound.org/s/675523/ |
 | S10-20 Heavy stone falling onto stone.wav | craigsmith | https://freesound.org/s/675741/ |
 | S23-27 Whip swishes; several.wav | craigsmith | https://freesound.org/s/675835/ |
 | S23-18 Thunderclap; strong; distant; could be explo.wav | craigsmith | https://freesound.org/s/675994/ |
+| indiana-jones-style-punch.wav | thebondman | https://freesound.org/s/111739/ |
+| chopping-lettuce.wav | krissyeliot | https://freesound.org/s/125521/ |
+| fire_explosion.wav | ReadeOnly | https://freesound.org/s/186932/ |
+| Spark | elliott.klein | https://freesound.org/s/189630/ |
+| singing bell hit 2.wav | ryancacophony | https://freesound.org/s/202017/ |
+| Magic Wand Glitter | qubodup | https://freesound.org/s/211624/ |
+| SFX Magic | renatalmar | https://freesound.org/s/264981/ |
+| Drone_BowedCybmal.wav | ceich93 | https://freesound.org/s/266414/ |
+| Chop Hard and Withdraw | editor_adp | https://freesound.org/s/269483/ |
+| Chopping | editor_adp | https://freesound.org/s/269484/ |
+| Bite (Apple) | wadaltmon | https://freesound.org/s/275015/ |
+| BowedCymbal_2.wav | ceich93 | https://freesound.org/s/333063/ |
+| BowedCymbal_1.wav | ceich93 | https://freesound.org/s/333064/ |
+| flamewind.wav | scarbelly25 | https://freesound.org/s/33943/ |
+| PUNCH-BOXING-02.wav | newagesoup | https://freesound.org/s/348243/ |
+| Huge Waterfall | deleted_user_7146007 | https://freesound.org/s/383732/ |
+| fire roar and crackle.flac | laptaper | https://freesound.org/s/386560/ |
+| Fire -massive no cracking.wav | Aegersum | https://freesound.org/s/387924/ |
+| Flamethrower_Weapon_Short_Medium_Bursts.wav | AslakHostaker | https://freesound.org/s/395038/ |
+| Tibetan bowl_center hit.wav | dersinnsspace | https://freesound.org/s/421829/ |
+| big_waterfall.wav | A.Deathy | https://freesound.org/s/44880/ |
+| jacobs ladder from side.wav | parabolix | https://freesound.org/s/449013/ |
+| Water Explosion | Sheyvan | https://freesound.org/s/519008/ |
+| Punching Bag Sound Effects | qubodup | https://freesound.org/s/53985/ |
+| Punching Bag.wav | aidansamuel | https://freesound.org/s/540131/ |
+| Electricity Sound | NachtmahrTV | https://freesound.org/s/556717/ |
+| Apple Bite | AntumDeluge | https://freesound.org/s/584290/ |
+| 210415 Punching bag, foley, ms.wav | TRP | https://freesound.org/s/616953/ |
+| Wet Crunching 2 | Zott820 | https://freesound.org/s/655707/ |
+| Sword Impact | velcronator | https://freesound.org/s/733887/ |
+| Hits & Fight - Punching | Vrymaa | https://freesound.org/s/753427/ |

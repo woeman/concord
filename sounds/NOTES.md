@@ -10,4 +10,6 @@
 
 **Drawn sounds were tried first and turned down**: Will said they were cheesy, like an arcade game. Do not go back to them. `build/blows.py` cuts and layers recordings into `blows.mp3`, `field.mp3` and `index.js`, and SOURCES.md says where each is from. A blow needs a clear first instant and a quick fall after it: pressed flat, it is only a hiss. `build/hear.mjs` plays one fight with Agora's sounds and with these, for listening and measuring.
 
+**The second set** (29 Dec), after Will heard the first recordings: magic, bites, blunt hits and cuts rebuilt to his words. Fire and water rush in for .62 s (`LAND`) before they strike. Bites are two slowed crunches. Blunt hits are a heavy leather bag. Cuts are knives. Everything is lower, with a growl under it (`grit`). Most of the medieval sword clashes, and every haft, chopping board and small stone, knock like a wooden block when cut short, so only clashes that ring are used: try a new recording alone before layering it.
+
 Tests: `tests/link/score.mjs` (the music), `tests/sounds.mjs` (a fight in the court; `FIELD=1` for Vassalia).
