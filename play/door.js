@@ -24,7 +24,8 @@
       pass.set('mode', kept() ? 'resume' : q.get('mode') || 'quick');
       pass.set('saves', '1'); // Agora keeps a match only when asked; early.js gives it Concord's own place to keep it
       for (const k of ['seed', 'auto', 'tut', 'flat', 'story']) if (q.get(k)) pass.set(k, q.get(k));
-      return { url: 'Agora/bestiary/modes/agora.html', put: heads() ? [['../js/ui-style.js', ['origins/agora.mjs']]] : [], early: ['link/first.js', 'link/agora.js', 'link/sages.js', 'link/watch.js', ...heads() ? ['origins/early.js'] : []], courts: true, swap: heads() && { '../js/sim.js': 'origins/sim.js', '../js/rank-forms.js': 'origins/forms.js' } }; // origins: Concord's own champions, ready before Agora counts who is playable
+      const ships = !!q.get('letters'), own = heads(); // ships: the sea trade trial, only ever opened from its own page (ten/letters/). own: Concord's own champions (origins), ready before Agora counts who is playable
+      return { url: 'Agora/bestiary/modes/agora.html', put: ships || own ? [['../js/ui-style.js', [...ships ? ['ten/letters/harbour.mjs'] : [], ...own ? ['origins/agora.mjs'] : []]]] : [], early: ['link/first.js', 'link/agora.js', 'link/sages.js', 'link/watch.js', ...own ? ['origins/early.js'] : []], courts: true, swap: (ships || own) && { ...ships ? { './js/agora/rules.js': 'ten/letters/rules.js' } : {}, ...own ? { '../js/sim.js': 'origins/sim.js', '../js/rank-forms.js': 'origins/forms.js' } : {} } };
     },
     yew: () => {
       for (const k of ['seed', 'watch', 'style', 'chapter']) if (q.get(k)) pass.set(k, q.get(k));
@@ -80,6 +81,7 @@
     const { COURTS } = await import(own('courts/courts.js')), saga = new URL('../js/saga/', new URL(g.url, root)).href;
     html = html.replace(/(<script type="importmap">)([\s\S]*?)(<\/script>)/, (m, a, json, z) => {
       const map = JSON.parse(json); for (const [theirs, ours] of Object.entries(COURTS)) map.imports[saga + theirs] = own('courts/' + ours);
+      map.imports[new URL('../js/counsellor.js', new URL(g.url, root)).href] = own('philosophers/counsellor.js'); // and the philosophers at its side (philosophers/)
       return a + JSON.stringify(map) + z;
     });
   } catch (e) { console.warn('Concord: Agora opens in its own rooms.', e); }

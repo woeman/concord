@@ -1,0 +1,66 @@
+/* The harbour (harbour.mjs). Colours and carved frames come from the look of the place (look/look.js). */
+#sea,#harbour,#voice{--bronze:#c9a566;--lit:#f3e0b6;--bone:#e9dfca;--deep:#07131b;--glow:#ffd890;font-family:"Alegreya Sans",system-ui,sans-serif;color:var(--bone)}
+.ph{display:block;overflow:visible;fill:currentColor}.ph .no{fill:none;stroke:currentColor;stroke-width:2.6;opacity:.6}
+
+/* ---- the plaque ---- */
+#harbour{pointer-events:auto;cursor:pointer}#harbour[hidden]{display:none!important}
+#harbour .hull .sail{fill:#d9cba9}#harbour .hull .stripe{fill:none;stroke:#8d3b52;stroke-width:3}#harbour .hull :is(.mast,.oar){fill:none;stroke:var(--bronze);stroke-width:2}#harbour .hull .wood{fill:var(--bronze)}
+.harbour-wide #game #lobby{clip-path:inset(0 0 41.5% 0)}/* four keepers fill its top half; the plaque stands in the rest */
+.harbour-wide #game>#harbour:not(#_){position:absolute;z-index:3;left:var(--gap);width:var(--wing);top:51.2%;height:7%;min-height:0;margin:0;padding:3px 12px;display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:center;box-sizing:border-box}
+#harbour .say{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0}#harbour .say .ph{height:19px;color:var(--lit)}#harbour b{font:600 12px/1.1 "Alegreya Sans",sans-serif;letter-spacing:.02em}
+#harbour .trip{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}#harbour .trip svg{height:24px;width:32px}#harbour em{display:block;width:52px;height:4px;border-radius:2px;background:linear-gradient(90deg,var(--glow) var(--t),#fff3 0)}
+#harbour.waits .trip svg{animation:bob 2.6s ease-in-out infinite}
+#game #tools #harbour{flex:1.25;display:flex;align-items:center;justify-content:center;gap:7px;grid-column:auto}#game #tools #harbour .say b,#game #tools #harbour .trip :is(b,em){display:none}#game #tools #harbour .say .ph{height:17px}#game #tools #harbour .trip svg{height:22px;width:28px}
+@keyframes bob{50%{transform:translateY(2px) rotate(-3deg)}}
+
+/* ---- the chart ---- */
+#sea{position:fixed;inset:0;z-index:2147482000;display:grid;grid-template-rows:minmax(0,1fr) auto;background:var(--deep);animation:seaIn .35s ease-out}#sea[hidden]{display:none}@keyframes seaIn{from{opacity:0}}
+#sea:focus{outline:none}#sea *{box-sizing:border-box}#sea button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;min-height:0}#sea button:disabled{cursor:default}#sea :focus-visible{outline:2px solid var(--glow);outline-offset:3px}
+#sea .map{position:relative;overflow:hidden;min-height:0}#sea .map>svg{position:absolute;inset:0;width:100%;height:100%}#sea .base{will-change:transform}
+#sea .w1{stop-color:#1c5268}#sea .w2{stop-color:#091c29}#sea .water{fill:url(#sW)}#sea .rays path{stroke:#d9c28a;stroke-width:.35;opacity:.17}
+#sea .rings path{fill:none;stroke:#9fd0cf;stroke-linejoin:round;opacity:.075}
+#sea .land{fill:#4a4030}#sea .grain{fill:#fff;mix-blend-mode:soft-light;opacity:.85}#sea .coast{fill:none;stroke:#dfbd7c;stroke-width:.9;stroke-linejoin:round}
+#sea .deep{fill:#bfe2df;opacity:.13}#sea .rose{fill:#dcc083;opacity:.5}#sea .rose .dim{fill:#5b4c30}#sea .rose circle{fill:none;stroke:#dcc083;stroke-width:.6}
+#sea .lanes path{fill:none;stroke:#f1dcae;stroke-width:1.5;stroke-dasharray:1 6;stroke-linecap:round;opacity:.5}#sea .lanes .on{stroke:var(--glow);stroke-width:2.2;opacity:1}#sea.away .lanes path:not(.on){opacity:.14}
+#sea .tyre circle{fill:none;stroke:var(--glow);stroke-width:1.4}#sea .tyre circle+circle{fill:var(--glow);stroke:none}#sea .tyre text{font:600 13px Cinzel,Georgia,serif;fill:var(--lit);paint-order:stroke;stroke:#1a1408;stroke-width:3px}
+#sea .ship{filter:drop-shadow(0 3px 3px #0009)}#sea .hull{animation:roll 3.4s ease-in-out infinite}#sea .hull .sail{fill:#efe3c6}#sea .hull .stripe{fill:none;stroke:#8d2f4d;stroke-width:3.4}#sea .hull .mast{fill:none;stroke:#3a2513;stroke-width:1.8}#sea .hull .wood{fill:#6d4322;stroke:#e0b873;stroke-width:1}#sea .hull .oar{fill:none;stroke:#d5b27a;stroke-width:1.2}
+@keyframes roll{0%,100%{transform:rotate(-2.5deg)}50%{transform:rotate(2.5deg) translateY(-1px)}}
+#sea header{position:absolute;inset:0 0 auto;display:flex;align-items:center;justify-content:center;padding:18px 70px 40px;background:linear-gradient(#050d12e0,#050d1200);pointer-events:none}#sea h2{margin:0;font:600 clamp(22px,2.6vw,38px)/1.1 Cinzel,Georgia,serif;letter-spacing:.03em;color:var(--lit);text-align:center;text-shadow:0 2px 8px #000}
+#sea .shut{position:absolute;right:16px;top:14px;width:46px;height:46px;pointer-events:auto}#sea .shut svg{width:26px;height:26px;margin:auto;display:block;stroke:var(--lit);stroke-width:2.2;stroke-linecap:round}#sea .shut:hover svg{stroke:#fff}
+#sea .port{position:absolute;transform:translate(-50%,-100%);display:grid;justify-items:center;padding:0 4px 15px;text-shadow:0 1px 3px #000,0 0 8px #000}
+#sea .port::after{content:"";position:absolute;left:calc(50% + var(--dx,0px));bottom:-7px;width:14px;height:14px;margin-left:-7px;border-radius:50%;border:2px solid var(--glow);background:#2a1c0a;box-shadow:0 0 12px #ffcf7a99}
+#sea .port b{font:600 18px/1.15 Cinzel,Georgia,serif;color:var(--lit)}#sea .port small{font-size:15px;line-height:1.15;white-space:nowrap}
+#sea .cargo{display:flex;gap:5px;margin-bottom:5px}#sea .cargo i,#sea .abc i{display:grid;place-items:center;font-style:normal;color:#2a1b0c;background:linear-gradient(160deg,#e9d6ab,#b8986a);border-radius:3px;box-shadow:inset 0 1px 0 #fff6,inset 0 -2px 3px #0005,0 3px 7px #000a}
+#sea .cargo i{width:42px;height:46px;text-shadow:none}#sea .cargo .ph{width:33px;height:33px}#sea .cargo .silver{font:700 19px/1 "Alegreya Sans";background:linear-gradient(160deg,#dfe3e2,#8f999b)}#sea .cargo .silver small{font:500 12px/1 "Alegreya Sans"}
+#sea .port:not(:disabled):hover .cargo i,#sea .port:focus-visible .cargo i{background:linear-gradient(160deg,#fff0c6,#d8b57b);transform:translateY(-3px)}#sea .cargo i{transition:transform .18s}
+#sea.home .port::after{animation:beat 1.8s ease-in-out infinite}@keyframes beat{50%{box-shadow:0 0 22px 5px #ffcf7acc}}#sea.away .port:not(.on):not(#_){opacity:.4}#sea .port.on::after{background:var(--glow)}
+
+/* ---- the words ---- */
+#sea .speech{position:relative;padding:13px 22px 15px;background:linear-gradient(rgba(var(--l-shade,9,11,16),.35),rgba(var(--l-shade,9,11,16),.72)),var(--l-slab,none) 0 0/420px;border-top:2px solid #a98650;box-shadow:0 -1px 0 #000,0 -14px 30px #0008;display:grid;gap:10px}
+#sea .row{display:flex;align-items:center;justify-content:space-between;gap:4px 24px;flex-wrap:wrap}#sea h3{margin:0;font:600 20px/1.2 Cinzel,Georgia,serif;color:var(--lit)}#sea .rival{margin:0;font-size:17px;line-height:1.3}#sea .rival .ph{display:inline-block;height:20px;vertical-align:-4px;margin:0 3px;color:#e8a08c}#sea .rival b{color:#f0b8a6}
+#sea .words{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:9px}
+#sea .word{display:grid;grid-template-rows:46px auto 1fr;justify-items:center;align-items:center;gap:3px;padding:8px 8px 9px;text-align:center;border:1px solid #a9865066;border-radius:3px;background:#0b1118b3}#sea .word .ph{height:38px;max-width:100%;color:var(--lit)}
+#sea .word b{font:600 17px/1.15 Cinzel,Georgia,serif}#sea .word small{font-size:15px;line-height:1.18;align-self:start;text-wrap:balance}#sea .word:not(:disabled):hover{border-color:var(--glow);background:#1a2430}
+#sea button:disabled{opacity:1;filter:none}#sea .word.cannot{border-style:dashed;border-color:#a9865099;background:#0b111866}#sea .word.cannot .ph{opacity:.8}#sea .word.cannot :is(b,small){opacity:.86}#sea .word:disabled:not(.cannot):not(#_){opacity:.62}
+#sea .word.on{background:linear-gradient(#5a4220,#2f210e);border-color:var(--glow);box-shadow:0 0 0 1px var(--glow),0 0 22px #ffcf7a44}#sea .word.on .ph{color:#fff3d2;filter:drop-shadow(0 0 6px #ffcf7a99)}
+#sea .word.god{border-color:#c06a86}
+#sea .abc{display:flex;gap:6px;justify-content:center}#sea .abc i{width:52px;height:36px;grid-template-columns:auto auto;gap:3px;align-content:center;justify-content:center}#sea .abc .ph{width:25px;height:25px}#sea .abc b{font:600 15px/1 Cinzel,Georgia,serif;color:#7c2741}#sea .abc .no{background:#0006;box-shadow:inset 0 1px 4px #000,0 1px 0 #fff1}
+
+/* ---- a letter comes ashore ---- */
+#sea .landing{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:clamp(14px,3vw,46px);background:radial-gradient(#050d12e6,#050d12a8);padding-top:40px}#sea .landing[hidden]{display:none}
+#sea figure{margin:0;display:grid;justify-items:center;gap:12px;animation:rise .7s calc(var(--n)*.5s) both cubic-bezier(.2,.8,.2,1)}@keyframes rise{from{opacity:0;transform:translateY(38px)}}
+#sea .ashore{position:relative;width:clamp(120px,15vw,190px);aspect-ratio:.86;display:grid;place-items:center;border-radius:5px;color:#2a1b0c;background:linear-gradient(160deg,#f0dfb7,#ac8a5c);box-shadow:inset 0 2px 0 #fff8,inset 0 -5px 9px #0006,0 16px 40px #000}
+#sea .ashore .ph{width:78%;animation:turn 1.1s calc(var(--n)*.5s + 1.5s) both reverse ease-in-out}#sea .ashore span{position:absolute;inset:0;display:grid;place-items:center;font:600 clamp(74px,9vw,116px)/1 Cinzel,Georgia,serif;color:#7c2741;animation:turn 1.1s calc(var(--n)*.5s + 1.5s) both ease-in-out}@keyframes turn{from{opacity:0;filter:blur(7px);transform:scale(.86)}}
+#sea figcaption{display:grid;justify-items:center;font-size:20px;line-height:1.25}#sea figcaption b{font:600 25px/1.2 Cinzel,Georgia,serif;color:var(--lit);text-transform:capitalize}#sea figcaption small{font-size:16px;opacity:.85}
+
+/* ---- said aloud ---- */
+#voice{position:fixed;inset:0;z-index:2147481000;pointer-events:none;display:grid;grid-template-rows:1fr 1fr;justify-items:center;align-items:center}#voice div{display:grid;justify-items:center;gap:6px;animation:said 3.4s both}#voice .theirs{grid-row:1;padding-top:12vh}#voice .mine{grid-row:2;padding-bottom:4vh}
+#voice .ph{height:clamp(70px,13vh,130px);color:#ffe9b8;filter:drop-shadow(0 0 14px #ffb84d) drop-shadow(0 2px 2px #000)}#voice .theirs .ph{color:#ffd0c0;filter:drop-shadow(0 0 14px #e8553a) drop-shadow(0 2px 2px #000)}#voice path{animation:cut .5s calc(var(--i)*.24s) both}@keyframes cut{from{opacity:0;clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}
+#voice b{font:600 26px/1 Cinzel,Georgia,serif;letter-spacing:.06em;text-shadow:0 2px 6px #000,0 0 14px #000}@keyframes said{75%{opacity:1}to{opacity:0}}
+
+/* a narrow window keeps the whole sea, from Spain to Tyre */
+@media (max-aspect-ratio:3/2){#sea{grid-template-rows:auto minmax(0,1fr)}#sea .map{aspect-ratio:1000/454}#sea .speech{align-content:start;grid-template-rows:auto 1fr auto}#sea .word:not(#_){grid-template-rows:auto auto auto;align-content:center;gap:5px}#sea .word:not(#_) .ph{height:clamp(28px,5.4vh,54px)}}
+@media (max-width:1080px){#sea .words{grid-template-columns:repeat(4,1fr)}}
+@media (max-width:760px){#sea .speech{padding:10px 12px 12px;gap:8px}#sea .word{grid-template-rows:34px auto 1fr;padding:6px 5px 7px}#sea .word .ph{height:28px}#sea .cargo i{width:34px;height:38px}#sea .cargo .ph{width:27px;height:27px}#sea .abc{gap:4px}#sea .abc i{flex:1;width:auto;min-width:0}#sea .abc .ph{width:21px;height:21px}#sea .abc b{font-size:15px}#sea header{padding-top:14px}}
+@media (max-height:700px){#sea .word{grid-template-rows:34px auto 1fr;padding-block:5px 6px}#sea .word .ph{height:28px}#sea .speech{gap:7px;padding-block:9px 10px}}
+@media (prefers-reduced-motion:reduce){#sea *,#sea,#voice *,#harbour *{animation:none!important}#sea .ashore .ph{opacity:.0}#sea .ashore{background:linear-gradient(90deg,#f0dfb7,#ac8a5c)}}
