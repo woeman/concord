@@ -60,13 +60,17 @@ function build(){
     root:[root(),mat({map,bumpMap:map,bumpScale:2.5,roughness:.92,vertexColors:true})],
     door:[door(),mat({map,bumpMap:map,bumpScale:2,roughness:.9,vertexColors:true})],
     reeds:[reeds(),mat({roughness:.7,vertexColors:true})],hoop:[hoop(),mat({roughness:.34,metalness:.75})]};
-  const out={};for(const [k,[g,m]] of Object.entries(all)){const i=new T.InstancedMesh(g,m,LIMIT);i.setColorAt(0,K.set(0xffffff));i.count=0;i.visible=false;i.frustumCulled=false;i.castShadow=k==='column'||k==='reeds'||k==='root'||k==='door'||k==='crag';i.instanceMatrix.setUsage(T.DynamicDrawUsage);i.name='Headwaters · '+k;out[k]=i}
+  const out={};for(const [k,[g,m]] of Object.entries(all))out[k]=many(k,g,m);
   return out;
 }
+function many(k,g,m){const i=new T.InstancedMesh(g,m,LIMIT);i.setColorAt(0,K.set(0xffffff));i.count=0;i.visible=false;i.frustumCulled=false;i.castShadow=k==='column'||k==='reeds'||k==='root'||k==='door'||k==='crag';i.instanceMatrix.setUsage(T.DynamicDrawUsage);i.name='Headwaters · '+k;return i}
+// A champion may bring a piece of its own: `make` gives its shape and its surface, and is only asked the first time a move needs it.
+const late=new Map();export const bring=(kind,make)=>late.set(kind,make);
 // Called before every frame of the board: last frame's pieces are put away. They are only made once a move asks for one.
 export function begin(scene){stage=scene;if(sets)for(const m of Object.values(sets)){m.count=0;m.visible=false;if(m.parent!==scene)scene.add(m)}}
 function put(kind,color){
   if(!stage)return;if(!sets){sets=build();for(const m of Object.values(sets))stage.add(m)}
+  if(!sets[kind])stage.add(sets[kind]=many(kind,...late.get(kind)()));
   const m=sets[kind],i=m.count;if(i>=LIMIT)return;m.setMatrixAt(i,M);m.setColorAt(i,K.set(color));m.count=i+1;m.visible=true;m.instanceMatrix.needsUpdate=m.instanceColor.needsUpdate=true;
 }
 export function stand(kind,x,y,z,r,h,turn,lean,color){P.set(x,y,z);Q.setFromEuler(E.set(lean*Math.cos(turn*3),turn,lean*Math.sin(turn*3)));M.compose(P,Q,S.set(r,h,r));put(kind,color)}
