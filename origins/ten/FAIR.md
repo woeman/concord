@@ -11,15 +11,16 @@ A simple scripted player plays whole matches with Agora's own rules. A person wh
 | Eight more, 23 new champions in all, all evened out, with Agora's own parts in matches 2 to 6 | | | 40% |
 | The same, `fair.mjs` set for 23 | | 70% | 36% |
 | Four more, 27 in all, `fair.mjs` set for 27 | | 69% | 37% |
-| Five more, 32 in all, `fair.mjs` as it is now (42% for matches 2 to 6 before it was set) | | 70% | 37% |
+| Five more, 32 in all, `fair.mjs` set for 32 (42% for matches 2 to 6 before it was set) | | 70% | 37% |
+| Five more, 37 in all, `fair.mjs` as it is now (29% for matches 2 to 6 before it was set) | | 70% | 37% |
 
 The aim is about 71% for match 1 with the shared rivals in. Nobody has played it at this setting yet.
 
 ## What changed
 
 - **Match 1's rivals wear items.** They begin with one item part and find another about two wild rounds in five. Before, they had none. It is Agora's own rule for matches 2 to 6, at a smaller size: `FIRST` in `origins/fair.mjs`.
-- **Eight new champions are level with the rest.** Sheri and Hurri won 72 fights in a hundred against others of their cost, the Bull of Heaven 67, the Face over the Door 35 and the Sea-horse 37 to 42. Now they win 43 to 55. Of the next eight, Og won 69 and the Tyrian dog 34 to 38; now 57 and 41. Litan won 66, now 51. The Fountain Leopard won 31 in mixed teams of five, now 41 (the builders' own test, with a different line-up, had it at 60): `EVEN` in `origins/fair.mjs`.
-- **Rivals in matches 2 to 6 find a few parts more than Agora gave them:** `MORE`, 1.06 with 32 new champions. It was .9 with fifteen, 1.08 with 23 and .92 with 27. It moves up and down with who arrives, so measure with every group. MORE=1.2 in front of a trial tries another number.
+- **Fifteen new champions are level with the rest.** Sheri and Hurri won 72 fights in a hundred against others of their cost, the Bull of Heaven 67, the Face over the Door 35 and the Sea-horse 37 to 42. Now they win 43 to 55. Of the next eight, Og won 69 and the Tyrian dog 34 to 38; now 57 and 41. Litan won 66, now 51. The Fountain Leopard won 31 in mixed teams of five, now 41 (the builders' own test, with a different line-up, had it at 60). With 37 in, Behemoth won 72, now 56, and Ashmedai 38, now 46. The Re'em, the Gallu, the Camel, Illuyanka and the Masked Dancer had drifted a little and got small touches; they win 50 to 61: `EVEN` in `origins/fair.mjs`.
+- **Rivals in matches 2 to 6 find a few parts fewer than Agora gave them:** `MORE`, .87 with 37 new champions. It was .9 with fifteen, 1.08 with 23, .92 with 27 and 1.06 with 32. It moves up and down with who arrives, so measure with every group. MORE=1.2 in front of a trial tries another number.
 - **Every match has somebody to hunt your champion.** In matches 2 to 6 rivals come hunting for the champion you carry, from a short list of Agora's own. With 27 more champions in the draw, that list was sometimes empty and the match could not begin. Counted on 1,500 draws, one of the three lists was empty in none with today's champions, 3% with 7 more and 24% with all 27; now in none. `draw` in `origins/newcomers.js`.
 
 ## When new champions arrive
