@@ -29,3 +29,7 @@ A new champion below 40 or above 60 wants a line in `EVEN`. Then match 1, fiftee
     DRAW=7 NEW=saga SHARED=1 JOIN=live node --import ./trial/hook.mjs ../trial/play.mjs --map 1 --star 0 --games 15 --seed 7
 
 `SHARED=1` seats the shared rivals and takes the health land can cost them at the start, which is the most it can do. `LATER=27` adds champions who are not built yet, with estimated numbers. `FAIR=0` leaves `fair.mjs` out.
+
+## Speed
+
+Three sets of fights in the real page, each twice with `fair.mjs` and twice without, taking turns: the page needed 6.1 thousandths of a second a frame with it and 6.2 without (one last run without was not finished). A fourth set, against main, came out about one thousandth longer; there the evened champions ended the fights sooner, so more of what was timed was the crowded start. It adds nothing to draw. Not timed on a real computer.
