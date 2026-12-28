@@ -75,6 +75,9 @@
     });
   } catch (e) { console.warn('Concord: Agora opens in its own rooms.', e); }
 
+  // a trial of a bigger floor for Agora (board/), only when the address asks for it
+  if (game === 'agora' && q.get('board')) try { html = await (await import(own('board/open.js'))).bigger(html, q.get('board'), new URL(g.url, root)); } catch (e) { console.error('Concord:', e); return say('The bigger board could not be laid: ' + e.message); }
+
   const early = `<script>window.CONCORD=${JSON.stringify({ game, session, resume, play, base: here.href })};<\/script>` + ['link/early.js', 'look/places.js', 'look/look.js', 'link/bus.js', 'link/ready.js', 'link/calm.js', 'link/links.js', 'link/slip.js', 'link/words.js', 'link/clear.js', 'link/guests.js', 'link/meet.js', 'link/flood.js', 'link/views.js', 'link/camera.js', ...g.early || []].map(tag).join('');
   html = html.replace(/<head[^>]*>/i, m => m + early);
 
