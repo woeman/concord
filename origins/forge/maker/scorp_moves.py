@@ -11,6 +11,8 @@ REST=[];HITS=[]
 for P,r,b,e in TAILS:
     q=[np.array(p) for p in P]+[np.array(b)];d=[q[i+1]-q[i] for i in range(len(P))];REST.append([np.degrees(np.arctan2(v[1],v[2])) for v in d]);HITS.append(list(np.interp(np.linspace(0,1,len(P)),[0,.25,.5,.75,1],[108,84,54,14,-34])))
 def extra(s,v,G,X,put):
+    if not k3:      # his wings are cut in one piece each: they lift off his sides and swing out from the shoulder, no more
+        for q,m in (('L',1),('R',-1)):w=np.array(v['w'+q],float)-np.array(s.stand['w'+q],float);o=float(np.clip(w[0]/60+np.clip(-w[3],0,1)*.55,-.15,1.25));X[f'wing_{q}_1']=X['chest']+G['chest']@(s.J[f'wing_{q}_1']-s.J['chest']);G[f'wing_{q}_1']=G['chest']@Rt.from_rotvec([0,0,m*DEG(46*o)]).as_matrix()@Rt.from_rotvec([0,-m*DEG(.55*w[1]-14*max(o,0)),0]).as_matrix()@Rt.from_rotvec([DEG(-26*max(o,0)),0,0]).as_matrix()
     a=v['aux']      # sway (whole turns), then how far each tail has struck (0 at rest, 1 over his head and down, less than 0 drawn back)
     H=G['hips'];w=tau*float(a[0])
     for k,(P,r,b,e) in enumerate(TAILS):
