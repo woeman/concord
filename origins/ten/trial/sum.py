@@ -4,7 +4,7 @@ for w in ways:
     T=collections.Counter();by={};bad=0;D={k:collections.Counter() for k in('pairs','rank','seen','names','cls','clsAt')}
     for f in glob.glob(f'{out}/{w}-h*.txt'):
         t=open(f).read();h=int(re.search(r'-h(\d+)',f)[1])
-        if not t.startswith('{'): bad+=1;print('FAILED',f,t[-600:]);continue
+        if not t.startswith('{'): bad+=1;print('FAILED',f,t[-200:][:150].replace(chr(10),' '));continue
         j=json.loads(t.splitlines()[0]);a=by.setdefault(h,[0,0]);a[0]+=j['wins'];a[1]+=j['games']
         for k,v in j.items():
             if isinstance(v,(int,float)):T[k]+=v

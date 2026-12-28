@@ -21,12 +21,15 @@ for(const c of added){const d={id:c.id,...c.data,realm:home(c.data.realm,REALMS)
 const SIZE=[0,4,5,4,4,3],NEWEST=3,LANDS=['mesopotamia','persia','arabia'];
 export function draw(list,must,random){
   const mix=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+  // The rivals who come hunting for your champion need somebody to come as, or the match cannot begin: two of each kind of hunter are
+  // seated first, besides the champion who travels. (Left to luck, one match in a dozen had nobody once all 42 new champions were in.)
+  const hunters=Object.values(HUNTERS.mideast||{}).map(l=>l.filter(id=>!must.has(id)&&list.some(d=>d.id===id)));
   let best=null,least=Infinity;
   for(let k=0;k<400&&least;k++){
-    const out=[];for(const c of [1,2,3,4,5]){const all=list.filter(d=>d.cost===c),in_=all.filter(d=>must.has(d.id));out.push(...in_,...mix(all.filter(d=>!must.has(d.id))).slice(0,Math.max(0,SIZE[c]-in_.length)))}
-    const ids=new Set(out.map(d=>d.id)),n=LANDS.map(r=>out.filter(d=>d.realm===r).length);
-    // and the rivals who come hunting for your champion need somebody to come as
-    const wrong=n.reduce((a,x)=>a+Math.max(0,5-x)+Math.max(0,x-8),0)+Object.values(HUNTERS.mideast||{}).filter(l=>l.filter(id=>ids.has(id)).length<2).length;
+    const seated=new Set([...must,...hunters.flatMap(l=>mix(l).slice(0,2))]);
+    const out=[];for(const c of [1,2,3,4,5]){const all=list.filter(d=>d.cost===c),in_=all.filter(d=>seated.has(d.id));out.push(...in_,...mix(all.filter(d=>!seated.has(d.id))).slice(0,Math.max(0,SIZE[c]-in_.length)))}
+    const n=LANDS.map(r=>out.filter(d=>d.realm===r).length);
+    const wrong=n.reduce((a,x)=>a+Math.max(0,5-x)+Math.max(0,x-8),0)+Math.max(0,out.length-SIZE.reduce((a,b)=>a+b));
     if(wrong<least){least=wrong;best=out}
   }
   return best;

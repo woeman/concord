@@ -11,6 +11,19 @@ if (process.env.V) for (const [k, o] of Object.entries(JSON.parse(process.env.V)
 const at = process.argv.indexOf('--home'), home = at > 0 ? +process.argv[at + 1] : 1, want = process.env.LANDS || 'all';
 export const list = JSON.parse(fs.readFileSync(process.env.LIST || new URL('../list.json', import.meta.url)));
 export const open = want === 'all' ? Object.keys(ORIGINS) : want === 'match' ? OPEN[home] : want.split(',');
+// NEW: saga, saga2 and so on: the new champions that are live, and the shop that match would draw, by DRAW. TOUGH: match 1 as match1.js makes it
+if (process.env.NEW) { globalThis.location = {search: '?mode=' + process.env.NEW + '&seed=' + process.env.DRAW}; if (process.env.LATER) await later(+process.env.LATER); await import('../../newcomers.js'); if (process.env.FAIR !== '0') { const F = await import('../../fair.js'); if (process.env.DROPS) F.FIRST.drops = +process.env.DROPS; } }
+// LATER: this many of the champions still to come, in an order of their own for each DRAW, with the numbers list.json and bodies.js give them
+async function later(n) {
+  const {finished} = await import('../../finished.js'), {byId} = await import('../../../../Agora/bestiary/js/data.js'), {fill} = await import('../bodies.js'), mix = x => { let h = +process.env.DRAW; for (const c of x.id) h = (h * 31 + c.charCodeAt()) % 1000003; return h; };
+  const rest = list.filter(c => !byId[c.id] && !finished.some(f => f.id === c.id)).sort((a, b) => mix(a) - mix(b)).slice(0, n); for (const c of rest) { const {realm, ...d} = fill(c); finished.unshift({id: c.id, data: {...d, realm: realm === 'persia' ? 'persia' : realm}}); }
+}
+// SHARED: match 1's rivals as the shared cast of Iraq (thread 'Plan shared rivals for match 1'), the two who hold land with all the health that land can cost them gone from the start
+if (process.env.SHARED) Object.defineProperty(Object.prototype, 'foes', {configurable: true, set(v) {
+  Object.defineProperty(this, 'foes', {value: v, writable: true, enumerable: true, configurable: true}); if (!this.setup?.saga || !this.players?.[3] || (this.setup.sagaMap || 1) !== 1) return;
+  const M = 'mesopotamia', P = 'persia', A = 'arabia', r = this.seed || 0, one = [[M, 'guardian'], [P, 'beast']], two = [[M, 'serpent'], [P, 'winged']], more = [[M, 'beast'], [A, 'trickster'], [A, 'winged']], pair = r % 2 ? one : two, cast = [...pair, [...more, ...r % 2 ? two : one][(r >> 1) % 5]];
+  cast.forEach(([realm, kind], i) => { Object.assign(this.players[i + 1], {realm, kind}); if (i < 2) this.players[i + 1].hp -= 10; });
+}});
 if (J !== '0' && J !== 'live') join(list, open);
 
 if (J !== '0') {
