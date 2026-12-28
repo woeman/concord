@@ -12,6 +12,14 @@ Shahmaran's numbers, words, picture and still figure are Agora's own. The other 
 
 Each has one figure at every star, with metal trim at two and three, like Agora's African and Norse champions. Agora's other Middle East champions have three separate figures.
 
+## Agora's own champions, carved again
+
+Kusarikku is the first (28 Dec 2026). Of Agora's 24 Middle East champions he was the weakest beside the others; next are the Simurgh (lies flat on her tile), Humbaba (too dark to make out) and the Karkadann (small), and our own Tepegöz (plain).
+
+- `ranks/nocturne/kusarikku-1..3.glb` stand in for Agora's files of the same names (`early.js`, the list `again`). The skeleton's names and turns and all 13 clips are Agora's, so its timing and reach still hold; only the joints' places moved with the new body. His numbers and card paintings are Agora's.
+- `champions/kusarikku.js` holds his new charge. Only what it names replaces Agora's. The gateposts rising from the ground are Concord's invention.
+- `forge/bull/`: `plain.mjs` unpacks Agora's three figures (`p1..3.glb`) and our Ullikummi and Karakoncolos (`r-*.glb`, and their pictures as `r-*-t0..2.png`), `base.py` joins the torso and the legs on his skeleton, `dress.py STAR` paints him and adds mane, horns and gold, `build.mjs` packs him. `shot.py` takes close pictures. No credits, no outside models.
+
 A match saved before they joined keeps the three lands it began with. Tested both ways.
 
 Known and left: the console prints a harmless warning about a missing emblem path each time the trait list is drawn; the emblem is put in straight after.

@@ -8,6 +8,7 @@ import {LORE} from '../../Agora/bestiary/js/lore.js';
 import {spells} from '../../Agora/bestiary/js/nocturne-combat.js';
 import {signatures} from '../../Agora/bestiary/js/signatures.js';
 import {SOUNDS} from '../../Agora/bestiary/js/creature-sounds.js';
+import kusarikku from './champions/kusarikku.js';
 import {begin} from './solids.js';
 import {atlas} from '../../Agora/bestiary/modes/js/agora/equipment.js';
 import {cardCatalogue} from '../../Agora/bestiary/modes/js/portraits.js';
@@ -18,6 +19,8 @@ for(const c of added){
   cardCatalogue[c.id]=[{...(cardCatalogue[c.id]?.[0]||{x:c.focus[0],y:c.focus[1],ratio:1,zoom:1,limit:1.35}),file:here(c.card)}];
   atlas.set(c.id,['own-'+c.id,0]);css.push(`.relic-art[data-sheet="own-${c.id}"]{background-image:url("${here(c.icon)}");background-size:100% 100%!important;background-position:0 0!important}`);
 }
+// Agora's own champions, carved again: only what is named here changes, and the rest stays Agora's.
+for(const c of [kusarikku])signatures[c.id]={...signatures[c.id],...c.moves};
 // The Headwaters' crest: Agora's own sheets have no place for it, so it is asked for by the number of a sheet that isn't there.
 css.push(`.trait-art[data-crest="-1"]{background-image:url("${here('art/headwaters.webp')}");background-size:100% 100%!important;background-position:0 0!important}`);
 document.head.append(Object.assign(document.createElement('style'),{textContent:css.join('\n')}));

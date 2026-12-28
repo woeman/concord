@@ -21,11 +21,18 @@ function feather(){const pos=[],col=[],ids=[],N=14,W=[-1,-.55,0,.55,1];
   for(let i=0;i<=N;i++){const u=i/N,w=.5*Math.sin(Math.PI*Math.min(1,u*1.12+.02)**.62)*(u<.14?u/.14*.6:1)*(1-u**7);for(const v of W){pos.push(u-.5-.10*Math.abs(v)*w*2,v*Math.max(w,.012),.16*Math.abs(v)*w+.10*u*u);const s=v===0?1.25:.72+.28*((i%2)?1:.72)+(u>.78?-.34:0);col.push(s,s,s)}}
   for(let i=0;i<N;i++)for(let j=0;j<4;j++){const a=i*5+j;ids.push(a,a+5,a+1,a+1,a+5,a+6)}
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.setIndex(ids);g.computeVertexNormals();return g}
+// The gatepost of the seals: a bundle of reeds, bound five times, and the ring that stands on it.
+function reeds(){const R=[],rows=60;for(let i=0;i<=rows;i++){const u=i/rows,b=[.06,.24,.45,.66,.87].some(v=>Math.abs(u-v)<.022);R.push([b?1.20:1-.10*Math.sin(((u*4.8)%1)*Math.PI)*-1-.08,u])}R.push([0,1]);
+  const g=new T.LatheGeometry(R.map(v=>new T.Vector2(...v)),48),p=g.attributes.position,c=[];
+  for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),y=p.getY(i),b=[.06,.24,.45,.66,.87].some(v=>Math.abs(y-v)<.022),w=b?1:1+.10*Math.abs(Math.cos(Math.atan2(z,x)*6))-.05;p.setX(i,x*w);p.setZ(i,z*w);const s=b?.50:.62+.5*Math.abs(Math.cos(Math.atan2(z,x)*6));c.push(s*(b?1.5:1),s*(b?.9:1),s*(b?.4:1))}
+  g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.computeVertexNormals();return g}
+function hoop(){const g=new T.TorusGeometry(1,.27,14,40);g.rotateY(Math.PI/2);g.translate(0,1,0);return g}
 function build(){
   const map=grain(),mat=o=>new T.MeshStandardMaterial({color:0xffffff,...o});
   const all={column:[column(),mat({map,bumpMap:map,bumpScale:1.2,roughness:.82,flatShading:true})],chip:[chip(),mat({map,roughness:.9,flatShading:true})],
-    fang:[fang(),mat({roughness:.38})],feather:[feather(),mat({roughness:.5,metalness:.15,side:T.DoubleSide,vertexColors:true})]};
-  const out={};for(const [k,[g,m]] of Object.entries(all)){const i=new T.InstancedMesh(g,m,LIMIT);i.setColorAt(0,K.set(0xffffff));i.count=0;i.visible=false;i.frustumCulled=false;i.castShadow=k==='column';i.instanceMatrix.setUsage(T.DynamicDrawUsage);i.name='Headwaters · '+k;out[k]=i}
+    fang:[fang(),mat({roughness:.38})],feather:[feather(),mat({roughness:.5,metalness:.15,side:T.DoubleSide,vertexColors:true})],
+    reeds:[reeds(),mat({roughness:.7,vertexColors:true})],hoop:[hoop(),mat({roughness:.34,metalness:.75})]};
+  const out={};for(const [k,[g,m]] of Object.entries(all)){const i=new T.InstancedMesh(g,m,LIMIT);i.setColorAt(0,K.set(0xffffff));i.count=0;i.visible=false;i.frustumCulled=false;i.castShadow=k==='column'||k==='reeds';i.instanceMatrix.setUsage(T.DynamicDrawUsage);i.name='Headwaters · '+k;out[k]=i}
   return out;
 }
 // Called before every frame of the board: last frame's pieces are put away. They are only made once a move asks for one.
