@@ -8,6 +8,7 @@ import {byId} from '../../Agora/bestiary/js/data.js';
 
 const $=id=>document.getElementById(id),q=new URLSearchParams(location.search),who=q.get('of')||'watcher',show=$('show');
 const board=new Board($('cv'),$('ov'),{base:'../../Agora/bestiary/'});
+board.nocturne(q.get('light')!=='day'); // the Saga's courts are night courts, and only there does Agora draw a champion's own strikes and spell
 $('name').textContent=byId[who].name;
 const eye={yaw:.25,pitch:.30,far:6.4,at:new Vector3(0,.72,1.0)};
 function look(){const w=show.clientWidth,h=show.clientHeight;if(!w||!h)return;board.resize(w,h);const C=board.C,far=eye.far*Math.max(1,1.25*h/w);C.fov=34;C.position.set(eye.at.x+Math.sin(eye.yaw)*Math.cos(eye.pitch)*far,eye.at.y+Math.sin(eye.pitch)*far,eye.at.z+Math.cos(eye.yaw)*Math.cos(eye.pitch)*far);C.lookAt(eye.at);C.updateProjectionMatrix();board.home?.copy(C.position);board.look?.copy(eye.at)} // home and look too, or the board puts its own view back after every jolt

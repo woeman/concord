@@ -31,8 +31,8 @@ for e,r,c in ((4.2,(.85,0,.55),(1,.93,.82)),(2.6,(1.15,0,-2.5),(.7,.82,1)),(1.0,
   l=bpy.data.lights.new('s','SUN');l.energy=e;l.angle=.15;l.color=c;o=bpy.data.objects.new('s',l);o.rotation_euler=r;sc.collection.objects.link(o)
 c=bpy.data.cameras.new('c');c.type='ORTHO';co=bpy.data.objects.new('c',c);sc.collection.objects.link(co);sc.camera=co
 Vw=[list(map(float,v.split(','))) for v in views.split(';')];sc.render.resolution_x=sc.render.resolution_y=res;R=[]
-for az,el,cx,cz,s in Vw:
-  z,e=math.radians(az),math.radians(el);t=Vector((cx,0,cz));co.location=t+Vector((math.sin(z)*math.cos(e),-math.cos(z)*math.cos(e),math.sin(e)))*6;co.rotation_euler=(t-co.location).to_track_quat('-Z','Y').to_euler();c.ortho_scale=s;sc.render.filepath='/tmp/v.png';bpy.ops.render.render(write_still=True);R.append(I.open('/tmp/v.png').convert('RGB'))
+for az,el,cx,cz,s,*fz in Vw:   # and how far forward the middle of the picture is
+  z,e=math.radians(az),math.radians(el);t=Vector((cx,-(fz or [0])[0],cz));co.location=t+Vector((math.sin(z)*math.cos(e),-math.cos(z)*math.cos(e),math.sin(e)))*6;co.rotation_euler=(t-co.location).to_track_quat('-Z','Y').to_euler();c.ortho_scale=s;sc.render.filepath=f'/tmp/v-{tag}.png';bpy.ops.render.render(write_still=True);R.append(I.open(f'/tmp/v-{tag}.png').convert('RGB'))
 n=min(3,len(R));o=I.new('RGB',(res*n,res*((len(R)+n-1)//n)))
 for i,m in enumerate(R):o.paste(m,(i%n*res,i//n*res))
 o.save(out,quality=90)
