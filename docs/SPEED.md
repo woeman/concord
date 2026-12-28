@@ -69,6 +69,9 @@ Counted in cloud Chromium, not timed on a real graphics card. `node tests/speed/
 | Philosophers, first pair (118ff51), whole court | 111 draw calls, 295,000 faces, 265 MB of pictures | 108, 283,000, 273 MB |
 | Kusarikku (7b78433), one star, pictures | 13.7 MB | 31.7 MB: more than he needs, and asked to come down |
 | Court at Susa (4b80ea3), draw calls | 107 | 106 |
+| Court at Ur (046ea70), dry half, whole court | 114 draw calls, 280,000 faces, 190 MB | 101, 159,000, 206 MB |
+| Ur under the flood | 141 draw calls, 504,000 faces, 196 MB | 88, 128,000, 206 MB |
+| The flood closing over it: shaders built on the way (FALL=1) | 67, all in the hold before the fall | 5, with one wait of 0.2 seconds as the water closes |
 | All of it with the headwaters creatures, a whole match 1, most picture memory in the court | 465 MB | 548 MB (the two courts bought different champions, so this is rough) |
 
 A rough budget for a figure: up to 100,000 faces close up, because Agora makes lighter shapes for its own camera; about 8 separate pieces; about 20 MB of pictures a star, with the same picture shared between stars where it can be.
