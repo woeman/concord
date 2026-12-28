@@ -6,7 +6,7 @@
   const game = q.get('game'), session = (q.get('s') || '').replace(/[^\w-]/g, ''), pass = new URLSearchParams();
   const own = f => new URL(f, here).href;
   // scripts Concord adds to a Vassalia map of its own, and where they go
-  const MAPS = { irn: ['iran'], sau: ['saudi'], tig: ['tigris', 'sights', 'houses'], ahw: ['marshes', 'other-you'], bab: ['babylon', '../marshes/other-you'], phe: ['phoenicia'] }; // the folder, then any scripts it has besides map.js and look.js
+  const MAPS = { irn: ['iran'], sau: ['saudi'], tig: ['tigris', 'sights', 'houses'], ahw: ['marshes', 'other-you'], bab: ['babylon', '../marshes/other-you'], phe: ['phoenicia'], hat: ['hatti'] }; // the folder, then any scripts it has besides map.js and look.js
   const GAMES = {
     vassalia: () => {
       const map = q.get('map') || 'irq', [dir, ...more] = MAPS[map] || [];

@@ -21,4 +21,4 @@ export const PLACES = [
   { n: 6, at: [47.43, 31.0], place: 'Qurna', land: 'Iraq', map: 'ahw', house: 'Sumerians of Ur', battle: 'confluence', mode: 'saga6', name: 'The Confluence', line: 'Two rivers meet here and neither of them stops.' },
 ];
 // Maps that Concord adds are listed here once they are in the repo.
-export const MADE = new Set(['irq', 'tur', 'tig', 'irn', 'sau', 'ahw', 'bab', 'phe']);
+export const MADE = new Set(['irq', 'tur', 'tig', 'irn', 'sau', 'ahw', 'bab', 'phe', 'hat']);

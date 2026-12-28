@@ -38,6 +38,12 @@ const MAPLIGHT = window.THREE && typeof LOOK3D !== 'undefined' && typeof BOARDFX
       water: ['#0a2154', '#137f9e', '#86e2cf'], foam: 0.46, shine: ['#2f6cae', '#e8cfc0', 0.36],
       land: [[0.72, 0.82, 0.70], [1.03, 1.03, 0.96], 0.62, 0.72], sat: 1.0, bank: ['#c4ab84', '#4a3040'], leaf: '#cfd07a', wind: ['#f4e2c0', '#d9b4d0', '#b6dcd8'], trees: ['palm', 'broad', 'oak', 'olive', 'poplar', 'cypress', 'scrub', 'conifer'],
     },
+    hat: { // the high plateau with a storm coming over the passes: one cold bright break of sun, slate shadows, bleached grass
+      sun: [-0.80, 0.46, 0.20], sunCol: '#ffeccd', sunK: 2.9, sky: ['#4a5f86', '#b9c2c8', '#4c4a4a'], skyK: 0.80,
+      haze: ['#8495a8', '#e6d3a8', 0.36], mist: ['#cdd6dc', 0.06], shade: [0.84, 0.95, 1.20], glow: [1.03, 1.0, 0.93],
+      water: ['#071c2a', '#1d4f63', '#83b8b8'], foam: 0.56, shine: ['#48698a', '#c9ccc0', 0.36],
+      land: [[0.66, 0.74, 0.72], [1.02, 1.00, 0.92], 0.66, 0.85], cloud: 1.25, sat: 0.84, bank: ['#7a7a78', '#24282e'], leaf: '#b9b070', dull: 0.2, wind: ['#efe3bd', '#d3c79a', '#dfe6ea'], trees: ['broad', 'oak', 'olive', 'poplar', 'cypress', 'conifer', 'scrub'],
+    },
     irn: { // Iran as the sun goes down: saffron land, violet in every shadow, turquoise like the tiles
       sun: [-0.78, 0.48, 0.12], sunCol: '#ffe4c2', sunK: 2.75, sky: ['#5a62b4', '#d9b8a8', '#5c4c58'], skyK: 0.85,
       haze: ['#b39bb4', '#f8bf86', 0.32], mist: ['#ecd0bc', 0.05], shade: [0.92, 0.93, 1.18], glow: [1.02, 1.0, 0.95],

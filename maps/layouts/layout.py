@@ -57,6 +57,18 @@ def layout(id):
     ok = len(seen) == len(names) and size.min() >= 60; print(f"{id}: {W} by {H} cells, {len(names)} lands, smallest {names[size.argmin()]} {size.min()}, largest {names[size.argmax()]} {size.max()}, grid {runs * 4 / 3 / 1000:.1f} KB, {'all joined' if len(seen) == len(names) else 'NOT JOINED: ' + ', '.join(names[i - 1] for i in adj if i not in seen)}{'' if ok else '  <-- FIX'}")
     json.dump({'W': W, 'H': H, 'names': names, 'size': size.tolist(), 'adj': {names[a - 1]: [names[b - 1] for b in sorted(v)] for a, v in adj.items()}}, open(f'{out}/{C["file"]}.json', 'w'), ensure_ascii=False)
 
+    if os.environ.get('BOARD'): # the board itself, for iran/build/make.mjs, when a draft is ready to be built
+        prov = []
+        for i, n in enumerate(names):
+            if n in C.get('town', {}): x, y = map(int, at(*C['town'][n]))
+            else: D = nd.distance_transform_edt(np.pad(G == i + 1, 1))[1:-1, 1:-1]; yy, xx = np.nonzero(D >= D.max() * .72); k = np.argmin((xx + .5 - pts[i][0]) ** 2 + (yy + .5 - pts[i][1]) ** 2); x, y = int(xx[k]), int(yy[k])
+            prov.append({'n': n, 'lx': x, 'ly': y, 'cells': int(size[i]), 'adj': sorted(b - 1 for b in adj[i + 1])})
+        rl, i = bytearray(), 0
+        while i < len(flat):
+            j = i
+            while j < len(flat) and flat[j] == flat[i] and j - i < 255: j += 1
+            rl += bytes([255 if flat[i] < 0 else int(flat[i]), j - i]); i = j
+        json.dump({'W': W, 'H': H, 'g': base64.b64encode(bytes(rl)).decode(), 'provinces': prov, 'scale': [C['west'], C['north'], kx, ky]}, open(os.environ['BOARD'], 'w'), ensure_ascii=False)
     # the picture
     z = 1500 / max(W, H); w, h = round(W * z), round(H * z); up = lambda a, m=Image.NEAREST: np.array(Image.fromarray(a).resize((w, h), m)); big = lambda m: nd.gaussian_filter(up(m.astype('f4'), Image.BILINEAR), z * .45) > .5
     who = np.zeros((h, w), int); best = np.full((h, w), .5 / 4, 'f4')
