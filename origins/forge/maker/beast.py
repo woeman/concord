@@ -23,7 +23,8 @@ def paw(q,c,s=1.,claws=True):
     for i,o in enumerate((-.051,-.018,.018,.051)):
         zz=z+.062*s-.016*abs(i-1.5)*s;d=join(d,ell(q,(x+o*s,y+.016*s,zz),(.0225*s,.034*s,.042*s)),.012);d=join(d,ell(q,(x+o*1.04*s,y+.008*s,zz+.030*s),(.0185*s,.026*s,.022*s)),.008)
     return d
-def body(p):
+def body(p):return np.maximum(_body(p)-.010-.018*smooth(.80-p[...,1],0,.2)*smooth(p[...,1],.0,.10),-.002-p[...,1])      # flesh laid on, most of it on the legs
+def _body(p):
     q=fold(p);x,y,z=q[...,0],q[...,1],q[...,2]
     d=jj(ell(q,(0,.79,.24),(.245,.300,.42)),(ell(q,(0,.80,-.18),(.188,.192,.42)),.12),(ell(q,(0,.83,-.55),(.185,.205,.29)),.12))
     d=join(d,path(q,[(0,.985,-.62),(0,1.0,-.2),(0,1.02,.2),(0,1.05,.40)],[.075,.075,.085,.12]),.09)      # the long back
@@ -46,37 +47,42 @@ def body(p):
     d=cut(d,path(q,[(0,.55,.62),(0,.80,.70)],[.012,.012]),.04)
     return d
 def tail(p):return path(p,[tuple(v) for v in curve([(0,.90,-.74),(0,.93,-.80),(0,.82,-.98),(0,.62,-1.08),(0,.42,-1.18),(0,.34,-1.36)],22)],list(np.linspace(.052,.026,22)))
-HK=1.30      # how large the head is
-MZ=.84      # how long the muzzle is
+HK=1.48      # how large the head is
+MZ=1.0      # how long the muzzle is
 def _h(p):q=fold(p);c=np.array([0,1.23,.68],f4);q=(q-c)/f4(HK);z=q[...,2];q[...,2]=np.where(z>.12,.12+(z-.12)/f4(MZ),z);return q
 def _o(a):a=np.array(a,float);a[2]=.12+(a[2]-.12)*MZ if a[2]>.12 else a[2];return np.array([0,1.23,.68])+HK*a      # and back again
-def head(p):   # built round the head's joint; the mouth stands open and the jaw is a piece of its own
+def head(p):   # built round the head's joint, from the front and side paintings; the mouth is all but shut and the jaw is a piece of its own
     q=_h(p);e=lambda c,r:ell(q,c,r);c_=lambda a,b,ra,rb:cap(q,a,b,ra,rb)
-    d=e((0,.034,.040),(.112,.104,.145));d=join(d,e((.066,-.012,.075),(.060,.078,.085)),.030)      # skull and cheekbones
-    d=join(d,path(q,[(0,.070,.115),(0,.052,.180),(0,.022,.285)],[.050,.043,.036]),.028)      # the long broad bridge of the nose
-    d=join(d,path(q,[(.034,.010,.150),(.040,-.020,.220),(.034,-.028,.285)],[.050,.048,.043]),.022);d=join(d,e((.029,-.040,.300),(.036,.036,.036)),.010)      # deep muzzle, the pads of the lip
-    d=join(d,e((0,.018,.318),(.036,.020,.020)),.009);d=join(d,e((.026,.012,.320),(.016,.014,.016)),.006);d=cut(d,e((.0185,.008,.338),(.0075,.0065,.014)),.005)      # nose and nostrils
-    d=cut(d,c_((0,.0,.340),(0,-.070,.330),.003,.0035),.007)
-    d=join(d,path(q,[(.020,.082,.150),(.052,.094,.138),(.090,.078,.098)],[.018,.023,.017]),.012);d=join(d,c_((.016,.075,.168),(.022,.120,.085),.014,.022),.016)      # heavy brows drawn together
-    d=cut(d,e((.054,.056,.160),(.024,.0165,.022)),.010)      # the hollow the eye lies in
-    d=join(d,path(q,[(.034,.036,.180),(.056,.030,.172),(.082,.042,.142)],[.008,.009,.008]),.008)      # lower lid
-    d=join(d,path(q,[(.062,.010,.168),(.092,-.002,.120)],[.020,.026]),.016)
-    d=cut(d,path(q,[(.034,.030,.196),(.062,-.006,.205),(.072,-.038,.185)],[.004,.005,.004]),.014)      # the line from eye to lip
-    for i in range(4):d=cut(d,path(q,[(0,.082-.010*i,.168+.026*i),(.026,.070-.010*i,.176+.026*i),(.046,.040-.008*i,.190+.024*i)],[.0045,.0045,.0025]),.010)      # the snarl, folded across his nose
-    d=cut(d,path(q,[(0,.16,.09),(0,.105,.150),(0,.085,.170)],[.006,.007,.004]),.016)
-    for i in range(3):d=cut(d,c_((.066-.004*i,-.018-.012*i,.268-.016*i),(.060,-.026-.012*i,.290),.0022,.0022),.005)      # whisker lines
-    d=join(d,e((.108,.116,.008),(.036,.043,.022)),.018);d=cut(d,e((.112,.118,.030),(.024,.030,.020)),.008)      # ears
-    return cut(d,path(q,[(0,-.080,.08),(0,-.070,.29)],[.036,.030]),.008)*HK      # roof of the mouth
+    d=e((0,.045,.030),(.112,.100,.135));d=join(d,e((.062,-.030,.080),(.050,.074,.080)),.035)      # skull and jowls
+    d=join(d,path(q,[(.020,.086,.128),(.023,.050,.182),(.022,.004,.252)],[.042,.036,.028]),.026)      # the bridge of the nose: broad, long and flat on top, one straight slope from brow to nose
+    d=join(d,path(q,[(.044,-.004,.140),(.046,-.028,.200),(.040,-.042,.246)],[.054,.049,.042]),.022)      # a deep square muzzle
+    d=join(d,e((.037,-.048,.258),(.039,.037,.036)),.010);d=join(d,e((.050,-.064,.226),(.030,.032,.046)),.012)      # the pads the whiskers grow from, hanging over the lip
+    d=join(d,path(q,[(0,.003,.290),(.033,.001,.276)],[.018,.0145]),.008);d=join(d,path(q,[(0,-.006,.293),(0,-.030,.290)],[.017,.007]),.006)      # the nose: a wide wedge, narrow below
+    d=cut(d,path(q,[(.018,-.011,.302),(.038,-.004,.286)],[.0075,.0060]),.004)      # nostrils
+    d=cut(d,c_((0,-.024,.298),(0,-.074,.290),.0030,.0050),.007)      # the split of the lip
+    d=join(d,path(q,[(.020,.088,.168),(.046,.093,.156),(.080,.088,.112)],[.021,.018,.013]),.012)      # brows, low at the nose and rising outwards
+    d=join(d,e((.028,.112,.134),(.024,.028,.022)),.020);d=cut(d,path(q,[(0,.150,.120),(0,.100,.178),(0,.060,.214)],[.007,.007,.003]),.014)      # the forehead in two halves
+    d=cut(d,e((.060,.056,.160),(.025,.0150,.022)),.009)      # the hollow the eye lies in
+    d=join(d,path(q,[(.032,.050,.180),(.044,.066,.177),(.062,.071,.166),(.090,.066,.126)],[.0050,.0075,.0085,.0060]),.005)      # upper lid, slanting up to the outer corner
+    d=join(d,path(q,[(.034,.048,.180),(.052,.041,.176),(.070,.045,.160),(.090,.060,.128)],[.0050,.0070,.0070,.0050]),.006)      # lower lid
+    d=join(d,path(q,[(.056,.020,.166),(.082,.014,.134),(.098,.0,.086)],[.018,.022,.022]),.022)      # cheekbone
+    d=cut(d,path(q,[(.034,.034,.196),(.054,.004,.196),(.074,-.030,.170)],[.0035,.0045,.004]),.018)      # the line from eye to lip
+    for i in range(3):d=cut(d,path(q,[(.030+.004*i,-.034-.011*i,.290-.004*i),(.052,-.034-.010*i,.272),(.070,-.030-.009*i,.236)],[.0014,.0020,.0014]),.005)      # the rows of the whiskers
+    ear=np.array([.120,.100,.004]);d=join(d,e(ear,(.038,.042,.026)),.014);d=cut(d,e(ear+[.003,.003,.022],(.025,.029,.024)),.007)      # round ears, open to the front
+    return cut(d,path(q,[(0,-.092,.05),(0,-.084,.232)],[.034,.026]),.007)*HK      # roof of the mouth
 def jaw(p):
-    q=_h(p);d=path(q,[(.074,-.066,.045),(.062,-.118,.135),(.028,-.150,.232)],[.034,.030,.028]);d=join(d,ell(q,(0,-.156,.240),(.042,.034,.036)),.012);d=join(d,ell(q,(0,-.140,.13),(.058,.024,.10)),.02)
-    return cut(d,ell(q,(0,-.104,.16),(.038,.022,.090)),.010)*HK
-def eyes(P):return [_o([m*.052,.052,.146]) for m in (1,-1)],HK*.0215
+    q=_h(p);d=path(q,[(.074,-.074,.055),(.058,-.094,.140),(.032,-.100,.220)],[.036,.033,.032]);d=join(d,ell(q,(0,-.106,.234),(.050,.036,.032)),.012);d=join(d,ell(q,(0,-.112,.13),(.056,.026,.10)),.02)
+    d=join(d,path(q,[(0,-.122,.228),(0,-.146,.220)],[.044,.030]),.014)      # the beard on his chin
+    for x in (.0,.014,.027):d=cut(d,path(q,[(x,-.112,.262-x*.35),(x*1.05,-.140,.246-x*.35),(x*.8,-.166,.222)],[.0010,.0028,.002]),.005)
+    return cut(d,path(q,[(0,-.074,.06),(0,-.072,.226)],[.030,.017]),.008)*HK
+def eyes(P):return [_o([m*.060,.055,.1475]) for m in (1,-1)],HK*.0215
 def teeth():   # (root, tip, radius, bone): fangs above and below, small teeth between
     o=[]
     for m in (1,-1):
-        o+=[((m*.034,-.050,.300),(m*.036,-.112,.306),.0115,'head'),((m*.027,-.140,.262),(m*.029,-.092,.276),.0100,'jaw')]
-        o+=[((m*x,-.056,.312-.02*i*0),(m*x,-.074,.314),.0055,'head') for i,x in enumerate((.007,.019))]+[((m*.052,-.050,.262-.026*i),(m*.052,-.074,.262-.026*i),.0085,'head') for i in range(3)]+[((m*x,-.136,.268),(m*x,-.120,.272),.005,'jaw') for x in (.007,.017)]+[((m*.050,-.124,.215-.026*i),(m*.050,-.102,.217-.026*i),.008,'jaw') for i in range(3)]
+        o+=[((m*.031,-.066,.254),(m*.034,-.104,.262),.0095,'head'),((m*.024,-.104,.228),(m*.025,-.070,.238),.0080,'jaw')]
+        o+=[((m*x,-.070,.262),(m*x,-.080,.262),.004,'head') for x in (.007,.018)]+[((m*(.044+.003*i),-.066,.222-.026*i),(m*(.044+.003*i),-.090,.220-.026*i),.0080,'head') for i in range(2)]+[((m*x,-.102,.240),(m*x,-.088,.243),.0045,'jaw') for x in (.007,.016)]
     return [(_o(a),_o(b),r*HK,n) for a,b,r,n in o]
+def tongue():return [_o([0,-.092,.06]),_o([0,-.086,.14]),_o([0,-.092,.212])]
 SEG=dict(hips=[(0,.88,-.72),(0,.92,-.36)],spine_01=[(0,.86,-.30),(0,.86,-.04)],spine_02=[(0,.84,.0),(0,.84,.20)],chest=[(0,.80,.28),(0,.90,.48)],neck=[(0,1.02,.52),(0,1.13,.62)],head=[(0,1.23,.70),(0,1.22,.95)])
 def segments(P):
     J=P.J;s=dict(SEG)
