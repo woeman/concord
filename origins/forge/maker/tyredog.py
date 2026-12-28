@@ -10,7 +10,7 @@ _c=f'dog-solid{STAR}.pkl'
 if os.environ.get('KEEP') and os.path.exists(_c):S_=pickle.load(open(_c,'rb'))
 else:
     from concurrent.futures import ProcessPoolExecutor;import multiprocessing as mp
-    BOX=dict(body=(lambda p:body(p)-FAT*smooth(p[...,1],.10,.5),(-.40,-.02,-1.0),(.40,1.64,.84),.0085,19000),head=(head,(-.29,1.22,.38),(.29,1.80,1.22),.0050,11000),jaw=(jaw,(-.2,1.20,.56),(.2,1.46,1.10),.0050,2400),tail=(tail,(-.08,.44,-1.50),(.08,1.08,-.62),.006,1300))
+    BOX=dict(body=(lambda p:body(p)-FAT*smooth(p[...,1],.10,.5),(-.40,-.02,-1.0),(.40,1.64,.84),.0082,(19000,21000,25000)[STAR-1]),head=(head,(-.29,1.22,.38),(.29,1.80,1.22),.0048,13000),jaw=(jaw,(-.2,1.20,.56),(.2,1.46,1.10),.0050,2400),tail=(tail,(-.08,.44,-1.50),(.08,1.08,-.62),.006,1300))
     def carve(k):return k,mesh(*BOX[k])
     with ProcessPoolExecutor(4,mp_context=mp.get_context('fork')) as ex:S_=dict(ex.map(carve,BOX));pickle.dump(S_,open(_c,'wb'))
 (bv,bf),(hv,hf),(jv,jf),(tv,tf)=[S_[k] for k in ('body','head','jaw','tail')]
@@ -31,35 +31,35 @@ bw,tw=grown(bw0),grown(tw0);J=P.J;FG=Figure(f'd{STAR}',P.B,P.J);SM=Smith(FG,P.B)
 # ------------------------------------------------------------------ his coat: short, close, lying back along him and down his legs
 def dyed(p):      # how purple he is at a point, 0 to 1. The edge is ragged, as dye runs along hair
     p=np.asarray(p,float);r=.030*N1(p,6)+.018*N2(p,17)+.014*N3(p*[1,.45,.45],70)
-    if STAR==1:q=loc(p);return smooth(q[...,2]-.150-.35*np.clip(q[...,1]-.02,0,1)*1.6+.25*np.clip(-q[...,1]-.03,0,1)+r*.6,-.010,.014)
+    if STAR==1:q=loc(p);return smooth(q[...,2]-.128-.35*np.clip(q[...,1]-.02,0,1)*1.6+.25*np.clip(-q[...,1]-.03,0,1)+r*.6-3*np.clip(1.2-p[...,1],0,1),-.010,.014)
     if STAR==2:return smooth((p[...,2]-.20)*.42+(p[...,1]-.98)*.86+r*1.5,-.03,.035)
     return np.ones(p.shape[:-1])
 def fur(p,nr):
     p=np.asarray(p,float);lg=(1-smooth(p[...,1],.52,.72));hd=smooth(p[...,1]-.6*(p[...,2]-.5),1.22,1.34);a=p*[46,30,11];b=p*[62,13,62];w=lg[...,None]
-    s=N3(p*[1.,.62,.13],84)*(1-lg)+N3(p*[1.,.14,1.],88)*lg;s2=N2(p*[1.,.7,.14],150)*(1-lg)+N2(p*[1.,.15,1.],160)*lg;return s,s2
+    s=N3(p*[1.,.62,.13],118)*(1-lg)+N3(p*[1.,.14,1.],120)*lg;s2=N2(p*[1.,.7,.14],190)*(1-lg)+N2(p*[1.,.15,1.],200)*lg;return s,s2
 def coat(p,nr):
     p=np.asarray(p,float);s,s2=fur(p,nr);y=p[...,1];under=smooth(-nr[...,1],-.10,.75);back=smooth(nr[...,1],.15,.95)
-    c=np.array([.66,.450,.215])*(1+.05*N1(p,3.)[...,None]);dk=(.34*back+.16*smooth(N1(p,5),.1,1.4))[...,None];c=c*(1-dk)+np.array([.42,.250,.105])*dk;c=c*(1-.55*under[...,None])+np.array([.80,.65,.43])*.55*under[...,None]
+    c=np.array([.600,.420,.205])*(1+.05*N1(p,3.)[...,None]);dk=(.34*back+.16*smooth(N1(p,5),.1,1.4))[...,None];c=c*(1-dk)+np.array([.330,.200,.085])*dk;c=c*(1-.55*under[...,None])+np.array([.60,.47,.31])*.55*under[...,None]
     bl=smooth(.085-np.abs(p[...,0])-.35*np.abs(y-.86)+.02*N2(p,14),0,.04)*smooth(p[...,2],.44,.52)*(y<1.1);c=c*(1-bl[...,None]*.8)+np.array([.93,.87,.75])*bl[...,None]*.8
-    k=dyed(p)[...,None];u=(.42+.22*np.tanh(.8*s)+.12*np.tanh(s2)+.16*back)[...,None];pu=np.array([.215,.040,.235])*(1-u)+np.array([.430,.130,.440])*u;pu=pu*(1+.10*N1(p,3.4)[...,None])*(.86+.28*back[...,None]);pu=pu*(1-.22*(1-smooth(y,.0,.5)))[...,None]
-    c=c*(1+.045*s+.035*s2)[...,None];c=c*(1-k)+pu*k;return c,s*.0009+s2*.0005
+    k=dyed(p)[...,None];u=np.clip(.30+.22*np.tanh(.8*s)+.16*np.tanh(s2)+.26*back+.09*smooth(N1(p,5.5)+.4*N2(p,12),.2,1.5)*(.4+back),0,1.4)[...,None];pu=np.array([.190,.030,.185])*(1-u)+np.array([.500,.150,.455])*u;pu=pu*(1+.10*N1(p,3.4)[...,None])*(.86+.28*back[...,None]);pu=pu*(1-.22*(1-smooth(y,.0,.5)))[...,None]
+    c=c*(1+.085*np.tanh(s)+.06*np.tanh(s2))[...,None];c=c*(1-k)+pu*k;fold_=np.exp(-((np.sin((y-.55*p[...,2])*62+2.2*N1(p,4))-1)/.35)**2)*smooth(y-.35*p[...,2],.84,.92)*(1-smooth(y-.6*(p[...,2]-.5),1.20,1.30))*smooth(p[...,2],.22,.42);c=c*(1-.20*fold_)[...,None];return c,s*.0008+s2*.0004-.0055*fold_      # the last: loose skin of the neck, in folds
 def paint(parts,name,n,size,bumps):
     V=np.vstack([v for v,f,w in parts]);k=np.r_[0,np.cumsum([len(v) for v,f,w in parts])];F=np.vstack([f+a for (v,f,w),a in zip(parts,k)]);W=np.vstack([w for v,f,w in parts]);N=normals(V,F);m,i,uv=unwrap(V,F,n);Q,ok=spread(raster(uv,i,np.c_[V[m],N[m]].astype('f4'),n));p=Q[...,:3].reshape(-1,3).astype(float);nr=n_(Q[...,3:6].reshape(-1,3))
     c,h=coat(p,nr)
     if name=='head':
         q=loc(p);x,y,z=np.abs(q[:,0]),q[:,1],q[:,2];d=dyed(p)
-        re=np.linalg.norm(np.c_[(x-.0565)*.80,y-.0475,z-.1165],axis=1);ey=1-smooth(re,.0200,.0290);ns=smooth(1-np.linalg.norm(np.c_[x/.036,(y-.024)/.029,(z-.292)/.026],axis=1),-.02,.12);lip=np.exp(-((y+.076+.02*(z<.15))/.009)**2)*(z>.08)*(x<.085);lp=smooth(-y,.058,.076)*(z>.07)
-        wh=np.exp(-((((y+.010+.012*np.sin(x*50))*85)%1-.5)/.17)**2)*np.exp(-((((x+z)*70)%1-.5)/.2)**2)*(x>.026)*(x<.070)*(y<-.004)*(y>-.052)*(z>.19)
-        mk=smooth(-np.linalg.norm(np.c_[(x-.058)/.050,(y-.050)/.034,(z-.12)/.05],axis=1),-1.,-.45)*(.16 if STAR<2 else .10)
-        dk=np.clip(.80*ey+.95*ns+.55*lip+.45*wh+mk+.5*lp,0,.96)[:,None];c=c*(1-dk)+(np.array([.13,.085,.075])*(1-.6*d[:,None])+np.array([.105,.040,.120])*.6*d[:,None])*dk;h=h*(1-ns)+ns*.0010*N3(p,150)-.0012*wh
-    nm=height_normal(h.reshape(n,n),Q[...,:3],.9);c=c.reshape(n,n,3);f=f'{FG.tag}-{name}';save(np.clip(c,0,1),f+'-c.png');save(nm,f+'-n.png');FG.tex[name]=dict(c=f+'-c.png',n=f+'-n.png',rough=.62,metal=0,size=size,bumps=bumps,q=88);FG.put('hide|'+name,V[m],i,uv,W[m],np.ones(3),N[m]);now('painted '+name)
+        re=np.linalg.norm(np.c_[(x-.0535)*.80,y-.0475,z-.1090],axis=1);ey=1-smooth(re,0.0175,.0250);ns=smooth(1-np.linalg.norm(np.c_[x/.036,(y-.014)/.034,(z-.266)/.028],axis=1),-.02,.12);lip=np.exp(-((y+.080)/.008)**2)*(z>.06)*(x<.075);lp=smooth(-y,.074,.088)*(z>.05)
+        wh=np.exp(-((((y+.010+.012*np.sin(x*50))*85)%1-.5)/.17)**2)*np.exp(-((((x+z)*70)%1-.5)/.2)**2)*(x>.026)*(x<.070)*(y<-.010)*(y>-.052)*(z>.15)
+        mk=smooth(-np.linalg.norm(np.c_[(x-.055)/.044,(y-.050)/.030,(z-.11)/.05],axis=1),-1.,-.45)*(.16 if STAR<2 else .10)
+        dk=np.clip(.62*ey+.95*ns+.55*lip+.45*wh+mk+.5*lp,0,.96)[:,None];c=c*(1-dk)+(np.array([.13,.085,.075])*(1-.6*d[:,None])+np.array([.105,.040,.120])*.6*d[:,None])*dk;h=h*(1-ns)+ns*.0004*N3(p,150)-.0012*wh
+    nm=height_normal(h.reshape(n,n),Q[...,:3],.9);c=c.reshape(n,n,3);f=f'{FG.tag}-{name}';save(np.clip(c,0,1),f+'-c.png');save(nm,f+'-n.png');FG.tex[name]=dict(c=f+'-c.png',n=f+'-n.png',rough=.62,metal=0,size=size,bumps=bumps,bump=1.25,q=88);FG.put('hide|'+name,V[m],i,uv,W[m],np.ones(3),N[m]);now('painted '+name)
 one=lambda b,v:FG.bone(b,len(v));E_=[]
 for S,m in (('L',1),('R',-1)):
     X,F,U,N,t=ear(m);W=np.zeros((len(X),len(P.B)));a=smooth(t,.0,.22);b=smooth(t,.38,.72);W[:,P.B.index('head')]=1-a;W[:,P.B.index(f'ear_{S}_1')]=a*(1-b);W[:,P.B.index(f'ear_{S}_2')]=a*b;E_.append((X,F,W))
-paint([(bv,bf,bw),(tv,tf,tw)],'body',2048,1024,768);paint([(hv,hf,one('head',hv)),(jv,jf,one('jaw',jv))]+E_,'head',1024,640,512)
-FG.tex['eye']=dict(rough=.12,metal=0,**({} if STAR<3 else dict(glow=[.16,.08,.02])));ec,er=eyes()
+paint([(bv,bf,bw),(tv,tf,tw)],'body',2048,1472 if STAR==3 else 1024,1024);paint([(hv,hf,one('head',hv)),(jv,jf,one('jaw',jv))]+E_,'head',1024,640,512)
+FG.tex['eye']=dict(rough=.12,metal=0,**({} if STAR<3 else dict(glow=[.035,.016,.003])));ec,er=eyes()
 for c in ec:
-    b,bq=boss(er,300,1.);z=(b/er)@n_(np.array([np.sign(c[0])*.42,.0,1.]));FG.put('silk|eye',b+c,bq,None,'head',np.where((z>.945)[:,None],G_(16,9,7),np.where((z>.72)[:,None],G_(150,88,34) if STAR<3 else G_(232,164,60),G_(96,72,58))))
+    b,bq=boss(er,300,1.);z=(b/er)@n_(np.array([np.sign(c[0])*.42,.0,1.]));FG.put('silk|eye',b+c,bq,None,'head',np.where((z>.90)[:,None],G_(16,9,7),np.where((z>.55)[:,None],G_(126,70,26) if STAR<3 else G_(168,98,34),G_(96,72,58))))
 ST='hide|stone'
 for a,b,r,n in teeth():X,F,U,N=tube(bez([a,(a+b)/2+[0,0,.004],b],6),r*np.array([1,.96,.85,.65,.38,.05]),7);FG.put(ST,X,F,U,n,G_(238,226,200),N)
 X,F,U,N=tube(bez(tongue(),8),HK*np.array([.022,.026,.027,.027,.025,.022,.016,.005]),10,flat=.36,u0=np.array([1.,0,0]));FG.put(ST,X,F,U,'jaw',G_(186,92,98) if STAR==1 else G_(120,50,130),N)
@@ -142,12 +142,20 @@ if STAR==3:
             for o,ww in ((0,1-fq),(1,fq)):W[np.arange(len(V)),[P.B.index(f'cape_{S}{k_}_{l+1+o}') for l in lo]]+=(g[:,None]*w_*ww)[:,0]
         shade=np.clip(.72+.26*fo.ravel() if False else (.74+.24*(np.broadcast_to(fo,(nV,nU)).ravel())),.34,1.12);tone=DC*(shade[:,None]*(1-.10*np.repeat(dn[:,0],nU))[:,None]);U=np.stack([np.tile(q,nV)*3,np.repeat(dn[:,0],nU)*5],1);FG.put('hide|dye',V,F,U,W,tone,N);B=V-N*.007;FG.put('hide|dye',B,F[:,::-1],U,W,tone*.55,-N)
         for ln in (V.reshape(nV,nU,3)[-1],V.reshape(nV,nU,3)[:,0],V.reshape(nV,nU,3)[:,-1]):pass
-    # wound rolls
-    for r_i,(c,ax,rr,off) in enumerate((((0,1.12,.345),(0,.80,.60),.074,.030),((0,1.045,.37),(0,.62,.78),.078,.036),((0,1.20,.41),(0,.90,.44),.060,.024))):
-        c=np.array(c);a_=n_(np.array(ax,float));e1=np.array([1.,0,0]);e2=n_(np.cross(a_,e1));e2=e2*np.sign(e2[2]) if abs(e2[2])>.01 else e2;pts=[]
-        for t in np.linspace(0,2*np.pi,49):
-            d=-e1*np.sin(t)-e2*np.cos(t);k=skin(c+d*.7,-d,.7);pts.append(k[0]+k[1]*off if k else pts[-1])
-        pts=np.array(pts);pts[:-1]=nd.gaussian_filter1d(pts[:-1],1.6,axis=0,mode='wrap');pts[-1]=pts[0];sd=r_i*1.7;X,F,U,N=tube(pts,rr*(1+.10*np.sin(np.linspace(0,2*np.pi,49)*3+sd)),20,lambda v,a:.15*np.sin(a*4+v*7+sd)+.08*np.sin(a*9-v*11+2*sd),.60);W=BS.W[cKDTree(bv).query(X)[1]];sh=.80+.22*np.sin(U[:,0]*2*np.pi*6+U[:,1]*9+sd);FG.put('hide|dye',X,F,U*[3,16],W,DC*sh[:,None],N)
+    # thrown round his neck: one length of cloth gathered on his left shoulder, falling across the breast in folds of every width, and up over the right
+    nS,nT=81,50;s=np.linspace(0,1,nS);tt=np.linspace(0,1,nT);X=np.zeros((nT,nS,3));NR=np.zeros((nT,nS,3));g=np.random.default_rng(6)
+    PH=np.linspace(118,-128,nS);sag=np.sin(np.pi*np.clip(s,0,1))**.85
+    for j in range(nS):
+        a=np.radians(PH[j]);d=np.array([np.sin(a),0,np.cos(a)]);y0=1.235-.105*sag[j]+.02*(s[j]>.5)*(s[j]-.5);w=.075+.275*np.sin(np.pi*s[j]**.80)**1.15+.060*s[j]
+        for i in range(nT):
+            y=y0-w*tt[i];k=skin(np.array([0,y,.36])+d*.8,-d,.8);X[i,j],NR[i,j]=(k[0],k[1]) if k else (X[i-1,j]-[0,w/nT,0],NR[i-1,j])
+    X=nd.gaussian_filter(X,(2.2,2.2,0),mode='nearest');NR=n_(nd.gaussian_filter(NR,(4,4,0),mode='nearest'));T_,S=np.meshgrid(tt,s,indexing='ij');bd=np.array([0,.085,.15,.27,.335,.46,.60,.665,.81,.875,1.0]);H=np.zeros((nT,nS))
+    wr=np.clip(T_+.050*np.sin(S*5.5+.6)*np.sin(np.pi*T_)+.022*np.sin(S*13+T_*7),0,1)
+    for k in range(len(bd)-1):q=np.clip((wr-bd[k])/(bd[k+1]-bd[k]),0,1);on=(wr>=bd[k])&(wr<=bd[k+1]);H+=on*(np.sin(np.pi*q**.72)**.75)*(.020+.150*(bd[k+1]-bd[k]))*(.75+.45*np.sin(S*7+k*2.1))
+    X=X+NR*(.010+.018*T_*np.sin(np.pi*S)+H)[...,None];V=X.reshape(-1,3);F=np.array([f for i in range(nT-1) for j in range(nS-1) for a in [i*nS+j] for f in ((a,a+1,a+nS),(a+1,a+nS+1,a+nS))]);N=normals(V,F)
+    if (N*NR.reshape(-1,3)).sum()<0:F=F[:,::-1];N=-N
+    hh=(H/H.max()).ravel();W=BS.W[cKDTree(bv).query(V)[1]];U=np.stack([S.ravel()*8,T_.ravel()*2.4],1);tn=DC*(.50+.62*smooth(hh,.0,.75))[:,None];FG.put('hide|dye',V,F,U,W,tn,N);B=V-N*.010;FG.put('hide|dye',B,F[:,::-1],U,W,tn*.5,-N)
+    for L in (X[-1],X[0]):Y,F,U,N=tube(L,np.full(nS,.0072),7,lambda v,a:.2*np.sin(v*60));FG.put('hide|dye',Y,F,U*[1,9],BS.W[cKDTree(bv).query(Y)[1]],DC*1.05,N)
 now('dressed')
 def settle(n=16,far=.20):
     al=[(k,q) for k,l in FG.p.items() for q in l];tr=bvh(np.vstack([q[0] for k,q in al]),np.vstack([q[1]+o for (k,q),o in zip(al,np.r_[0,np.cumsum([len(q[0]) for k,q in al])[:-1]])]))
