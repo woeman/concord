@@ -59,7 +59,7 @@ export const FEEL = words(`
   phoenix claw flesh fire_ bird
   ziz claw flesh storm_ bird
   og maul flesh earth_ giant
-  coppersnake bite bronze venom_ snake
+  timnasnake bite bronze venom_ snake
   ibex pierce flesh light_ bull
   shihan blade bronze dark_ giant
   reem pierce flesh earth_ bull

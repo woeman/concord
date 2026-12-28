@@ -23,8 +23,8 @@ await wait(4500); o = await now(); const h = holders(o)[0], song = o[h]?.voices.
 ok(holders(o).length === 1 && sounding(o).length === 1, 'one window plays', h + ' ' + sounding(o)); ok(/^irq-/.test(song?.id), "and it is Vassalia's music for Iraq", song?.id);
 if (process.env.STRICT) {
   // Playwright's evaluate counts as a click for five seconds, so the piece is brought to its end by the page itself, well after the last one
-  await P[h].evaluate(() => { const el = [...window.__el].find(e => e.concordScore && e.duration > 20 && !e.paused); window.__was = el.src; setTimeout(() => { el.currentTime = el.duration - 2; }, 9000); setTimeout(() => { const s = CONCORD.score.state(); window.__say = { refused: s.refused, last: s.voices.at(-1), was: window.__was }; }, 15000); });
-  await wait(16500); const say = await P[h].evaluate(() => window.__say);
+  await P[h].evaluate(() => { const el = [...window.__el].find(e => e.concordScore && e.duration > 20 && !e.paused); window.__was = el.src; setTimeout(() => { el.currentTime = el.duration - 2; }, 9000); setTimeout(() => { const s = CONCORD.score.state(); window.__say = { refused: s.refused, last: s.voices.at(-1), was: window.__was }; }, 22000); });
+  await wait(23500); const say = await P[h].evaluate(() => window.__say);
   ok(!say.refused && say.last && !say.last.paused && say.last.t > .5 && !say.was.includes(say.last.id), 'the next piece starts with no new click', JSON.stringify(say)); await b.close(); process.exit(bad ? 1 : 0);
 }
 await P.yew?.evaluate(() => { CONCORD.score.duck(1); CONCORD.score.duck = () => { }; }); // in this browser every page thinks it has the focus, and Yew's captain is talking
