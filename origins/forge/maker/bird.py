@@ -13,11 +13,11 @@ def fold(p):q=p.copy();q[...,0]=np.abs(q[...,0]);return q
 SIDES=(('L',1),('R',-1))
 EAGLE=dict(
     # torso, tail end first: bone, place, how thick. One line that leans from the tail up to a deep chest
-    line=[('rump',(0,.66,-.40),.105),('hips',(0,.745,-.25),.190),('spine',(0,.875,-.09),.245),('chest',(0,1.02,.085),.245),('neck_1',(0,1.20,.195),.168),('neck_2',(0,1.335,.245),.128),('head',(0,1.455,.275),.100)],
-    keel=((0,.955,.175),(.215,.240,.185)),shoulder=((.195,1.075,.02),(.085,.150,.150)),belly=((0,.625,-.08),(.185,.165,.205)),
-    leg=dict(hip=(.115,.72,-.10),knee=(.165,.475,.075),ankle=(.160,.205,-.030),foot=(.160,.055,.015),thigh=(.180,.132),shin=(.112,.068),shank=(.046,.042),toe=1.36,hem=.30),
-    head=1.30,beak='hook',tail=dict(at=(0,.665,-.42),dir=(0,-.44,-.90),n=9,L=.62,w=.150,fan=30),
-    wing=dict(at=(.170,1.125,-.01),E=(.27,-.10),W=(.50,.085),T=(.80,.04),scale=1.,up=(0,.95,.30),out=(1,.10,-.12),L=(.62,.74,.79,.78,.74,.69,.64,.60,.57),S=(.56,.55,.54,.53,.51,.49,.47,.45),Te=(.46,.44,.42,.39,.36),w=.140))
+    line=[('rump',(0,.715,-.455),.092),('hips',(0,.775,-.295),.158),('spine',(0,.875,-.105),.208),('chest',(0,.985,.090),.220),('neck_1',(0,1.135,.215),.152),('neck_2',(0,1.265,.285),.118),('head',(0,1.385,.330),.100)],
+    keel=((0,.920,.165),(.195,.210,.180)),shoulder=((.165,1.030,.02),(.085,.135,.150)),belly=((0,.735,-.03),(.190,.165,.250)),
+    leg=dict(hip=(.088,.740,-.085),knee=(.112,.490,.060),ankle=(.118,.210,-.030),foot=(.126,.055,.020),thigh=(.132,.090),shin=(.080,.052),shank=(.042,.038),toe=1.30,hem=.10),
+    head=1.30,beak='hook',tail=dict(at=(0,.715,-.475),dir=(0,-.36,-.93),n=9,L=.62,w=.150,fan=30),
+    wing=dict(at=(.150,1.085,-.015),E=(.27,-.10),W=(.50,.085),T=(.80,.04),scale=1.,up=(0,.95,.30),out=(1,.10,-.12),L=(.62,.74,.79,.78,.74,.69,.64,.60,.57),S=(.56,.55,.54,.53,.51,.49,.47,.45),Te=(.46,.44,.42,.39,.36),w=.140))
 FANS=5
 class Bird:
     def __init__(s,S):
@@ -44,7 +44,7 @@ class Bird:
     def body(s,p):
         S=s.S;q=fold(p);l=S['line'];d=path(q,[a[1] for a in l],[a[2] for a in l])
         for i in range(len(l)-1):d=join(d,cap(q,l[i][1],l[i+1][1],l[i][2],l[i+1][2]),.05)
-        c,r=S['keel'];d=join(d,ell(q,c,r),.13);c,r=S['shoulder'];d=join(d,ell(q,c,r),.06);g=S['leg'];d=join(d,ell(q,*S['belly']),.13) if 'belly' in S else d;a,b=g['thigh'];d=join(d,cap(q,g['hip'],g['knee'],a,b),.10);a,b=g['shin'];h=g.get('hem',.14);return join(d,cap(q,g['knee'],np.array(g['ankle'])*(1-h)+np.array(g['foot'])*h,a,b),.05)
+        c,r=S['keel'];d=join(d,ell(q,c,r),.13);c,r=S['shoulder'];d=join(d,ell(q,c,r),.06);g=S['leg'];d=join(d,ell(q,*S['belly']),.13) if 'belly' in S else d;a,b=g['thigh'];d=join(d,cap(q,g['hip'],g['knee'],a,b),.16);a,b=g['shin'];h=g.get('hem',.14);return join(d,cap(q,g['knee'],np.array(g['ankle'])*(1-h)+np.array(g['foot'])*h,a,b),.05)
     def headsolid(s,p):
         q=fold(s.h_(p));e=lambda c,r:ell(q,c,r);k=s.S['beak']
         if k=='hook':
@@ -258,7 +258,7 @@ def swapw(bird,W):      # weights of a left-hand part for its mirror
 def flow_body(p):x,y,z=p[:,0],p[:,1],p[:,2];d=np.stack([x*.35,np.full(len(p),-1.),-.10-.55*smooth(-z,-.02,.14)],1);l=smooth(-y,-.62,-.48)[:,None];return d*(1-l)+np.array([0,-1.,-.12])*l
 def dress(FG,bird,body,head,foot,claw=G_(40,32,28),iris=G_(190,120,40),glow=False,sizes=(1024,640,448),necks=('neck_2','head'),faces=(11000,6500),lapse=(.055,.066,.074,.092),clawr=.3,eyes=True):
     """carve, paint and hang the plain parts. body(p,H,I,bend), head(q,p,H,I,bend,beak), foot(p,front,groove,bend): each gives colour, height, rough, metal. Gives the body: corners, faces, weights, normals"""
-    J=bird.J;S=bird.S;h=bird.L['head'][0];y1=h[1]+.16;bv,bf=mesh(bird.body,(-.46,.13,-.46),(.46,y1,max(.46,h[2]+.2)),.010,faces[0]);long=.58 if S['beak']=='hook' else (.12+S.get('bill',.36))*S['head']+.06
+    J=bird.J;S=bird.S;h=bird.L['head'][0];y1=h[1]+.16;bv,bf=mesh(bird.body,(-.50,.10,-.60),(.50,y1,max(.56,h[2]+.2)),.010,faces[0]);long=.58 if S['beak']=='hook' else (.12+S.get('bill',.36))*S['head']+.06
     hv,hf=mesh(bird.headsolid,(-.24,h[1]-.24,h[2]-.27),(.24,h[1]+.26,h[2]+.31),.0055,faces[1]);bk=mesh(bird.beak,(-.12,h[1]-.20,h[2]+.05),(.12,h[1]+.14,h[2]+long),.0038,2600);lo=mesh(bird.lower,(-.10,h[1]-.16,h[2]+.05),(.10,h[1]+.05,h[2]+long),.0045,700);fv,ff=mesh(bird.foot,(.0,-.01,-.22),(.42,.36+max(0,S['leg']['ankle'][1]-.265),.34),.0052,4200)
     bw=bird.follow(bv,bf);hw=bird.follow(hv,hf,4,list(necks));hN=normals(hv,hf);bN=normals(bv,bf);k=smooth(((hv-J['head'])@[0,1,.6])/S['head'],-.10,.0)[:,None];hw=hw*(1-k)+FG.bone('head',len(hv))*k
     def seeds(V,F,N,size,fl):p,f,b=sow(V,F,size,.46,5,7);n=n_(np.einsum('ij,ijk->ik',b,N[F[f]]));d=fl(p);d=n_(d-n*(d*n).sum(1,keepdims=True));return p,d,n,np.einsum('ij,ij->i',b,size[F[f]])
@@ -287,3 +287,38 @@ def footing(FG,rest=()):
     lo=np.min([q[0].min(0) for L in FG.p.values() for q in L],0);hi=np.max([q[0].max(0) for L in FG.p.values() for q in L],0);x=max(-lo[0],hi[0]);z=max(-lo[2],hi[2]);e=.0006
     for s_ in (1,-1):c=np.array([s_*x,max(lo[1],0)+.3,s_*z]);FG.put(next(k for k in FG.p if k.startswith('hide')),c+np.array([[0,0,0],[-s_*e,0,0],[0,e,0]]),[(0,1,2)],np.full((3,2),.5),'root',(0,0,0))
     fit=max(hi[1]-lo[1],max(2*x,2*z)*1.15/1.7);print('fit %.3f  low %.3f'%(fit,lo[1]),'a size of 1 makes a metre of him %.3f'%(1.15/fit))
+
+# ------------------------------------------------------------------ feathers that really stand off him: the outline is ragged, the legs come out from under the breast, and the wings grow out of the back
+def tips(p,n,d,L,W,col,ratio=.60,tilt=.22,bend=.20,cell=2,seed=0,lift=.004,shade=.82):
+    """thick pointed ends of feathers, one at each skin point p (normal n, lying along d, L long, bones W). col(p): their colours. Gives what Figure.put wants"""
+    r=np.random.default_rng(seed);k=len(p);d=n_(d+r.normal(size=(k,3))*.10);d=n_(d-n*(d*n).sum(1,keepdims=True));la=np.cross(n,d);L=L*r.uniform(.86,1.16,k);L_=L[:,None];C0=col(p)*r.uniform(.82,1.14,(k,1));P=[];O=[];U=[];C=[]
+    for t,h in ((0,.62),(.36,1.),(.72,.74),(1.,.03)):
+        for x in (-1,0,1):
+            P.append(p+d*L_*(t-.12)+la*(x*h*ratio*.5*L_)+n*(lift+L_*(tilt*t-bend*t*t*.6+(.085*(1-t) if x==0 else -.03*h))));O.append(n_(n+la*(x*.42)+d*(.30*(t-.3))));U.append(np.tile([(cell+.5+.47*x*h)/4,.24+.75*t],(k,1)));C.append(C0*(shade+.36*t))
+    S=lambda A:np.array(A).transpose(1,0,2).reshape(k*12,-1);f=np.array([z for i in range(3) for j in (0,1) for z in ((i*3+j,i*3+j+1,i*3+3+j),(i*3+j+1,i*3+4+j,i*3+3+j))]);P,O=S(P),S(O);G=(f[None]+np.arange(k)[:,None,None]*12).reshape(-1,3)
+    if (np.cross(P[G[:,1]]-P[G[:,0]],P[G[:,2]]-P[G[:,0]])*O[G[:,0]]).sum()<0:G=G[:,::-1]
+    return dict(P=P,F=G,UV=S(U),W=np.repeat(W,12,0),C=np.clip(S(C),0,1),N=O)
+def plumage(FG,bird,part,col,mat='hide|feather',shoulder=None,smat=None,gap=.70,shade=.82,size=1.,seed=5,skirt=1.,cover=1.,flow=flow_body):
+    """part: what dress() gives. col(p): the colour of a feather that grows at p. shoulder(p): the same for the feathers over the root of each wing, or None for no wings to cover"""
+    V,F,W,N=part;S=bird.S;J=bird.J;g=S['leg'];y=V[:,1];top=g['hip'][1];knee=g['knee'][1];hem=g['ankle'][1]*(1-g.get('hem',.14))+g['foot'][1]*g.get('hem',.14);hd=J['head'][1]
+    s=np.interp(y,[hem+.03,knee,top-.05,top+.15,hd-.22,hd-.06],[.075,.105,.125,.125,.105,.080])*size;s[(y<hem+.035)|(y>hd-.045)]=0;s[np.linalg.norm(V-(J['tail_1']+[0,-.03,-.04]),axis=1)<.030]=0
+    def lay(size_,gp,sd,**k):p,f,b=sow(V,F,size_,gp,sd,7);m=lambda A:np.einsum('ij,ijk->ik',b,A[F[f]]);n=n_(m(N));w=m(W);return tips(p,n,flow(p),np.einsum('ij,ij->i',b,size_[F[f]]),w,col,seed=sd,shade=shade,**k)
+    FG.put(mat,**lay(s,gap,seed))
+    if skirt:      # one sheet from the breast falls over the tops of his legs, longest in front; and a fringe where each thigh ends
+        x=np.abs(V[:,0]);band=np.exp(-((y-(top-.075))/.075)**4)*(N[:,1]<.35);k=np.where(band>.35,(.165+.045*smooth(V[:,2],-.10,.16))*skirt,0);k[s==0]=0;c=lay(k,.40,seed+1,tilt=.20,bend=.10,ratio=.52,lift=.012)
+        w=c['W'];leg=[bird.B.index(f'leg_{q}_{i}') for q in 'LR' for i in (1,2)];h=[bird.B.index(n) for n in ('hips','spine')];a=w[:,leg].sum(1);w[:,leg]*=.45;w[:,h[0]]+=.55*a;FG.put(mat,**c)
+        k=np.where((y>hem+.02)&(y<hem+.095),.105*skirt,0);FG.put(mat,**lay(k,.44,seed+2,tilt=.24,bend=.05,ratio=.55,lift=.004))
+    if shoulder:
+        T=cKDTree(V);ww=S['wing'];sc=ww['scale'];E=bird.lay['E'];r=np.random.default_rng(seed);ch=bird.B.index('chest')
+        for q,m in SIDES:
+            R=bird.wframe(m);at=J['wing_L_1']*[m,1,1.];up0=R[:,2] if R[2,2]<0 else -R[:,2];B_=Blades();w1=bird.B.index(f'wing_{q}_1');D=R@np.array([np.cos(np.radians(-99)),np.sin(np.radians(-99)),0.])
+            for row in (-1,0,1,2,9):      # the first laps up the nape; the last lies on the front of the wing
+                M=7-max(0,row) if row<9 else 5;up=up0*(1 if row<9 else -1)
+                for i in range(M):
+                    u=(i+.5*(row%2))/(M-.5) if row<9 else .42+.62*i/4
+                    if row<0 and u>.55:continue
+                    a=np.array([m*.030,at[1]+.035,at[2]-.02]);b=at+R@np.array([*(E*.98),0.]);c=a*(1-u)+b*u;back=np.array([m*.10,-.50,-.86]);d=n_(back*(1-smooth(u,.1,.8))+D*smooth(u,.1,.8));c=c+d*(.085*(row if row<9 else .2)-.03)*sc**.5
+                    j=T.query(c+[0,.05,-.10])[1];on=1-smooth(u,.22,.50) if row<9 else 0.;p=(V[j]*on+(c+up*.055*sc**.5)*(1-on));nn=n_(N[j]*on+up*(1-on));g_=.10+.72*smooth(u,.1,.8)
+                    def wt(t,g_=g_,ch=ch,w1=w1):W=np.zeros((len(t),len(bird.B)));W[:,ch]=1-g_;W[:,w1]=g_;return W
+                    co=shoulder(p[None],u)[0];jt=r.uniform(.88,1.08);B_.add(p+nn*(.020-.004*row),d,nn,(.23-.015*(row%9))*cover*sc**.35*r.uniform(.92,1.08),.125*sc**.35,'covert',wt,lambda t,x,co=co,jt=jt:co*((.68+.38*smooth(t,0,.8))*jt)[:,None],1,curl=.10,roll=-6*m,th=.010,seed=i+(row+1)*3,flip=m,both=True,cols=3)
+            B_.put(FG,smat or mat)
