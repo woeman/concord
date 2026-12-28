@@ -9,7 +9,8 @@
   if (typeof EASY_RULES !== 'undefined') { EASY_RULES.ROUNDS[ID] = 8; EASY_RULES.HEAD[ID] = 5; }
 
   // ---------- the land: red sandstone in the west and north, deep gold sand inland, green only on the south-western heights ----------
-  if (typeof THEMES !== 'undefined') THEMES[ID] = { biome: { HEJ: 'arid', NAJ: 'desert', NOR: 'gobi', SOU: 'arid', EAS: 'desert' }, build: 'mud', landmark: 'none', accent: '#8a3d20', accent2: '#e0a94f', sea: ['#0b3f55', '#127f8c', '#63cdbb'] };
+  // landmark: a small mosque beside the three key towns. Vassalia draws the American Capitol for any name it does not know, 'none' included.
+  if (typeof THEMES !== 'undefined') THEMES[ID] = { biome: { HEJ: 'arid', NAJ: 'desert', NOR: 'gobi', SOU: 'arid', EAS: 'desert' }, build: 'mud', landmark: 'dome', accent: '#8a3d20', accent2: '#e0a94f', sea: ['#0b3f55', '#127f8c', '#63cdbb'] };
   if (typeof PROV_LAND !== 'undefined') PROV_LAND[ID] = {
     Tabuk: 'redrock', 'Al Wajh': 'redrock', AlUla: 'redrock', Tayma: 'redrock', 'Al Qurayyat': 'desert', Sakaka: 'gobi', Arar: 'arid', Rafha: 'desert', Hail: 'loess', Buraydah: 'desert', 'Al Mahd': 'redrock', Taif: 'loess',
     'Al Bahah': 'olive', Abha: 'olive', Bisha: 'arid', Jazan: 'alluvial', Najran: 'redrock', 'Al Kharj': 'desert', 'Al Dawadimi': 'arid', 'Al Ahsa': 'alluvial', 'Rub al Khali': 'gobi', Sharurah: 'gobi', 'Wadi ad-Dawasir': 'arid',

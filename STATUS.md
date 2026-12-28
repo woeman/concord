@@ -85,3 +85,22 @@ Each release below was tested as a whole. To go back, `git revert` what came aft
 | 28 Dec, 10:07 am | `5819994` | The last match remembers the first, and Agora's courts at Birkleyn and Hegra |
 | 28 Dec, 1:56 pm | `6de9326` | Six new philosophers beside Agora's board, one outfit for your side and one for the rival's |
 | 28 Dec, 11:15 pm | `b676372` | The sea trade trial at `ten/letters/`, which nothing links to. Will said yes to it going online |
+| 28 Dec, 11:40 pm | `2def863` | New bodies for the Simurgh and Girtablilu in Agora (`origins/again.*`). Will said yes to both |
+| 29 Dec, 12:01 am | `c42c5c9` | No American Capitol beside the key towns: stepped temples in Iraq, small mosques in Saudi Arabia |
+| 29 Dec, 12:24 am | `53fc770` | Agora's courts at Ur (match 1, with its flood) and Susa (match 4); your back row stays clear of the bench in every painted court |
+| 29 Dec, 12:34 am | `c6a17bb` | New bodies for Kusarikku, Humbaba and the Karkadann in Agora (origins/again.*) |
+| 29 Dec, 12:50 am | `894cf01` | Eleven deep classes in Agora (origins/ten/, the word deep in play/door.js) |
+| 29 Dec, 1:00 am | `9403036` | Eight new champions in Agora (origins/finished.js lists them) |
+| 29 Dec, 1:12 am | `b47c4d5` | Asag, Hannahanna's Bee, the Worm of Haftvad and the Lion of Al-Lat (origins/finished.js lists them) |
+| 29 Dec, 1:32 am | `c1c3994` | Sheri and Hurri, the Face over the Door, the Goat in the Thicket, and a lighter Watcher (origins/finished.js lists them) |
+| 29 Dec, 2:21 am | `881ae35` | Agora's traits list always in sight, fewer buttons (traits/, in play/door.js) |
+| 29 Dec, 2:50 am | `05595bd` | Vassalia's music in every window, one at a time (link/score.js, swaps in play/door.js) |
+| 29 Dec, 2:58 am | `b1ffb03` | Shared rivals for match 1 (`cast` in shell/places.js) |
+| 29 Dec, 3:21 am | `342b1ba` | A harder match 1 (origins/fair.mjs, in play/door.js), a safer shop draw (origins/newcomers.js) and music that carries on in stricter browsers (link/score.js) |
+| 29 Dec, 3:40 am | `dcf9758` | The Shamir, the Dog of Tyre, the Eagle of Baalshamin, the Phoenix, the Ziz, Og, the Copper Snake and the Warrior of Shihan (origins/finished.js lists them), with new numbers in origins/fair.mjs |
+| 29 Dec, 3:58 am | `379e802` | Real combat sounds in Agora and Vassalia (sounds/, two entries in play/door.js) |
+| 29 Dec, 4:16 am | `5cd694f` | Litan, the Caravan Camel, the Scorpion Bird-man and the Pataikos (origins/finished.js lists them), with new numbers in origins/fair.mjs |
+| 29 Dec, 4:53 am | `5e17ebb` | The Fountain Leopard, the Ibex, the Re'em, the Masked Dancer and the Serpent of Bel's Temple (origins/finished.js lists them), with new numbers in origins/fair.mjs |
+| 29 Dec, 5:44 am | `f9ffc58` | Lamashtu, the Twins of Ain Ghazal, Behemoth, Ashmedai and Kulullu (origins/finished.js lists them), with new numbers in origins/fair.mjs, and touch-ups to the Warrior of Shihan, Og and Asag |
+| 29 Dec, 6:08 am | `e88fc42` | Ugallu and the Rat of the Dam (origins/finished.js lists them), with a new number in origins/fair.mjs, and touch-ups to Ashmedai, Kulullu and Behemoth |
+| 29 Dec, 7:55 am | `c5550a5` | The Ginnaye and the Grinning Mask (origins/finished.js lists them), with a new number in origins/fair.mjs, and grey smoke for Ugallu |
