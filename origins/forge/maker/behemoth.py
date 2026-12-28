@@ -7,7 +7,7 @@ LK={1:dict(girth=1.03,leg=1.02,head=(0,.965,.56),hk=1.14),2:dict(girth=1.10,leg=
 C=River(LK);H=C.H;l_=C.k['leg'];g_=C.k['girth'];up=C.k['up'];hk=C.k['hk']
 FG=Figure(f'b{STAR}',C.B,C.J);X_=Hide(FG,C);stuffs(FG.tex,seed=5,tarnish=.6,tag=FG.tag+'-');bn=lambda n,k=1:X_.bone(n,k);T_=FG.tag+'-'
 two_=lambda a:np.vstack([a,a*[-1,1,1]])
-BRZ=G_(182,116,70);raise_=lambda y:np.where(np.asarray(y)>KN,np.asarray(y)+up,np.asarray(y)*(KN+up)/KN)
+BRZ=G_(204,136,76);raise_=lambda y:np.where(np.asarray(y)>KN,np.asarray(y)+up,np.asarray(y)*(KN+up)/KN)
 BONES=[]
 if STAR==3:      # each bone is drawn as it is seen from the side, (z, y), then laid on the flank and let down into a trough in the hide
     _,_,pv,pf=C.proxy();PT=bvh(pv,pf)
@@ -52,7 +52,7 @@ def paint(p,n,kind):
     h=.0005*np.clip(cell,-1,1)+.00035*pore+.0005*fine-.0008*smooth(wr,.90,1.)+.0011*mid-.0008*dots
     inside=((hl[:,1]<-.160)*(ax<.098)*(hl[:,2]>.10)*(hl[:,2]<.525)*(n[:,1]<-.2)*(kind==0)*sf);c=mixc(c,G_(150,78,76),inside*.9);jt=(kind==2)*(n[:,1]>.35)*smooth(-ax,-.108,-.090)*smooth(-hl[:,2],-.515,-.47);c=mixc(c,D_*.8,(kind==2)*smooth(n[:,1],.2,.6)*.8);c=mixc(c,G_(158,82,78),jt*.95);h=h*(1-.8*np.maximum(inside,jt))
     if STAR==3:      # the bronze throws its light on the edges of the hide
-        e,i=BT.query(p*[1,1,1] if (p[:,0]>=-.01).all() else np.c_[np.abs(p[:,0]),p[:,1:]]);e=e-BR[i];c=mixc(c,G_(206,112,54),np.clip(np.exp(-np.maximum(0,e-.004)/.011)*.72+.10*np.exp(-np.maximum(0,e)/.05),0,.85));c=mixc(c,G_(120,48,20),smooth(-e,-.004,.006)*.6)
+        e,i=BT.query(p*[1,1,1] if (p[:,0]>=-.01).all() else np.c_[np.abs(p[:,0]),p[:,1:]]);e=e-BR[i];c=mixc(c,G_(150,84,44),np.clip(np.exp(-np.maximum(0,e-.004)/.009)*.42+.07*np.exp(-np.maximum(0,e)/.05),0,.6));c=mixc(c,G_(38,20,14),smooth(-e,-.005,.005)*.75)
     return np.clip(c,0,1),h
 keep_h=lambda m:lambda c:(lambda q:(q[:,2]>-.075-m)&(q[:,1]>-.36-m)&(c[:,2]>.35))(C.i(c.astype(f4)))
 nb,nh={1:(11500,7000),2:(11000,6600),3:(13200,6200)}[STAR]
@@ -74,49 +74,65 @@ for m in (1,-1):
     for i in range(14):a=rng.uniform(-.5,.5);p=C.o((m*rng.uniform(.03,.17),-.10+rng.uniform(-.06,.05),.0));h=TR.ray_cast(tuple(p+hd_((0,0,1))*1.2),tuple(-hd_((0,0,1))),1.2);p=np.array(h[0]) if h[0] is not None else p;d=n_(np.array(h[1])+rng.normal(size=3)*.3+[0,-.2,0]);P,F,U,N=tube([p,p+d*.035,p+d*.06+[0,-.012,0]],[.0011,.0008,.0003],4);X_.put('silk|eye',P,F,U,'head',G_(92,80,70),N)
 now('head dressed')
 # ---------------------------------------------------------------- bronze
-def bronzepicture(n=512,seed=6):      # old bronze: hammered, rubbed bright where it stands up, browned and a little green in the hollows
-    r=np.random.default_rng(seed);g=noise2(r,n);a,b_,k,f=g(5),g(14),g(48),g(1);h=.5*a+.35*b_+.05*f;c=np.ones((n,n,3))*G_(250,226,196)*(.86+.10*np.clip(h,-1.5,1.5)+.03*f+.05*k)[...,None];dk=np.clip(smooth(-h+.5*k,.5,1.7),0,1);c=mixc(c,G_(120,70,40),dk*.75);c=mixc(c,G_(92,120,96),smooth(-h+.9*k,1.5,2.5)*.45);sp=np.stack([np.ones((n,n)),np.clip(.32+.34*dk+.04*f,.2,.9),1-.6*dk],-1)
-    T=T_+'bronze';save(np.clip(c,0,1),T+'-c.png');save(bumpmap(nd.gaussian_filter(h,.8),1.1),T+'-n.png');save(sp,T+'-s.png');FG.tex['bronze']=dict(c=T+'-c.png',n=T+'-n.png',s=T+'-s.png',size=256,bumps=256,shine=192,glow=[.050,.020,.006] if STAR==2 else [.045,.017,.005])
+BASE_=G_(104,70,40);WARM_=G_(176,116,62);GLINT=G_(255,236,192);DEEP=G_(34,21,14)
+def bronzepicture(n=512,seed=6):      # dark old bronze, beaten: its light is painted in, hard and bright on the side of every dent that faces up, so it is metal in any court
+    r=np.random.default_rng(seed);g=noise2(r,n);h=g(22)+.35*g(9);gy=np.gradient(nd.gaussian_filter(h,1.5,mode='wrap'),axis=0);gx=np.gradient(nd.gaussian_filter(h,1.5,mode='wrap'),axis=1);gy/=gy.std();gx/=gx.std();f=g(1);k=g(40)
+    lit=.8*gy+.35*gx;c=np.ones((n,n,3))*G_(200,190,178)*(1+.03*f+.07*k)[...,None];c=mixc(c,G_(92,78,66),smooth(-lit,.4,2.)*.45);c=mixc(c,G_(255,240,214),smooth(lit,.5,1.8)*.3);c=mixc(c,G_(84,92,78),smooth(-h+.8*k,1.8,2.8)*.3)
+    spark=smooth(gy+.35*gx,2.1,2.5)*.5;sp=np.stack([np.ones((n,n)),np.clip(.34+.05*f,.2,.9),np.full((n,n),.15)],-1)
+    T=T_+'bronze';save(np.clip(c*.86+spark[...,None]*.5,0,1),T+'-c.png');save(bumpmap(nd.gaussian_filter(h,.8),.9),T+'-n.png');save(sp,T+'-s.png');FG.tex['bronze']=dict(c=T+'-c.png',n=T+'-n.png',s=T+'-s.png',size=384,bumps=256,shine=128,glow=[.050,.028,.011] if STAR==2 else [.030,.017,.007])
+def bonepicture(n=256,seed=9):      # the same bronze as a polished rod: u goes round it, and the middle of the picture faces out
+    r=np.random.default_rng(seed);g=noise2(r,n);f=g((7,1.2));k=g((16,3));u=(np.arange(n)+.5)/n-.5;u=u[None]+.010*k;L=lambda a,w,p=2:np.exp(-np.abs((u-a)/w)**p);c=np.ones((n,n,3))*BASE_*(1+.05*f+.06*k)[...,None]
+    c=mixc(c,DEEP,smooth(np.abs(u),.16,.30)*.9);c=mixc(c,DEEP,L(-.085,.030)*.55);c=mixc(c,WARM_,L(.055,.060)*.85);c=mixc(c,WARM_,L(-.150,.022)*.6);c=mixc(c,GLINT,np.clip(L(.050,.017,4)*(.82+.16*k),0,1));pit=smooth(g(2.4)+.4*k,1.7,2.4);c=mixc(c,DEEP,pit*.6)
+    T=T_+'rod';save(np.clip(c,0,1),T+'-c.png');FG.tex['rod']=dict(c=T+'-c.png',rough=.32,metal=.12,size=256,glow=[.018,.011,.005])
+def cap_(N):      # how bright a sheet of metal is, by the way it faces: bright to the sky, darkest at the skyline, a little warm light from the ground
+    y=N[:,1];return (.50+.62*smooth(y,.10,.62)+.18*smooth(-y,.25,.9)-.16*np.exp(-((y-.02)/.14)**2))
+def closed(sdf,lo,hi,step,r):      # the same shape with every fold narrower than r filled over, for metal to lie on
+    ax=[np.arange(a-3*step-r,b+4*step+r,step) for a,b in zip(lo,hi)];G=np.stack(np.meshgrid(*ax,indexing='ij'),-1).astype(f4);d=np.stack([sdf(q) for q in G]);e=r-nd.distance_transform_edt(d<r)*step;e=nd.gaussian_filter(e,1.2).astype(f4);o=np.array([a[0] for a in ax])
+    return lambda p:np.minimum(nd.map_coordinates(e,np.moveaxis((p-o)/step,-1,0),order=1,mode='nearest').astype(f4),sdf(p))
 def poly2(P,x,y):      # signed distance to a flat outline
     P=np.asarray(P,f4);d=np.full(x.shape,1e9,f4);s=np.ones(x.shape,f4)
     for i in range(len(P)):
         a,b=P[i],P[i-1];e=b-a;wx,wy=x-a[0],y-a[1];t=np.clip((wx*e[0]+wy*e[1])/(e@e),0,1);d=np.minimum(d,(wx-e[0]*t)**2+(wy-e[1]*t)**2);c1=y>=a[1];c2=y<b[1];c3=e[0]*wy>e[1]*wx;s=np.where((c1&c2&c3)|(~c1&~c2&~c3),-s,s)
     return s*np.sqrt(d)
-def plate(base,mask,lo,hi,step,n,W,thick=.013,mid=False,tone=BRZ,rim=.010):      # a sheet of bronze that follows what is under it, with a rolled edge
+def plate(base,mask,lo,hi,step,n,W,thick=.013,mid=False,tone=BRZ,rim=.010,under=None):      # a sheet of bronze that follows what is under it, with a rolled edge
     def f(p):
-        d=base(p);m=mask(p);t=thick+.006*np.exp(-((m+rim)/.007)**2);return np.maximum(np.maximum(d-t.astype(f4),-(d+.012)),m)
-    v,F,N=half(f,lo,hi,step,n,mid=mid);m=mask(v.astype(f4)).astype(float);w=W(v);k=(.60+.46*smooth(-m,-.002,.012))*(.80+.24*N[:,1]);K=np.clip(np.asarray(tone)*k[:,None],0,1);U=np.c_[v[:,2]*2.2+v[:,0],v[:,1]*2.2]
+        d=base(p);m=mask(p);t=thick+.006*np.exp(-((m+rim)/.007)**2);return np.maximum(np.maximum(d-t.astype(f4),-((under or base)(p)+.012)),m)
+    v,F,N=half(f,lo,hi,step,n,mid=mid);m=mask(v.astype(f4)).astype(float);w=W(v);k=(.45+.55*smooth(-m,.002,.012)+.75*np.exp(-((m+rim)/.0045)**2)*smooth(N[:,1],-.3,.5))*cap_(N);dg=np.sin((v[:,2]*.80-v[:,1]*.60)*34+.8*np.sin(v[:,1]*21)+1.2);K=np.asarray(tone)*k[:,None];K=mixc(K,DEEP,smooth(-dg,.25,.95)*.45);K=mixc(K,GLINT,np.clip(smooth(dg,.80,.95)*.50*smooth(-m,.008,.02)+np.exp(-((m+rim)/.0050)**2)*(.35+.4*smooth(N[:,1],-.2,.6)),0,.85));K=np.clip(K,0,1)      # bands of light across it, and a bright rolled edge
+    U=np.c_[v[:,2]*2.2+v[:,0],v[:,1]*2.2]
     X_.put('metal|bronze',v,F,U,w,K,N);X_.put('metal|bronze',v*[-1,1,1],F[:,::-1],U,C.mirror(w),K,N*[-1,1,1])
 if STAR>1:bronzepicture()
+if STAR==3:bonepicture()
 if STAR==2:
     JP=[(.004,-.090),(.045,-.150),(.105,-.185),(.160,-.187),(.198,-.162),(.230,-.095),(.246,-.150),(.285,-.205),(.340,-.222),(.460,-.228),(.560,-.226),(.660,-.222),(.660,-.262),(.560,-.268),(.440,-.272),(.340,-.292),(.250,-.322),(.160,-.312),(.075,-.250),(.018,-.165)]
     def jmask(p):q=C.i(p);return poly2(JP,q[...,2]+.006*np.sin(q[...,1]*50),q[...,1])*f4(hk)
-    def jw_(V):t=smooth(C.i(V.astype(f4))[:,2:3].astype(float),.10,.30);return bn('jaw',len(V))*t+bn('head',len(V))*(1-t)
-    plate(lambda p:join(C.solid(p),C.jaw(p),.012),jmask,(0,H[1]-.76,H[2]-.10),(.42,H[1]+.05,H[2]+.90),.0046,2600,jw_,mid=True)
+    SK=np.vstack([hd[0],jw[0]]);SW=np.vstack([wh,wj]);ST=cKDTree(SK)
+    def jw_(V):d,i=ST.query(V,k=10);k=np.exp(-(d/.022)**2)+1e-9;return (SW[i]*(k/k.sum(1,keepdims=True))[...,None]).sum(1)      # it moves with whatever skin is under it, so nothing comes through when the mouth opens
+    both=lambda p:join(C.solid(p),C.jaw(p),.012);jl,jh=(0,H[1]-.76,H[2]-.10),(.42,H[1]+.05,H[2]+.90);plate(closed(both,jl,jh,.0065,.045),jmask,jl,jh,.0046,3000,jw_,mid=True,under=both,thick=.018)
+    BW_=wb;BT_=cKDTree(b[0])
     for cx,cz,S,hi_ in ((.262,.335,'fore',.285),(.254,-.480,'hind',.315)):      # the knees
         def base(p,cx=cx,cz=cz,hi_=hi_):q=C.low(p);return join(C.solid(p),ell(q,(cx,hi_-.055,cz+.070),(.066,.058,.050)),.03)
         def mask(p,cx=cx,cz=cz,hi_=hi_):
-            q=C.low(p);a=np.arctan2(q[...,0]-cx,q[...,2]-cz);r_=np.sqrt((q[...,0]-cx)**2+(q[...,2]-cz)**2);t=hi_-.012+.030*np.cos(a)+.020*np.abs(np.sin(a*2.));b_=hi_-.098-.022*np.cos(a)+.014*np.cos(a*3);return np.maximum(np.maximum(q[...,1]-t,b_-q[...,1]),r_-.22).astype(f4)
-        def W(V,S=S,hi_=hi_):y=C.low(V.astype(f4))[:,1:2].astype(float);t=smooth(y,hi_-.13,hi_-.03);return bn(f'{S}_L_3',len(V))*(1-t*.2)+bn(f'{S}_L_2',len(V))*t*.2
-        plate(base,mask,(cx-.21,.10,cz-.22),(cx+.21,.46,cz+.24),.0050,1500,W)
+            q=C.low(p);a=np.arctan2(q[...,0]-cx,q[...,2]-cz);r_=np.sqrt((q[...,0]-cx)**2+(q[...,2]-cz)**2);t=hi_-.012+.030*np.cos(a)+.020*np.abs(np.sin(a*2.));b_=hi_-.098-.022*np.cos(a)+.014*np.cos(a*3);return np.maximum(np.maximum(q[...,1]-t,b_-q[...,1]),np.maximum(r_-.185,.120-q[...,0])).astype(f4)
+        def W(V):d,i=BT_.query(V,k=10);k=np.exp(-(d/.022)**2)+1e-9;return (BW_[i]*(k/k.sum(1,keepdims=True))[...,None]).sum(1)
+        lo_,hi2=(cx-.21,.10,cz-.22),(cx+.21,.46,cz+.24);plate(closed(base,lo_,hi2,.0065,.035),mask,lo_,hi2,.0050,1700,W,thick=.018,under=base)
     now('bronze')
 if STAR==3:
     for P,R,Nn,_,_,kb,nm in BONES:
         t=np.linspace(0,1,len(P));k=1+kb*(np.exp(-((t-.05)/.07)**2)+np.exp(-((t-.95)/.07)**2));side=n_(np.cross(np.gradient(P,axis=0),Nn));r_=R*k
         for m in (1,-1):
-            X,F,U,N=tube(P,r_,7);X=X*[m,1,1];N=N*[m,1,1];F=F if m>0 else F[:,::-1];nn=np.repeat(Nn*[m,1,1],8,0);nn=np.vstack([nn,nn[:1],nn[-1:]])[:len(X)];li=(N*nn).sum(1);w=near_(P);w=w if m>0 else C.mirror(w)
+            X,F,U,N=tube(P,r_,7);X=X*[m,1,1];N=N*[m,1,1];F=F if m>0 else F[:,::-1];ot=np.repeat(P*[m,1,1],8,0);sd=np.repeat(side*[m,1,1],8,0);sd=sd*np.where(np.abs(sd[:,1:2])>.5,np.sign(sd[:,1:2]),np.sign(sd[:,2:3]+1e-9));nn=np.repeat(Nn*[m,1,1],8,0);nn=np.vstack([nn,nn[:1],nn[-1:]])[:len(X)];li=(N*nn).sum(1);w=near_(P);w=w if m>0 else C.mirror(w)
             if nm=='jaw':w=w*0+(lambda q:q)(w)
-            w=np.vstack([np.repeat(w,8,0),w[:1],w[-1:]]);X_.put('metal|bronze',X,F,U*[1,max(.2,len(P)*.05)],w,np.clip(mixc(G_(190,112,62)*(.30+.72*smooth(li,-.3,.8))[:,None],G_(255,214,158),smooth(li,.72,1.)*.55),0,1),N)
+            w=np.vstack([np.repeat(w,8,0),w[:1],w[-1:]]);q=X[:len(ot)]-ot;an=np.arctan2((q*sd).sum(1),(q*nn[:len(ot)]).sum(1))/6.2832+.5;an=np.r_[an,[.5]*(len(X)-len(an))];X_.put('metal|rod',X,F,np.c_[an,U[:,1]*max(.2,len(P)*.05)],w,np.clip(.55+.62*smooth(li,-.4,.3),0,1.15)[:,None]*np.ones(3)*np.clip(.80+.24*N[:,1:2],0,1),N)
         if kb>.25:      # a joint has two rounded heads
             for j,sg in ((0,1),(0,-1),(-1,1),(-1,-1)):
-                for m in (1,-1):v,vf=boss(R[j]*.95,34,1.);w=near_(P[j][None]);X_.put('metal|bronze',(P[j]+side[j]*sg*R[j]*.72)*[m,1,1]+v,vf,v[:,:2]*4,w if m>0 else C.mirror(w),np.clip(G_(214,142,88)*(.50+.45*smooth((v@(Nn[j]*[m,1,1]))/R[j],-.5,.8))[:,None],0,1),n_(v))
+                for m in (1,-1):v,vf=boss(R[j]*.95,34,1.);w=near_(P[j][None]);X_.put('metal|bronze',(P[j]+side[j]*sg*R[j]*.72)*[m,1,1]+v,vf,v[:,:2]*4,w if m>0 else C.mirror(w),np.clip(mixc(BRZ*cap_(n_(v))[:,None]*(.45+.5*smooth((v@(Nn[j]*[m,1,1]))/R[j],-.5,.6))[:,None],GLINT,np.exp(-((n_(v)-n_(Nn[j]*[m,1,1]+[0,.75,.15]))**2).sum(1)/.10)*.9),0,1),n_(v))
     SC=[(-.020,.835),(.000,.890),(.070,.930),(.170,.960),(.270,.965),(.300,.930),(.300,.850),(.318,.785),(.366,.752),(.372,.705),(.325,.686),(.285,.700),(.258,.730),(.180,.770),(.070,.800)]
     bare=C.bare;del C.bare
     def smask(p):q=C.low(p);return poly2(SC,q[...,2],q[...,1])
-    plate(C.solid,smask,(.05,.66+up,.0),(.50,1.02+up,.42),.0046,1500,lambda V:near_(V),thick=.012,tone=G_(176,122,82))
+    plate(C.solid,smask,(.05,.66+up,.0),(.50,1.02+up,.42),.0046,1500,lambda V:near_(V),thick=.012,tone=G_(190,126,72))
     bone_=curve([np.array([0,float(raise_(y)),z]) for z,y in ((.215,.960),(.232,.880),(.268,.800),(.300,.745))],12);Pq=[]
     for q in bone_:h=PT.ray_cast((.95,q[1],q[2]),(-1.,0,0),1.2);Pq.append(np.array(h[0])+np.array(h[1])*.010)
-    for m in (1,-1):X,F,U,N=tube(np.array(Pq)*[m,1,1],np.interp(np.linspace(0,1,12),[0,.3,1],[.006,.013,.017]),8);w=near_(np.array(Pq)*[m,1,1]);X_.put('metal|bronze',X,F,U,np.vstack([np.repeat(w,9,0),w[:1],w[-1:]]),np.clip(G_(238,150,84),0,1),N)
+    for m in (1,-1):X,F,U,N=tube(np.array(Pq)*[m,1,1],np.interp(np.linspace(0,1,12),[0,.3,1],[.006,.013,.017]),8);w=near_(np.array(Pq)*[m,1,1]);X_.put('metal|bronze',X,F,U,np.vstack([np.repeat(w,9,0),w[:1],w[-1:]]),np.clip(BRZ*(cap_(N)*.8)[:,None]+GLINT*(np.exp(-((N[:,1]-.72)/.18)**2)*.45)[:,None],0,1),N)
     C.bare=bare;now('bronze')
 # ---------------------------------------------------------------- the tail: a wisp, then a cedar
 tl=curve([np.array([0,raise_(.72),-.70])]+[C.J[f'tail_{i}'] for i in range(1,6)]+[np.array(C.tip)],60)
