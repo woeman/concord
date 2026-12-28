@@ -3,8 +3,7 @@
 import bpy,sys,os,time,pickle,copy;sys.path[:0]=[os.path.dirname(os.path.abspath(__file__))]
 from bird import *
 STAR=int(sys.argv[1]);T0=time.time();now=lambda s:print(s,round(time.time()-T0),flush=True);rng=np.random.default_rng(90+STAR)
-S=copy.deepcopy(EAGLE);S['wing']['scale']={1:.80,2:1.06,3:1.30}[STAR]
-if STAR==3:S['wing'].update(arm=.54,w=.128,L=(.64,.76,.79,.76,.70,.63,.57,.52,.49))
+S=copy.deepcopy(EAGLE);S['wing']['scale']={1:.98,2:1.22,3:1.50}[STAR];S['wing'].update(arm=.46,root=.74) if STAR==3 else None
 bird=Bird(S);J=bird.J;B=bird.B
 if STAR==2:bird.add('bolt','hips',(0,.0,.02))
 if STAR==3:
@@ -26,7 +25,7 @@ def cracks(p):a=np.abs(N1(p,3.3)+.40*N2(p,8.5)+.10*N3(p,28));b=np.abs(N2(p+3.1,4
 _c='/tmp/eagle-solids.pkl'
 if os.environ.get('KEEP') and os.path.exists(_c):S_=pickle.load(open(_c,'rb'))
 else:
-    h=bird.L['head'][0];S_=dict(body=mesh(bird.body,(-.46,.16,-.46),(.46,1.60,.46),.010,11000),head=mesh(bird.headsolid,(-.24,h[1]-.24,-.12),(.24,h[1]+.26,.46),.0055,6500),beak=mesh(bird.beak,(-.12,h[1]-.20,.22),(.12,h[1]+.14,.58),.0038,2600),lower=mesh(bird.lower,(-.10,h[1]-.12,.22),(.10,h[1]+.04,.54),.0045,700),foot=mesh(bird.foot,(.0,-.01,-.22),(.42,.36,.34),.0052,4200));pickle.dump(S_,open(_c,'wb'))
+    h=bird.L['head'][0];S_=dict(body=mesh(bird.body,(-.50,.10,-.60),(.50,1.62,.56),.010,11000),head=mesh(bird.headsolid,(-.24,h[1]-.24,h[2]-.27),(.24,h[1]+.26,h[2]+.31),.0055,6500),beak=mesh(bird.beak,(-.12,h[1]-.20,h[2]+.07),(.12,h[1]+.14,h[2]+.42),.0038,2600),lower=mesh(bird.lower,(-.10,h[1]-.12,h[2]+.07),(.10,h[1]+.04,h[2]+.38),.0045,700),foot=mesh(bird.foot,(.0,-.01,-.22),(.42,.36,.34),.0052,4200));pickle.dump(S_,open(_c,'wb'))
 now('carved')
 bv,bf=S_['body'];hv,hf=S_['head'];bw=bird.follow(bv,bf);hw=bird.follow(hv,hf,4,['neck_2','head']);hN=normals(hv,hf)
 k=smooth(((hv-J['head'])@[0,1,.6])/S['head'],-.10,.0)[:,None];hw=hw*(1-k)+FG.bone('head',len(hv))*k
@@ -35,7 +34,7 @@ def flow(p,n=None):      # which way his feathers lie: down the neck and breast,
     x,y,z=np.abs(p[:,0]),p[:,1],p[:,2];d=np.stack([p[:,0]*.35,np.full(len(p),-1.),-.10-.55*smooth(-z,-.02,.14)],1);l=smooth(-y,-.62,-.48)[:,None];d=d*(1-l)+np.array([0,-1.,-.12])*l;return d
 def hflow(p):q=(p-J['head'])/S['head'];return np.stack([q[:,0]*2.2,.25-1.1*smooth(-q[:,2],-.10,.06),-1+.6*smooth(-q[:,2],-.02,.10)],1)
 def seeds(V,F,N,size,fl,gap=.46):p,f,b=sow(V,F,size,gap,5,7);n=n_(np.einsum('ij,ijk->ik',b,N[F[f]]));d=fl(p);d=n_(d-n*(d*n).sum(1,keepdims=True));return p,d,n,np.einsum('ij,ij->i',b,size[F[f]])
-hs=np.interp((hv[:,2]-J['head'][2])/S['head'],[-.12,.0,.09,.13],[.080,.060,.040,.028]);SH=seeds(hv,hf,hN,hs,hflow);bs=np.interp(bv[:,1],[.25,.5,.9,1.3],[.060,.085,.115,.075]);SB=seeds(bv,bf,bN,bs,flow)
+hs=np.interp((hv[:,2]-J['head'][2])/S['head'],[-.12,.0,.09,.13],[.080,.060,.040,.028]);SH=seeds(hv,hf,hN,hs,hflow);bs=np.interp(bv[:,1],[.2,.5,.9,1.3],[.052,.066,.074,.092]);SB=seeds(bv,bf,bN,bs,flow)
 ec,er,_=bird.eyes()
 def stone(p,c,h,ro,k=1.):      # what weather does to a carving
     cr=cracks(p);l=np.exp(-(cr/.036)**2)*smooth(N1(p+5,1.7),-.8,.1)*k;pit=smooth(N3(p,32)-.9,0,.7)*k;c=c*(1-.70*l-.22*pit)[:,None];return c,h-.0075*l-.0016*pit+.0007*N3(p,60)*k,ro
@@ -60,7 +59,7 @@ def paint_foot(p,n,b,g):
     if STAR==1:c,h,ro=stone(p,c,h,ro+.3,.7)
     return c,h,ro,0*ro
 jw=bird.B.index('jaw');bird_parts=[(hv,hf,hw,0),(*S_['beak'],FG.bone('head',len(S_['beak'][0])),1),(*S_['lower'],FG.bone('jaw',len(S_['lower'][0])),2)]
-skin(FG,[(bv,bf,bw,0)],'body',1024,640,448,paint_body);skin(FG,bird_parts,'head',1024,640,448,paint_head)
+skin(FG,[(bv,bf,bw,0)],'body',1024,1024,512,paint_body);skin(FG,bird_parts,'head',1024,640,448,paint_head)
 fv,ff=S_['foot'];fwt=bird.footw(fv);V_,F_,U_=skin(FG,[(fv,ff,fwt,0)],'leg',1024,448,384,paint_foot);W_=FG.p['silk|leg'][0][4];mv,mf,_=mirror(V_,F_);FG.put('silk|leg',mv,mf,U_,swapw(bird,W_));now('painted')
 save(np.clip(.85+.06*N1(np.stack(np.meshgrid(np.arange(64)/64,np.arange(64)/64,[0.]),-1)[:,:,0],9),0,1)[...,None]*np.ones(3),tg+'claw-c.png');FG.tex['claw']=dict(c=tg+'claw-c.png',rough={1:.9,2:.28,3:.30}[STAR],metal=0,size=64);claws(FG,bird,'hide|claw',{1:G_(128,112,90),2:G_(66,48,32),3:G_(48,38,32)}[STAR])
 if STAR==1:save(np.ones((8,8,3)),tg+'eye-c.png');eyepaint(FG,G_(136,120,96),G_(110,96,78),.10)
@@ -96,9 +95,9 @@ def arm(m,cutx=None):
 def armcoat(m,color,size=.125,cutx=None,mat='hide|feather',night=None):
     v,F,W=arm(m,cutx);N=normals(v,F);R=bird.wframe(m);at=J['wing_L_1']*[m,1,1.];k=S['wing']['scale'];q=(v-at)@R/k;e=np.interp(q[:,0],[0,.27,.5,.8,1.],[-100,-96,-78,-40,-10]);d=np.cos(np.radians(e))[:,None]*R[:,0]+np.sin(np.radians(e))[:,None]*R[:,1];sz=np.interp(q[:,0],[-.05,.5,.8],[1.05,.9,.55])*size*k**.8
     if cutx is not None:face=N@R[:,0];sz=np.where((q[:,0]*k>cutx-.03)&(face>.35),0,sz)
-    FG.put('hide|under' if STAR==3 else 'hide|feather',v,F,np.full((len(v),2),(.12,.5)),W,LIME*.70);c=coat(v,F,W,N,sz,d,color,gap=.44,ratio=.72,tilt=.065,puff=.05,seed=7+(m<0));M_=len(outline('small')[0])*3
+    FG.put('silk|sky' if night else 'hide|feather',v,F,night(v) if night else np.full((len(v),2),(.12,.5)),W,(.8,.8,.8) if night else LIME*.70);c=coat(v,F,W,N,sz,d,color,gap=.44,ratio=.72,tilt=.065,puff=.05,seed=7+(m<0));M_=len(outline('small')[0])*3
     if night:      # only the leading edge and the shoulder are stone; the rest of the arm is sky as well
-        r=((c['P'][::M_]-at)@R)/k;pl=bird.lay;ln=np.array([[-.1,0],[0,0],pl['E'],pl['W'],pl['T']]);o=np.argsort(ln[:,0]);day=(r[:,1]>np.interp(r[:,0],ln[o,0],ln[o,1])+.012)|(r[:,0]<.10);pick=np.repeat(day,M_)
+        r=((c['P'][::M_]-at)@R)/k;pl=bird.lay;ln=np.array([[-.1,0],[0,0],pl['E'],pl['W'],pl['T']]);o=np.argsort(ln[:,0]);day=(r[:,1]>np.interp(r[:,0],ln[o,0],ln[o,1])+.024)|(r[:,0]<.15);pick=np.repeat(day,M_)
         for on,mt in ((pick,mat),(~pick,'silk|sky')):
             ix=np.cumsum(on)-1;f_=c['F'][on[c['F'][:,0]]];C_=c['C'][on]
             if mt!=mat:C_=np.ones_like(C_)*np.repeat(.55+.45*np.linspace(0,1,M_//3),3).reshape(1,-1).repeat(on.sum()//M_,0).reshape(-1,1)
@@ -146,7 +145,7 @@ else:
             if nm+kd in BL:BL.pop(nm+kd).put(FG,'silk|sky',uv)
         def edge(p,t,m=m):      # stone feathers along the arm, going over into gold where the sky begins
             c=tone_(p,t);g=smooth(t,.5,1.)[:,None]*.38;return c*(1-g)+G_(226,160,84)*g
-        armcoat(m,edge,.070,night=uv)
+        armcoat(m,edge,.060,night=uv)
     now('sky')
     def ball(c,r,bone_,mat,tone,n_=420,sq=(1,1,1)):
         v,q=boss(r,n_,1.);v=v*sq;u=np.c_[np.arctan2(v[:,0],v[:,2])/6.283+.5,.5-np.arcsin(np.clip(v[:,1]/r,-1,1))/np.pi];FG.put(mat,v+c,orient(v,q),u,bone_,tone)
@@ -190,4 +189,4 @@ if STAR==2:      # a bolt of lightning, held crosswise in both feet
                 if r.random()<.62:e=P[i];l=np.linalg.norm(b-a)*r.uniform(.22,.40);dd=n_(d*r.uniform(.5,1)+u*r.choice([-1,1])*r.uniform(.6,1.)+v*r.normal()*.4);jag(e,e+dd*l,w[min(len(w)-1,i*3)]*.55,.0015,5,amp*.55,depth-1)
     jag(c+[0,0,0],c+[.86,.24,.10],.040,.004,9,.060,2);jag(c+[0,0,0],c+[-.86,-.0,.12],.040,.004,9,.060,2)
 for n_a,b in BL.items():b.put(FG,'hide|feather')
-now('feathered');FG.out();save_bones(FG,bird,star=STAR);now('done')
+now('feathered');footing(FG);FG.out();save_bones(FG,bird,star=STAR);now('done')
