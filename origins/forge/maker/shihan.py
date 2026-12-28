@@ -3,24 +3,24 @@ import bpy,sys,os,time,pickle;sys.path[:0]=[os.path.dirname(os.path.abspath(__fi
 from person import *;from clay import *;from gear import *
 from PIL import Image,ImageDraw
 STAR=int(sys.argv[1]);T0=time.time();now=lambda s:print(s,round(time.time()-T0),flush=True);KEEP=int(os.environ.get('KEEP') or 0);v3=lambda *a:np.array(a,float)
-FACE={'nose/nose-scale-vert-incr':.2,'nose/nose-scale-depth-incr':.15,'eyebrows/eyebrows-trans-forward':.75,'eyebrows/eyebrows-angle-down':.2,'cheek/*-cheek-bones-incr':.55,'cheek/*-cheek-volume-decr':.2,'chin/chin-width-incr':.6,'chin/chin-prominent-incr':.5,'chin/chin-height-incr':.2,'head/head-square':.35,'mouth/mouth-scale-horiz-incr':.2,'mouth/mouth-angles-down':.12}
+FACE={'nose/nose-scale-vert-incr':.2,'nose/nose-scale-depth-incr':.15,'eyebrows/eyebrows-trans-forward':.25,'eyebrows/eyebrows-angle-down':.05,'eyes/*-eye-height2-decr':.35,'cheek/*-cheek-bones-incr':.55,'cheek/*-cheek-volume-decr':.2,'chin/chin-width-incr':.6,'chin/chin-prominent-incr':.5,'chin/chin-height-incr':.2,'head/head-square':.35,'mouth/mouth-scale-horiz-incr':.2,'mouth/mouth-angles-down':.12}
 big={1:.62,2:.70,3:.92}[STAR]
 BODY={'neck/neck-scale-horiz-incr':.6*big+.2,'neck/neck-scale-depth-incr':.55*big,'torso/torso-vshape-incr':.8*big,'torso/torso-muscle-dorsi-incr':1.*big,'torso/torso-muscle-pectoral-incr':1.*big,'torso/torso-scale-depth-incr':.5*big-.05,'arms/*-upperarm-shoulder-muscle-incr':1.*big,'arms/*-upperarm-muscle-incr':1.1*big,'torso/torso-scale-horiz-incr':.6*big-.05,'arms/*-lowerarm-muscle-incr':1.1*big,'legs/*-lowerleg-muscle-incr':.75*big,'legs/*-upperleg-muscle-incr':.45*big,'stomach/stomach-tone-incr':1.}
 fat={1:.15,2:.25,3:.60}[STAR]
 P=Person(man(.25,{1:.22,2:.24,3:.32}[STAR],(.7,.3,0),FACE,BODY),head=1.20,hand={1:1.26,2:1.28,3:1.36}[STAR],foot=1.20,thick={k:v*fat for k,v in {'arm_*_01':.014,'arm_*_02':.018,'arm_*_twist':.018,'arm_*_collar':.010,'leg_*_01':.014,'leg_*_02':.018,'spine_03':.010,'spine_02':.008,'spine_01':.006,'neck_01':.016}.items()});J=P.J
-ROCK={1:G_(53,55,58),2:G_(49,49,51),3:G_(42,43,47)}[STAR];GOLD=G_(236,176,70);WARM={1:G_(104,90,77),2:G_(140,96,60),3:G_(118,92,60)}[STAR]
+ROCK={1:G_(38,37,38),2:G_(35,34,34),3:G_(31,30,31)}[STAR];GOLD=G_(236,176,70);WARM={1:G_(104,90,77),2:G_(140,96,60),3:G_(118,92,60)}[STAR]
 MF=np.array(tris([[c[0] for c in q] for q in P.F['body']]));S=P.S;V0=P.V;R=P.head;HC=J['head']+[0,P.g,0];un=lambda p:(p-J['head'])/R+HC      # back to MakeHuman's own numbers on the head
 EYE=P.hd([.0290,.834,.1275])
 # ------------------------------------------------------------------ one block of stone: the man and the round helmet on his head
 def window(q):      # the opening for the face: straight at the brow, narrowing to the cheek pieces
-    x=np.abs(q[:,0]);w=.0545-.0035*np.exp(-((q[:,1]-.775)/.028)**2)-.012*smooth(-q[:,1],-.745,-.70);top=q[:,1]-(.8735-.9*np.maximum(x-.030,0)**1.0*.22);return np.maximum(np.maximum(x-w,top),.045-q[:,2])
+    x=np.abs(q[:,0]);w=.0640-.0065*np.exp(-((q[:,1]-.800)/.030)**2)-.006*smooth(-q[:,1],-.745,-.70);top=q[:,1]-(.8860-.35*np.maximum(x-.040,0));return np.maximum(np.maximum(x-w,top),.045-q[:,2])
 def helm(q):      # in head numbers
-    x=np.abs(q[:,0]);e=np.c_[x,q[:,1:]];dome=ell(e,(0,.862,.048),(.0915,.108,.122));dome=join(dome,cap(e,v3(.062,.845,.060),v3(.050,.735,.085),.032,.022),.020);dome=join(dome,cap(e,v3(.035,.83,-.02),v3(.034,.715,-.012),.055,.045),.030);w=window(q);rim=.0075*np.exp(-(w/.0075)**2)+.0075*np.exp(-((q[:,1]-.728)/.0065)**2)*(q[:,2]<.06)+.0045*np.exp(-((q[:,1]-.905-.10*(q[:,2]-.05))/.004)**2)*(w>.008);return cut(dome-rim,w,.004)
+    x=np.abs(q[:,0]);e=np.c_[x,q[:,1:]];dome=ell(e,(0,.872,.042),(.0915,.104,.1165));dome=join(dome,cap(e,v3(.066,.850,.058),v3(.061,.735,.082),.030,.018),.020);dome=join(dome,cap(e,v3(.035,.83,-.02),v3(.034,.715,-.012),.055,.045),.030);w=window(q);rim=.0075*np.exp(-(w/.0075)**2)+.0075*np.exp(-((q[:,1]-.728)/.0065)**2)*(q[:,2]<.06)+.0045*np.exp(-((q[:,1]-.918-.10*(q[:,2]-.05))/.004)**2)*(w>.008);return cut(dome-rim,w,.004)
 def carved():
     A=rings(V0,MF);ix=lambda *k:[i for i,b in enumerate(P.B) if b.startswith(k)];hand=P.W[:,ix('fist','index','thumb')].sum(1);head=P.W[:,ix('head','jaw')].sum(1);arm=P.W[:,[i for i in ix('arm') if 'collar' not in P.B[i]]].sum(1);V=sharper(V0,MF,14,{1:1.35,2:1.45,3:1.55}[STAR]*(1-.9*np.clip(hand*1.5,0,1))*(1-.4*arm)*(1-.9*head));N=normals(V,MF);drop=np.zeros(len(V),bool)
     for m in (1,-1):drop|=np.linalg.norm((S-[m*.029,.834,.128])*[1,1.25,1],axis=1)<.0150
     drop|=(np.abs(S[:,0])>.066)&(S[:,1]>.735)&(S[:,1]<.872)&(S[:,2]>-.03)&(S[:,2]<.082)|(np.linalg.norm((S-[0,.7475,.135])*[.6,1.6,.8],axis=1)<.011)&(S[:,2]<.142)
-    skin=flesh(V,MF,drop,soft=lambda p:.0042+.004*np.exp(-(((p-P.hd([0,.7475,.145]))*[.55,1,.6]/(.012*R))**2).sum(1)))
+    skin=flesh(V,MF,drop,soft=lambda p:.0042+.007*np.exp(-(((p-P.hd([0,.7475,.145]))*[.55,1,.6]/(.012*R))**2).sum(1)))
     def solid(p):
         d=skin(p);m=p[:,1]>J['head'][1]-.10
         if m.any():
@@ -54,26 +54,27 @@ NZ=[Noise(190+i) for i in range(5)]
 def shapeof(V,F,N,n,k):return eased(np.clip(((V-eased(V,F,n))*N).sum(1)/k,-1.6,1.6),F,2)
 def basalt(p,n,form,crack,calm=0.,flow=1.):      # form: how far a place stands out; crack: (distance, width, strength); calm: where the stone was rubbed smooth
     a,b,c,e,g=NZ[0](p,2.2,3),NZ[1](p,7.,3),NZ[2](p,24.,2),NZ[3](p,80.,2),NZ[4](p,170.);pore=smooth(NZ[4](p+7,130.),1.5,2.1)*(1-.7*calm);chis=np.sin((p[:,1]*.8+p[:,0]*.5*np.sign(b)+p[:,2]*.4)*520+3*b)*smooth(a+.4*b,.1,1.)*(1-calm)
-    h=.0011*b*(1-.6*calm)+.0006*c*(1-.5*calm)+.00022*e+.00010*g-.0009*pore+.00020*chis;v=(1+.09*a+.09*b+.07*c+.05*e+.05*g)*(1-.28*pore);v=v*(1+.42*np.clip(form,0,1.4)-.42*np.clip(-form,0,1.4));C=ROCK*v[:,None];warm=smooth(a-.3*b,.2,1.5)[:,None];C=C*(1+warm*np.array([.10,.01,-.09])-(1-warm)*np.array([.03,.0,-.03]))
+    h=.0003*b*(1-.6*calm)+.00022*c*(1-.5*calm)+.00012*e+.00006*g-.0004*pore+.00034*chis;v=(1+.035*a+.03*b+.03*c+.03*e+.03*g)*(1-.18*pore);v=v*(1+.85*np.clip(form,0,1.4)-.50*np.clip(-form,0,1.4));C=ROCK*v[:,None];warm=smooth(a-.3*b,.2,1.5)[:,None];C=C*(1+warm*np.array([.06,.01,-.05])-(1-warm)*np.array([.03,.0,-.03]))
     d,w,s=crack;gl=None
     if STAR<3:k=np.exp(-(d/(w*.7))**2)*s;h=h-.0030*k*flow;C=C*(1-.62*k)[:,None]
     else:
         wd=w*(.55+.9*smooth(NZ[2](p+3,9.),-1,1.3));k=np.exp(-(d/wd)**4)*s;ed=np.exp(-(d/(wd*2.4))**2)*s;fl=smooth(NZ[3](p,120.)+.8*np.exp(-(d/(wd*7))**2)*s,2.15,2.6)*s;k=np.clip(np.maximum(k,.8*fl),0,1);h=h-.0022*ed+.0030*k;C=C*(1-.45*ed)[:,None];C=C*(1-k[:,None])+GOLD*(.80+.22*c+.12*e)[:,None]*k[:,None];q=k*(.34+.16*b+.10*e);gl=np.clip(np.stack([q,q*.60,q*.16],-1),0,1)
     return np.clip(C,0,1),h,gl
-SHD=shapeof(bv,bf,bn,25,.0060);CR=Craze(bv,{1:.17,2:.19,3:.155}[STAR],1,.75);SEEN=lambda p,at,q,V:np.concatenate([share(q[:,None],s,V)[:,0] for s in np.array_split(p,8)])
+SHD=shapeof(bv,bf,bn,25,.0060);CR=Craze(bv,{1:.17,2:.19,3:.105}[STAR],1,1.25);SEEN=lambda p,at,q,V:np.concatenate([share(q[:,None],s,V)[:,0] for s in np.array_split(p,8)])
 def skin(p,n):
-    q=un(p);onhead=p[:,1]>J['head'][1]-.10;hd=helm(q)*R;hel=onhead&(hd<.0035);face=np.exp(-(((q-[0,.80,.15])/[.055,.065,.06])**2).sum(1)*1.1)*onhead;form=SEEN(p,None,SHD,bv);d,k=CR(p);a,b=NZ[0](p+5,1.7,3),NZ[1](p+2,3.4,2);s=({1:0,2:0,3:.45}[STAR]+{1:1,2:1,3:.55}[STAR]*smooth(a+.35*b,*{1:(.35,1.1),2:(.7,1.4),3:(-.9,.1)}[STAR]))*(1-.92*face)*(1-.7*hel)
-    C,h,g=basalt(p,n,form*(1-.35*face),(d,{1:.0028,2:.0026,3:.0030}[STAR],s),np.clip(.35+face+.5*hel,0,1))
+    q=un(p);onhead=p[:,1]>J['head'][1]-.10;hd=helm(q)*R;hel=onhead&(hd<.0035);face=np.exp(-(((q-[0,.80,.15])/[.055,.065,.06])**2).sum(1)*1.1)*onhead;form=SEEN(p,None,SHD,bv);d,k=CR(p);a,b=NZ[0](p+5,1.7,3),NZ[1](p+2,3.4,2);s=({1:0,2:0,3:.0}[STAR]+{1:1,2:1,3:1.}[STAR]*smooth(a+.35*b,*{1:(.35,1.1),2:(.7,1.4),3:(-1.1,-.2)}[STAR]))*(1-.92*face)*(1-.7*hel)
+    C,h,g=basalt(p,n,form*(1-.35*face),(d,{1:.0028,2:.0026,3:.0023}[STAR],s),np.clip(.35+face+.5*hel,0,1))
     m=np.exp(-((np.abs(q[:,0])-.029)/.019)**4)*(np.abs(q[:,1]-.834)<.02)*(q[:,2]>.09)*(~hel)      # the eyes: a carved almond, a lid above and below, and a ring for the iris
     x=(np.abs(q[:,0])-.0290)/.0170;y=(q[:,1]-.8335-.0010*x)/.0066;al=np.abs(y)-np.sqrt(np.clip(1-np.abs(x)**2.2,0,1))**1.15;inn=smooth(-al,-.06,.12)*m;lid=np.exp(-((al-.24)/.17)**2)*m;ir=np.hypot(np.abs(q[:,0])-.0285,(q[:,1]-.8345));ring=np.exp(-((ir-.0052)/.0008)**2)*inn;pu=smooth(.0024,.0016,.0019) if False else np.exp(-(ir/.0020)**4)*inn
-    h=h-.0016*inn+.0016*lid-.0010*ring-.0016*pu;C=C*(1-.34*np.exp(-(al/.10)**2)*m)[:,None]*(1+.24*inn-.40*ring-.55*pu+.10*lid)[:,None]
+    h=h+.0004*inn+.0026*lid;C=C*(1-.62*np.exp(-(al/.11)**2)*m)[:,None]*(1+.30*inn-.0*ring-.0*pu+.10*lid)[:,None]
+    C=C*(1+1.0*face*(~hel)+.55*np.exp(-(np.where(onhead,window(q)-.006,1.)/.006)**2)*hel)[:,None]      # the courts are lit from above and behind, so the face and the helmet's edge carry a little light of their own
     lip=np.exp(-((q[:,1]-.7478)/.0016)**2)*(np.abs(q[:,0])<.027)*(q[:,2]>.12)*onhead;h-=.0012*lip;C=C*(1-.42*lip)[:,None]
-    C=C*np.where(hel,.60,1.)[:,None]*(1-.55*np.exp(-(np.where(hel,hd+.0,1)/1e9)**2)*0)[:,None];w=np.where(onhead,np.abs(window(q)),1.);C=C*(1-.45*np.exp(-(w/.0028)**2)*(hd<.012)*(~hel))[:,None]
+    C=C*np.where(hel,.80,1.)[:,None]*(1-.55*np.exp(-(np.where(hel,hd+.0,1)/1e9)**2)*0)[:,None];w=np.where(onhead,np.abs(window(q)),1.);C=C*(1-.45*np.exp(-(w/.0028)**2)*(hd<.012)*(~hel))[:,None]
     return C,h,g
 def closer(V):k=smooth(V[:,1],J['neck_01'][1]+.02,J['neck_01'][1]+.09)[:,None]*.85;return V+(V-J['head'])*k
 s_=f'/tmp/shihan-skin{STAR}.pkl'
 if KEEP>1 and os.path.exists(s_):(m_,bi_,buv),FG.tex['skin']=pickle.load(open(s_,'rb'))
-else:m_,bi_,buv=coat(FG,'skin',bv,bf,bw,bn,skin,2048,{1:896,2:1024,3:896}[STAR],{1:768,2:896,3:768}[STAR],boost=closer,rough=.62,cav=60,es=384,q=84);pickle.dump(((m_,bi_,buv),FG.tex['skin']),open(s_,'wb'))
+else:m_,bi_,buv=coat(FG,'skin',bv,bf,bw,bn,skin,2048,{1:896,2:1024,3:896}[STAR],{1:768,2:896,3:768}[STAR],boost=closer,rough=.45,cav=60,es=384,q=84);pickle.dump(((m_,bi_,buv),FG.tex['skin']),open(s_,'wb'))
 seen=~((bv[:,1]<TOPK-.08)&(bv[:,1]>.62)&(ARM<.05))[m_][bi_].all(1);FG.put('silk|skin',bv[m_],bi_[seen],buv,bw[m_],np.ones(3),bn[m_]);now('painted')
 # ------------------------------------------------------------------ small pictures that repeat: plain carved stone, a carved border, and hair
 stuffs(FG.tex,seed=18,tarnish={1:1.,2:.75,3:.6}[STAR],tag=FG.tag+'-')
@@ -110,18 +111,18 @@ fr=v3(0,(B0+B1)/2,BR[0]+.026-.005);SM.lathe([(0,.062),(.012,.062),(.017,.056),(.
 for i in range(12):a=i/12*2*np.pi;v,f=boss(.0052,24,.7);FG.put('silk|grain',v+fr+[np.cos(a)*.039,np.sin(a)*.039,.018],f,v[:,:2]*9,WH,WARM*1.2,normals(v,f))
 def droop(y,r,tone,sag,seed,lift):      # a rope of cloth under the belt
     a=np.linspace(0,2*np.pi,61);Rg=nd.gaussian_filter1d(girth(y,a[:-1]),2,mode='wrap');Rg=np.r_[Rg,Rg[:1]]+r+lift;SM.bead(np.c_[np.sin(a)*Rg,y-sag*np.cos(a)*.5+.006*np.sin(a*3+seed),np.cos(a)*Rg-.005],r,'silk|grain',tone,wb(61),8,True,twist=30,step=.026)
-CLO={1:ROCK*.98,2:G_(52,50,52),3:ROCK*1.05}[STAR];droop(TOPK-.068,.022,CLO*1.1,.022,1,.012)
+CLO={1:ROCK*1.25,2:G_(44,40,39),3:ROCK*1.35}[STAR];droop(TOPK-.068,.022,CLO*1.1,.022,1,.012)
 def kweights(X):
     a=np.arctan2(X[:,0],X[:,2]+.005)%(2*np.pi);f=a/(2*np.pi)*NK;i=np.floor(f).astype(int);t=f-i;t=t*t*(3-2*t);y=X[:,1];mid=(TOPK+HEM)/2-.02;lo=smooth(-y,-(mid+.09),-(mid-.09));hip=smooth(y,TOPK-.16,TOPK-.05);W=np.zeros((len(X),len(P.B)))
     for c,w in ((i%NK,1-t),((i+1)%NK,t)):
         for k,q in ((1,1-lo),(2,lo)):W[np.arange(len(X)),[P.B.index(f'kilt_{z}_{k}') for z in c]]+=w*q*(1-hip)
     W[:,P.B.index('hips')]+=hip;return W
 nU,nV=150,22;TH=np.linspace(0,2*np.pi,nU);vs=np.linspace(0,1,nV);leg=bv[np.unique(TR)];ln=TOPK-.05-(HEM+.050*(.5-.5*np.cos(2*TH))+.020*np.cos(TH));D_=np.c_[np.sin(TH),np.cos(TH)]
-base=np.array([((lambda q:((q[:,[0,2]]+[0,.005])@D_.T).max(0))(leg[np.abs(leg[:,1]-(TOPK-.05-.52*v))<.035])) for v in vs]);base=np.maximum.accumulate(nd.gaussian_filter1d(base,3,axis=1,mode='wrap'),axis=0);cone=base[1]+.90*vs[:,None]*np.max((base-base[1])[5:]/vs[5:,None],axis=0);base=base*(1-smooth(vs,.1,.4)[:,None])+cone*smooth(vs,.1,.4)[:,None]
+base=np.array([((lambda q:((q[:,[0,2]]+[0,.005])@D_.T).max(0))(leg[np.abs(leg[:,1]-(TOPK-.05-.52*v))<.035])) for v in vs]);base=np.maximum.accumulate(nd.gaussian_filter1d(base,3,axis=1,mode='wrap'),axis=0);cone=base[1]+.32*vs[:,None]*np.max((base-base[1])[5:]/vs[5:,None],axis=0);base=np.maximum(base,cone)*.62+cone*.38
 def pleat(th,v):      # broad soft folds that sweep up and in towards the front, each lapping the next, as a carver cuts them
-    s=np.minimum(th,2*np.pi-th);q=(s*3.1-1.05*v**.8*np.exp(-s/1.6)*1.4)%1;return (np.clip(q/.78,0,1)**.8*(1-smooth(q,.80,1.)))
+    s=np.minimum(th,2*np.pi-th);q=(s*3.1-1.05*v**.8*np.exp(-s/1.6)*2.5)%1;return (np.clip(q/.78,0,1)**.8*(1-smooth(q,.80,1.)))
 KX=[];KC=[];fo=[]
-for v,b in zip(vs,base):f=pleat(TH,v);rr=b+.020+.022*v**1.2+.026*f*smooth(v,-.05,.30)*(1-.25*v);KX.append(np.c_[np.sin(TH)*rr,TOPK-.05-ln*v,np.cos(TH)*rr-.005]);fo.append(f)
+for v,b in zip(vs,base):f=pleat(TH,v);rr=b+.018+.008*v**1.2+.026*f*smooth(v,-.05,.30)*(1-.25*v);KX.append(np.c_[np.sin(TH)*rr,TOPK-.05-ln*v,np.cos(TH)*rr-.005]);fo.append(f)
 KX=np.array(KX);fo=np.array(fo);tone=(CLO*(.52+.62*fo[...,None])*(1.05-.18*vs[:,None,None])).reshape(-1,3);KN=grid(KX,'silk|grain',np.stack(np.meshgrid(TH*1.1,vs*2.6),-1),kweights(KX.reshape(-1,3)),tone)
 bd=[];n0=nV-5
 for q in (0,1,2,3):      # the carved border rides on the cloth a finger above it

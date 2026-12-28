@@ -235,7 +235,7 @@ if STAR==3:
             # a post, and the curtain gathered to it
             px,pz=m*(CW-.135),CZ+z*(CD-.135);top,ty,by=CY-.02,TOP+.40,lowy-.02;Q=[];Uq=[];Kq=[];nk_=40;Y=np.r_[np.linspace(top,ty+.05,9),np.linspace(ty+.03,ty-.03,4),np.linspace(ty-.06,by,8)]
             for i,y in enumerate(Y):
-                t=(y-ty)/(top-ty) if y>ty else (ty-y)/(ty-by);rr=.036+(.125*t**.85 if y>ty else .072*t**.8);sx=-m*(.085*t**1.3 if y>ty else 0);sz=-z*(.075*t**1.3 if y>ty else 0);lx=px+m*.05*(0 if y>ty else t);
+                t=(y-ty)/(top-ty) if y>ty else (ty-y)/(ty-by);rr=.036+(.098*t**.85 if y>ty else .072*t**.8);sx=-m*(.085*t**1.3 if y>ty else 0);sz=-z*(.075*t**1.3 if y>ty else 0);lx=px+m*.05*(0 if y>ty else t);
                 for j in range(nk_+1):a=j/nk_*6.283;fd=1+(.20*np.sin(a*9+m+z*2)+.07*np.sin(a*5+y*7))*(.35+.65*min(1,t*2.));Q.append((lx+sx+np.cos(a)*rr*fd*(1.15 if y>ty else 1),y+(.018*np.sin(a*3+m) if i==len(Y)-1 else 0),pz+sz+np.sin(a)*rr*fd*(1.15 if y>ty else 1)));Uq.append((j/nk_*2,y*1.4));Kq.append((.80+.26*np.sin(a*9+m+z*2))*(1 if y>ty-.02 else .97)*(.80+.2*min(1,t*3+.1)))
             Q=np.array(Q);w1=nk_+1;F=np.array([q for i in range(len(Y)-1) for j in range(nk_) for q in ((i*w1+j,i*w1+j+1,(i+1)*w1+j),(i*w1+j+1,(i+1)*w1+j+1,(i+1)*w1+j))]);N=normals(Q,F);ce=np.repeat(Q.reshape(len(Y),w1,3).mean(1),w1,0)
             if (N*(Q-ce)).sum()<0:F=F[:,::-1];N=-N
