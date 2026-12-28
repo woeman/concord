@@ -60,7 +60,7 @@ const signature={
 export default {
   id:'asag',model:'models/asag.glb',sound:'sounds/asag.mp3',card:'art/asag-1.jpg',icon:'art/asag-spell.webp',focus:[50,30],stance:{size:[1.05,1.22,1.20],light:1.25},
   forms:[['Asag',50,34],['Asag, Father of Stones',50,28],['Asag, the Mountain that Walks',50,30]],
-  data:{name:'Asag',cost:4,realm:'sumer',kinds:['deathless'],role:'sorcerer',range:3,vellum:'',look:['#756c5e','#ff6a2a'],
+  data:{name:'Asag',cost:4,realm:'sumer',kinds:['deathless'],role:'sorcerer',range:3,hpMul:1.08,atkMul:1.08,vellum:'',look:['#756c5e','#ff6a2a'],
     myth:'A demon of the mountains whose children are stones. In a Sumerian poem the plants name him king, and his stones raid the cities. He is so terrible to look at that the fish boil in the rivers.',
     ab:{name:'Army of Stones',type:'storm',p:260,r:1,stun:.8,txt:'Brings rocks down on its target and those beside it: {p} damage, and they are stunned for 0.8 seconds.'}},
   lore:['From a shepherd in the hill country','The stream was hot this morning, and the fish lay cooked along the bank. Then I counted the boulders on the slope. There were nine yesterday. I have not gone back to see how many there are now.'],

@@ -1,5 +1,5 @@
 // Sheri and Hurri, the two bulls who draw the storm god's chariot in Hittite and Hurrian texts; their names may mean day and night. The clay bull of one star is
-// from the pairs of bull vessels found at Boğazköy, 1500s BC, now in Ankara. A SAMPLE, waiting to be judged (28 Dec 2026).
+// from the pairs of bull vessels found at Boğazköy, 1500s BC, now in Ankara.
 import {Vector3} from 'three';
 import {bump} from '../../../Agora/bestiary/js/signatures/moves.js';
 import {TAU,on,near,joint,bend,falling,shed,clamp,ease} from './kit.js';

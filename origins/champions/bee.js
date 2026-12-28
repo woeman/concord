@@ -1,6 +1,6 @@
 // Hannahanna's Bee. In the Hittite tale of Telipinu (CTH 324) the god of the harvest goes missing and everything withers. The great gods
 // cannot find him. The old goddess Hannahanna sends a bee: it finds him asleep, stings his hands and feet, and cleans him with wax.
-// The plates of wax, the crowned queen and her swarm are Concord's invention. A SAMPLE (28 Dec 2026).
+// The plates of wax, the crowned queen and her swarm are Concord's invention.
 import {Vector3} from 'three';
 import {bump} from '../../../Agora/bestiary/js/signatures/moves.js';
 import {TAU,on,near,joint,bend,falling,shed,clamp,ease} from './kit.js';
@@ -63,7 +63,7 @@ const signature={
 export default {
   id:'bee',model:'models/bee.glb',sound:'sounds/bee.mp3',card:'art/bee-1.jpg',icon:'art/bee-spell.webp',focus:[50,40],stance:{size:[.90,1.,1.26],light:1},
   forms:[['The Bee Nobody Asked',50,40],['The Bee in Wax and Gold',50,40],['The Queen of the Missing God',50,34]],
-  data:{name:'Hannahanna’s Bee',cost:1,realm:'headwaters',kinds:['trickster'],role:'hunter',range:3,vellum:'',look:['#b9782c','#ffc95c'],
+  data:{name:'Hannahanna’s Bee',cost:1,realm:'hittites',kinds:['trickster'],role:'hunter',range:3,vellum:'',look:['#b9782c','#ffc95c'],
     myth:'In a Hittite tale the harvest god Telipinu goes missing and no god can find him. The goddess Hannahanna sends a bee, which stings his hands and feet to wake him and cleans him with wax.',
     ab:{name:'Wake Up',type:'multi',n:2,p:125,txt:'The hive finds the two nearest rivals and stings each for {p}.'}},
   lore:['Search party, minutes','The Sun God sent an eagle. The Storm God went himself and broke his hammer on a gate. Hannahanna sent a bee, and was laughed at. The bee was back by evening. Nobody has apologised to it.'],
