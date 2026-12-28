@@ -3,10 +3,10 @@ import bpy,sys,os,time,pickle;HERE=os.path.dirname(os.path.abspath(__file__));sy
 from person import *;from clay import *;from gear import *
 STAR=int(sys.argv[1]);T0=time.time();now=lambda s:print(s,round(time.time()-T0),flush=True);KEEP=int(os.environ.get('KEEP') or 0)
 FACE={'nose/nose-scale-horiz-incr':.7,'nose/nose-width1-incr':.5,'nose/nose-flaring-incr':.5,'nose/nose-volume-incr':.5,'eyebrows/eyebrows-trans-forward':.8,'eyebrows/eyebrows-angle-down':.5,'cheek/*-cheek-bones-incr':.8,'cheek/*-cheek-volume-incr':.5,'chin/chin-width-incr':.5,'head/head-square':.4}
-BODY={'neck/neck-scale-horiz-incr':1.,'neck/neck-scale-depth-incr':.8,'torso/torso-vshape-incr':.35,'torso/torso-muscle-dorsi-incr':.6,'torso/torso-muscle-pectoral-incr':.9,'torso/torso-scale-depth-incr':.7,'torso/torso-scale-horiz-incr':.6,'arms/*-upperarm-shoulder-muscle-incr':1.,'arms/*-upperarm-muscle-incr':1.,'arms/*-lowerarm-muscle-incr':1.,'legs/*-lowerleg-muscle-incr':.8,'legs/*-upperleg-muscle-incr':.8,'stomach/stomach-tone-incr':.7}
-P=Person(man(.35,.75,(.75,.25,0),FACE,BODY),head={1:1.70,2:1.70,3:1.76}[STAR],hand=1.42,foot=1.22,thick={'arm_*_01':.020,'arm_*_02':.026,'arm_*_twist':.026,'arm_*_collar':.012,'leg_*_01':.020,'leg_*_02':.030,'leg_*_03':.012,'spine_03':.012,'spine_02':.016,'spine_01':.016,'neck_01':.016});J=P.J
+BODY={'neck/neck-scale-horiz-incr':1.,'neck/neck-scale-depth-incr':.8,'torso/torso-muscle-dorsi-incr':.3,'torso/torso-muscle-pectoral-incr':.35,'stomach/stomach-pregnant-incr':.55,'torso/torso-scale-depth-incr':.7,'torso/torso-scale-horiz-incr':.6,'arms/*-upperarm-shoulder-muscle-incr':1.,'arms/*-upperarm-muscle-incr':1.,'arms/*-lowerarm-muscle-incr':1.,'legs/*-lowerleg-muscle-incr':.8,'legs/*-upperleg-muscle-incr':.8,'stomach/stomach-tone-decr':.8}
+P=Person(man(.35,.90,(.75,.25,0),FACE,BODY),head={1:2.04,2:2.04,3:2.10}[STAR],hand=1.42,foot=1.22,thick={'arm_*_01':.020,'arm_*_02':.026,'arm_*_twist':.026,'arm_*_collar':.012,'leg_*_01':.020,'leg_*_02':.030,'leg_*_03':.012,'spine_03':.012,'spine_02':.016,'spine_01':.016,'neck_01':.016});J=P.J
 # a man cut short: half his legs taken away and his trunk made broad, as the carvers made him
-LEG,FL=.56,.13;HIP=J['hips'][1];NK_=J['neck_01'][1]
+LEG,FL=.49,.13;HIP=J['hips'][1];NK_=J['neck_01'][1]
 def squat(p):
     p=np.array(p,float);y=p[...,1].copy();b=smooth(y,.55,.80)*(1-smooth(y,NK_-.02,NK_+.10));p[...,1]=np.where(y<FL,y,np.where(y<HIP,FL+(y-FL)*LEG,y-(HIP-FL)*(1-LEG)));p[...,0]*=1+.13*b+.10*smooth(-y,-.75,-.2)*(1-b);p[...,2]*=1+.10*b;return p
 JH0=J['head'].copy();G0=np.array([0,P.g,0]);P.V=squat(P.V)
@@ -47,41 +47,41 @@ for i in range(17):      # combed back from the brow, over the crown and down on
     u=(i-8)/8;a=u*1.27;t=np.linspace(.60+.95*abs(u)**3,3.62,9);rx=.094*np.sin(a);k=np.sqrt(max(.05,1-np.sin(a)**2*.93));C=np.c_[rx*(1+.05*np.sin(t*2)),ey+.026+.084*k*np.sin(t),.032+.122*k*np.cos(t)];e=C[-1];C=np.vstack([C,e+[rx*.10,-.035,-.004],e+[rx*.18,-.066-.018*(i%2),-.010]]);c,r_=lock(C,.0138,.0108,.0120,1 if u>=0 else -1,64,.0030,i*2.1);r_=r_*np.r_[np.linspace(.35,1,12),np.ones(len(r_)-12)];H_.append((c,r_))
 BEARD=Locks(B_);HAIR=Locks(H_)
 def rbox(p,c,h,r,A=None):q=p-np.asarray(c);q=q if A is None else q@A;q=np.abs(q)-(np.asarray(h)-r);return np.linalg.norm(np.maximum(q,0),axis=1)+np.minimum(q.max(1),0)-r
-SM_=lambda x:.7425+8.2*x*x      # the line of the grin
-MW=.0530
+SM_=lambda x:.7415+10.5*x*x      # the line of the grin
+MW=.0560
 def features(d,s):      # s: in MakeHuman's own head space; distances come back in it too
     q=s.copy();q[:,0]=np.abs(q[:,0]);x=q[:,0]
     for c,r_,k in (([.050,.789,.131],[.026,.021,.025],.018),([0,.8010,.1660],[.0110,.0240,.0150],.009),([0,.7885,.1730],[.0165,.0145,.0180],.009),([.0170,.7865,.1610],[.0100,.0095,.0120],.006),([0,.7300,.145],[.028,.011,.018],.008)):d=join(d,ell(q,c,r_),k)
     d=join(d,path(q,[[.030,SM_(.03)+.040,.156],[.050,SM_(.045)+.020,.146],[.060,SM_(.050)+.002,.132]],[.0048,.0062,.0050]),.006)      # the fold a grin pushes up
-    y=q[:,1]-SM_(x);op=np.sqrt(np.clip(1-(x/MW)**2,0,1))*.0150;g=np.maximum(np.abs(y)-op,.128-q[:,2]);d=join(d,np.maximum(np.maximum(np.abs(y)-op-.0052,x-MW-.003),np.abs(q[:,2]-(.1520-6.5*x*x))-.0068),.004);d=cut(d,g,.0022)
+    y=q[:,1]-SM_(x);op=np.sqrt(np.clip(1-(x/MW)**2,0,1))*.0152;g=np.maximum(np.abs(y)-op,.128-q[:,2]);d=join(d,np.maximum(np.maximum(np.abs(y)-op-.0052,x-MW-.003),np.abs(q[:,2]-(.1520-6.5*x*x))-.0068),.004);d=cut(d,g,.0022)
     tz=.1520-7.5*x*x
-    for r_,(yc,hh) in enumerate(((.0054,.0058),(-.0060,.0050))):
-        w=.0088 if r_==0 else .0078;i=np.clip(np.floor(x/w),0,5);cx=(i+.5)*w;a=np.stack([x-cx,q[:,1]-SM_(cx)-yc,q[:,2]-tz+.004],1);d=np.minimum(d,rbox(a,[0,0,0],[w*.47,hh,.0065],.0018))
+    for r_,(yc,hh) in enumerate(((.0058,.0062),(-.0062,.0052))):
+        w=.0102 if r_==0 else .0092;i=np.clip(np.floor(x/w),0,5);cx=(i+.5)*w;a=np.stack([x-cx,q[:,1]-SM_(cx)-yc,q[:,2]-tz+.004],1);d=np.minimum(d,rbox(a,[0,0,0],[w*.47,hh,.0065],.0018))
+    d=np.minimum(d,np.maximum(np.maximum(np.abs(y)-op-.002,x-MW),np.abs(q[:,2]-tz+.0115)-.0042))      # what the teeth stand in
     # eyes: a plain ball between two heavy lids, under a brow that comes down hard
-    E=np.array([ex,ey,ez]);d=cut(d,ell(q,E+[0,-.001,.030],[.0195,.0082,.022]),.003);d=join(d,ell(q,E+[0,0,-.0005],[.0165,.0150,.0150]),.0012)
-    d=join(d,path(q,[E+[-.0175,-.0045,.0110],E+[-.006,.0040,.0185],E+[.007,.0066,.0170],E+[.0200,.0010,.0045]],[.0032,.0046,.0050,.0032]),.0018);d=join(d,path(q,[E+[-.0165,-.005,.0105],E+[-.004,-.0084,.0148],E+[.009,-.0072,.0122],E+[.0195,-.0010,.0045]],[.0028,.0042,.0042,.0028]),.0018)
-    d=join(d,path(q,[[.0090,ey+.0100,.1620],[.022,ey+.0200,.1600],[.041,ey+.0315,.1460],[.061,ey+.0250,.117]],[.0090,.0110,.0100,.0060]),.004)
+    E=np.array([ex,ey,ez]);d=cut(d,ell(q,E+[0,-.001,.030],[.0215,.0086,.022]),.003);d=join(d,ell(q,E+[0,0,.0005],[.0185,.0160,.0155]),.0012)
+    d=join(d,path(q,[E+[-.0175,-.0045,.0110],E+[-.006,.0044,.0190],E+[.007,.0072,.0175],E+[.0215,.0015,.0045]],[.0032,.0046,.0050,.0032]),.0018);d=join(d,path(q,[E+[-.0165,-.005,.0105],E+[-.004,-.0092,.0148],E+[.009,-.0080,.0122],E+[.0195,-.0010,.0045]],[.0028,.0042,.0042,.0028]),.0018)
+    d=join(d,path(q,[[.0090,ey+.0105,.1625],[.022,ey+.0205,.1595],[.041,ey+.0325,.1455],[.061,ey+.0280,.116]],[.0090,.0110,.0100,.0060]),.004)
     for k,yy in enumerate((.040,.052)):d=d+.0026*np.exp(-((s[:,1]-ey-yy-.10*x-.0016*np.sin(s[:,0]*90+k))/.0022)**2)*(x<.05)*(s[:,2]>.08)
     for k in range(3):d=d+.0020*np.exp(-(((q[:,0]-ex-.021)*(.35-.35*k)+(q[:,1]-ey-.001+.003*k))/.0014)**2)*smooth(q[:,0],ex+.022,ex+.027)*smooth(-q[:,0],-ex-.040,-ex-.032)*(s[:,2]>.05)
     d=d+.0040*np.exp(-((x-.0050-.10*(q[:,1]-ey-.02))/.0018)**2)*np.exp(-((q[:,1]-ey-.021)/.011)**2)*(s[:,2]>.1)
     e=np.array([.0880,ey-.012,.024]);d=join(d,ell(q,e,[.0085,.0240,.0155]),.004);return cut(d,ell(q,e+[.0065,.002,.003],[.0060,.0150,.0085]),.003)
+_m=np.unique(MF);_m=_m[(P.W[_m][:,[i for i,b in enumerate(P.B) if b.startswith(('arm','fist','index','thumb'))]].sum(1)<.2)&(np.abs(V0[_m,1]-J['hips'][1]-.20)<.04)]
+BC,BR_=BELLY=(lambda w,a,b:(np.array([0,J['hips'][1]+.195,(a+b)/2+.052]),np.array([w*1.10,.185,(b-a)/2*1.12])))(np.abs(V0[_m,0]).max(),V0[_m,2].min(),V0[_m,2].max());print('belly',*BELLY)
 def carved():
-    hand=P.W[:,[i for i,b in enumerate(P.B) if b.startswith(('fist','index','thumb'))]].sum(1);head=P.W[:,[P.B.index('head'),P.B.index('jaw')]].sum(1);V=sharper(V0,MF,14,.45*(1-.85*np.clip(hand*1.5,0,1))*(1-1.*head));drop=np.zeros(len(V),bool)
+    hand=P.W[:,[i for i,b in enumerate(P.B) if b.startswith(('fist','index','thumb'))]].sum(1);head=P.W[:,[P.B.index('head'),P.B.index('jaw')]].sum(1);V=sharper(V0,MF,14,.22*(1-.85*np.clip(hand*1.5,0,1))*(1-1.*head));drop=np.zeros(len(V),bool)
     for m in (1,-1):drop|=np.linalg.norm(S-[m*ex,ey,ez],axis=1)<.0185
     drop|=(np.abs(S[:,0])>.066)&(S[:,1]>.735)&(S[:,1]<.872)&(S[:,2]>-.03)&(S[:,2]<.082)|(np.linalg.norm(np.abs(S)-[.008,.772,.148],axis=1)<.009)|(np.linalg.norm((S-[0,.7475,.14])*[.45,1.3,.6],axis=1)<.0145)
     t=bvh(V,MF);N=normals(V,MF)
     for i in np.unique(MF):
         if S[i][1]>.70 and S[i][2]>.03 and not drop[i]:h=t.ray_cast(tuple(V[i]+N[i]*.002),tuple(N[i]),.05);drop[i]=h[0] is not None and np.linalg.norm(S[i]-[0,.752,.12])<.06
-    skin=flesh(V,MF,drop,soft=.0055);ny=J['neck_01'][1]
-    def solid(p):
-        d=skin(p);m=p[:,1]>ny-.22
-        if m.any():
-            s=back(p[m]);k=d[m]/R;f=(s[:,1]>.55)
-            k=join(k,beardmass(s),.006)
-            if f.any():k[f]=features(k[f],s[f])
-            b=BEARD(s);k=join(k,b,.0014);k=join(k,np.maximum(ell(s,[0,ey-.012,-.022],[.094,.112,.092]),s[:,2]-.004),.006);k=join(k,HAIR(s),.0016);d[m]=k*R
-        return d
-    b=np.unique(MF);lo,hi=V[b].min(0)-.03,V[b].max(0)+.05;v,f=carve(solid,lo,hi,.0042,{1:44000,2:42000,3:32000}[STAR]);w=share(P.W,v,V0);s=back(v);hr=((np.minimum(BEARD(s),HAIR(s))<.0035)|(beardmass(s)<.004)|(s[:,1]>.745)&(np.abs(s[:,0])<.12))&(v[:,1]>ny-.14);w[hr]=0;w[hr,P.B.index('head')]=1;j_=w[:,P.B.index('jaw')].copy();w[:,P.B.index('head')]+=j_;w[:,P.B.index('jaw')]=0;return v,f,facing(solid,v),w,(np.minimum(BEARD(s),HAIR(s))<.0035)&(v[:,1]>ny-.14)
+    skin=flesh(V,MF,drop,soft=.0055);ny=J['neck_01'][1];on=V[np.unique(MF)];iH=P.B.index('head')
+    def low(p):      # his trunk, up to a lid that the head hides
+        d=skin(p);m=p[:,1]>ny-.10;d[m]=np.maximum(d[m],(back(p[m])[:,1]-.745)*R);m=np.abs(p[:,1]-BC[1])<BR_[1]+.08;d[m]=join(d[m],ell(p[m],BC,BR_),.05);return d      # with a round belly over the belt
+    def top(p):      # head, beard and hair, one stiff piece, so that no curl is dragged across his chest when he lifts his chin
+        s=back(p);k=np.maximum.reduce([skin(p)/R,.712-s[:,1],np.abs(s[:,0])-.096*smooth(s[:,1],.70,.78)-.004,-.10-s[:,2]]);k=join(k,beardmass(s),.006);f=s[:,1]>.55;k[f]=features(k[f],s[f]);k=join(k,BEARD(s),.0014);k=join(k,np.maximum(ell(s,[0,ey-.012,-.022],[.094,.112,.092]),s[:,2]-.004),.006);return join(k,HAIR(s),.0016)*R
+    n1,n2={1:(20000,25000),2:(20000,23000),3:(14000,19000)}[STAR];hi=on.max(0)+.05;v1,f1=carve(low,on.min(0)-.03,np.array([hi[0],hd([[0,.76,0]])[0][1],hi[2]]),.0042,n1);w1=share(P.W,v1,V0);w1[:,iH]+=w1[:,P.B.index('jaw')];w1[:,P.B.index('jaw')]=0
+    a=hd([[-.135,.585,-.165],[.135,.955,.215]]);v2,f2=carve(top,a.min(0),a.max(0),.0042,n2);w2=np.zeros((len(v2),len(P.B)));w2[:,iH]=1;s=back(v2);return np.vstack([v1,v2]),np.vstack([f1,f2+len(v1)]),np.vstack([facing(low,v1),facing(top,v2)]),np.vstack([w1,w2]),np.r_[np.zeros(len(v1),bool),np.minimum(BEARD(s),HAIR(s))<.0035]
 c_=f'/tmp/pat-body{STAR}.pkl'
 if KEEP and os.path.exists(c_):bv,bf,bn,bw,hair=pickle.load(open(c_,'rb'))
 else:bv,bf,bn,bw,hair=carved();pickle.dump((bv,bf,bn,bw,hair),open(c_,'wb'))

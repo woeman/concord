@@ -3,14 +3,17 @@
 # carved marble behind, the palace's own frieze across his back, and the pool he stands in.
 import bpy,sys,os,time,pickle;sys.path[:0]=[os.path.dirname(os.path.abspath(__file__))]
 from leopard import *;from beast import _o
+from snarl import Fierce
 from gear import *
 STAR=int(sys.argv[1]);T0=time.time();P=Beast();now=lambda s:print(s,round(time.time()-T0),flush=True)
 N1,N2,N3=Noise(6),Noise(14),Noise(29);H0=np.array([0,1.23,.68]);loc=lambda p:(lambda q:np.stack([q[...,0],q[...,1],np.where(q[...,2]>.12,.12+(q[...,2]-.12)/beast.MZ,q[...,2])],-1))((np.asarray(p,float)-H0)/HK)
-_c='cat-solid.pkl'
+FI=Fierce(12.,.40) if STAR==2 else Fierce(20.,1.)      # a stone mouth at one star; then a living, snarling face
+if STAR>1:head,jaw,eyes,teeth,tongue,MOUTH=FI.head,FI.jaw,FI.eyes,FI.teeth,FI.tongue,FI.mouth
+_c=f'cat-solid{STAR}.pkl'
 if os.environ.get('KEEP') and os.path.exists(_c):S_=pickle.load(open(_c,'rb'))
 else:
     from concurrent.futures import ProcessPoolExecutor;import multiprocessing as mp
-    BOX=dict(body=(lambda p:body(p)-.004,(-.5,-.02,-1.05),(.5,1.46,1.0),.0088,21000),head=(head,(-.36,.94,.40),(.36,1.66,1.18),.0055,14000),jaw=(jaw,(-.22,.90,.58),(.22,1.24,1.16),.0055,3200),tail=(tail,(-.09,.22,-1.72),(.09,1.02,-.62),.007,1700))
+    BOX=dict(body=(lambda p:body(p)-.004,(-.5,-.02,-1.05),(.5,1.46,1.0),.0088,21000),head=(head,(-.36,.86,.40),(.36,1.66,1.22),.0050,14000 if STAR<2 else 16500),jaw=(jaw,(-.22,.66,.52),(.22,1.26,1.22),.0050,3200 if STAR<2 else 4200),tail=(tail,(-.09,.22,-1.72),(.09,1.02,-.62),.007,1700))
     def carve(k):return k,mesh(*BOX[k])
     with ProcessPoolExecutor(4,mp_context=mp.get_context('fork')) as ex:S_=dict(ex.map(carve,BOX));pickle.dump(S_,open(_c,'wb'))
 (bv,bf),(hv,hf),(jv,jf),(tv,tf)=[S_[k] for k in ('body','head','jaw','tail')]
@@ -35,20 +38,19 @@ ALL=np.vstack([bv,tv,hv,jv]);AF=np.vstack([bf,tf+len(bv),hf+len(bv)+len(tv),jf+l
 def spots(p):      # how dark, 0 to 1, and how far inside a ring (its warm middle)
     p=np.asarray(p,float)
     if not hasattr(spots,'T'):
-        big=lambda q:smooth(q[:,1],.58,.72)*(1-smooth(q[:,2],.30,.46))*smooth(q[:,2],-.95,-.80);b=big(ALL);A=scatter(ALL,AF,np.where(b>.5,1,0.),.094,3)[0];B_=scatter(ALL,AF,np.where((b<=.5)&(np.linalg.norm(ALL-_o([0,0,.10]),axis=1)>.34),1,0.),.060,4)[0];C=scatter(ALL,AF,np.where(np.linalg.norm(ALL-_o([0,0,.10]),axis=1)<=.36,1,0.),.036,5)[0]
-        S=np.vstack([A,B_,C]);r=np.random.default_rng(8);spots.T=cKDTree(S);spots.R=np.r_[np.full(len(A),.0415),np.full(len(B_),.0205),np.full(len(C),.0098)]*r.uniform(.86,1.12,len(S));spots.K=np.r_[np.ones(len(A)),np.zeros(len(B_)+len(C))];spots.P=r.uniform(0,6.28,len(S));spots.S=S
+        big=lambda q:smooth(q[:,1],.58,.72)*(1-smooth(q[:,2],.30,.46))*smooth(q[:,2],-.95,-.80);b=big(ALL);A=scatter(ALL,AF,np.where(b>.5,1,0.),.094,3)[0];B_=scatter(ALL,AF,np.where((b<=.5)&(np.linalg.norm(ALL-_o([0,0,.10]),axis=1)>.34),1,0.),.060,4)[0];C=scatter(ALL,AF,np.where(np.linalg.norm(ALL-_o([0,0,.10]),axis=1)<=.36,1,0.),.0285,5)[0]
+        S=np.vstack([A,B_,C]);r=np.random.default_rng(8);spots.T=cKDTree(S);spots.R=np.r_[np.full(len(A),.0415),np.full(len(B_),.0205),np.full(len(C),.0092)]*r.uniform(.86,1.12,len(S));spots.K=np.r_[np.ones(len(A)),np.zeros(len(B_)+len(C))];spots.P=r.uniform(0,6.28,len(S));spots.S=S
     w=p+.010*np.stack([N2(p,15),N3(p,15),N1(p,15)],-1);d,i=spots.T.query(w,workers=4);R=spots.R[i];v=w-spots.S[i];a=np.arctan2(v[:,1],v[:,2]+.6*v[:,0]);e=.004
     solid=1-smooth(d,R-e,R+e*.6);gap=smooth(np.cos(a*3+spots.P[i])+.5*np.cos(a*2+2*spots.P[i]),-1.05,-.55);ring=(1-smooth(np.abs(d-R*.74),R*.235,R*.235+e))*gap;k=spots.K[i];inn=k*(1-smooth(d,R*.55,R*.9));return np.where(k>0,ring,solid),inn
 ROSE,CREAM,RUST=np.array([.745,.485,.415]),np.array([.900,.765,.665]),np.array([.50,.215,.165])
 def pink(p):      # the pink and white stone of the palace
     p=np.asarray(p,float);a=N1(p,2.6)+.45*N2(p,7);w=smooth(a,-.55,.95)[...,None];c=ROSE*(1+.07*N3(p,24)[...,None])*(1-w*.85)+CREAM*w*.85;v=np.abs(N1(p+2.,3.6)+.4*N2(p,9)+.10*N3(p,30));c=c*(1-.55*(1-smooth(v,.015,.09))[...,None])+RUST*.55*(1-smooth(v,.015,.09))[...,None];return c
 def marble(p):p=np.asarray(p,float);c=np.array([.850,.690,.535])*(1+.05*N2(p,6)[...,None]+.03*N3(p,26)[...,None]);v=np.abs(N1(p+4.,3.2)+.5*N2(p,8));return c*(1-.24*(1-smooth(v,.01,.10))[...,None])
-def flow(p):      # clear water folding over itself: how bright, how deep, and the height of the surface. Each fold has a sharp bright lip and fades away behind it
-    p=np.asarray(p,float);ax=np.abs(p[...,0]+.05*N2(p,3.1)+.02);leg=1-smooth(p[...,1],.50,.74);hd=smooth(p[...,1],1.10,1.25)
-    ph=((30*(.80*p[...,2]+.55*ax+.40*p[...,1])*(1-hd)+30*(.9*p[...,1]-.6*p[...,2]+.4*ax)*hd)*(1-leg)+38*(ax*.9+p[...,2]*.8+.16*p[...,1])*leg)*1.15+4.6*N1(p*[1,.6,1],2.4)+2.5*N2(p*[1,.55,1],5.2)+1.35*N3(p*[1,.6,1],9.)
-    def fold(ph,s,w):u=(ph/6.2832+s)%1;k=smooth(u,.955,1.);return np.exp(-u/w)*(1-k)+k,(1-.78*u**.7)*(1-k)+k
-    l1,t1=fold(ph,0,.085);l2,t2=fold(ph*2.3+2.6*N1(p,6.)+.4*N2(p,12.),.3,.13);env=smooth(N2(p+2.,3.4)+.4*N1(p,7.),-.9,.7);e2=smooth(N3(p+1.,4.),-.6,.8)
-    return np.clip(l1*(.30+.70*env)+.62*l2*e2,0,1),np.clip(.58*t1*(.55+.45*env)+.52*t2*(.35+.65*e2),0,1),t1,t2
+def flow(p):      # clear water in a few broad, twisting currents that follow his limbs: white crests, how light the body of it is, and the height of the surface
+    p=np.asarray(p,float);leg=1-smooth(p[...,1],.46,.74);q=p*[1,1.,1]+.105*np.stack([N1(p,4.),N2(p,4.),N3(p,4.)],-1)+.030*np.stack([N2(p,11.),N3(p,11.),N1(p,11.)],-1);d=np.array([0,.50,.866])
+    B=q-.62*(q@d)[...,None]*d;L=q*[1.05,.36,1.05];q=B*(1-leg[...,None])+L*leg[...,None]
+    a,b,c=N1(q,8.6),N2(q+3.,15.),N3(q+1.,6.);w=.27+.20*np.clip(N2(p+5.,5.),-1,1.6);e1=smooth(N3(p+2.,5.),-1.2,.4);e2=smooth(N1(p+7.,6.)+.3*c,-.4,.8);w=np.maximum(w,.06)
+    crest=np.exp(-(a/w)**2)*(.30+.70*e1);thin=np.exp(-(b/.15)**2)*e2;return np.clip(crest+.40*thin,0,1),np.clip(smooth(c+.55*a+.25*b,-1.25,1.35),0,1)**1.25,np.tanh(a*.9),np.tanh(b)
 def wet(p):      # 1 where he is water: before the shoulder line, and his tail
     p=np.asarray(p,float);u=p[...,2]-.06+.28*(.80-p[...,1])*smooth(p[...,2],-.2,.1)+.075*N1(p,4)+.040*N2(p,11);t=-(p[...,2]+.90)+.03*N2(p,12)+.05*N1(p,6);return np.maximum(smooth(u,-.022,.022),smooth(t,-.02,.02))
 def scroll(p):      # leaves and tendrils cut into his hind legs: height
@@ -74,32 +76,37 @@ def paint(parts,name,n,size,bumps):
         s,inn=spots(p);c=pink(p)*.42+(np.array([.630,.355,.295])*(1+.06*N1(p,3)[:,None]))*.58;fr=smooth(p[:,2]*.9-.6*(y-.80),.30,.60)[:,None]*(1-smooth(y,1.0,1.16))[:,None];c=c*(1-np.maximum(under*.75,fr*.72))+CREAM*np.maximum(under*.75,fr*.72);c=c*(1-.10*back);c=c*(1-.62*inn[:,None])+np.array([.47,.185,.125])*.62*inn[:,None]
         fur=N3(p*[1.,.6,.15],92)*smooth(y,.5,.7)+N3(p*[1.,.15,1.],96)*(1-smooth(y,.5,.7));c=c*(1+.05*fur[:,None]);h=.0008*fur+.0004*N2(p,130)-.0006*s
         if hd:
-            s=s*smooth(np.hypot((X-.060)*1.0,(Y-.056)*1.4),.030,.042)*(1-smooth(Z,.205,.235)*smooth(.03-Y,0,.02));fc=smooth(np.maximum(Z-.10,0)*3-np.abs(Y+.03)*4,-.05,.20)[:,None]*.6;c=c*(1-fc)+CREAM*fc
+            s=s*smooth(np.hypot((X-.0545)*1.0,(Y-.063)*1.4),.030,.040)*(1-smooth(Z,.195,.225)*smooth(.06-Y,0,.02));fc=np.maximum(smooth(np.maximum(Z-.10,0)*3-np.abs(Y+.03)*4,-.05,.20),smooth(-.05-Y,0,.03))[:,None]*.75;c=c*(1-fc)+CREAM*fc
         tl=smooth(-p[:,2],1.02,1.12)*(np.sin(np.linalg.norm(p-np.array([0,.45,-1.35]),axis=1)*42)>.0)*0;c=c*(1-.93*s[:,None])+np.array([.085,.050,.045])*.93*s[:,None];bmp=.8;rf=.50
     else:
-        k=wet(p)[:,None];s,inn=spots(p);b,deep,a_,b_=flow(p);tn=smooth(N2(p*[1,.5,1],4.)+.4*N1(p,9),-.4,.9)[:,None]*(.55 if hd else .36);w=np.array([.150,.250,.285])*(1-deep[:,None])+np.array([.620,.810,.850])*deep[:,None];w=w*(1-tn)+np.array([.50,.35,.23])*(.40+1.0*deep[:,None])*tn;w=w*(1+.45*back)*(1-.22*under);w=w*(1-.88*b[:,None])+np.array([.88,.95,.93])*.88*b[:,None];gl=(b**1.5*.55+.20*deep+.05)*k[:,0]
+        k=wet(p)[:,None];s,inn=spots(p);b,deep,a_,b_=flow(p);tn=smooth(N2(p*[1,.5,1],3.)+.2*N1(p,9),.2,1.2)[:,None]*.10;w=np.array([.058,.158,.200])*(1-deep[:,None])+np.array([.410,.622,.672])*deep[:,None];w=w*(1-tn)+np.array([.50,.35,.23])*(.40+1.0*deep[:,None])*tn;w=w*(1+.45*back)*(1-.22*under);w=w*(1-.95*b[:,None])+np.array([.93,.985,.97])*.95*b[:,None];gl=(b**1.5*.60+.16*deep+.105)*k[:,0]
         c=marble(p);c=c*(1-.60*s[:,None]*.75)+np.array([.33,.20,.13])*.45*s[:,None];sc=scroll(p) if name=='body' else np.zeros(len(p));c=c*(1-.40*(1-sc[:,None])*(smooth(-p[:,2],.36,.46)*smooth(y,.22,.30)*(np.abs(p[:,0])>.07))[:,None]);c=c*(1+.10*sc[:,None]);edge=np.exp(-((k-.5)/.22)**2);c=c*(1-k)+w*k;c=c*(1-.5*edge)+np.array([.93,.97,.94])*.5*edge
-        h=(1-k[:,0])*(.0110*sc+.0007*N3(p,60)-.0006*s)+k[:,0]*(.0050*deep+.0016*b);bmp=1.;rf=.5
-        if hd:st=smooth(.55*N1(p,5.)+.4*N2(p,11)+3.2*(np.abs(Y-.055)<.06)*0+(.5-6*np.hypot(X-.0,(Y-.01)))*smooth(Z,.14,.22),.25,.75)[:,None]*.72;c=c*(1-st)+(marble(p)*np.array([1.,.88,.78])*(1-.8*s[:,None])+np.array([.10,.06,.05])*.8*s[:,None])*st;gl=gl*(1-st[:,0])
-        e=np.stack([gl*.42,gl*.74,gl*.84],-1);rg=np.stack([np.zeros(len(p)),(1-k[:,0])*.62+k[:,0]*.36,np.zeros(len(p))],-1)
-    if hd:
+        h=(1-k[:,0])*(.0110*sc+.0007*N3(p,60)-.0006*s)+k[:,0]*(.0052*a_+.0018*b_+.0030*b);bmp=1.;rf=.5
+        if hd:st=smooth(.55*N1(p,5.)+.4*N2(p,11)+3.2*(np.abs(Y-.055)<.06)*0+(.5-6*np.hypot(X-.0,(Y-.01)))*smooth(Z,.14,.22),.45,1.0)[:,None]*.45;c=c*(1-st)+(marble(p)*np.array([1.,.88,.78])*(1-.8*s[:,None])+np.array([.10,.06,.05])*.8*s[:,None])*st;gl=gl*(1-st[:,0])
+        e=np.stack([gl*.39,gl*.76,gl*.88],-1);rg=np.stack([np.zeros(len(p)),(1-k[:,0])*.62+k[:,0]*(.46+.12*(1-b)),np.zeros(len(p))],-1)
+    if hd and STAR==1:
         re=np.linalg.norm(np.c_[(X-.060)*.82,Y-.0565,(Z-.149)*.7],axis=1);ey=(1-smooth(re,.0200,.0265))*(Z>.09);tear=np.exp(-((X-.030-.40*(Y-.006))/.0046)**2)*smooth(Y,.004,.024)*smooth(.062-Y,0,.01)*(Z>.14);ns=smooth(1-np.linalg.norm(np.c_[X/.036,(Y-.021)/.023,(Z-.315)/.050],axis=1),-.05,.12);lip=np.exp(-((Y+.066)/.0085)**2)*(Z>.10)*(X>.038)
         wh=np.exp(-((((Y+.026+.012*np.sin(X*60))*105)%1-.5)/.17)**2)*np.exp(-((((X+Z)*88)%1-.5)/.20)**2)*(X>.024)*(X<.076)*(Y<-.018)*(Y>-.054)*(Z>.19)
         a={1:.30,2:.9,3:.75}[STAR];dk=np.clip(a*(.92*ey+.40*tear+.80*lip+.8*wh)+{1:.15,2:.0,3:.7}[STAR]*ns,0,.95)[:,None];c=c*(1-dk)+np.array([.075,.045,.042])*dk
         if STAR==2:c=c*(1-.9*ns[:,None])+np.array([.62,.29,.25])*.9*ns[:,None]
         if STAR>1:g=np.clip(inm,0,1)[:,None];c=c*(1-g)+np.array([.36,.105,.095])*(.8+.25*np.sin(Z*260)[:,None])*g
+    if hd and STAR>1:
+        M=FI.marks(q,nr);INK=np.array([.055,.036,.036]);dark=lambda c,m,a,k=INK:c*(1-a*m[:,None])+k*a*m[:,None]
+        c=dark(c,M['fold'],.55 if STAR==2 else .42);br_=smooth(Y-.066-.10*(X-.02),0,.010)*(1-smooth(Y,.098,.108))*(X>.022)*(X<.075)*(Z>.12);c=dark(c,br_,.30);c=dark(c,M['tear'],.85 if STAR==2 else .55);c=dark(c,M['dots'],.85);c=dark(c,M['nose'],1.,np.array([.16,.070,.065]) if STAR==2 else np.array([.10,.065,.060]));c=dark(c,M['split'],.8);c=dark(c,M['lip'],.95,np.array([.050,.028,.030]));c=dark(c,M['eye'],.95)
+        g=M['mouth'][:,None];rid=np.sin(np.where(M['low'],X*0+Z,Z)*330)*(nr[:,1]<0);c=c*(1-g)+np.array([.40,.095,.090])*(.80+.22*rid[:,None])*(1-.6*smooth(.17-Z,0,.10))[:,None]*g
+        if e is not None:m_=1-np.max([M[k_] for k_ in ('fold','mouth','lip','eye','nose','tear')],axis=0)*.95;e=e*m_[:,None]
     nm=height_normal(h.reshape(n,n),Q[...,:3],bmp);cv=nd.gaussian_filter(h.reshape(n,n),6)-h.reshape(n,n);c=c.reshape(n,n,3)*(1-np.clip(cv*{1:34,2:30,3:40}[STAR],-.12,.38))[...,None];f=f'{FG.tag}-{name}';save(np.clip(c,0,1),f+'-c.png');save(nm,f+'-n.png');t=dict(c=f+'-c.png',n=f+'-n.png',rough=rf,metal=0,size=size,bumps=bumps,q=88)
     if e is not None:save(nd.gaussian_filter(np.clip(e,0,1).reshape(n,n,3),(1,1,0)),f+'-e.png');save(rg.reshape(n,n,3),f+'-s.png');t.update(e=f+'-e.png',s=f+'-s.png')
     FG.tex[name]=t;FG.put(('silk|' if STAR==3 else 'hide|')+name,V[m],i,uv,W[m],np.ones(3),N[m]);now('painted '+name)
 one=lambda b,v:FG.bone(b,len(v))
 paint([(bv,bf,bw,NN.get('b')),(tv,tf,tw,NN.get('t'))],'body',2048,1024,768);paint([(hv,hf,one('head',hv),NN.get('h')),(jv,jf,one('jaw',jv),NN.get('j'))],'head',1024,768 if STAR>1 else 640,512)
 ST='hide|stone';ec,er=eyes()
-FG.tex['eye']=dict(rough=.10,metal=0,**({} if STAR==1 else dict(glow=[.05,.045,.02] if STAR==2 else [.12,.16,.12])))
+FG.tex['eye']=dict(rough=.10,metal=0,**({} if STAR==1 else dict(glow=[.10,.085,.03] if STAR==2 else [.42,.50,.34])))
 for c in ec:
     b,bq=boss(er,360,1.);z=(b/er)@n_(np.array([np.sign(c[0])*.30,.0,1.]));T_1=(G_(196,132,110),G_(176,110,90),G_(150,90,74)) if STAR==1 else (G_(14,10,8),G_(206,170,74) if STAR==2 else G_(196,216,170),G_(92,58,34));FG.put('silk|eye' if STAR>1 else ST,b+c,bq,None,'head',np.where((z>.955)[:,None],T_1[0],np.where((z>.66)[:,None],T_1[1],T_1[2])))
 TC={1:G_(226,186,160),2:G_(244,232,206),3:G_(248,238,214)}[STAR]
 for a,b,r,n in teeth():X,F,U,N=tube(bez([a,(a*.45+b*.55)+[0,0,.006],b],7),r*np.array([1.05,1,.90,.74,.52,.28,.04]),8);FG.put(ST,X,F,U,n,TC*(.80+.25*U[:,1:2]),N)
-X,F,U,N=tube(bez(tongue(),9),HK*np.array([.026,.031,.032,.032,.031,.029,.024,.016,.005]),10,flat=.36,u0=np.array([1.,0,0]));FG.put(ST,X,F,U,'jaw',{1:G_(196,120,100),2:G_(190,84,82),3:G_(190,104,92)}[STAR],N)
+X,F,U,N=tube(bez(tongue(),9),HK*np.array([.026,.031,.032,.032,.031,.029,.024,.016,.005]),10,flat=.36 if STAR==1 else .28,u0=np.array([1.,0,0]));FG.put(ST,X,F,U,'jaw',{1:G_(196,120,100),2:G_(190,84,82),3:G_(190,104,92)}[STAR],N)
 for S,m in (('L',1),('R',-1)):
     for leg,x,z,s_ in (('fore',.175,.455,1.34),('hind',.165,-.625,1.18)):
         for i,o in enumerate((-.051,-.018,.018,.051)):a=np.array([m*(x+o*1.05*s_),.040,z+(.062-.016*abs(i-1.5)+.040)*s_]);X,F,U,N=tube(bez([a,a+[0,.008,.026],a+[0,-.028,.036]],6),np.array([.0125,.0120,.0100,.007,.004,.0008])*s_,7);FG.put(ST,X,F,U,f'{leg}_{S}_4',{1:G_(196,142,120),2:G_(70,48,42),3:G_(226,214,190)}[STAR],N)
@@ -117,7 +124,7 @@ if STAR==2:
         for i in range(FALL+1):w[:,P.B.index(f'fall_{i}')]=wf[:,i]
         FG.put('silk|water',X,F,U*[2,2.4],w,np.ones(3),N)
     # the bit of the stream inside his mouth
-    a=_o([0,-.052,.15]);X,F,U,N=tube(bez([a,_o([0,-.050,.215]),MOUTH+[0,.012,.004],MOUTH+[0,-.03,.012]],9),np.array([.020,.028,.032,.034,.034,.033,.031,.029,.024]),12,lambda v_,a:.12*np.sin(3*a+v_*6),.62,u0=np.array([1.,0,0]));FG.put('silk|water',X,F,U*[2,1.],'jaw',np.ones(3),N)
+    a=FI.put([0,-.034,.15],1);X,F,U,N=tube(bez([a,FI.put([0,-.030,.225],1),MOUTH+[0,.012,.004],MOUTH+[0,-.03,.012]],9),np.array([.020,.028,.032,.034,.034,.033,.031,.029,.024]),12,lambda v_,a:.12*np.sin(3*a+v_*6),.62,u0=np.array([1.,0,0]));FG.put('silk|water',X,F,U*[2,1.],'jaw',np.ones(3),N)
     c0=np.array([0,.006,MOUTH[2]+.03]);nr,na=13,49;X=[];
     for i in range(nr):
         for j in range(na):q=i/(nr-1);a=j/(na-1)*2*np.pi;rr=.27*q*(1+.10*np.sin(3*a+1)+.07*np.sin(5*a)+.04*np.sin(9*a+2));X.append(c0+[np.sin(a)*rr,.010+.012*np.cos(q*17)*(1-q)-.016*q**6,np.cos(a)*rr*.85])
@@ -156,7 +163,7 @@ if STAR==3:
         if k=='m':man(x,g.uniform(.92,1.02),i%3,1 if i%5 else -1);x+=118
         elif k=='g':goat(x+50,1);x+=230
         else:d.rectangle([x-18,92,x+18,424],fill=200);d.rectangle([x-32,92,x+32,116],fill=225);d.rectangle([x-32,402,x+32,424],fill=225);x+=92
-    hh=np.asarray(im.filter(Fl.GaussianBlur(3.2))).astype(float)/255;hh=.75*hh+.25*np.asarray(im.filter(Fl.GaussianBlur(9))).astype(float)/255;pz=np.stack(np.broadcast_arrays(np.linspace(0,3,Wd)[None],np.linspace(0,.75,Hd)[:,None],0.),-1).reshape(-1,3);hh=hh+.018*N2(pz,14).reshape(Hd,Wd);sh=nd.gaussian_filter(hh,14)-hh;c=marble(pz).reshape(Hd,Wd,3)*(np.clip(.62+.62*(hh-.2)-1.1*np.clip(sh,-.1,.5),.18,1.15))[...,None];save(np.clip(c,0,1),FG.tag+'-frieze-c.png');gx=(np.roll(hh,-1,1)-np.roll(hh,1,1))*9;gy=(np.roll(hh,-1,0)-np.roll(hh,1,0))*9;save(n_(np.stack([-gx,gy,np.ones_like(hh)],-1))*.5+.5,FG.tag+'-frieze-n.png');FG.tex['frieze']=dict(c=FG.tag+'-frieze-c.png',n=FG.tag+'-frieze-n.png',rough=.66,metal=0,size=1024,bumps=1024)
+    hh=np.asarray(im.filter(Fl.GaussianBlur(3.2))).astype(float)/255;hh=.75*hh+.25*np.asarray(im.filter(Fl.GaussianBlur(9))).astype(float)/255;pz=np.stack(np.broadcast_arrays(np.linspace(0,3,Wd)[None],np.linspace(0,.75,Hd)[:,None],0.),-1).reshape(-1,3);hh=hh+.018*N2(pz,14).reshape(Hd,Wd);sh=nd.gaussian_filter(hh,14)-hh;c=marble(pz).reshape(Hd,Wd,3)*(np.clip(.16+1.50*(hh-.24)-1.9*np.clip(sh,-.1,.5),.40,1.20))[...,None];save(np.clip(c,0,1),FG.tag+'-frieze-c.png');gx=(np.roll(hh,-1,1)-np.roll(hh,1,1))*17;gy=(np.roll(hh,-1,0)-np.roll(hh,1,0))*17;save(n_(np.stack([-gx,gy,np.ones_like(hh)],-1))*.5+.5,FG.tag+'-frieze-n.png');FG.tex['frieze']=dict(c=FG.tag+'-frieze-c.png',n=FG.tag+'-frieze-n.png',rough=.66,metal=0,size=1024,bumps=1024)
     lo=lambda q:.745+.05*smooth(-q[:,2],.1,.6);f_=lambda q:np.minimum(np.minimum(q[:,1]-lo(q),.045-q[:,2]+.02*np.sin(q[:,1]*40)),q[:,2]+.700)
     Q=BS.part((bv[:,1]>.66)&(bv[:,2]<.12)&(bv[:,2]>-.78)).finer(1,.4);Q=Q.cut(f_(Q.V));up=np.array([0,1.,0]);P0=Q.V+Q.N*.022;N=normals(P0,Q.F)
     top=1.0+.0*P0[:,1];ag=np.abs(P0[:,0]);ytop=P0[:,1].max();arc=np.where(P0[:,1]>.97,.97+np.maximum(0,.20-ag)*.9,P0[:,1]);v_=np.clip((arc-lo(P0))/(1.13-.76),0,1)
