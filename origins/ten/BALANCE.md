@@ -55,8 +55,8 @@ Looked up: Mesha, the siege, the highway. The rest is general knowledge and shou
 
 ## How even are they?
 
-- **Bonuses**: the same team against itself, one side with the bonus. Nine of the ten win 58 to 72% with two, 74 to 89% with four, 87 to 99% with six. Agora's own three win 63 to 82, 72 to 98 and 89 to 100. Phoenicia gives gold and does nothing in a fight.
-- **Pairs**: four win 65 to 77%. The King's Highway gives gold.
+- **Bonuses**: the same team against itself, one side with the bonus. Nine of the ten win 61 to 72% with two, 76 to 89% with four, 89 to 99% with six. Agora's own three win 63 to 82, 72 to 98 and 89 to 100. Phoenicia gives gold and does nothing in a fight.
+- **Pairs**: four win 69 to 77%. The King's Highway gives gold.
 - **Champions**: `numbers.js` evens all 64 out against others of their cost, Agora's own included. Measured on fresh fights they win 43 to 61%.
 - In whole matches a pair lights about once in six at the end. The scripted player does not aim for them; a person would.
 
