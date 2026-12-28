@@ -110,3 +110,13 @@ def write(tag,C,R,J,root='root'):     # the clips as build.mjs reads them, and t
     def push(a):a=np.asarray(a,'<f4').ravel();raw.append(a);i=o[0];o[0]+=len(a);return i
     for n,c in R.items():out.append(dict(name=n,n=len(c['t']),t=push(c['t']),tracks=[[b,push(q)] for b,q in c['rot'].items()]+[['hips.move',push(c['move']['hips']-J[root])]]));fr[n]=[(G,X) for G,X in c['frames']]
     np.concatenate(raw).tofile(tag+'-clips.bin');json.dump(out,open(tag+'-clips.json','w'));pickle.dump(fr,open(tag+'-frames.pkl','wb'));print({n:round(C[n][0],2) for n in R})
+def figure(tag):     # the skeleton a figure was built on, as Mover wants it
+    import json
+    class Body:pass
+    P=Body();i=json.load(open(tag+'.json'));b=json.load(open(tag+'-bones.json'));P.J={k:np.array(v) for k,v in i['joints'].items()};P.UP=b['up'];P.B=b['order'];return P
+def run(tag,Mv,C,only=None):     # every clip at once, one a core
+    from concurrent.futures import ProcessPoolExecutor
+    import multiprocessing as mp
+    global _one
+    def _one(n):T,k,e,l=C[n];return n,Mv.clip(T,k,e,l)
+    with ProcessPoolExecutor(4,mp_context=mp.get_context('fork')) as ex:write(tag,C,dict(ex.map(_one,only or list(C))),Mv.J)
