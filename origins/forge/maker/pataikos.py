@@ -67,7 +67,7 @@ def features(d,s):      # s: in MakeHuman's own head space; distances come back 
     d=d+.0040*np.exp(-((x-.0050-.10*(q[:,1]-ey-.02))/.0018)**2)*np.exp(-((q[:,1]-ey-.021)/.011)**2)*(s[:,2]>.1)
     e=np.array([.0880,ey-.012,.024]);d=join(d,ell(q,e,[.0085,.0240,.0155]),.004);return cut(d,ell(q,e+[.0065,.002,.003],[.0060,.0150,.0085]),.003)
 _m=np.unique(MF);_m=_m[(P.W[_m][:,[i for i,b in enumerate(P.B) if b.startswith(('arm','fist','index','thumb'))]].sum(1)<.2)&(np.abs(V0[_m,1]-J['hips'][1]-.20)<.04)]
-BELLY=(lambda w,a,b:(np.array([0,J['hips'][1]+.195,(a+b)/2+.052]),np.array([w*1.10,.185,(b-a)/2*1.12])))(np.abs(V0[_m,0]).max(),V0[_m,2].min(),V0[_m,2].max());print('belly',*BELLY)
+BC,BR_=BELLY=(lambda w,a,b:(np.array([0,J['hips'][1]+.195,(a+b)/2+.052]),np.array([w*1.10,.185,(b-a)/2*1.12])))(np.abs(V0[_m,0]).max(),V0[_m,2].min(),V0[_m,2].max());print('belly',*BELLY)
 def carved():
     hand=P.W[:,[i for i,b in enumerate(P.B) if b.startswith(('fist','index','thumb'))]].sum(1);head=P.W[:,[P.B.index('head'),P.B.index('jaw')]].sum(1);V=sharper(V0,MF,14,.22*(1-.85*np.clip(hand*1.5,0,1))*(1-1.*head));drop=np.zeros(len(V),bool)
     for m in (1,-1):drop|=np.linalg.norm(S-[m*ex,ey,ez],axis=1)<.0185
@@ -75,17 +75,13 @@ def carved():
     t=bvh(V,MF);N=normals(V,MF)
     for i in np.unique(MF):
         if S[i][1]>.70 and S[i][2]>.03 and not drop[i]:h=t.ray_cast(tuple(V[i]+N[i]*.002),tuple(N[i]),.05);drop[i]=h[0] is not None and np.linalg.norm(S[i]-[0,.752,.12])<.06
-    skin=flesh(V,MF,drop,soft=.0055);ny=J['neck_01'][1]
-    def solid(p):
-        d=skin(p);m=p[:,1]>ny-.34
-        if m.any():
-            s=back(p[m]);k=d[m]/R;f=(s[:,1]>.55)
-            k=join(k,beardmass(s),.006)
-            if f.any():k[f]=features(k[f],s[f])
-            b=BEARD(s);k=join(k,b,.0014);k=join(k,np.maximum(ell(s,[0,ey-.012,-.022],[.094,.112,.092]),s[:,2]-.004),.006);k=join(k,HAIR(s),.0016);d[m]=k*R
-        return d
-    lean,(BC,BR_)=solid,BELLY;solid=lambda p:(lambda d,m:(d.__setitem__(m,join(d[m],ell(p[m],BC,BR_),.05)),d)[1])(lean(p),np.abs(p[:,1]-BC[1])<BR_[1]+.08)      # a round belly over the belt
-    b=np.unique(MF);lo,hi=V[b].min(0)-.03,V[b].max(0)+.05;v,f=carve(solid,lo,hi,.0042,{1:44000,2:42000,3:32000}[STAR]);w=share(P.W,v,V0);s=back(v);hr=((np.minimum(BEARD(s),HAIR(s))<.0035)|(beardmass(s)<.004)|(s[:,1]>.745)&(np.abs(s[:,0])<.12))&(v[:,1]>ny-.30);w[hr]=0;w[hr,P.B.index('head')]=1;j_=w[:,P.B.index('jaw')].copy();w[:,P.B.index('head')]+=j_;w[:,P.B.index('jaw')]=0;return v,f,facing(solid,v),w,(np.minimum(BEARD(s),HAIR(s))<.0035)&(v[:,1]>ny-.30)
+    skin=flesh(V,MF,drop,soft=.0055);ny=J['neck_01'][1];on=V[np.unique(MF)];iH=P.B.index('head')
+    def low(p):      # his trunk, up to a lid that the head hides
+        d=skin(p);m=p[:,1]>ny-.10;d[m]=np.maximum(d[m],(back(p[m])[:,1]-.745)*R);m=np.abs(p[:,1]-BC[1])<BR_[1]+.08;d[m]=join(d[m],ell(p[m],BC,BR_),.05);return d      # with a round belly over the belt
+    def top(p):      # head, beard and hair, one stiff piece, so that no curl is dragged across his chest when he lifts his chin
+        s=back(p);k=np.maximum.reduce([skin(p)/R,.712-s[:,1],np.abs(s[:,0])-.096*smooth(s[:,1],.70,.78)-.004,-.10-s[:,2]]);k=join(k,beardmass(s),.006);f=s[:,1]>.55;k[f]=features(k[f],s[f]);k=join(k,BEARD(s),.0014);k=join(k,np.maximum(ell(s,[0,ey-.012,-.022],[.094,.112,.092]),s[:,2]-.004),.006);return join(k,HAIR(s),.0016)*R
+    n1,n2={1:(20000,25000),2:(20000,23000),3:(14000,19000)}[STAR];hi=on.max(0)+.05;v1,f1=carve(low,on.min(0)-.03,np.array([hi[0],hd([[0,.76,0]])[0][1],hi[2]]),.0042,n1);w1=share(P.W,v1,V0);w1[:,iH]+=w1[:,P.B.index('jaw')];w1[:,P.B.index('jaw')]=0
+    a=hd([[-.135,.585,-.165],[.135,.955,.215]]);v2,f2=carve(top,a.min(0),a.max(0),.0042,n2);w2=np.zeros((len(v2),len(P.B)));w2[:,iH]=1;s=back(v2);return np.vstack([v1,v2]),np.vstack([f1,f2+len(v1)]),np.vstack([facing(low,v1),facing(top,v2)]),np.vstack([w1,w2]),np.r_[np.zeros(len(v1),bool),np.minimum(BEARD(s),HAIR(s))<.0035]
 c_=f'/tmp/pat-body{STAR}.pkl'
 if KEEP and os.path.exists(c_):bv,bf,bn,bw,hair=pickle.load(open(c_,'rb'))
 else:bv,bf,bn,bw,hair=carved();pickle.dump((bv,bf,bn,bw,hair),open(c_,'wb'))

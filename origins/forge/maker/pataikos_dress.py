@@ -2,7 +2,7 @@
 from move import Mover
 M0=Mover(P);HR,HL=M0.hand['R'],M0.hand['L'];P.add('staff','arm_R_03',HR['at']);IX=P.B.index
 ARM_=[i for i,b in enumerate(P.B) if b.startswith(('arm','fist','index','thumb')) and 'collar' not in b];pad=lambda W:np.c_[W,np.zeros((len(W),len(P.B)-W.shape[1]))];bw=pad(bw);ARM=bw[:,ARM_].sum(1)
-TR=bf[(ARM[bf].max(1)<.3)&~hair[bf].any(1)];TORSO=bvh(bv,TR);HY=J['hips'][1];WAIST=HY+.075;HEM=HY-.300
+TR=bf[(ARM[bf].max(1)<.3)&(bw[bf][:,:,IX('head')].min(1)<.99)];TORSO=bvh(bv,TR);HY=J['hips'][1];WAIST=HY+.075;HEM=HY-.300
 def girth(y,a,far=.7):
     o=[];a=np.atleast_1d(a);y=np.broadcast_to(y,a.shape)
     for q,h in zip(a,y):d=np.array([np.sin(q),0,np.cos(q)]);t=TORSO.ray_cast(tuple(np.array([0,h,DECK[2]])+d*far),tuple(-d),far);o.append(far-t[3] if t[0] is not None else np.nan)
