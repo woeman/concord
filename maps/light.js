@@ -32,6 +32,12 @@ const MAPLIGHT = window.THREE && typeof LOOK3D !== 'undefined' && typeof BOARDFX
       water: ['#04202f', '#0f5a72', '#7cc4c6'], foam: 0.55, shine: ['#2f6ca8', '#a9c9d6', 0.34],
       land: [[0.56, 0.68, 0.56], [1.02, 1.00, 0.94], 0.80, 0.70], sat: 0.80, bank: ['#6e6c68', '#22252a'], leaf: '#9fa878', dull: 0.3, wind: ['#e8eef2', '#cfdbe2', '#b9c49a'], trees: ['broad', 'oak', 'poplar', 'cypress', 'scrub'],
     },
+    phe: { // Phoenicia late in the afternoon: a clear gold sun off the sea, white stone, violet shade, water that goes from turquoise to indigo
+      sun: [-0.74, 0.54, 0.30], sunCol: '#ffe6c0', sunK: 2.9, sky: ['#4f6fc8', '#dcc4c8', '#5a4a58'], skyK: 0.88,
+      haze: ['#a99cc4', '#f6cda0', 0.28], mist: ['#e6d6e0', 0.06], shade: [0.90, 0.93, 1.20], glow: [1.03, 1.0, 0.94],
+      water: ['#0a2154', '#137f9e', '#86e2cf'], foam: 0.46, shine: ['#2f6cae', '#e8cfc0', 0.36],
+      land: [[0.72, 0.82, 0.70], [1.03, 1.03, 0.96], 0.62, 0.72], sat: 1.0, bank: ['#c4ab84', '#4a3040'], leaf: '#cfd07a', wind: ['#f4e2c0', '#d9b4d0', '#b6dcd8'], trees: ['palm', 'broad', 'oak', 'olive', 'poplar', 'cypress', 'scrub', 'conifer'],
+    },
     irn: { // Iran as the sun goes down: saffron land, violet in every shadow, turquoise like the tiles
       sun: [-0.78, 0.48, 0.12], sunCol: '#ffe4c2', sunK: 2.75, sky: ['#5a62b4', '#d9b8a8', '#5c4c58'], skyK: 0.85,
       haze: ['#b39bb4', '#f8bf86', 0.32], mist: ['#ecd0bc', 0.05], shade: [0.92, 0.93, 1.18], glow: [1.02, 1.0, 0.95],
