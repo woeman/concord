@@ -30,6 +30,7 @@ Each folder has one owner, so that two people never edit the same file.
 | `maps/tigris/` | The headwaters of the Tigris for Vassalia | Link and shell |
 | `guide/`, `docs/UI-BRIEF.md`, `tests/guide/` | The opening, the briefs and the guide | Guide |
 | `link/score*`, `tests/link/score.mjs` | The one music for every window | Sound |
+| sounds/, tests/sounds.mjs | The sounds of fights, from real recordings | Sound |
 | `guide/goals/`, `shell/ribbon.js`, `link/words.js`, `link/sages.js` | What each game asks of you, the line over each window, the philosophers in one word | Goals |
 | `maps/marshes/` | The southern marshes for Vassalia | Marshes |
 | `yew-short/`, `docs/YEW-SHORT.md` | The short Yew battles | Yew |
