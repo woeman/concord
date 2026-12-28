@@ -7,10 +7,11 @@ import { makeGuide, FALCON } from '../guide/guide.js';
 import { makeGoals } from '../guide/goals/goals.js';
 import { makeRibbon } from './ribbon.js';
 import { tideline } from './tideline.js';
-import { telling } from './telling.js';
+import { telling, rivals } from './telling.js';
 import { makeCover, warm } from './cover/cover.js';
 import { ahead } from './ahead.js';
 import { LOOKS } from '../guide/words.js';
+import '../link/cast.js';
 
 const $ = id => document.getElementById(id), esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const get = (k, or = null) => { try { return JSON.parse(localStorage.getItem(k)) ?? or; } catch { return or; } }, put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* closed */ } };
@@ -64,15 +65,16 @@ $('ask').onclick = $('guideBtn').onclick = () => guide.open();
 guide.shut(() => { if (S) face(front); });
 guide.replay(() => { relief.close(null); guide.opening(() => { place(); drawTitle(); }); });
 $('set').onclick = () => { const p = PLACES[pick.n - 1]; warm(p.n); goals.prepare([...pick.games], p.n); ahead(p, [...pick.games]); guide.brief(p, [...pick.games], begin); }; // the place first, then the table. While it is read, the games' files are on their way
+const castFor = p => p.cast ? { cast: window.CONCORD.pickCast() } : {}; // who you meet in both games
 function begin() {
   const p = PLACES[pick.n - 1], id = Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
-  put('concord.' + id, { id, n: p.n, games: pick.games, map: p.map, house: p.house, head: p.head, battle: p.battle || 'ishtar', mode: p.mode, made: Date.now() });
+  put('concord.' + id, { id, n: p.n, games: pick.games, ...castFor(p), map: p.map, house: p.house, head: p.head, battle: p.battle || 'ishtar', mode: p.mode, made: Date.now() });
   put('concord.last', id); tidy(id);
   let told; scenes = new Promise(ok => { told = ok; }); sit(id).then(() => aims()).then(told, told); // the games come up behind the scenes, and wait for them to end
 }
 $('back').onclick = () => sit(get('concord.last'));
 if (new URLSearchParams(location.search).get('watch')) { // the table plays itself
-  const id = 'watch' + Date.now().toString(36), p = PLACES[0]; put('concord.' + id, { id, n: 1, watch: true, flat: new URLSearchParams(location.search).has('flat'), games: ['vassalia', 'agora'], map: p.map, house: p.house, head: p.head, mode: p.free, made: Date.now() }); addEventListener('load', () => setTimeout(() => sit(id), 2600));
+  const id = 'watch' + Date.now().toString(36), p = PLACES[0]; put('concord.' + id, { id, n: 1, watch: true, flat: new URLSearchParams(location.search).has('flat'), games: ['vassalia', 'agora'], ...castFor(p), map: p.map, house: p.house, head: p.head, mode: p.free, made: Date.now() }); addEventListener('load', () => setTimeout(() => sit(id), 2600));
 }
 // Keep the last four sessions. Only keys that begin with this page's own word are ever removed.
 function tidy(keep) {
@@ -87,7 +89,7 @@ const load = f => new Promise((ok, no) => { const s = document.createElement('sc
 async function sit(id) {
   S = get('concord.' + id); if (!S) return drawTitle(); guide.sit(S);
   window.CONCORD = C = { game: 'table', session: id };
-  await load('link/bus.js'); await load('link/links.js'); await load('link/slip.js'); await load('link/asks.js');
+  await load('link/bus.js'); await load('link/links.js'); await load('link/cast.js'); await load('link/slip.js'); await load('link/asks.js');
   window.dispatchEvent(new CustomEvent('concord-sit', { detail: S }));
   relief.stop(); $('title').hidden = true; $('table').hidden = false; $('ending').hidden = true;
   front = S.games.includes(front) ? front : S.games[0]; $('news').innerHTML = ''; $('views').innerHTML = VIEWS.map(([k, t, d]) => `<button data-v="${k}" title="${t}" aria-label="${t}"><svg viewBox="0 0 26 18" aria-hidden="true">${d}</svg></button>`).join('');
@@ -179,10 +181,10 @@ function ending() {
   if (!S) return; const st = Object.fromEntries(S.games.map(g => [g, C.standing(g)])), wins = S.games.filter(g => st[g]?.over?.won);
   const words = ENDINGS[S.n] || ENDINGS[1], [name, text] = words[wins.length === S.games.length ? 'both' : wins[0] || 'neither'], nth = n => ['first', 'second', 'third', 'fourth'][n - 1] || 'last', carried = words.said[st.vassalia?.said];
   const row = { vassalia: v => `${v.over.won ? 'Won' : `Finished ${nth(v.place)}`} on ${v.score} points`, agora: a => a.over.won ? 'The last keeper standing' : `Out in ${nth(a.over.place)} place`, yew: y => y.over.won ? 'The line held' : 'The line broke' };
-  const told = telling(C, S.games), next = PLACES[S.n], way = next && shut(next, S.games); // the place after this one, and what stops you going there
+  const told = telling(C, S.games), met = rivals(C), next = PLACES[S.n], way = next && shut(next, S.games); // the place after this one, and what stops you going there
   // the same water, with only the lamps of the games you won still burning
   $('ending').innerHTML = `<div class="plate"><h2 id="endH">${name}</h2><p>${text}${carried ? ' ' + carried : ''}</p>${guide.first() ? `<p>${guide.first()}</p>` : ''}${told.length ? `<p class="told">${told.map(esc).join(' ')}</p>` : ''}
-    <ul>${S.games.map(g => `<li><b>${GAMES[g].name}</b><span>${esc(row[g](st[g]))}</span></li>`).join('')}</ul><details><summary>What is true here</summary><p>${words.truth}</p></details>
+    <ul>${S.games.map(g => `<li><b>${GAMES[g].name}</b><span>${esc(row[g](st[g]))}</span></li>`).join('')}</ul>${met.length ? `<ul class="met">${met.map(r => `<li><b style="--c:${r.col}"><img src="${C.crestOf(r.id)}" alt="">${esc(r.name)}</b><span>${esc(r.text)}</span></li>`).join('')}</ul>` : ''}<details><summary>What is true here</summary><p>${words.truth}</p></details>
     ${next && way === FIRST ? `<p class="told">${esc(next.place)} is next. Win at court here and the way opens.</p>` : ''}
     <div class="row">${next && !way ? `<button class="big" data-end="next">On to ${esc(next.place)}</button><button class="quiet" data-end="map">Back to the map</button>` : '<button class="big" data-end="map">Set out again</button>'}<button class="quiet" data-end="look">Look at the table</button></div></div>`;
   $('ending').prepend($('relief')); $('ending').hidden = false; relief.light(Object.fromEntries(ORDER.map(g => [g, wins.includes(g)]))); relief.go(S.n); fit(); relief.start(); $('ending').querySelector('button').focus();

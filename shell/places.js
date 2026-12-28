@@ -12,8 +12,9 @@ export const RIVERS = {
   one: [[47.43, 31.0], [47.75, 30.65], [47.95, 30.5], [48.17, 30.43], [48.45, 30.1], [48.6, 29.9], [48.75, 29.6]],
 };
 // `mode` is the match in Agora. The first is open to everyone (link/first.js); the rest open in Agora itself as they always have. `free` is the plainer Sundering that watch mode shows.
+// `cast`: the same rivals hold land in Vassalia and sit at Agora's table (link/cast.js).
 export const PLACES = [
-  { n: 1, at: [46.0, 30.88], place: 'Ur', land: 'Iraq', map: 'irq', house: 'Sumerians of Ur', head: 0, battle: 'sundering', mode: 'saga', free: 'sundering', name: 'The Sundering', line: 'The sea is at Ur again.' },
+  { n: 1, at: [46.0, 30.88], place: 'Ur', land: 'Iraq', map: 'irq', house: 'Sumerians of Ur', head: 0, cast: true, battle: 'sundering', mode: 'saga', free: 'sundering', name: 'The Sundering', line: 'The sea is at Ur again.' },
   { n: 2, at: [40.55, 38.53], place: 'Birkleyn', land: 'Turkey', map: 'tig', house: 'Artuqids', battle: 'shrine', mode: 'saga2', name: 'The Drowned Shrine', line: 'The river has started to answer.' },
   { n: 3, at: [37.95, 26.8], place: 'Hegra', land: 'Saudi Arabia', map: 'sau', house: 'Nabataeans', battle: 'treasury', mode: 'saga3', name: 'The Buried Treasury', line: 'The tombs carry a warning to thieves. It is very well written.' },
   { n: 4, at: [48.26, 32.19], place: 'Susa', land: 'Iran', map: 'irn', house: 'Elamites', battle: 'court', mode: 'saga4', name: 'The Sun Court', line: 'Somebody has carried off the law.' },
