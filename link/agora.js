@@ -23,11 +23,12 @@
     const on = G.players.filter(p => p.power); if (!on.length) return void (arms && (arms.textContent = ''));
     arms ||= document.head.appendChild(Object.assign(document.createElement('style'), { id: 'concordArms' }));
     const TOWER = `url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M3 15V6H1V1h3v2h2V1h4v2h2V1h3v5h-2v9H9v-4H7v4z" fill="#ffe3a6" stroke="#180e0b" stroke-width="1"/></svg>')}")`;
-    arms.textContent = on.map(p => { const s = `.pl[data-pid="${p.id}"]`, x = C.CAST[p.power]; return `
-      :is(#game #lobby,#box .overview) ${s}:not(#_) .sentinel{background:${x.col} url("${C.crestOf(p.power)}") 50%/contain no-repeat;border-color:${x.col};border-radius:4px}
-      :is(#game #lobby,#box .overview) ${s}:not(#_) .sentinel img{visibility:hidden}
-      :is(#game #lobby,#box .overview) ${s}:not(#_){box-shadow:inset 0 -3px ${x.col}}${p.land ? `
-      :is(#game #lobby,#box .overview) ${s}:not(#_)::after{content:"";position:absolute;right:1px;top:1px;width:14px;height:14px;background:${TOWER} 50%/contain no-repeat;filter:drop-shadow(0 1px 1px #000)}` : ''}`; }).join('') + '\n:is(#game #lobby,#box .overview) .pl{position:relative}';
+    arms.textContent = on.map(p => { const x = C.CAST[p.power], pl = `.pl.pl[data-pid="${p.id}"]:not(#_)`, seat = `#game #lobby ${pl}`, row = `#box .overview ${pl}`, crest = `url("${C.crestOf(p.power)}") 50%/contain no-repeat`; return `
+      ${seat}{position:relative} ${seat} .sentinel{background:${crest};border:0;border-radius:0;overflow:visible;filter:drop-shadow(0 1px 2px #000)} ${seat} .sentinel>*{display:none}
+      :is(${seat},${row}){box-shadow:inset 0 -3px ${x.col}}
+      ${row} b::before{content:"";display:inline-block;width:24px;height:30px;margin:-4px 8px -4px 4px;vertical-align:middle;background:${crest}}${p.land ? `
+      ${seat}::after,${row} b::after{content:"";width:14px;height:14px;background:${TOWER} 50%/contain no-repeat;filter:drop-shadow(0 1px 1px #000)}
+      ${seat}::after{position:absolute;right:1px;top:1px} ${row} b::after{display:inline-block;margin-left:7px;vertical-align:-1px}` : ''}`; }).join('');
   }
   // Watch the two moments that matter: `round` moves on just before the shop is dealt, and `over` is set when it ends.
   function take(g) {
@@ -116,7 +117,7 @@
     new MutationObserver(() => {
       const h = box.querySelector(':scope > h2'), p = h && !h.dataset.told && G?.players.find(p => p.power && p.name === h.textContent); if (!p) return; h.dataset.told = 1;
       const x = C.CAST[p.power], at = h.nextElementSibling?.querySelector('i') ? h.nextElementSibling : h;
-      at.insertAdjacentHTML('afterend', `<p class="fine">${p.land ? `They hold land in Vassalia too, from ${x.capital}. Beat them here and they lose goods there. Take a province there and they lose health here.` : 'They have no land in Vassalia this time.'} The powers at this table lived thousands of years apart.</p>`);
+      at.insertAdjacentHTML('afterend', `<p class="fine">${p.land ? `They hold ${x.capital} in Vassalia too. Weaken them in one game and they are weaker in the other.` : 'They have no land in Vassalia this time.'} The powers at this table lived thousands of years apart.</p>`);
     }).observe(box, { childList: true });
   });
   // a page of Agora's own is up and waits for an answer: slips keep off it
