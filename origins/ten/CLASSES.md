@@ -1,6 +1,6 @@
 # The eleven classes
 
-Ready for the live game, with today's champions and three homelands. They also work with the ten origins, which are still a trial.
+In the live game since 29 December 2026, with today's champions and three homelands. They also work with the ten origins, which are still a trial.
 Every champion has its people (a homeland, see `BALANCE.md` for the ten) and two classes: its kind and its calling. The names and effects are ours.
 
 Every class grows the same way, so a player learns it once. **Two** makes its own creatures better. **Three** gives the whole side a share. **Four** makes something new happen. **Five** is the rule you remember. The first two also grow stronger with each step.
@@ -102,7 +102,10 @@ With the ten origins, **match 1** fell to about 60%, against 72% today, so it be
 | Three-star creatures a match | 0.19 | 0.12 |
 | Classes past the first step | 0.2 | 2.4 |
 
-Match 1 needs no extra gold here. Today's shop has only 20 champions, so some classes are small until the new ones arrive: one Serpent (it cannot be lit), two Binders, two Deathless and three Beasts.
+Match 1 needs no extra gold here.
+
+**With the twelve new champions that were live by 1 am on 29 December** (32 in all, 20 drawn for each match): 39% of 1,008 matches won, against 35% with Agora's own classes and the same champions. Match 1 is won 71%, matches 2 to 6 36, 27, 35, 27 and 36%. 0.15 three-star creatures a match.
+Every class can now be lit, though not in every match, because each draws its own 20. Serpents have three champions and can be lit in 57% of matches; Deathless in 77%, Binders in 87%, the rest in 88% or more.
 
 ## In the page
 
