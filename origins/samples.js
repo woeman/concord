@@ -1,12 +1,12 @@
 // Sample champions on Agora's own board, with Agora's own fight: the three stars side by side, every movement, and a real fight.
-// samples.html?of=watcher. Nothing in the game links here.
+// samples.html?of=kingsgate. Nothing in the game links here.
 import './agora.mjs';
 import {Vector3} from 'three';
 import {Board} from '../../Agora/bestiary/js/board.js';
 import {createBattle} from '../../Agora/bestiary/js/sim.js';
 import {byId} from '../../Agora/bestiary/js/data.js';
 
-const $=id=>document.getElementById(id),q=new URLSearchParams(location.search),who=q.get('of')||'watcher',show=$('show');
+const $=id=>document.getElementById(id),q=new URLSearchParams(location.search),who=q.get('of')||'kingsgate',show=$('show');
 const board=new Board($('cv'),$('ov'),{base:'../../Agora/bestiary/'});
 board.nocturne(q.get('light')!=='day'); // the Saga's courts are night courts, and only there does Agora draw a champion's own strikes and spell
 $('name').textContent=byId[who].name;

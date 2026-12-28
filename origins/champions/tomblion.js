@@ -62,7 +62,7 @@ function way(p,to){return Math.atan2(to.z-p.z,to.x-p.x)}
 export default {
   id:'tomblion',model:'models/tomblion.glb',sound:'sounds/tomblion.mp3',card:'art/tomblion-1.jpg',icon:'art/tomblion-spell.webp',focus:[50,30],stance:{size:[1.0,1.27,1.50],light:.9},
   forms:[['The Lion in the Rock',50,30],['The Lion of the Tombs',50,30],['The Tomb Opens',50,30]],
-  data:{name:'Lion of the Tombs',cost:3,realm:'arabia',kinds:['beast','brawler'],role:'diver',range:1,vellum:'',look:['#b8694a','#ffc45e'],
+  data:{name:'Lion of the Tombs',cost:3,realm:'arabia',kinds:['beast'],role:'brawler',range:1,vellum:'',look:['#b8694a','#ffc45e'],
     myth:'Winged lions stand above a tomb door at Hegra and gave a temple at Petra its modern name. The Nabataeans carved them about two thousand years ago. What they meant is not known.',
     ab:{name:'Out of the Cliff',type:'leap',p:270,stun:.8,txt:'Leaps to the rival furthest away and brings rock down: {p} damage and a short stun.'}},
   lore:['Site report','Day 4. The lion over the door is still half in the cliff. Day 9. Less of it is. Day 12. We have asked the mason to stop. He says he finished two thousand years ago and it is not him.'],
