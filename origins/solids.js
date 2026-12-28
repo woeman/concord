@@ -21,6 +21,12 @@ function feather(){const pos=[],col=[],ids=[],N=14,W=[-1,-.55,0,.55,1];
   for(let i=0;i<=N;i++){const u=i/N,w=.5*Math.sin(Math.PI*Math.min(1,u*1.12+.02)**.62)*(u<.14?u/.14*.6:1)*(1-u**7);for(const v of W){pos.push(u-.5-.10*Math.abs(v)*w*2,v*Math.max(w,.012),.16*Math.abs(v)*w+.10*u*u);const s=v===0?1.25:.72+.28*((i%2)?1:.72)+(u>.78?-.34:0);col.push(s,s,s)}}
   for(let i=0;i<N;i++)for(let j=0;j<4;j++){const a=i*5+j;ids.push(a,a+5,a+1,a+1,a+5,a+6)}
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.setIndex(ids);g.computeVertexNormals();return g}
+// One great rib, standing along +x from its knob at nought, bowed outward and curling in toward +y at the tip. One unit tall.
+function rib(){const pos=[],col=[],ids=[],N=20,M=8,at=u=>[1.02*Math.sin(u*1.62)*.99,.62*u**2.6-.30*Math.sin(Math.PI*Math.min(1,u*1.06))*(1-.35*u)];
+  for(let i=0;i<=N;i++){const u=i/N,[x,y]=at(u),[a,b]=at(Math.min(1,u+.02)),[c,d]=at(Math.max(0,u-.02)),l=Math.hypot(a-c,b-d),tx=(a-c)/l,ty=(b-d)/l,r=(.052+.034*Math.exp(-(((u-.03)/.05)**2)))*(1-.72*u**2.4);
+    for(let j=0;j<=M;j++){const w=j/M*Math.PI*2,p=Math.cos(w)*r*.72,q=Math.sin(w)*r*1.25;pos.push(x-ty*p,y+tx*p,q);const k=(.62+.38*u)*(.86+.14*Math.cos(w*2))*(.94+.06*Math.sin(u*37));col.push(k*1.05,k,k*.92)}}
+  for(let i=0;i<N;i++)for(let j=0;j<M;j++){const a=i*(M+1)+j;ids.push(a,a+1,a+M+1,a+1,a+M+2,a+M+1)}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.setIndex(ids);g.computeVertexNormals();return g}
 // The gatepost of the seals: a bundle of reeds, bound five times, and the ring that stands on it.
 function reeds(){const R=[],rows=60;for(let i=0;i<=rows;i++){const u=i/rows,b=[.06,.24,.45,.66,.87].some(v=>Math.abs(u-v)<.022);R.push([b?1.20:1-.10*Math.sin(((u*4.8)%1)*Math.PI)*-1-.08,u])}R.push([0,1]);
   const g=new T.LatheGeometry(R.map(v=>new T.Vector2(...v)),48),p=g.attributes.position,c=[];
@@ -49,18 +55,22 @@ function crag(){const pos=[],col=[],uv=[],ids=[],A=44,R=11,D=6,wob=t=>1+.07*Math
 function build(){
   const map=grain(),mat=o=>new T.MeshStandardMaterial({color:0xffffff,...o});
   const all={column:[column(),mat({map,bumpMap:map,bumpScale:1.2,roughness:.82,flatShading:true})],chip:[chip(),mat({map,roughness:.9,flatShading:true})],
-    fang:[fang(),mat({roughness:.38})],feather:[feather(),mat({roughness:.5,metalness:.15,side:T.DoubleSide,vertexColors:true})],
+    fang:[fang(),mat({roughness:.38})],rib:[rib(),mat({roughness:.36,metalness:.35,side:T.DoubleSide,vertexColors:true})],feather:[feather(),mat({roughness:.5,metalness:.15,side:T.DoubleSide,vertexColors:true})],
     crag:[crag(),mat({map,bumpMap:map,bumpScale:1.5,roughness:.93,vertexColors:true})],
     root:[root(),mat({map,bumpMap:map,bumpScale:2.5,roughness:.92,vertexColors:true})],
     door:[door(),mat({map,bumpMap:map,bumpScale:2,roughness:.9,vertexColors:true})],
     reeds:[reeds(),mat({roughness:.7,vertexColors:true})],hoop:[hoop(),mat({roughness:.34,metalness:.75})]};
-  const out={};for(const [k,[g,m]] of Object.entries(all)){const i=new T.InstancedMesh(g,m,LIMIT);i.setColorAt(0,K.set(0xffffff));i.count=0;i.visible=false;i.frustumCulled=false;i.castShadow=k==='column'||k==='reeds'||k==='root'||k==='door'||k==='crag';i.instanceMatrix.setUsage(T.DynamicDrawUsage);i.name='Headwaters · '+k;out[k]=i}
+  const out={};for(const [k,[g,m]] of Object.entries(all))out[k]=many(k,g,m);
   return out;
 }
+function many(k,g,m){const i=new T.InstancedMesh(g,m,LIMIT);i.setColorAt(0,K.set(0xffffff));i.count=0;i.visible=false;i.frustumCulled=false;i.castShadow=k==='column'||k==='reeds'||k==='root'||k==='door'||k==='crag';i.instanceMatrix.setUsage(T.DynamicDrawUsage);i.name='Headwaters · '+k;return i}
+// A champion may bring a piece of its own: `make` gives its shape and its surface, and is only asked the first time a move needs it.
+const late=new Map();export const bring=(kind,make)=>late.set(kind,make);
 // Called before every frame of the board: last frame's pieces are put away. They are only made once a move asks for one.
 export function begin(scene){stage=scene;if(sets)for(const m of Object.values(sets)){m.count=0;m.visible=false;if(m.parent!==scene)scene.add(m)}}
 function put(kind,color){
   if(!stage)return;if(!sets){sets=build();for(const m of Object.values(sets))stage.add(m)}
+  if(!sets[kind])stage.add(sets[kind]=many(kind,...late.get(kind)()));
   const m=sets[kind],i=m.count;if(i>=LIMIT)return;m.setMatrixAt(i,M);m.setColorAt(i,K.set(color));m.count=i+1;m.visible=true;m.instanceMatrix.needsUpdate=m.instanceColor.needsUpdate=true;
 }
 export function stand(kind,x,y,z,r,h,turn,lean,color){P.set(x,y,z);Q.setFromEuler(E.set(lean*Math.cos(turn*3),turn,lean*Math.sin(turn*3)));M.compose(P,Q,S.set(r,h,r));put(kind,color)}

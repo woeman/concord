@@ -149,6 +149,8 @@ def half(sdf,lo,hi,step,n,mid=True,keep=None):      # one side only: points, fac
     if keep is not None:f=f[keep(v[f].mean(1))]
     v,f=thin(v,f,n)
     if mid:v[:,0]=np.where(v[:,0]<step*.35,0,v[:,0])
+    if mid:      # an open edge that thinning pulled off the middle line goes back to it, or a slit shows
+        e=np.sort(np.vstack([f[:,[0,1]],f[:,[1,2]],f[:,[2,0]]]),1);u,k=np.unique(e,axis=0,return_counts=True);o=np.unique(u[k==1]);o=o[v[o,0]<step*1.6];v[o,0]=0
     N=slope(sdf,v,.0035);
     if mid:N[v[:,0]==0,0]=0;N=n_(N)
     fn=np.cross(v[f[:,1]]-v[f[:,0]],v[f[:,2]]-v[f[:,0]])

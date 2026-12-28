@@ -26,7 +26,16 @@ def carved():
         if m.any():
             q=un(p[m]);e=np.c_[np.abs(q[:,0]),q[:,1:]];k=join(d[m],ell(e,(.029,.834,.1265),(.0158,.0105,.0160))*R,.0035);d[m]=np.minimum(k,helm(q)*R)
         return d
-    b=np.unique(MF);lo,hi=V[b].min(0)-.02,V[b].max(0)+.05;v,f=carve(solid,lo,hi,.0045,{1:19000,2:20000,3:21000}[STAR]);w=share(P.W,v,V0);q=un(v);on=(v[:,1]>J['head'][1]-.12)&(helm(q)*R<.004);w[on]=0;w[on,P.B.index('head')]=1;return v,f,facing(solid,v),w
+    b=np.unique(MF);lo,hi=V[b].min(0)-.02,V[b].max(0)+.05;n={1:19000,2:20000,3:21000}[STAR];
+    # the head is a shell, open at the nostrils and the corners of the lips, where one saw through into the dark: a solid core a few millimetres under the skin makes it one block of stone
+    v,f=carve(solid,lo,hi,.0045,n,whole=True);t=bvh(v,f);g=.0015;c=P.hd([0,.79,.10]);xs=np.arange(-.052,.052,g)*R/1.;ys=np.arange(-.062,.062,g)*R
+    D=np.array([[(lambda h:h[0][2] if h[0] is not None else -9.)(t.ray_cast((c[0]+x,c[1]+y,c[2]+.3),(0,0,-1))) for y in ys] for x in xs]);D=nd.gaussian_filter(nd.grey_closing(D,13),.8)-.0035;body=solid;g=g*R      # how far forward the face comes, its openings closed over
+    def solid(p):
+        d=body(p);x,y,z=(p-c).T;m=(np.abs(x)<.049*R)&(np.abs(y)<.058*R)&(z>-.07*R)&(z<.12*R)
+        if m.any():
+            k=nd.map_coordinates(D,[(p[m,0]-c[0]-xs[0])/g,(p[m,1]-c[1]-ys[0])/g],order=1,mode='nearest');d[m]=np.minimum(d[m],np.max([(p[m,2]-k)*.7,np.abs(x[m])-.046*R,np.abs(y[m])-.055*R,-.05*R-z[m]],0))
+        return d
+    v,f=carve(solid,lo,hi,.0045,n,whole=True);w=share(P.W,v,V0);q=un(v);on=(v[:,1]>J['head'][1]-.12)&(helm(q)*R<.004);w[on]=0;w[on,P.B.index('head')]=1;return v,f,facing(solid,v),w
 c_=f'/tmp/shihan-body{STAR}.pkl'
 if KEEP and os.path.exists(c_):bv,bf,bn,bw=pickle.load(open(c_,'rb'))
 else:bv,bf,bn,bw=carved();pickle.dump((bv,bf,bn,bw),open(c_,'wb'))
@@ -63,7 +72,7 @@ def basalt(p,n,form,crack,calm=0.,flow=1.):      # form: how far a place stands 
 SHD=shapeof(bv,bf,bn,25,.0060);CR=Craze(bv,{1:.17,2:.19,3:.105}[STAR],1,1.25);SEEN=lambda p,at,q,V:np.concatenate([share(q[:,None],s,V)[:,0] for s in np.array_split(p,8)])
 def skin(p,n):
     q=un(p);onhead=p[:,1]>J['head'][1]-.10;hd=helm(q)*R;hel=onhead&(hd<.0035);face=np.exp(-(((q-[0,.80,.15])/[.055,.065,.06])**2).sum(1)*1.1)*onhead;form=SEEN(p,None,SHD,bv);d,k=CR(p);a,b=NZ[0](p+5,1.7,3),NZ[1](p+2,3.4,2);s=({1:0,2:0,3:.0}[STAR]+{1:1,2:1,3:1.}[STAR]*smooth(a+.35*b,*{1:(.35,1.1),2:(.7,1.4),3:(-1.1,-.2)}[STAR]))*(1-.92*face)*(1-.7*hel)
-    C,h,g=basalt(p,n,form*(1-.35*face),(d,{1:.0028,2:.0026,3:.0023}[STAR],s),np.clip(.35+face+.5*hel,0,1))
+    C,h,g=basalt(p,n,form*(1-.93*np.clip(face*1.6,0,1)),(d,{1:.0028,2:.0026,3:.0023}[STAR],s),np.clip(.35+face+.5*hel,0,1))
     m=np.exp(-((np.abs(q[:,0])-.029)/.019)**4)*(np.abs(q[:,1]-.834)<.02)*(q[:,2]>.09)*(~hel)      # the eyes: a carved almond, a lid above and below, and a ring for the iris
     x=(np.abs(q[:,0])-.0290)/.0170;y=(q[:,1]-.8335-.0010*x)/.0066;al=np.abs(y)-np.sqrt(np.clip(1-np.abs(x)**2.2,0,1))**1.15;inn=smooth(-al,-.06,.12)*m;lid=np.exp(-((al-.24)/.17)**2)*m;ir=np.hypot(np.abs(q[:,0])-.0285,(q[:,1]-.8345));ring=np.exp(-((ir-.0052)/.0008)**2)*inn;pu=smooth(.0024,.0016,.0019) if False else np.exp(-(ir/.0020)**4)*inn
     h=h+.0004*inn+.0026*lid;C=C*(1-.62*np.exp(-(al/.11)**2)*m)[:,None]*(1+.30*inn-.0*ring-.0*pu+.10*lid)[:,None]

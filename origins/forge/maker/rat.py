@@ -3,30 +3,30 @@ import bpy,os,sys,time,json;sys.path[:0]=[os.path.dirname(os.path.abspath(__file
 from murid import *
 from grove import rope,rockpicture,rock,Rt,noise2
 STAR=int(sys.argv[1]);T0=time.time();now=lambda s:print(s,round(time.time()-T0),flush=True);rng=np.random.default_rng(170+STAR)
-LK={1:dict(girth=1.02,leg=1.12,hk=1.25),2:dict(girth=1.12,leg=1.27,head=(0,.915,.37),tilt=7.,hk=1.44),3:dict(girth=1.20,leg=1.22,head=(0,.70,.42),tilt=16.,hk=1.26,fierce=1)}[STAR]
+LK={1:dict(girth=.96,leg=1.12,hk=1.20),2:dict(girth=1.07,leg=1.27,head=(0,.880,.41),tilt=8.,hk=1.36),3:dict(girth=1.18,leg=1.22,head=(0,.70,.42),tilt=16.,hk=1.24,fierce=1)}[STAR]
 C=Murid(LK);H=C.H;l_=C.k['leg'];g_=C.k['girth']
 if STAR==3:C.add('wall','spine_02',(0,.90,-.12))
 FG=Figure(f'm{STAR}',C.B,C.J);X_=Hide(FG,C);SM=Smith(X_,C.B,1.5);stuffs(FG.tex,seed=5,tarnish=.6,tag=FG.tag+'-');bn=lambda n,k=1:X_.bone(n,k);T_=FG.tag+'-'
-PINK=G_(214,142,122)
+PINK=G_(196,134,116)
 # ---------------------------------------------------------------- the coat: long and rough on the back, short on the face, and bare pink skin on hands, nose and ears
 EAR=C.o((.092+.055,.088+.07,-.03))
 def paint(p,n,kind):
     y=p[:,1];z=p[:,2];hl=C.i(p.astype(f4)).astype(float);h=np.zeros(len(p));sf=smooth(hl[:,2],-.14,.06)*(z>.2)*smooth(hl[:,1],-.27,-.15);nn=np.abs(n)**3+1e-6;nn=nn/nn.sum(1,keepdims=True)
     X=p[:,0]+.014*N3(p,6.);leg=smooth(-y,-.42,-.20)*(1-sf);al=(.55*(1-leg)+.1*leg)*y*-1-(.84*(1-leg)+.12*leg)*z-leg*y*.6;cr=.84*y-.55*z
     def fl_(F,a,k):g=lambda u,v,w:F(np.c_[u*a,np.full(len(p),w)+u*.7,v*k],1.);b=nn[:,0]*g(cr,al,0)+nn[:,1]*g(X,z,7.3)+nn[:,2]*g(X,y,3.1);return (1-sf)*b/np.sqrt((nn**2).sum(1))+sf*F(hl*[a*1.15,a*1.15,k*1.5],1.)
-    fine=fl_(N1,230,38);clump=fl_(N2,74,17);mid=fl_(N3,130,26);long_=(1-sf)*(1-leg);st=.65*fine+(.24+.40*long_)*clump+.34*mid;big=N1(p,2.4)+.5*N2(p,6.)
+    fine=fl_(N1,200,34);clump=fl_(N2,100,20);mid=fl_(N3,135,25);long_=(1-sf)*(1-leg);st=.80*fine+(.20+.08*long_)*clump+.40*mid;big=N1(p,2.4)+.5*N2(p,6.)
     A,B,D_,E_={1:(G_(112,78,54),G_(74,50,36),G_(162,118,80),G_(46,32,25)),2:(G_(118,92,68),G_(78,58,43),G_(170,140,104),G_(50,38,30)),3:(G_(106,68,43),G_(66,42,29),G_(170,112,62),G_(40,27,21))}[STAR]
     c=np.ones((len(p),3))*A;c=mixc(c,B,smooth(big,-.4,1.5)*.5);c=mixc(c,D_,np.clip(smooth(st,.3,1.9)*.55,0,1));c=mixc(c,E_,np.clip(-st*.5,0,1)*.62);c=mixc(c,D_,smooth(-n[:,1],.2,.9)*(1-leg)*.35);c=mixc(c,E_,np.exp(-(np.abs(p[:,0])/.11)**2)*smooth(n[:,1],.4,.95)*(1-sf)*.40)
-    h+=(.0011*st+.0030*long_*clump)*(kind!=1)
+    h+=(.0006*st+.0011*long_*clump)*(kind!=1)
     if STAR==2:dust=np.clip(smooth(n[:,1]+.35*N1(p,5),.0,1.3)*(.30+.14*clump)+smooth(N2(p,95)+.7*N1(p,8),1.3,2.2)*.42*(n[:,1]>-.3),0,.5);c=mixc(c,G_(190,172,138),dust*(kind!=1))
     ax=np.abs(hl[:,0]);spot=lambda a,s_:np.exp(-(((ax-a[0])/s_[0])**2+((hl[:,1]-a[1])/s_[1])**2+((hl[:,2]-a[2])/s_[2])**2));pk=PINK*(.92+.10*N3(p,40))[:,None]
     # bare skin
     hand=np.clip(smooth(-y,-.20*l_,-.10*l_)+(kind==1),0,1)*(sf<.1);bare=mixc(pk*{1:.96,2:.94,3:.86}[STAR],G_(150,88,72),np.clip(.4+.6*N2(p,30),0,1)*.45);c=mixc(c,bare,hand*.94);h=h*(1-hand*.9)+hand*.0012*N2(p*[1,1,2.2],44)
-    ec=np.array([.092,.088,-.018]);nE=n_(np.array([.52,.10,.80]));ue=n_(np.array([.55,.80,-.40]));ue=n_(ue-nE*(ue@nE));hq=np.c_[ax,hl[:,1:]]-ec;eu_=hq@ue;er=np.linalg.norm(hq-ue*.040,axis=1);inear=smooth(-er,-.092,-.066)*(eu_>-.006)*(sf>.05);sideN=(n*np.c_[np.sign(p[:,0]+1e-9),np.ones(len(p)),np.ones(len(p))])@nE
-    c=mixc(c,mixc(pk*1.02,G_(170,84,72),np.clip(smooth(-np.linalg.norm(hq-ue*.030,axis=1),-.046,-.012)*.75,0,1)),inear*np.where(sideN>.0,.96,.62));h=h*(1-inear*.85)
+    ec,nE,ue=EARC,EARN,EARU;hq=np.c_[ax,hl[:,1:]]-ec;eu_=hq@ue;er=np.linalg.norm(hq-ue*.028,axis=1);inear=smooth(-er,-.062,-.046)*(eu_>-.006)*(sf>.05);sideN=(n*np.c_[np.sign(p[:,0]+1e-9),np.ones(len(p)),np.ones(len(p))])@nE
+    c=mixc(c,mixc(pk*G_(236,226,226)*.98,G_(140,82,72),np.clip(smooth(-np.linalg.norm(hq-ue*.022,axis=1),-.032,-.008)*.75,0,1)),inear*np.where(sideN>.0,.96,.62));h=h*(1-inear*.85)
     nose=spot((.0,-.022,.372),(.036,.028,.030));c=mixc(c,G_(222,124,110),np.clip(nose*1.5,0,.95)*(kind!=1));h=h*(1-np.clip(nose*1.4,0,.9))
     muz=smooth(hl[:,2],.20,.33)*(hl[:,1]<-.030)*sf;c=mixc(c,G_(226,206,180) if STAR<3 else G_(196,140,92),muz*{1:.75,2:.45,3:.4}[STAR]);c=mixc(c,G_(120,58,52),np.clip(.9*spot((.018,-.024,.384),(.010,.008,.012)),0,.9)*(kind==0))
-    c=mixc(c,G_(46,28,24),np.clip(spot((.076,.018,.155),(.030,.026,.030))*(.85 if STAR<3 else .5),0,.85)*sf)
+    c=mixc(c,G_(46,28,24),np.clip(spot((.076,.016,.150),(.024,.017,.026))*(.85 if STAR<3 else .5),0,.85)*sf)
     for i in range(3):
         for j in range(4):c=mixc(c,G_(60,38,30),.7*np.exp(-(((ax-(.052+.004*i))/.012)**2+((hl[:,1]+.030+.013*i)/.0035)**2+((hl[:,2]-(.345-.022*j))/.0045)**2))*sf)      # the dots its whiskers grow from
     if STAR==3:c=mixc(c,G_(255,190,96),np.clip(.85*spot((.082,.046,.150),(.040,.026,.040))+.45*spot((.078,.0,.17),(.045,.060,.055)),0,.85)*sf)      # lit by its own eyes
@@ -35,24 +35,27 @@ def paint(p,n,kind):
 keep_h=lambda m:lambda c:(lambda q:(q[:,2]>-.115-m)&(q[:,1]>-.150-m)&(c[:,2]>.18))(C.i(c.astype(f4)))
 nb,nh=(11000,6500) if STAR<3 else (10500,6000)
 b=half(C.solid,(0,.0,-.86),(.56,1.20,.90),.0066,nb,keep=lambda c:~keep_h(-.008)(c));now('body')
-hd=half(C.solid,(0,H[1]-.36,H[2]-.22),(.34,H[1]+.36,H[2]+.56),.0040,nh,keep=keep_h(0));jw=half(C.jaw,(0,H[1]-.44,H[2]-.12),(.20,H[1]+.1,H[2]+.52),.0050,900);now('head')
+hd=half(C.solid,(0,H[1]-.36,H[2]-.22),(.34,H[1]+.36,H[2]+.72),.0040,nh,keep=keep_h(0));jw=half(C.jaw,(0,H[1]-.44,H[2]-.12),(.20,H[1]+.1,H[2]+.66),.0050,900);now('head')
 feet=[half(lambda p,f=f:C.foot(p,f),(.08,-.01,.24) if f else (.08,-.01,-.62),(.37,.17,.60) if f else (.37,.17,-.12),.0042,1700,mid=False) for f in (True,False)]
 wb,wh=C.weights(b[0]),C.weights(hd[0]);jwt=smooth(C.i(jw[0].astype(f4))[:,2:3].astype(float),.03,.10);wj=bn('jaw',len(jw[0]))*jwt+bn('head',len(jw[0]))*(1-jwt)
 fz=smooth(feet[1][0][:,2],-.46,-.38)[:,None];hf=bn('hind_L_4',len(fz))*fz+bn('hind_L_3',len(fz))*(1-fz)
-X_.skin('body',[(*b,wb,0),(*feet[0],bn('fore_L_4',len(feet[0][0])),1),(*feet[1],hf,1)],paint,1536,size=832,bumps=704,rough=.80,q=88)
+X_.skin('body',[(*b,wb,0),(*feet[0],bn('fore_L_4',len(feet[0][0])),1),(*feet[1],hf,1)],paint,1536,size=1024,bumps=832,rough=.80,q=88)
 X_.skin('head',[(*hd,wh,0),(*jw,wj,2)],paint,1024,size=704,bumps=640,rough=.76,q=90);now('painted')
 TR=X_.tree();two_=lambda a:np.vstack([a,a*[-1,1,1]]);BF=two_(b[0]);BFf=np.vstack([b[1],b[1][:,::-1]+len(b[0])]);BW=np.vstack([wb,C.mirror(wb)]);HF=two_(hd[0]);HFf=np.vstack([hd[1],hd[1][:,::-1]+len(hd[0])]);HW=np.vstack([wh,C.mirror(wh)])
 AV=np.vstack([BF,HF]);AF=np.vstack([BFf,HFf+len(BF)]);AW=np.vstack([BW,HW]);KT=cKDTree(AV);near_=lambda P:AW[KT.query(np.atleast_2d(P))[1]];hd_=lambda v:n_(np.asarray(C.o(tuple(v)),float)-np.asarray(C.o((0,0,0)),float));hk=C.k['hk']
 FG.tex['eye']=dict(rough=.06,metal=0);FG.tex['lampeye']=dict(glow=[1.,.72,.34],rough=.4,metal=0)
 for m in (1,-1):      # round black eyes; at the last, lamps
-    c=C.o((m*.0700,.0205,.1430));r_=hk*.0325;q,qf=boss(r_,500,1.);f_=hd_((m*.80,.05,.52));z=q@f_/r_;X_.put('silk|eye' if STAR<3 else 'silk|lampeye',c+q,qf,None,'head',np.where((z>.80)[:,None],G_(8,6,6),np.where((z>.55)[:,None],G_(52,30,20),G_(20,14,12))) if STAR<3 else np.where((z>.6)[:,None],G_(255,240,196),G_(255,196,104)))
+    c=C.o((m*.0725,.0165,.1430));r_=hk*.0245;q,qf=boss(r_,500,1.);f_=hd_((m*.80,.05,.52));z=q@f_/r_;X_.put('silk|eye' if STAR<3 else 'silk|lampeye',c+q,qf,None,'head',np.where((z>.84)[:,None],G_(8,5,5),np.where((z>.30)[:,None],G_(158,88,44),G_(30,18,14))) if STAR<3 else np.where((z>.6)[:,None],G_(255,240,196),G_(255,196,104)))
+    if STAR<3:      # a spark of light on the eye, and a brown one lower down
+        FG.tex['glint']=dict(unlit=1,rough=.4,metal=0)
+        for d_,k_,tn in ((hd_((m*.62,.42,.66)),.20,G_(255,244,226)),(hd_((m*.86,-.22,.46)),.27,G_(150,84,42))):d_=n_(d_);v,f=boss(r_*k_,60,1.);v=v-d_*(v@d_)[:,None]*.75;X_.put('silk|glint',c+d_*r_*.985+v,f,None,'head',tn)
     # whiskers, in four rows, sweeping back
-    for i in range(12):
-        j,k_=i%4,i//4;p=C.o((m*(.056+.003*k_),-.030-.013*k_,.345-.022*j));d=hd_((m*(.80+.05*j),.16-.20*k_+.05*np.sin(i*2.3),.36-.26*j));L=hk*(.17+.045*j-.02*k_)*(1.1 if STAR==3 else 1.);bk=hd_((m*.2,-.35,-.55));P,F,U,N=tube([p,p+d*L*.35,p+d*L*.72+bk*L*.10,p+d*L+bk*L*.28],[.0021,.0017,.0012,.0005],4);X_.put('silk|eye',P,F,U,'head',G_(216,196,170)*(.8 if STAR<3 else .72),N)
+    for i in (0,1,3,4,6,7,9):
+        j,k_=i%4,i//4;p=C.o((m*(.056+.003*k_),-.030-.013*k_,.345-.022*j));d=hd_((m*(.80+.05*j),.16-.20*k_+.05*np.sin(i*2.3),.36-.26*j));L=hk*(.17+.045*j-.02*k_)*(1.1 if STAR==3 else 1.);bk=hd_((m*.2,-.35,-.55));P,F,U,N=tube([p,p+d*L*.35,p+d*L*.72+bk*L*.10,p+d*L+bk*L*.28],[.0013,.0011,.0008,.0003],4);X_.put('silk|eye',P,F,U,'head',G_(216,196,170)*(.8 if STAR<3 else .72),N)
     for f,q in C.claws():q=np.array(q)*[m,1,1];P,F,U,N=tube(curve(q,5),np.array([.0095,.0085,.0065,.004,.0012])*l_,6);S_='L' if m>0 else 'R';X_.put('metal|horn',P,F,U,f"{'fore' if f else 'hind'}_{S_}_4",G_(150,116,92),N)
 # the teeth that went through the dam: long, flat and chisel cut
 FG.tex['tooth']=dict(rough=.62,metal=0) if STAR==1 else dict(rough=.30,metal=.45)
-tt=G_(236,226,204) if STAR==1 else G_(178,182,190);LT={1:.066,2:.076,3:.066}[STAR]
+tt=G_(236,226,204) if STAR==1 else G_(178,182,190);LT={1:.058,2:.064,3:.066}[STAR]
 def incisor(root,tip,w,th,W,out):
     a,e=C.o(root),C.o(tip);d=n_(e-a);u=hd_((1,0,0));v=np.cross(d,u);v=v if v@hd_(out)>0 else -v;L=np.linalg.norm(e-a);P=[];n=7
     for i in range(n):
@@ -62,18 +65,26 @@ def incisor(root,tip,w,th,W,out):
     if (fn*(T.mean(1)-cen[F].mean(1))).sum()<0:F=F[:,::-1];fn=-fn
     fn=n_(fn);t_=np.repeat(np.arange(n)/(n-1),k)[F].reshape(-1,1);X_.put('metal|tooth',P[F].reshape(-1,3),np.arange(len(F)*3).reshape(-1,3),P[F].reshape(-1,3)[:,:2]*8,W,tt*(.62+.40*t_)*(1 if STAR==1 else .85+.25*np.repeat(np.abs(fn[:,1:2]),3,0)),np.repeat(fn,3,0))
 for m in (1,-1):
-    incisor((m*.0135,-.052,.338),(m*.0125,-.066-LT,.352),.0148,.0120,'head',(0,.2,1));incisor((m*.0100,-.098,.272),(m*.0095,-.098+LT*.55,.312),.0095,.0085,'jaw',(0,.2,1))
+    incisor((m*.0140,-.052,.358),(m*.0130,-.070-LT,.374),.0148,.0120,'head',(0,.2,1));incisor((m*.0100,-.098,.272),(m*.0095,-.098+LT*.55,.312),.0095,.0085,'jaw',(0,.2,1))
     if STAR==2:
         for i in range(4):x=(.030+.004*i,-.070,.290-.032*i);incisor((m*x[0],x[1],x[2]),(m*x[0],x[1]-.030+.002*i,x[2]+.004),.0080,.0080,'head',(m*1.,0,.2));incisor((m*(x[0]-.006),-.108,x[2]-.030),(m*(x[0]-.004),-.080,x[2]-.026),.0070,.0070,'jaw',(m*1.,0,.2))
 # long coarse fur over his back, neck and haunches, so he is as fat and rough as he is painted
-furpicture(FG);BN=two_(b[2]);TRb=TR;q_=C.i(BF.astype(f4)).astype(float);y_,z_=BF[:,1],BF[:,2]
-LT_={1:1.62,2:np.array([1.50,1.44,1.46]),3:1.62}[STAR];lift_={1:.13,2:.20,3:.16}[STAR];CB=paint(BF,BN,np.zeros(len(BF),int))[0];HN=two_(hd[2]);CH=paint(HF,HN,np.zeros(len(HF),int))[0]
+def tuftpicture(n=512):      # two narrow tufts side by side; each parts into three fine points, and hair by hair the skin shows between them
+    from PIL import Image,ImageDraw
+    g=np.random.default_rng(6);q=4;N=n*q;im=Image.new('RGBA',(N,N),(150,140,132,0));D=ImageDraw.Draw(im)
+    for t in range(2):
+        for i in range(66):
+            a=int(g.integers(3));u=g.uniform(-1,1);end=(-.62,.05,.66)[a]+g.normal()*.05;L=(.80,.98,.70)[a]*g.uniform(.62,1.);v=np.linspace(0,1,16);x=N*(.25+.5*t)+N*.17*(u*(1-v**.8)+end*v**.8)+N*.004*np.sin(v*6+g.uniform(0,6));y=v*L*N;b=g.uniform(.74,1.)
+            for k in range(15):c=int(255*np.clip(b*(.78+.22*v[k]),0,1));D.line([x[k],y[k],x[k+1],y[k+1]],fill=(c,c,c,255),width=max(3,int(N*.0080*(1-.80*v[k]**1.3))))
+    a=np.asarray(im).astype(float);al=a[...,3:]/255;b=nd.gaussian_filter(a[...,:3]*al,(9,9,0))/np.maximum(nd.gaussian_filter(al,(9,9,0)),1e-3);a[...,:3]=np.where(al>.5,a[...,:3],b);f=T_+'fur-c.png';Image.fromarray(a.clip(0,255).astype(np.uint8)).resize((n,n),Image.LANCZOS).save(f);FG.tex['fur']=dict(c=f,unlit=1,mask=1,cut=.40,two=1,size=n)
+tuftpicture();BN=two_(b[2]);TRb=TR;q_=C.i(BF.astype(f4)).astype(float);y_,z_=BF[:,1],BF[:,2]
+LT_={1:np.array([1.12,1.13,1.18]),2:np.array([1.14,1.17,1.27]),3:np.array([1.26,1.22,1.22])}[STAR];lift_={1:.10,2:.14,3:.12}[STAR];CB=paint(BF,BN,np.zeros(len(BF),int))[0];HN=two_(hd[2]);CH=paint(HF,HN,np.zeros(len(HF),int))[0]
 def tone_(V,K):T=cKDTree(V);return lambda p:K[T.query(p,k=24)[1]].mean(0)*LT_      # each tuft takes the colour of the skin about its root, so there is no line where the long hair ends
-furm=smooth(y_,.24*l_,.38*l_)*(1-smooth(q_[:,2],-.06,-.02)*smooth(q_[:,1],-.20,-.12))*(z_>-.60)*smooth(BN[:,1],-.85,-.5)*(1-(np.abs(q_[:,0])>.075)*(q_[:,1]>.03)*(q_[:,2]>-.10))
+furm=smooth(y_,.24*l_,.38*l_)*(1-smooth(q_[:,2],-.12,-.04)*smooth(q_[:,1],-.24,-.14))*(z_>-.60)*smooth(BN[:,1],-.85,-.5)*(1-(np.abs(q_[:,0])>.075)*(q_[:,1]>.03)*(q_[:,2]>-.10))
+furm=furm*np.clip(smooth(BN[:,1],.72,.93)+smooth(BN[:,1],-.05,-.35)*0+smooth(-BN[:,1],.10,.40)*smooth(y_,.26*l_,.34*l_)+smooth(z_,.05,.25)*smooth(BN[:,1],.05,.5)+smooth(-z_,.50,.60),0,1)      # only where its outline shows: the ridge of the back, the neck, the edge of the belly and the rump; elsewhere the coat is painted sleek
 back=lambda p:np.array([np.sign(p[0]+.001)*.12,-.55 if p[1]>.55 else -.9,-1. if p[2]<.25 else -.7])
-nf=X_.fur(BF,BFf,BN,BW,furm,{1:.026,2:.026,3:.028}[STAR],back,{1:(.075,.125),2:(.09,.16),3:(.09,.15)}[STAR],(.024,.036),tone_(BF,CB),TR,9,tip=np.array([1.13,1.11,1.08]),lift=lift_,fall=.28,root=.93,lie=lambda p:.22+.78*smooth(-C.i(np.asarray(p,f4)[None])[0,2:3].astype(float)+1.6*np.clip(-C.i(np.asarray(p,f4)[None])[0,1:2].astype(float)-.13,0,.3),.03,.22)[0])
+LIE=.38;nf=X_.fur(BF,BFf,BN,BW,furm,{1:.021,2:.022,3:.022}[STAR],back,{1:(.055,.095),2:(.065,.115),3:(.07,.115)}[STAR],(.012,.018),tone_(BF,CB),TR,9,tip=np.array([1.13,1.11,1.08]),lift=lift_,fall=.28,root=.93,lie=lambda p:LIE)
 qh=C.i(HF.astype(f4)).astype(float);cheek=smooth(-qh[:,2]-.45*np.maximum(0,np.abs(qh[:,0])-.06),-.11,-.01)*(np.linalg.norm(np.c_[np.abs(qh[:,0]),qh[:,1:]]-[.105,.115,-.030],axis=1)>.082)
-nf+=X_.fur(HF,HFf,HN,HW,cheek,.019,lambda p:C.R@np.array([np.sign(p[0]+.001)*.10,-.25,-1.]),(.045,.075),(.016,.024),tone_(HF,CH),TR,10,tip=np.array([1.12,1.11,1.09]),lift=.02,fall=.15,root=.95,rows=4,lie=lambda p:.12)
 now(f'fur {nf}')
 now('head dressed')
 # the tail: thick, ringed, bare

@@ -26,6 +26,9 @@ for p in M['parts']:
     b.inputs['Emission Strength'].default_value=1.5
     if x.get('e'):L(tex(x['e']).outputs[0],b.inputs['Emission Color'])
     else:b.inputs['Emission Color'].default_value=(*x['glow'],1)
+  if x.get('unlit'):      # its light is in its picture, and like the game we don't draw a wall seen from inside
+    b.inputs['Base Color'].default_value=(0,0,0,1);[n.links.remove(l) for l in list(b.inputs['Base Color'].links)];b.inputs['Specular IOR Level'].default_value=0;L(mix.outputs[2],b.inputs['Emission Color']);b.inputs['Emission Strength'].default_value=1.
+    if not x.get('mask'):g=n.nodes.new('ShaderNodeNewGeometry');v=n.nodes.new('ShaderNodeMath');v.operation='SUBTRACT';v.inputs[0].default_value=1;L(g.outputs['Backfacing'],v.inputs[1]);L(v.outputs[0],b.inputs['Alpha'])
   m.materials.append(t)
 sc.render.engine='CYCLES';sc.cycles.samples=24;sc.cycles.use_denoising=True;sc.view_settings.view_transform='AgX'
 w=bpy.data.worlds.new('w');sc.world=w;w.use_nodes=True;b=w.node_tree.nodes['Background'];b.inputs[0].default_value=(.30,.36,.50,1);b.inputs[1].default_value=.8
