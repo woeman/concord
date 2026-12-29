@@ -42,7 +42,8 @@ import grinmask from './champions/grinmask.js';
 import gallu from './champions/gallu.js';
 import incense from './champions/incense.js';
 
-export const finished=[grinmask,ginnaye,ugallu,damrat,kulullu,ashmedai,behemoth,twins,lamashtu,ibex,reem,belserpent,ghassul,fountaincat,pataikos,scorpionbird,camel,litan,shihan,timnasnake,og,ziz,phoenix,eagle,shamir,tyredog,ramthicket,tombface,sherihurri,asag,bee,haftvad,allatlion,gallu,incense,baaras,illuyanka,kingsgate,seahorse,gugalanna,tomblion]; // newest first: the first three are in every match (newcomers.js)
+import wanderrocks from './champions/wanderrocks.js';
+export const finished=[wanderrocks,grinmask,ginnaye,ugallu,damrat,kulullu,ashmedai,behemoth,twins,lamashtu,ibex,reem,belserpent,ghassul,fountaincat,pataikos,scorpionbird,camel,litan,shihan,timnasnake,og,ziz,phoenix,eagle,shamir,tyredog,ramthicket,tombface,sherihurri,asag,bee,haftvad,allatlion,gallu,incense,baaras,illuyanka,kingsgate,seahorse,gugalanna,tomblion]; // newest first: the first three are in every match (newcomers.js)
 // Most of their own lands are still to come. Until then each stands with the nearest land the Middle East already has, and its
 // card says who its people were. When a land arrives, take its line out here.
 const until={headwaters:'mesopotamia',sumer:'mesopotamia',hittites:'mesopotamia',phoenicia:'mesopotamia',moab:'mesopotamia',palmyra:'mesopotamia',israel:'mesopotamia',babylon:'mesopotamia',nabataeans:'arabia',sheba:'arabia'};
