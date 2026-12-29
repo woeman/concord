@@ -3,8 +3,10 @@
 // A creature keeps the role Agora gave it, which Agora still uses to suggest items and to say whom a philosopher suits.
 import * as own from '../../../Agora/bestiary/js/data.js?own';
 import {CLASSES, CALLING, STEPS, words} from './classes.js';
+import {registerIraq} from './iraq.js';
 export * from '../../../Agora/bestiary/js/data.js?own';
 const {TRAITS, ROLES} = own;
+registerIraq(own.REALMS, TRAITS, own.CREATURES);
 for (const k in CLASSES) { const c = CLASSES[k]; TRAITS[k] = Object.assign(TRAITS[k], {name: c.tag, col: c.col, about: c.about, th: STEPS, txt: STEPS.map((_, i) => words(k, i + 1))}); }
 for (const r in CALLING) { if (CALLING[r] !== r) delete TRAITS[r]; ROLES[r] = TRAITS[CALLING[r]]; } // the five callings take the ten roles' place
 export const traitsOf = d => own.traitsOf(d).map(k => CALLING[k] || k);

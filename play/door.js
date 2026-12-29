@@ -23,7 +23,14 @@
       ] };
     },
     agora: () => {
-      pass.set('mode', kept() ? 'resume' : q.get('mode') || 'quick');
+      const had = kept();
+      const marker = `concord.${session}.iraq-origins.v1`;
+      // Fresh first encounter only. Existing broad-origin sessions keep their original rules.
+      if (q.get('mode') === 'saga' && session) try {
+        iraqOrigins = had ? localStorage.getItem(marker) === '1' : true;
+        if (!had) localStorage.setItem(marker, '1');
+      } catch { /* fail closed */ }
+      pass.set('mode', had ? 'resume' : q.get('mode') || 'quick');
       pass.set('saves', '1'); // Agora keeps a match only when asked; early.js gives it Concord's own place to keep it
       for (const k of ['seed', 'auto', 'tut', 'flat', 'story']) if (q.get(k)) pass.set(k, q.get(k));
       const ships = !!q.get('letters'); // the sea trade trial, only ever opened from its own page (ten/letters/)
@@ -47,7 +54,7 @@
   function left(map) { try { const o = JSON.parse(localStorage.getItem(`concord.${session}.save.vassalia.easy.v1`)); return !!o?.concord && o.map === map; } catch { return false; } }
   // an Agora match this session left half way: Agora picks it up itself
   function kept() { try { return Object.keys(localStorage).some(k => k.startsWith(`concord.${session}.save.agora-court`) && !JSON.parse(localStorage.getItem(k)).game.over); } catch { return false; } }
-  let resume = false, play = null;
+  let resume = false, play = null, iraqOrigins = false;
   // A game this session has already finished is not started again: the window says how it went and waits for the others.
   function rest() {
     let o; try { o = JSON.parse(localStorage.getItem(`concord.${session}.st.${game}`))?.over; } catch { /* nothing kept */ } if (!o) return false;
@@ -83,7 +90,10 @@
   }
   // Agora’s courts at Ur, Birkleyn, Hegra and Susa are Concord's own places (courts/). The page's own import map says so; if either has moved, Agora keeps its rooms.
   if (g.courts) try {
-    const { COURTS } = await import(own('courts/courts.js')), saga = new URL('../js/saga/', new URL(g.url, root)).href;
+    // Loading a module here locks the original document's import map in older Chromium.
+    // Fetch the static court map as JSON before replacing the document instead.
+    const rr = await fetch(own('courts/map.json')); if (!rr.ok) throw Error(rr.status);
+    const COURTS = await rr.json(), saga = new URL('../js/saga/', new URL(g.url, root)).href;
     html = html.replace(/(<script type="importmap">)([\s\S]*?)(<\/script>)/, (m, a, json, z) => {
       const map = JSON.parse(json); for (const [theirs, ours] of Object.entries(COURTS)) map.imports[new URL(theirs, saga).href] = own('courts/' + ours);
       map.imports[new URL('../js/counsellor.js', new URL(g.url, root)).href] = own('philosophers/counsellor.js'); // and the philosophers at its side (philosophers/)
@@ -91,7 +101,7 @@
     });
   } catch (e) { console.warn('Concord: Agora opens in its own rooms.', e); }
 
-  const early = `<script>window.CONCORD=${JSON.stringify({ game, session, resume, play, base: here.href })};<\/script>` + ['link/early.js', 'look/places.js', 'look/look.js', 'link/bus.js', 'link/ready.js', 'link/score.js', 'link/calm.js', 'link/links.js', 'link/cast.js', 'link/slip.js', 'link/words.js', 'link/clear.js', 'link/guests.js', 'link/meet.js', 'link/flood.js', 'link/views.js', 'link/camera.js', ...g.early || []].map(tag).join('');
+  const early = `<script>window.CONCORD=${JSON.stringify({ game, session, resume, play, iraqOrigins, base: here.href })};<\/script>` + ['link/early.js', 'look/places.js', 'look/look.js', 'link/bus.js', 'link/ready.js', 'link/score.js', 'link/calm.js', 'link/links.js', 'link/cast.js', 'link/slip.js', 'link/words.js', 'link/clear.js', 'link/guests.js', 'link/meet.js', 'link/flood.js', 'link/views.js', 'link/camera.js', ...g.early || []].map(tag).join('');
   html = html.replace(/<head[^>]*>/i, m => m + early);
 
   // Games are built one at a time, in every window of the browser: two at once fight over the machine. link/ready.js passes the

@@ -6,6 +6,7 @@ import {RIGGED} from '../../Agora/bestiary/js/roster.js';
 import {HUNTERS} from '../../Agora/bestiary/modes/js/agora/layers.js';
 import {arriving,leftBehind} from '../../Agora/bestiary/modes/js/saga-progress.js';
 import {finished,home} from './finished.js';
+import {iraqEnabled, broadRealm} from './ten/iraq.js';
 
 // A match picked up again keeps the shop it began with: a champion who arrived since then waits for the next match.
 function saved(){try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!k.startsWith(`concord.${globalThis.CONCORD.session}.save.agora-court`))continue;const g=JSON.parse(globalThis.Storage.prototype.getItem.call(localStorage,k)||'null')?.game;if(g?.pool)return g}}catch{/* nothing kept */}return null}
@@ -26,15 +27,16 @@ export function draw(list,must,random){
     // The rivals who come hunting for your champion need somebody to come as, or the match can't start: two of each kind of hunter first.
     const hold=new Set(must);for(const l of Object.values(HUNTERS.mideast||{})){const here=mix(list.filter(d=>l.includes(d.id)));let n=here.filter(d=>hold.has(d.id)).length;for(const d of here)if(n<2&&!hold.has(d.id)){hold.add(d.id);n++}}
     let over=0;const out=[];for(const c of [1,2,3,4,5]){const all=list.filter(d=>d.cost===c),in_=all.filter(d=>hold.has(d.id));over+=Math.max(0,in_.length-SIZE[c]);out.push(...in_,...mix(all.filter(d=>!hold.has(d.id))).slice(0,Math.max(0,SIZE[c]-in_.length)))}
-    const n=LANDS.map(r=>out.filter(d=>d.realm===r).length);
-    const wrong=over+n.reduce((a,x,i)=>a+Math.max(0,LEAST[i]-x)+Math.max(0,x-MOST[i]),0);
+    const n=LANDS.map(r=>out.filter(d=>broadRealm(d)===r).length);
+    const fine=iraqEnabled?['sumer','babylon'].reduce((a,k)=>a+Math.max(0,2-out.filter(d=>d.realm===k).length),0):0;
+    const wrong=over+n.reduce((a,x,i)=>a+Math.max(0,LEAST[i]-x)+Math.max(0,x-MOST[i]),0)+fine*20;
     if(wrong<least){least=wrong;best=out}
   }
   return best;
 }
 const n=/^saga([2-6]?)$/.exec(mode),folk=()=>CREATURES.filter(c=>RIGGED.has(c.id)&&!c.dragon&&REALMS[c.realm]?.region==='mideast');
 let keep=null;
-if(game){if(LANDS.some(r=>folk().some(c=>c.realm===r&&c.id in game.pool)))keep=new Set(Object.keys(game.pool))}
+if(game){if(LANDS.some(r=>folk().some(c=>broadRealm(c)===r&&c.id in game.pool)))keep=new Set(Object.keys(game.pool))}
 else if(added.length&&(n||mode==='quick')){
   const must=new Set(added.slice(0,NEWEST).map(c=>c.id)),m=n?+(n[1]||1):0;if(m)try{for(const t of [arriving(m),...leftBehind(m)])if(t?.cid)must.add(t.cid)}catch{/* nobody travels */}
   let s=+q.get('seed')||Math.floor(Math.random()*2147483646)+1;const random=()=>(s=s*48271%2147483647)/2147483647;

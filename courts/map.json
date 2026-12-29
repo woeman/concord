@@ -1,0 +1,8 @@
+{
+  "../sundering/arena.js": "ur.js",
+  "../framing.js": "framing.js",
+  "sanctuary.js": "birkleyn.js",
+  "buried-treasury.js": "hegra.js",
+  "sun-court.js": "susa.js",
+  "ishtar-gate.js": "ishtar.js"
+}

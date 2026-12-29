@@ -25,6 +25,11 @@ function dress() {
   }
   const title = box.querySelector('.trait-title'); if (title && !title.dataset.said) { title.dataset.said = 1; title.innerHTML = 'Traits <span>All ›</span>'; }
   if (title && !box.querySelector('.bond,.none')) title.insertAdjacentHTML('afterend', '<p class="none">Creatures you field light up traits here.</p>');
+  if (window.CONCORD?.iraqOrigins && me()) {
+    const n=S.traitCounts(me().board), a=n.sumer||0,b=n.babylon||0; let pair=box.querySelector('.iraq-pair');
+    if(!pair){pair=document.createElement('p');pair.className='iraq-pair';pair.style.cssText='font-size:12px;line-height:1.2;padding:5px 7px;margin:1px 0;color:#eee4cb;background:#151821;flex:none;border-left:2px solid #9ca7c0';box.append(pair)}
+    const label=`Epic of Gilgamesh · Sumer ${a}/2, Babylon ${b}/2${a>=2&&b>=2?' · ACTIVE +12% damage':''}`;if(pair.textContent!==label)pair.textContent=label;
+  }
   watch.takeRecords(); if (offer) lean(offer);
   if (shown) { const row = box.querySelector(`[data-bond="${shown}"]`); if (row) fill(row); else hide(); }
 }
