@@ -20,10 +20,10 @@ FG.B=B;FG.J=J
 for k,l in FG.p.items():FG.p[k]=[(X,F,N,U,np.pad(W,((0,0),(0,len(B)-W.shape[1]))),C) for X,F,N,U,W,C in l]
 def tone(K,a,Id,y,x):
     if STAR==3:      # all its colours are in the picture: purple, a chain of gold either side of the back, gold on the edge of every scale
-        q=smooth(a,.10,.62)[...,None];c=(G_(76,24,92)*(1-q)+G_(120,46,132)*q)*(.58+.52*smooth(y,.05,.9)[...,None])*(1+.14*Id[...,:1]);c=c+(smooth(y,.70,.97)*(1-.5*x))[...,None]*A_([.16,.09,.13]);z=np.exp(-((a-.255)/.030)**4)[...,None]*(.55+.55*smooth(y,.15,.7))[...,None];c=c*(1-np.clip(z,0,1))+G_(244,176,72)*z;e=(smooth(x,.62,.92)*(1-smooth(a,.24,.34))*.40)[...,None];c=c*(1-e)+G_(206,130,70)*e;b=G_(212,160,184)*(.62+.42*smooth(y,.1,.9)[...,None])*(1-.30*smooth(x,.6,1.)[...,None]);return np.where((K==2)[...,None],b,c)
+        q=smooth(a,.10,.62)[...,None];c=(G_(56,24,66)*(1-q)+G_(92,46,100)*q)*(.58+.52*smooth(y,.05,.9)[...,None])*(1+.14*Id[...,:1]);c=c+(smooth(y,.70,.97)*(1-.5*x))[...,None]*A_([.16,.09,.13]);z=np.exp(-((a-.255)/.030)**4)[...,None]*(.55+.55*smooth(y,.15,.7))[...,None];c=c*(1-np.clip(z,0,1))+G_(244,176,72)*z;e=(smooth(x,.62,.92)*(1-smooth(a,.24,.34))*.40)[...,None];c=c*(1-e)+G_(206,130,70)*e;b=G_(212,160,184)*(.62+.42*smooth(y,.1,.9)[...,None])*(1-.30*smooth(x,.6,1.)[...,None]);return np.where((K==2)[...,None],b,c)
     e=smooth(y,.62,.97)*(1-.4*x);c=A_([.74,.73,.72])*(.60+.46*smooth(y,.05,.9)[...,None])*(1+.12*Id[...,:1])+e[...,None]*A_([.20,.20,.20]);b=A_([.93,.92,.90])*(.62+.42*smooth(y,.1,.9)[...,None])*(1-.25*smooth(x,.6,1.)[...,None]);return np.where((K==2)[...,None],b,c)
 FG.tex['skin']=scales(FG.tag+'-skin',768,768,back=pick(16,20,22),rows=pick(14,16,18),belly=.155,tone=tone,rough=(.26,.55),deep=1.15,keel=.35,scute=1.3);FG.tex['skin'].update(size=pick(384,512,512),bumps=pick(384,384,512),shine=192,metal=0)
-BACK,FLANK,BELLY=pick((G_(112,98,52),G_(142,124,70),G_(206,190,136)),(G_(26,104,100),G_(48,140,130),G_(168,204,178)),(G_(84,27,98),G_(114,44,126),G_(186,134,160)))
+BACK,FLANK,BELLY=pick((G_(112,98,52),G_(142,124,70),G_(206,190,136)),(G_(26,104,100),G_(48,140,130),G_(168,204,178)),(G_(62,27,72),G_(88,44,96),G_(158,118,136)))
 def hide(V,q,a,N):
     u=np.abs(a)/np.pi;w=smooth(u,.10,.55)[:,None];c=BACK*(1-w)+FLANK*w;be=smooth(u,.60,.78)[:,None];c=c*(1-be)+BELLY*be;n=.6*N1(V,4.)+.5*N2(V,10.)
     if STAR<3:bl=smooth(np.sin(q/r_*1.15)+.35*N1(V,6.),.25,.8)*(1-smooth(u,.30,.5));c=c*(1-pick(.46,.40)*bl)[:,None]

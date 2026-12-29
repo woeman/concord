@@ -5,7 +5,7 @@ def flamepic(n=1024):      # four fires side by side, each of several tongues
         X=(x*4-i)*2-1;inn=np.abs(X)<.97;K=np.zeros((m,n))
         for j,(x0,h,wd,ph,am) in enumerate(((0.,.98,.46,0.,.26),(-.40,.62,.30,1.7,.18),(.42,.70,.30,3.1,.20),(.16,.80,.24,4.4,.24),(-.18,.84,.24,5.3,.22))):
             h=h*r.uniform(.86,1.);u=np.clip(t/h,0,1);xc=x0*np.clip(u*3.4,0,1)**.8*(1-.25*u)+am*np.sin(u*6.4+ph+i*1.9)*(.25+u)+.13*w*u;W=wd*np.clip(u*3.2,0,1)**.6*(1-u)**1.15*1.45;K=np.maximum(K,(1-np.abs(X-xc)/(W+1e-3)+.16*w2*u)*(t<h)*(t>.012))
-        a=(K>.02)&inn;k=np.clip(K*1.15-.42*t+.12,0,1)[...,None];s=smooth;q=G_(222,70,6)*(1-s(k,.0,.26))+G_(255,128,14)*s(k,.0,.26);q=q*(1-s(k,.26,.58))+G_(255,186,46)*s(k,.26,.58);q=q*(1-s(k,.62,.98))+G_(255,226,112)*s(k,.62,1.02);z=(x*4>=i)&(x*4<i+1);c[...,:3]=np.where(z[...,None],q,c[...,:3]);c[...,3]=np.where(z,a,c[...,3])
+        a=(K>.02)&inn;k=np.clip(K*1.15-(.42*t if STAR<3 else .30*t+.34*np.exp(-(t/.30)**2))+.12,0,1)[...,None];s=smooth;q=G_(222,70,6)*(1-s(k,.0,.26))+G_(255,128,14)*s(k,.0,.26);q=q*(1-s(k,.26,.58))+G_(255,186,46)*s(k,.26,.58);q=q*(1-s(k,.62,.98))+G_(255,226,112)*s(k,.62,1.02);z=(x*4>=i)&(x*4<i+1);c[...,:3]=np.where(z[...,None],q,c[...,:3]);c[...,3]=np.where(z,a,c[...,3])
     save(c,FG.tag+'-fire-c.png');FG.tex['fire']=dict(c=FG.tag+'-fire-c.png',rough=1,metal=0,mask=1,cut=.5,size=512,unlit=1,q=90)
 flamepic();FB=[]
 for i in range(pick(1,3,5)):a=i/pick(1,3,5)*tau+.5;bone(f'fire_{i+1}',CC+CR*A_([np.sin(a)*.5,.25,np.cos(a)*.5])*(0 if STAR==1 else 1),'crown');FB.append(J[f'fire_{i+1}'])

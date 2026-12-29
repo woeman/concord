@@ -144,7 +144,7 @@ def leafhead(c,r,n,W,seed,size):
         y=1-2*(i+.5)/n;a=i*2.39996+seed;d=A_([np.sqrt(1-y*y)*np.cos(a),y,np.sqrt(1-y*y)*np.sin(a)]);rr=g.uniform(.55,1.);p=c+d*r*rr*[1,1 if y>0 else .60,1];o_=n_((c-CC)/CR+[0,.25,0]);ax=n_(d*.8+o_*.7+g.normal(size=3)*.38+[0,.35,0]);t=n_(np.cross(ax,g.normal(size=3)*.5+n_(np.cross(ax,A_([0,1,.01])))*0+d*0+A_([g.normal(),.2,g.normal()])));s=size*g.uniform(.8,1.25);q=g.integers(4);u0,v0=(q%2)*.5,(q//2)*.5;o=len(P);k0=np.clip(((p-CC)/CR)@A_([-.10,.60,.16])*.42+.40+.75*(rr-.78)+.34*(d@n_(A_([-.35,.9,.45])))+g.normal()*.07,0,1)
         for x_,y_ in ((-1,0),(1,0),(1,1),(-1,1)):
             P.append(p+t*x_*s*.5+ax*(y_-.30)*s);U.append((u0+.25+x_*.245,v0+.495-y_*.49));N.append(n_(d+[0,.5,0]));k=k0+.20*y_;c_=A_([1.,1.,1.])*(pick(.13,.12,.34)+pick(1.10,1.12,.84)*(np.clip(k,0,1.3)**pick(1.7,1.8,1.)))*g.uniform(.94,1.06)
-            if STAR==3:w=smooth(P[-1][1]+.10*g.normal(),CC[1]+.10,CC[1]+.70)*.85;c_=c_*A_([.27,.44,.22])*(1-w)+A_([.98,.66,.18])*(.58+.40*k)*w;c_=c_+A_([.62,.34,.05])*(1-smooth(np.linalg.norm((P[-1]-CC)/CR),.35,.85))
+            if STAR==3:w=smooth(P[-1][1]+.10*g.normal(),CC[1]+.10,CC[1]+.70)*.85;c_=c_*A_([.20,.34,.17])*(1-w)+A_([.56,.40,.10])*(.50+.42*k)*w;c_=c_+A_([.62,.34,.05])*(1-smooth(np.linalg.norm((P[-1]-CC)/CR),.35,.85))
             if STAR<3:c_=c_*(A_([.80,1.,.96])*(1-min(1,k))+A_([1.06,1.04,.94])*min(1,k))
             K.append(c_)
         F+=[(o,o+1,o+2),(o,o+2,o+3)]
