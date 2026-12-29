@@ -14,7 +14,7 @@ const [part, parts] = (process.env.PART || '1/1').split('/').map(Number); for (c
 // ---------------------------------------------------------------- what is on top of each thing you need
 const NEED = {
   vassalia: '.topbar button,.hud .res,.hud .score,#round,#turn,.turnctl button,.dice,.mapctl button,.council-strip .cm,#stabs button,#minimap canvas,#card button,#card .ch,#drawer button',
-  agora: '#shop .card,#shopbar button,#bench .slot,#tools .btn,#traits,#lobby,#tray .it,.top .btn,.top .back,#stats span,#strip .chipx,#inspect,.btn3 .btn,.hud3 span,.logbox summary,#council button,#sel button',
+  agora: '#shop .card,#shopbar button,#bench .slot,#tools .btn,#traits,#traits .bond,#lobby,#tray .it,.top .btn,.top .back,#stats span,#strip .chipx,#inspect,.btn3 .btn,.hud3 span,.logbox summary,#council button,#sel button',
   yew: '#top button,#wave b,#stats span,#deploy button,#tray button,#cmd button,#council button,#gauge,.flank,#fp-bar button,#hand button',
 };
 const covered = need => {

@@ -2,6 +2,7 @@
 // ending. The land follows its own Hint; the court buys by Agora's own simple player and presses the real Fight button.
 //   node tools/serve.mjs &  then  node tests/link/table.mjs 2 /tmp/out      (place, folder for pictures)
 // YEW=1 seats Yew as well: its waves are worked out by its own rules at speed, one for every two turns of the land.
+// With all three games on a machine with no graphics card, Agora's flood film alone can take over a minute: that is slow, not stuck.
 // Place 1 is open to everyone. Places 2 to 6 need the storage of a profile that has opened them in CONCORD_STATE.
 import { chromium } from '/opt/node22/lib/node_modules/playwright/index.mjs';
 import fs from 'node:fs';
@@ -52,9 +53,9 @@ while (Date.now() - t0 < (+process.env.LIMIT || 540000) && !(v === 'over' && a =
     if (/^turn|over|error/.test(v)) { log('land', v, await p.evaluate(() => [...document.querySelectorAll('.ribbon')].map(r => r.innerText).join(' | ').replace(/\s+/g, ' '))); last = Date.now(); if (/^turn/.test(v)) turns++; }
   }
   if (y !== 'over' && (turns >= 2 * waves + 1 || v === 'over')) { y = await wall().catch(e => 'error ' + e.message.slice(0, 120)); log('wall', y); last = Date.now(); if (y !== 'wait') waves++; if (waves === 1) await shot('wall'); }
-  if (Date.now() - last > 60000) { log('stuck', v, a); await shot('stuck'); stuck = 1; break; }
+  if (Date.now() - last > 150000) { log('stuck', v, a); await shot('stuck'); stuck = 1; break; }
   await p.waitForTimeout(300);
 }
-await p.waitForSelector('#ending:not([hidden])', { timeout: 40000 }).then(() => p.waitForTimeout(2500)).catch(() => log('no ending came')); await shot('ending');
+await p.waitForSelector('#ending:not([hidden])', { timeout: 120000 }).then(() => p.waitForTimeout(2500)).catch(() => log('no ending came')); await shot('ending');
 log('ending:', (await p.evaluate(() => document.getElementById('ending').innerText)).replace(/\s+/g, ' ')); log('question asked:', asked, ' stuck:', !!stuck, ' errors:', errs.length, [...new Set(errs)].slice(0, 6));
 log('Agora’s own record:', await p.evaluate(() => localStorage.getItem('agora-saga')?.slice(0, 300))); await b.close(); process.exit(errs.length || stuck ? 1 : 0);

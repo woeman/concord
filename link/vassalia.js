@@ -13,7 +13,9 @@
   const set = C.session_() || {}, make = newGame, headStart = EASY_RULES.headStart;
   let games = 0;
   newGame = o => {
-    const h = MAPS[o.map]?.houses.find(x => x.name === set.house), r = make(h && o.map === set.map ? { ...o, fid: h.id } : o);
+    const h = MAPS[o.map]?.houses.find(x => x.name === set.house), ours = h && o.map === set.map ? { ...o, fid: h.id } : o; let r = make(ours);
+    // the two rivals this session's cast puts on the land (link/cast.js). Vassalia draws one of two pairs, about evenly, so ask again until it is ours
+    const cast = h && o.map === set.map && C.cast?.(); if (cast) for (let n = 0; n < 60 && !cast.land.every(id => S.f.some(f => f.fid === id)); n++) r = make(ours);
     if (games++) { S.concord = null; mark().seen = C.caughtUp(); } // played again: the last game's post is not for this one
     return r;
   };
@@ -26,30 +28,37 @@
   scoreOf = fi => { const s = score(fi), r = S.concord && fi === S.hi ? (S.concord.renown || 0) + held() : 0; return r ? { ...s, renown: r, total: s.total + r } : s; };
 
   // ---------- what happened here, told to the others ----------
+  const seat = i => { const x = C.cast?.() && C.CAST[S.f[i]?.fid]; return x ? { id: S.f[i].fid, foe: x.the } : {}; }; // a rival who also sits at Agora's table
   const at = p => ({ place: P[p].n, region: MAPD.reg[P[p].r], p });
   const whole = () => Object.keys(REGP).filter(r => REGP[r].every(q => S.pv[q].o === me()));
   function stand(extra = {}) {
     if (!live()) return;
     const rk = ranking(), i = rk.findIndex(x => x.i === me()), top = rk[0].s.total, mine = rk[i].s.total;
-    C.stand({ map: S.map, name: MAPD.name, house: S.f[me()].name, round: S.round, of: S.maxRounds, place: i + 1, score: mine, lead: mine - (i ? top : rk[1]?.s.total || 0), all: rk.map(x => [x.s.total, x.i === me() ? 1 : 0]), mine: S.turn === me() && !S.over, sight: mark().sight, renown: mark().renown, crown: !!S.crown && S.pv[S.crown.p].o === me(), crownAt: S.crown ? P[S.crown.p].n : '', crownOf: S.crown && S.pv[S.crown.p].o === rk[0].i ? COACH.the(S.f[rk[0].i].name) : '', crownWorth: S.crown?.v || 0, sealed: sealed(), said: mark().said, you: window.OTHER_YOU?.stand() || undefined, over: S.over ? { won: rk[0].i === me() || S.over.fi === me(), type: S.over.type } : null, ...extra });
+    C.stand({ map: S.map, name: MAPD.name, house: S.f[me()].name, round: S.round, of: S.maxRounds, place: i + 1, score: mine, lead: mine - (i ? top : rk[1]?.s.total || 0), all: rk.map(x => [x.s.total, x.i === me() ? 1 : 0]), mine: S.turn === me() && !S.over, sight: mark().sight, renown: mark().renown, crown: !!S.crown && S.pv[S.crown.p].o === me(), crownAt: S.crown ? P[S.crown.p].n : '', crownOf: S.crown && S.pv[S.crown.p].o === rk[0].i ? COACH.the(S.f[rk[0].i].name) : '', crownWorth: S.crown?.v || 0, sealed: sealed(), said: mark().said, you: window.OTHER_YOU?.stand() || undefined, over: S.over ? { won: rk[0].i === me() || S.over.fi === me(), type: S.over.type } : null, rivals: C.cast?.() ? rk.map((x, n) => ({ id: S.f[x.i].fid, place: n + 1, score: x.s.total, alive: S.f[x.i].alive })).filter(x => C.CAST[x.id]) : undefined, ...extra });
   }
   const claim = doClaim, build = doMarket, attack = doAttack;
   const regions = f => { const was = whole(), r = f(); for (const k of whole()) if (!was.includes(k) && !(mark().told ||= []).includes(k)) { mark().told.push(k); C.send('region', { region: MAPD.reg[k] }); } return r; };
   doClaim = (fi, p) => regions(() => { const ok = claim(fi, p); if (ok && live() && fi === me()) { C.send('settled', at(p)); key(p); } return ok; });
   doMarket = (fi, p) => { const ok = build(fi, p); if (ok && live() && fi === me()) C.send('market', at(p)); return ok; };
-  doAttack = (fi, a, b) => regions(() => { const r = attack(fi, a, b); if (r && live() && (fi === me() ? r.lostA : r.def === me() && r.lostD)) mark().hurt = 1; if (r?.won && live()) { if (fi === me()) { C.send('stormed', at(b)); key(b); } else if (r.def === me()) { C.send('fell', at(b)); (mark().taken ||= []).push(b); if (isKey(b)) mark().lost.push(b); } } return r; });
+  doAttack = (fi, a, b) => regions(() => { const r = attack(fi, a, b); if (r && live() && (fi === me() ? r.lostA : r.def === me() && r.lostD)) mark().hurt = 1; if (r?.won && live()) { if (fi === me()) { C.send('stormed', { ...at(b), ...seat(r.def) }); key(b); } else if (r.def === me()) { C.send('fell', at(b)); (mark().taken ||= []).push(b); if (isKey(b)) mark().lost.push(b); } } return r; });
   // the first time you hold each key land that was not yours at the start
   const key = p => { if (isKey(p) && !(mark().keys ||= []).includes(p)) { mark().keys.push(p); C.send('key', at(p)); } };
 
   // ---------- what the others send, landing at the start of your turn ----------
   const least = f => RES.reduce((a, r) => f.res[r] < f.res[a] ? r : a, 'F');
   const muster = n => { const p = S.pv[S.f[me()].cap].o === me() ? S.f[me()].cap : ownList(me())[0]; if (p !== undefined) S.pv[p].a += n; };
+  const onLand = id => { const i = id ? S.f.findIndex(f => f.fid === id && f.alive) : -1; return i === me() ? -1 : i; };
+  // several fights can be won or lost between two turns, and one of them is told: one against somebody with land here, if there was one
+  const aim = (x, fresh) => { if (x.link.id !== 'lamp' && x.link.id !== 'theirs') return x; const e = fresh.findLast(e => e.type === x.e.type && onLand(e.id) >= 0); return e ? { ...x, e, say: x.link.say(e) } : x; };
   function land(x) {
     const f = S.f[me()], g = x.give, got = [];
+    const rival = onLand(x.e.id);
     if (g.goods && mark().skip) { mark().skip = 0; return; } // the price of 'ask me when it is gone'
     const sum = {}; for (let n = g.goods || 0; n > 0; n--) { const r = least(f); f.res[r]++; sum[r] = (sum[r] || 0) + 1; }
     for (const [r, n] of Object.entries(sum)) got.push(`${n} ${NAME[r]}`);
-    if (g.theirs) { const i = ranking().map(x => x.i).find(i => i !== me() && S.f[i].alive); if (i !== undefined) { const r = least(S.f[i]); S.f[i].res[r]++; got.push(`${S.f[i].name}: 1 ${NAME[r]}`); } }
+    if (g.goods && rival >= 0) { const o = S.f[rival], r = RES.reduce((a, r) => o.res[r] > o.res[a] ? r : a, 'F'); if (o.res[r] > 0) { o.res[r]--; got.push(`${P[o.cap].n} loses 1 ${NAME[r]}`); } }
+    if (g.unseat) { if (rival < 0) return; const o = S.f[rival], v = S.pv[o.cap]; (mark().hold ||= []).push(rival); if (v.o === rival && v.a > 1) { v.a--; got.push(`${P[o.cap].n} loses 1 army`); } got.push('Their next attack will not come'); }
+    if (g.theirs) { const i = rival >= 0 ? rival : ranking().map(x => x.i).find(i => i !== me() && S.f[i].alive); if (i !== undefined) { const r = least(S.f[i]); S.f[i].res[r]++; got.push(`${S.f[i].name}: 1 ${NAME[r]}`); } }
     if (g.chair) { mark().chairs += g.chair; got.push('One rival attack will not come'); }
     if (x.link.id === 'laurels') mark().court = x.e.place;
     if (g.renown) { mark().renown += g.renown; got.push(`${g.renown} point${g.renown === 1 ? '' : 's'} at the end`); }
@@ -122,12 +131,13 @@
     const go = () => { going = requestAnimationFrame(go); w.forEach((p, i) => { const q = spot(p), e = sea.children[i]; e.style.display = q ? '' : 'none'; if (q) e.style.transform = `translate(${q[0].toFixed(1)}px,${q[1].toFixed(1)}px) translate(-50%,-50%)`; }); }; go();
   }
   // An empty chair at court: the rival with the most land beside yours lets one attack go. Kept until the rivals start raiding.
+  // Someone from the cast who lost their seat holds back too, but only they do.
   const begun = EASY_RULES.turnBegun;
   EASY_RULES.turnBegun = fi => {
-    begun(fi); if (!live() || fi === me() || !mark().chairs || S.round < DIFF.gentle.start) return;
+    begun(fi); if (!live() || fi === me() || !mark().chairs && !mark().hold?.length || S.round < DIFF.gentle.start) return;
     const beside = i => ownList(i).filter(p => P[p].adj.some(q => S.pv[q].o === me())).length, near = S.f.map((f, i) => i).filter(i => i !== me() && S.f[i].alive).sort((a, b) => beside(b) - beside(a))[0];
-    if (fi !== near || !beside(fi)) return;
-    mark().chairs--; S.f[fi].bc.atk = 6; C.slip(`${S.f[fi].name} hold back`, 'An empty chair at court', 'chair');
+    const own = (mark().hold || []).indexOf(fi); if (!beside(fi) || own < 0 && (fi !== near || !mark().chairs)) return;
+    if (own >= 0) mark().hold.splice(own, 1); else mark().chairs--; S.f[fi].bc.atk = 6; C.slip(`${S.f[fi].name} hold back`, 'An empty chair at court', 'chair');
   };
 
   const DIM = 0, RUN = 2; // the lamp: two fights lost in a row lower it a step, one won raises it
@@ -148,7 +158,7 @@
       mark().last = mark().taken || []; mark().taken = [];
       ebb(); counselled();
       const post = C.post('vassalia', mark().seen, { behind: lead <= -3, lead });
-      for (const x of post) land(x);
+      for (const x of post) land(aim(x, post.fresh));
       lampLight(post.fresh);
       const f = S.f[me()]; for (const [r, n] of Object.entries(fx().each || {})) f.res[r] = Math.max(0, f.res[r] + n);
       if (fx().trail && lead <= 0) f.res[least(f)]++;

@@ -60,6 +60,28 @@ Will found the game laggy in general and the Mac froze once, with a lot of other
 
 The light on the maps is never taken away. `tests/speed/pressed.mjs` checks all of this with a made-up clock, in a second. None of it has been tried on a real busy Mac.
 
+## What new art costs (28 December 2026)
+
+Counted in cloud Chromium, not timed on a real graphics card. `node tests/speed/weigh.mjs file.glb` weighs one figure; `tests/speed/court.mjs` counts Agora's whole court with both philosophers seated.
+
+| | Before | After |
+| --- | --- | --- |
+| Philosophers, all six (8f7ff7a), whole court | 111 draw calls, 295,000 faces, 265 MB of pictures | 106, 280,000, 273 MB |
+| Kusarikku, second pass (0364057), five of him in the court | 80 draw calls, 318,000 faces; 13.7 MB of pictures a star | about 115, 333,000; 24.4 MB (the first pass was 31.7) |
+| Humbaba (e733739), five of him in the court | 107 draw calls, 319,000 faces, 180 MB | 113, 336,000, 230 MB |
+| Karkadann (e733739), five of him in the court | 116 draw calls, 293,000 faces, 223 MB | 102, 335,000, 245 MB |
+| Tepegöz, ours (first figure, then e733739), five of him in the court | 60 draw calls, 225,000 faces, 188 MB | 96, 387,000, 194 MB |
+| Simurgh and Girtablilu (ef8f33c), five of them in the court | 73 draw calls, 273,000 faces, 210 MB | 79, 304,000, 212 MB |
+| Court at Susa (4b80ea3), draw calls | 107 | 106 |
+| Court at Ur (2f1223a), dry half, with the same five Simurghs | 71 draw calls, 249,000 faces, 208 MB | 57, 125,000, 251 MB (both halves are kept ready) |
+| Ur under the flood | 141 draw calls, 504,000 faces, 196 MB | 88, 128,000, 233 MB |
+| The flood closing over it: shaders built on the way (FALL=1) | 67, all in the hold before the fall | 1, and no wait over 90 ms |
+| All of it with the headwaters creatures, a whole match 1, most picture memory in the court | 465 MB | 628 MB (different champions were bought, so this is rough) |
+
+In that joined match opening the two games took one wait of 2.3 seconds and a few shorter ones. After that no wait in either game passed a quarter of a second. Agora lets go of models that nobody has wanted for three minutes once its pictures pass 420 MB. The scripted match is over in a minute, so it hardly gets the chance: a real match should hold less.
+
+A rough budget for a figure: up to 100,000 faces close up, because Agora makes lighter shapes for its own camera; about 8 separate pieces; about 20 MB of pictures a star, with the same picture shared between stars where it can be.
+
 ## What was done
 
 1. **`link/calm.js`: the game you are in comes first.** Open together, three games fought over one graphics card. Worse, Vassalia answers a slow stretch by dropping its painted light for the rest of the visit, so another game could take the beauty off the map. Now the game you are using runs at full speed and the others draw 20 pictures a second (30 for a fight in Agora). A game that is held back does not lower its own sharpness because of it. `CONCORD.calm` says who is held. The session setting `calm: false` turns it off.
