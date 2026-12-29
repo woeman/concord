@@ -12,9 +12,9 @@ Build the dam first. From the south, a player should be able to follow the two s
 | --- | --- | --- |
 | 1 · Board painting | Approved 29 December 2026. Retain early light, western mist, separated gardens and the mixed-period skyline. | [yemen-1-look.png](https://github.com/woeman/concord/blob/7965301824a543d187e0c35b976edda6f46166b2/helpers/inbox/maps/yemen-1-look.png) · [yemen-1-plan.md](https://github.com/woeman/concord/blob/7965301824a543d187e0c35b976edda6f46166b2/helpers/inbox/maps/yemen-1-plan.md) · [PR 2](https://github.com/woeman/concord/pull/2) |
 | 2 · Words | Approved 29 December 2026. Sheba begins at Marib. Retain the eight proposed seats and the Aden–Qana connection. | [yemen-words.mjs](https://github.com/woeman/concord/blob/206cd3afe39c0981085efd576de80ceedc741e18/helpers/inbox/maps/yemen-words.mjs) · [yemen-sources.md](https://github.com/woeman/concord/blob/206cd3afe39c0981085efd576de80ceedc741e18/helpers/inbox/maps/yemen-sources.md) · [PR 3](https://github.com/woeman/concord/pull/3) |
-| 3 · Model sheets | Requested in one pass on 29 December 2026. Awaiting visual approval. | 20 named sights and 10 smaller pieces on 22 sheets, with 22 notes below. |
-| 4 · Ground, light and frame | Proposed. Awaiting visual approval. | [yemen-4-look.md](./yemen-4-look.md) · [yemen-4-frame.png](./yemen-4-frame.png) |
-| 5 · Handover | This index records the brief and outstanding questions. | [yemen-5-handover.md](./yemen-5-handover.md) |
+| 3 · Model sheets | Visual direction approved 29 December 2026. Use the notes to resolve differences between views. | 20 named sights and 10 smaller pieces on 22 sheets, with 22 notes below. |
+| 4 · Ground, light and frame | Approved 29 December 2026. Retain the seven ground palettes, morning light and ibex frame. | [yemen-4-look.md](./yemen-4-look.md) · [yemen-4-frame.png](./yemen-4-frame.png) |
+| 5 · Handover | Design approval recorded 29 December 2026. The production brief starts with the dam. | [yemen-5-handover.md](./yemen-5-handover.md) |
 
 These three submissions contain 51 design files in total. The first four are linked at their original commits. This submission adds 47 files. The [board data](../../maps/boards/yem.json) and [layout](../../maps/yemen-layout.jpg) govern land positions and connections. All dimensions, materials and allocation figures below are proposals. No game files, scenes, meshes or performance results are included.
 
@@ -25,7 +25,7 @@ These three submissions contain 51 design files in total. The first four are lin
 3. **Develop the local sights.** Work through the second and third groups below. Treat Barran, Awam and Sirwah as static archaeological scenery off the interaction areas. No targets, selection, benefits, damage, symbols or worshippers there.
 4. **Fill gaps with the ten shared pieces.** Count existing scenery before adding houses or trees. Keep clear ground where a small model competes with a landmark. Add the water, road, morning light and movement described in the look sheet.
 5. **Rebuild the four frame components** around opaque panels. Separate the corners from the repeating strip and leave all interface type to the game.
-6. **Only after design approval and a separate build request**, follow the [builder section](../../CHATGPT-MAPS.md#for-codex-or-whoever-writes-the-code). The project owner retains decisions on implementation, review and release.
+6. **When the Yemen build is requested by name**, follow the [builder section](../../CHATGPT-MAPS.md#for-codex-or-whoever-writes-the-code). The project owner retains decisions on implementation, review and release.
 
 ## Sheet index
 
