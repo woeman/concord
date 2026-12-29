@@ -1,6 +1,6 @@
 # The words on the new champions' cards
 
-What the 41 new champions say in the game today: the short account of what each one is, then a note somebody left behind. Taken from `origins/champions/<id>.js` on 29 December 2026.
+What the 42 new champions say in the game today: the short account of what each one is, then a note somebody left behind. Taken from `origins/champions/<id>.js` on 29 December 2026.
 
 The notes are invented and never spoken by a real person. They are the best guide to the voice: a small document, written by someone ordinary, who has noticed something terrible and is being practical about it.
 
@@ -115,6 +115,14 @@ A winged sea-horse swims above a murex shell, the source of purple dye, on silve
 > **Harbour dues**
 >
 > One horse, front half. One fish, back half. The customs house of Byblos has no line for this. The owner asks to be taxed on the average. The Faculty has ruled that he is a ship, on the grounds that he has begun to dress as one.
+
+## The Wandering Rocks of Tyre
+
+Two rocks once drifted on the sea off Lebanon. Between them grew an olive that burned and was never burned, with a serpent round its trunk and an eagle in its branches. When the rocks stood still, Tyre was built on them. The poet Nonnus tells it, and coins of Tyre show it.
+
+> **From a fisherman off the coast**
+>
+> They passed us in the night, the two of them, with their tree lit like a lamp. Nobody spoke. By morning the sea was flat where they had been, and I have been homesick ever since for a town that is not built yet.
 
 ## The Grinning Mask
 

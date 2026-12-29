@@ -35,7 +35,7 @@ Concord joins three browser games so that two or three can be played side by sid
 | | State |
 |---|---|
 | Six Middle East matches, in all three games | Live. The first is open to everyone |
-| 41 new champions beside Agora's own | Live |
+| 42 new champions beside Agora's own | Live |
 | Eleven classes, shared rivals in match 1, one music, real combat sounds | Live |
 | Agora's rooms at Ur, Birkleyn, Hegra and Susa | Live |
 | Ten matches, ten peoples and 64 champions | The plan. Will chose the ten countries and their order. See section 2 |
@@ -141,7 +141,7 @@ FOR WILL: a choice only he can make, if there is one
 |---|---|
 | [helpers/CHAMPIONS.md](https://raw.githubusercontent.com/woeman/concord/main/helpers/CHAMPIONS.md) | All 64 champions: who they are, sources, star looks, pictures, what to fix |
 | [helpers/STORY-LINES.md](https://raw.githubusercontent.com/woeman/concord/main/helpers/STORY-LINES.md) | The story lines in the six live matches, in playing order |
-| [helpers/CARD-WORDS.md](https://raw.githubusercontent.com/woeman/concord/main/helpers/CARD-WORDS.md) | The words on the 41 new champions' cards |
+| [helpers/CARD-WORDS.md](https://raw.githubusercontent.com/woeman/concord/main/helpers/CARD-WORDS.md) | The words on the 42 new champions' cards |
 | [STORY.md](https://raw.githubusercontent.com/woeman/concord/main/STORY.md) | The story as first planned, with sources |
 | [helpers/drafts/ten-story.md](https://raw.githubusercontent.com/woeman/concord/main/helpers/drafts/ten-story.md) | A draft story for the ten matches. Will has not reviewed it |
 | [helpers/drafts/ten-design.md](https://raw.githubusercontent.com/woeman/concord/main/helpers/drafts/ten-design.md) | A draft of the ten rules and the finale. Will has not reviewed it |

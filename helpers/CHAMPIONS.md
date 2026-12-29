@@ -8,7 +8,7 @@ The working list, with what each one is, where it comes from, how each star shou
 - The facts were drawn from the sources named, and not every source page was opened. **Check a fact again before it goes on a card.**
 - Spells and star looks are ours. Names, coins and spells can still change.
 
-**In the game:** 20 came with Agora, 41 were added on 28 and 29 December, and the Wandering Rocks of Tyre is finished and waiting. The Double-headed Eagle and Ullikummi are built and wait on Will.
+**In the game:** 20 came with Agora, and 42 were added on 28 and 29 December. The Double-headed Eagle and Ullikummi are built and wait on Will.
 
 **Until each land has its own match,** the Nabataeans and Sheba stand with Arabia, and the other new lands with Mesopotamia.
 
@@ -342,7 +342,7 @@ The working list, with what each one is, where it comes from, how each star shou
 - **One star:** Two low rocks and a young olive tree with embers in it.
 - **Two stars:** Taller crags, flames in the crown, an eagle.
 - **Three stars:** Great crags joined under a blazing tree, a purple serpent reared in front.
-- **What to fix:** Finished but not yet live when this was written. The burning crown reads as yellow leaves, and should read as fire.
+- **What to fix:** The last to go live. The burning crown reads as yellow leaves, and should read as fire.
 - Pictures: [painting](https://raw.githubusercontent.com/woeman/concord/main/helpers/paintings/wanderrocks.jpg), [painting and model](https://raw.githubusercontent.com/woeman/concord/main/helpers/compare/wanderrocks.jpg)
 
 ### The Grinning Mask
