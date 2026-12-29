@@ -1,0 +1,72 @@
+{
+ "tur": {
+  "title": "Hattusa", "sub": "Match 2 · Turkey · the Hittites", "file": "turkey", "land": ["Turkey"], "km": 3.3, "west": 29.7, "east": 38.9, "south": 35.75, "north": 42.25, "clip": [29.9, 38.7, 35.8, 42.2],
+  "look": "Grey-blue rock, bleached summer grass, white fairy chimneys, storm light over the passes",
+  "tones": {"steppe": "#c9b77c", "high": "#8d9282", "wood": "#5f7f58", "coast": "#8fa765", "salt": "#e6e2da", "tuff": "#dcc3ab"},
+  "key": ["Hattusa", "Eflatunpınar", "Kanesh"], "keynote": "The storm god's capital, the spring where the gods stand carved in water, and the old trading city",
+  "places": {
+   "Hattusa": [34.45, 40.0, "high"], "Sapinuwa": [35.3, 40.35, "wood"], "Tapikka": [35.85, 40.0, "steppe"], "Nerik": [35.4, 41.15, "wood"], "Zalpa": [36.1, 41.4, "coast"], "Sinope": [35.0, 41.75, "coast"], "Kastama": [33.8, 41.4, "wood"], "Pala": [32.6, 41.1, "wood"],
+   "Ankuwa": [35.0, 39.45, "steppe"], "Samuha": [36.4, 39.65, "high"], "Sarissa": [37.0, 39.15, "high"], "Upper Land": [37.8, 39.8, "high"], "Kaska Coast": [37.6, 40.7, "wood"], "Kanesh": [35.65, 38.8, "steppe"], "Nenassa": [34.7, 38.65, "tuff"], "Ankara": [32.8, 39.9, "steppe"], "Gordion": [31.7, 39.6, "steppe"], "Dorylaion": [30.6, 39.7, "steppe"],
+   "Salt Lake": [33.3, 38.9, "salt"], "Pitassa": [32.0, 38.8, "steppe"], "Hapalla": [30.7, 38.5, "high"], "Purushanda": [33.8, 38.2, "steppe"], "Ikkuwaniya": [32.7, 37.9, "steppe"], "Eflatunpınar": [31.6, 37.75, "high"], "Parha": [31.0, 37.0, "coast"], "Tarhuntassa": [32.9, 36.85, "high"], "Tuwanuwa": [34.5, 37.65, "high"], "Tarsa": [34.6, 36.95, "coast"], "Adaniya": [35.6, 37.2, "coast"], "Kummanni": [36.3, 38.1, "high"], "Melid": [38.1, 38.4, "steppe"], "Marqas": [37.1, 37.5, "steppe"], "Carchemish": [38.1, 37.0, "steppe"]
+  },
+  "rivers": [["Marassantiya", [[38.3, 39.8], [37.4, 39.8], [36.6, 39.55], [36.0, 39.1], [35.4, 38.75], [34.75, 38.72], [34.0, 39.05], [33.5, 39.5], [33.45, 40.0], [33.9, 40.45], [34.35, 40.75], [34.6, 41.05], [35.3, 41.15], [35.8, 41.35], [35.95, 41.75]]], ["", [[30.6, 39.3], [31.4, 39.4], [32.0, 39.7], [31.7, 40.1], [30.8, 40.3], [30.4, 40.6], [30.4, 41.1]]], ["", [[38.9, 38.75], [38.5, 38.45], [38.4, 37.9], [38.0, 37.3], [38.02, 36.8]]]],
+  "roads": [[[34.45, 40.0], [35.0, 39.45], [35.65, 38.8], [34.5, 37.65], [34.6, 36.95]], [[34.45, 40.0], [35.3, 40.35], [35.85, 40.0], [36.4, 39.65], [37.0, 39.15]], [[33.8, 38.2], [32.7, 37.9], [31.6, 37.75]]],
+  "sights": ["Lion Gate, King's Gate and the tunnel of Hattusa", "Yazılıkaya, the open-air room of gods", "Alaca Höyük's sphinxes", "Eflatunpınar spring", "İvriz rock king", "Fairy chimneys", "Cilician Gates"]
+ },
+ "yem": {
+  "title": "Marib", "sub": "Match 6 · Yemen · Sheba", "file": "yemen", "land": ["Yemen"], "km": 3.0, "west": 42.3, "east": 49.5, "south": 12.45, "north": 17.65, "clip": [42.5, 49.3, 12.4, 17.5],
+  "look": "Emerald terraces in mist, rust cliffs, honey-coloured tower houses, pale desert, frankincense smoke",
+  "tones": {"terrace": "#6f9a4f", "cliff": "#a9674a", "sand": "#e3c48d", "oasis": "#8fb548", "coast": "#cdbb86", "plateau": "#b98d62"},
+  "key": ["The Great Dam", "Abyan Garden", "Yasran Garden"], "keynote": "The dam in its gorge, and the north and south gardens it waters: hold the dam and both gardens grow",
+  "places": {
+   "The Great Dam": [45.0, 15.25, "cliff"], "Abyan Garden": [45.45, 15.65, "oasis"], "Yasran Garden": [45.55, 15.1, "oasis"], "Marib": [45.95, 15.4, "oasis"], "Sirwah": [44.75, 15.6, "cliff"], "Yathill": [44.9, 16.05, "plateau"], "Qarnaw": [45.0, 16.5, "sand"], "Saada": [43.8, 16.95, "plateau"], "Shaharah": [43.75, 16.3, "terrace"], "Hajjah": [43.5, 15.75, "terrace"], "Sanaa": [44.25, 15.3, "plateau"], "Haraz": [43.7, 15.1, "terrace"],
+   "North Tihama": [43.0, 16.0, "coast"], "Tihama": [43.1, 14.95, "coast"], "Zabid": [43.4, 14.2, "coast"], "Muza": [43.45, 13.4, "coast"], "Dhamar": [44.4, 14.65, "terrace"], "Zafar": [44.35, 14.15, "terrace"], "Taizz": [44.1, 13.6, "terrace"], "Aden": [44.95, 13.05, "coast"], "Rada": [44.95, 14.4, "plateau"], "Bayda": [45.6, 13.95, "cliff"], "Timna": [45.9, 14.75, "plateau"], "Dathina": [46.5, 13.95, "cliff"],
+   "Sheba Sands": [46.4, 16.1, "sand"], "Shabwa": [47.0, 15.3, "sand"], "Habban": [47.2, 14.5, "cliff"], "Qana": [48.2, 14.3, "coast"], "Wadi Doan": [48.3, 15.2, "cliff"], "Shibam": [48.55, 15.95, "oasis"], "Northern Sands": [47.4, 16.7, "sand"]
+  },
+  "rivers": [["Wadi Adhanah", [[44.55, 14.8], [44.85, 15.05], [45.05, 15.3], [45.4, 15.42], [45.9, 15.5], [46.3, 15.7]]], ["Wadi Hadramawt", [[47.6, 15.7], [48.2, 15.95], [48.7, 15.95], [49.3, 16.1]]], ["", [[44.2, 15.7], [44.6, 16.1], [45.1, 16.2], [45.6, 16.15]]]],
+  "roads": [[[48.2, 14.05], [47.4, 14.7], [47.0, 15.3], [45.95, 14.85], [45.6, 15.35], [44.95, 16.05], [44.9, 16.6], [44.2, 17.2]]],
+  "sights": ["The two stone sluices of the Great Dam", "Awam and Barran temples", "Sirwah's oval wall", "Baraqish's towers", "Shibam's mud towers", "Shaharah bridge", "Qana, the incense port", "Shabwa"]
+ },
+ "jor": {
+  "title": "Dhiban", "sub": "Match 7 · Jordan · Moab", "file": "jordan", "land": ["Jordan"], "extra": [[36.05, 32.3], [36.05, 32.75], [36.75, 32.75], [36.75, 32.3]], "km": 1.85, "west": 34.7, "east": 37.7, "south": 29.1, "north": 32.95, "clip": [34.9, 37.5, 29.2, 32.8],
+  "look": "Tabular limestone cut by blue-shadowed gorges, wheat plateau, rose rock in the south, one white road",
+  "tones": {"wheat": "#d7b667", "hill": "#9fa862", "gorge": "#a57b5c", "rose": "#c8775a", "desert": "#dfbf8f", "basalt": "#6b655f", "valley": "#93a95a"},
+  "key": ["Arnon Gorge", "Dhiban", "Karak"], "keynote": "The hard crossing of the King's Highway, with Mesha's city on its lip and the fortress beyond",
+  "lakes": [["Dead Sea", [[35.55, 31.77], [35.6, 31.72], [35.58, 31.5], [35.57, 31.33], [35.5, 31.2], [35.42, 31.1], [35.38, 31.25], [35.38, 31.45], [35.44, 31.66], [35.48, 31.77]]]],
+  "places": {
+   "Bosra": [36.4, 32.55, "basalt"], "Gadara": [35.7, 32.62, "hill"], "Arbela": [35.98, 32.55, "wheat"], "Pella": [35.63, 32.4, "valley"], "Ajlun": [35.8, 32.28, "hill"], "Gerasa": [35.98, 32.22, "hill"], "Umm el-Jimal": [36.45, 32.22, "basalt"], "Succoth": [35.6, 32.1, "valley"], "Rabbath Ammon": [35.97, 31.93, "hill"], "Heshbon": [35.82, 31.8, "wheat"], "Nebo": [35.63, 31.8, "hill"], "Madaba": [35.85, 31.65, "wheat"], "Ataroth": [35.65, 31.6, "gorge"], "Dhiban": [35.8, 31.5, "wheat"], "Arnon Gorge": [35.75, 31.38, "gorge"], "Desert Forts": [36.2, 31.45, "desert"], "Rabba": [35.75, 31.25, "wheat"], "Karak": [35.68, 31.1, "gorge"], "Lejjun": [35.98, 31.15, "wheat"], "Zoar": [35.5, 31.0, "valley"],
+   "Tannur": [35.78, 30.9, "gorge"], "Bozrah": [35.6, 30.72, "hill"], "Feynan": [35.38, 30.6, "rose"], "Shobak": [35.65, 30.48, "hill"], "Petra": [35.42, 30.28, "rose"], "Maan": [35.85, 30.1, "desert"], "Humayma": [35.4, 29.92, "rose"], "Rum": [35.6, 29.5, "rose"], "Ezion-Geber": [35.05, 29.55, "rose"], "Kharana": [36.5, 31.75, "desert"], "Azraq": [37.0, 31.85, "valley"], "Bayir": [36.7, 30.8, "desert"], "Jafr": [36.4, 30.2, "desert"]
+  },
+  "rivers": [["Arnon", [[36.25, 31.3], [35.95, 31.4], [35.75, 31.45], [35.57, 31.47]], 0.12], ["Jabbok", [[36.1, 32.05], [36.0, 32.18], [35.75, 32.2], [35.55, 32.1]], 0.1], ["", [[35.6, 32.65], [35.57, 32.4], [35.56, 32.1], [35.55, 31.77]]], ["", [[36.0, 30.85], [35.7, 30.98], [35.45, 31.02]]]],
+  "roads": [[[36.48, 32.52], [36.2, 32.3], [35.95, 31.95], [35.82, 31.8], [35.8, 31.7], [35.78, 31.5], [35.74, 31.38], [35.74, 31.25], [35.7, 31.17], [35.72, 30.95], [35.6, 30.72], [35.57, 30.5], [35.5, 30.3], [35.4, 29.95], [35.02, 29.55]]],
+  "sights": ["The Mesha Stone at Dhiban", "Wadi Mujib's gorge and Roman milestones", "Karak on its ridge", "Madaba's floor map", "Gerasa's oval forum", "Petra", "Wadi Rum", "Azraq's pools"]
+ },
+ "syr": {
+  "title": "Palmyra", "sub": "Match 8 · Syria · Palmyra", "file": "syria", "land": ["Syria"], "km": 2.65, "west": 35.5, "east": 42.6, "south": 32.15, "north": 37.45, "clip": [35.6, 42.5, 32.2, 37.4],
+  "look": "Gold colonnades at dawn, rose desert, one dark green oasis, the slate Euphrates, silk colours in the caravans",
+  "tones": {"desert": "#dcb98a", "palm": "#6f9245", "field": "#c2b266", "coast": "#7fa05c", "basalt": "#6d655f", "river": "#9fab5e", "ridge": "#b58a68"},
+  "key": ["Palmyra", "Emesa", "Dura-Europos"], "keynote": "The oasis with its spring, and the two ends of the desert road that feeds it. Cut both and the city is under siege",
+  "places": {
+   "Palmyra": [38.27, 34.5, "palm"], "Emesa": [36.75, 34.65, "field"], "Epiphania": [36.85, 35.15, "field"], "Apamea": [36.4, 35.5, "field"], "Laodicea": [35.9, 35.6, "coast"], "Antarados": [36.05, 34.95, "coast"], "Ebla": [36.85, 35.75, "field"], "Beroea": [37.1, 36.2, "field"], "Cyrrhus": [37.0, 36.65, "coast"], "Hierapolis": [38.0, 36.5, "field"], "Barbalissos": [38.0, 35.9, "river"], "Nicephorium": [39.0, 36.1, "river"], "Balikh": [39.1, 36.6, "field"], "Sergiopolis": [38.75, 35.5, "desert"], "Zenobia": [39.8, 35.7, "river"], "Circesium": [40.4, 35.2, "river"], "Dura-Europos": [40.6, 34.7, "river"], "Mari": [40.95, 34.4, "river"],
+   "Resaina": [40.2, 36.7, "field"], "Thannouris": [40.8, 36.2, "river"], "Nagar": [41.3, 36.75, "field"], "Oresa": [39.1, 34.95, "ridge"], "Danaba": [37.7, 34.85, "ridge"], "Nazala": [37.25, 34.15, "ridge"], "Damascus": [36.4, 33.5, "palm"], "Thelsee": [37.1, 33.6, "desert"], "Trachonitis": [36.4, 32.95, "basalt"], "Bostra": [36.6, 32.55, "basalt"], "Desert of Safa": [37.6, 33.2, "basalt"], "Heliaramia": [38.3, 33.8, "desert"], "Eastern Desert": [39.6, 34.1, "desert"]
+  },
+  "rivers": [["Euphrates", [[38.0, 36.85], [38.1, 36.4], [38.2, 35.95], [38.8, 35.88], [39.3, 35.95], [39.8, 35.7], [40.2, 35.3], [40.5, 35.05], [40.72, 34.75], [40.95, 34.45]]], ["Khabur", [[40.1, 36.8], [40.7, 36.5], [40.75, 36.0], [40.65, 35.5], [40.45, 35.15]]], ["Orontes", [[36.4, 34.4], [36.68, 34.75], [36.75, 35.15], [36.35, 35.4], [36.35, 35.9]]]],
+  "roads": [[[36.75, 34.7], [37.5, 34.62], [38.27, 34.55], [39.0, 34.8], [39.8, 34.78], [40.72, 34.75]], [[36.35, 33.5], [36.9, 33.7], [37.3, 34.15], [38.27, 34.55], [38.75, 35.6], [39.0, 35.95]]],
+  "sights": ["The Great Colonnade, the arch and the temple of Bel, whole again", "Efqa spring", "Tower tombs", "Dura's painted houses", "Halabiye fort", "Apamea's colonnade", "Norias of Hama", "Bosra's theatre"]
+ },
+ "isr": {
+  "title": "Megiddo", "sub": "Match 9 · Israel · ancient Israel and Judah", "file": "israel", "land": [], "extra": [[33.9, 33.1], [35.3, 33.13], [35.6, 33.27], [35.69, 33.24], [35.65, 33.05], [35.66, 32.94], [35.68, 32.8], [35.63, 32.68], [35.58, 32.6], [35.57, 32.3], [35.55, 31.95], [35.56, 31.76], [35.45, 31.7], [35.42, 31.1], [35.44, 30.95], [35.3, 30.76], [35.08, 30.6], [34.62, 30.66], [34.35, 30.92], [34.2, 31.15], [33.9, 31.32]], "km": 1.45, "west": 33.95, "east": 35.95, "south": 30.45, "north": 33.4, "clip": [34.0, 35.8, 30.55, 33.35],
+  "look": "Silver olives, almond blossom, honey limestone, oxblood earth in the valley, white desert dropping to a pale salt sea",
+  "tones": {"hill": "#a8a86a", "valley": "#7f9f4c", "coast": "#c6bd7c", "wood": "#678457", "desert": "#dcc49a", "chalk": "#d9cdb0", "south": "#c9a06f"},
+  "key": ["Megiddo", "Hazor", "Lachish"], "keynote": "Three gated cities of the kings. Megiddo's hidden tunnel to its spring stands on the map as a sight; no rule hangs on it yet",
+  "lakes": [["Kinneret", [[35.52, 32.72], [35.51, 32.82], [35.55, 32.89], [35.62, 32.88], [35.65, 32.8], [35.6, 32.71]]], ["Salt Sea", [[35.47, 31.77], [35.41, 31.6], [35.37, 31.42], [35.38, 31.22], [35.4, 31.08], [35.5, 31.1], [35.56, 31.3], [35.59, 31.55], [35.56, 31.75]]]],
+  "places": {
+   "Upper Galilee": [35.38, 33.02, "wood"], "Hazor": [35.57, 33.08, "valley"], "Plain of Acco": [35.12, 32.92, "coast"], "Lower Galilee": [35.38, 32.8, "hill"], "Carmel": [35.02, 32.7, "wood"], "Megiddo": [35.15, 32.55, "valley"], "Jezreel": [35.34, 32.6, "valley"], "Beth Shean": [35.5, 32.52, "valley"], "Gilboa": [35.42, 32.4, "hill"], "Dor": [34.95, 32.52, "coast"], "Sharon": [34.9, 32.3, "coast"], "Dothan": [35.2, 32.38, "hill"], "Samaria": [35.18, 32.22, "hill"], "Tirzah": [35.38, 32.23, "hill"], "Jordan Valley": [35.5, 32.05, "valley"], "Ephraim": [35.2, 32.06, "hill"], "Yarkon": [34.88, 32.05, "coast"], "Joppa": [34.8, 31.9, "coast"], "Gezer": [34.95, 31.82, "hill"], "Benjamin": [35.2, 31.9, "hill"], "Jericho": [35.42, 31.87, "desert"],
+   "Sorek": [34.75, 31.72, "coast"], "Shephelah": [34.95, 31.68, "hill"], "Judah": [35.13, 31.58, "hill"], "Judean Desert": [35.32, 31.6, "chalk"], "En Gedi": [35.32, 31.4, "chalk"], "Lachish": [34.82, 31.52, "hill"], "Ashkelon": [34.6, 31.6, "coast"], "Besor": [34.45, 31.32, "south"], "Beersheba": [34.8, 31.22, "south"], "Arad": [35.12, 31.22, "south"], "Zin": [35.1, 30.9, "desert"], "Negev": [34.65, 30.85, "desert"]
+  },
+  "rivers": [["Jordan", [[35.61, 33.25], [35.62, 33.0], [35.62, 32.89]]], ["", [[35.57, 32.71], [35.56, 32.4], [35.55, 32.1], [35.54, 31.8]]], ["Kishon", [[35.3, 32.55], [35.15, 32.65], [35.05, 32.8]]], ["", [[35.02, 32.12], [34.9, 32.1], [34.76, 32.1]]]],
+  "roads": [[[34.55, 31.6], [34.8, 31.85], [34.93, 32.1], [35.0, 32.42], [35.17, 32.57], [35.4, 32.75], [35.57, 33.02]], [[34.8, 31.25], [35.1, 31.55], [35.21, 31.78], [35.25, 32.0], [35.27, 32.2], [35.25, 32.4], [35.17, 32.57]]],
+  "labels": [["Jerusalem", 35.215, 31.765]],
+  "sights": ["Megiddo's gate, stables and water tunnel", "Hazor's pillared hall", "Lachish on its hill", "Gezer's calendar and gate", "Samaria's ivories", "Dor's harbour", "Arad's fort", "Beersheba's four-room houses", "Olive presses of the Shephelah"]
+ }
+}

@@ -3,6 +3,7 @@
 You are helping Will make Concord better. This page tells you what the game is, what is finished, what Will has decided and how to hand work back. Read it first, then read your own sheet:
 
 - **ChatGPT, for the look of the champions and the story pictures:** [helpers/CHATGPT.md](https://raw.githubusercontent.com/woeman/concord/main/helpers/CHATGPT.md)
+- **ChatGPT, for the four missing maps, starting with Yemen:** [helpers/CHATGPT-MAPS.md](https://raw.githubusercontent.com/woeman/concord/main/helpers/CHATGPT-MAPS.md)
 - **Grok, for the story and the words:** [helpers/GROK.md](https://raw.githubusercontent.com/woeman/concord/main/helpers/GROK.md)
 - **Ideas for the whole game, for either of you:** [helpers/IDEAS.md](https://raw.githubusercontent.com/woeman/concord/main/helpers/IDEAS.md)
 
@@ -100,7 +101,7 @@ These are settled. Work inside them. If you think one is wrong, say so in one li
 
 - Give each picture as a download, and each piece of writing as one file or one code block with its file name above it.
 - Use the names in your sheet exactly.
-- Will adds them on GitHub: pictures at [helpers/inbox/art](https://github.com/woeman/concord/upload/main/helpers/inbox/art), and writing at [helpers/inbox/story](https://github.com/woeman/concord/upload/main/helpers/inbox/story). Or he can drop them into the Claude project chat.
+- Will adds them on GitHub: pictures at [helpers/inbox/art](https://github.com/woeman/concord/upload/main/helpers/inbox/art), map designs at [helpers/inbox/maps](https://github.com/woeman/concord/upload/main/helpers/inbox/maps), and writing at [helpers/inbox/story](https://github.com/woeman/concord/upload/main/helpers/inbox/story). Or he can drop them into the Claude project chat.
 
 **If you can save to GitHub** (for example ChatGPT through Codex, which has worked on Agora this way before):
 
