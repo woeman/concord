@@ -19,7 +19,7 @@ So every champion needs a strong back, seen from above, as well as a face. A goo
 
 ## 2. What is fixed and what is open
 
-**The painting decides the design.** On 28 December Will said that champions already painted are not to be repainted. On 29 December he said ChatGPT's art style could refine the champions further. So:
+**The painting decides the design.** Will confirmed this on 29 December: keep the paintings, and refine the figures. So:
 
 - **Normal work: refine.** Keep the same creature, the same idea at each star and the same colours. Improve how it reads, its face, its surfaces and its finish.
 - **A new painting that replaces the old one: only when Will names that champion and asks for it.** Then section 6 applies.
