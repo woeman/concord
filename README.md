@@ -4,6 +4,8 @@ One story, played across three games side by side: [Vassalia](https://woeman.git
 
 Work in progress. [STATUS.md](STATUS.md) says what works today and what does not.
 
+**ChatGPT, Grok or another assistant?** Start with [AI-GUIDE.md](AI-GUIDE.md).
+
 ## Running it
 
 Clone the three games beside this folder (Vassalia is `woeman/Anatolia`; Yew must be on its `gh-pages` branch), then:
@@ -36,6 +38,7 @@ Each folder has one owner, so that two people never edit the same file.
 | `yew-short/`, `docs/YEW-SHORT.md` | The short Yew battles | Yew |
 | `maps/saudi/`, `tests/saudi/` | Saudi Arabia for Vassalia | Saudi Arabia |
 | `yew-mideast/`, `docs/YEW-MIDEAST.md`, `tests/yew/` | The Ishtar Gate battle for Yew | Yew |
+| `AI-GUIDE.md`, `helpers/` | The guide for ChatGPT and Grok, their job sheets, the pictures they work from, and the inbox for what they make | Link and shell |
 | `STATUS.md`, `DECISIONS.md`, `README.md`, `ART-WANTED.md`, `docs/LINK.md`, `docs/OFFLINE.md` | Shared pages | Link and shell only |
 
 Work on a branch and leave notes for the shared pages in a `NOTES.md` inside your own folder. The lead checks each branch in a browser and brings it into `main`.
