@@ -9,6 +9,7 @@ export const SHOP = {
   saga3: {nabataeans: 7, sheba: 6, babylon: 7},
   saga4: {persians: 7, israel: 6, sumer: 7},
   saga5: {babylon: 7, sumer: 7, israel: 6},
+  saga6: {sumer: 6, babylon: 6, palmyra: 4, moab: 4},
   marib: {sheba: 6, nabataeans: 7, phoenicia: 6},
 };
 // Agora's own champions of the Middle East, by the people whose story each comes from. Concord's say so in their own files.
