@@ -77,6 +77,16 @@ html[data-traits] body.court:has(#arena3d.planning):has(#game:not(.lesson)){
   }
 }
 
+/* the items you hold: with a mouse they are put away until Armoury is pressed (list.mjs) */
+#game #tray .all-items{display:none}
+@media (hover:hover) and (pointer:fine){
+  html[data-traits]:not([data-strip]) #game:not(.lesson) #tray .quick-items:not(:has(.it.on)){display:none!important}
+  html[data-traits]:not([data-strip]) #game #tray:has(.soc-mark) .arm-toggle{outline:2px solid #ffd873;outline-offset:1px} /* the adviser is pointing at an item inside */
+  #game #tray .all-items{all:unset;box-sizing:border-box;cursor:pointer;flex:none;padding:0 8px;min-height:44px;display:flex;align-items:center;font:600 13px/1 var(--ui,sans-serif);color:#ffe3a5;white-space:nowrap}
+  #game #tray .all-items:hover{color:#fff}#game #tray .all-items:focus-visible{outline:2px solid #ffe3a6;outline-offset:-2px}
+  #game #tray .quick-items:has(.it.on) .all-items{display:none}
+}
+
 /* ---------- the card beside the list, and the box of seldom-used things ---------- */
 #traitCard:not([hidden]),#moreBox:not([hidden]){position:fixed;z-index:99999;box-sizing:border-box;color:#e8e0cf;font:15px/1.32 var(--ui,"Alegreya Sans",sans-serif);background:linear-gradient(#0a0d14c8,#0a0d14e6) padding-box,var(--l-night,linear-gradient(#141a26,#0c111b)) 0 0/300px padding-box;border:6px solid transparent;border-image:var(--l-panel) 84/22px stretch;box-shadow:0 14px 34px -8px #000}
 #traitCard{width:min(348px,58vw);max-height:calc(100dvh - 16px);overflow:hidden;padding:10px 12px;pointer-events:none}
