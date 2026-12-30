@@ -1,0 +1,37 @@
+{
+  "n": 7,
+  "name": "The Two Gardens",
+  "place": "Marib, Yemen",
+  "vassalia": {
+    "map": "yem",
+    "house": "Sheba",
+    "capital": "Marib"
+  },
+  "idea": "Water kept together.",
+  "open": [
+    "Two gardens drink from one dam.",
+    "The gates cannot water both if nobody tends them.",
+    "The court is arguing over tomorrow’s harvest."
+  ],
+  "question": {
+    "after": "The Under-Scribe asks",
+    "text": "One gate is open. Who receives the water first?",
+    "answers": [
+      {
+        "key": "share",
+        "say": "Both gardens",
+        "then": "Every flood leaves you 2 more Food."
+      },
+      {
+        "key": "reserve",
+        "say": "Keep some for the dry season",
+        "then": "Your scarcest good each turn, while you are not in the lead."
+      },
+      {
+        "key": "repair",
+        "say": "Repair the gates",
+        "then": "Your lamp never goes low."
+      }
+    ]
+  }
+}

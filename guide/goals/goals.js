@@ -7,7 +7,7 @@ const PLAIN = window.CONCORD_PLAIN, at = f => new URL(f, import.meta.url).href, 
 
 export function makeGoals({ GAMES, get, put, esc, calm, falcon, row, frames }) {
   let el = null, end = null, ready = null;
-  const video = (g, n) => { const v = document.createElement('video'); Object.assign(v, { muted: true, playsInline: true, preload: 'auto', src: film(g, n) + '.webm', poster: film(g, n) + '.webp' }); v.tabIndex = -1; return v; };
+  const video = (g, n) => { const v = document.createElement('video'); Object.assign(v, { muted: true, playsInline: true, preload: 'auto' }); if (g === 'vassalia' && n === 7) v.poster = at('../../shell/cover/7.svg'); else Object.assign(v, { src: film(g, n) + '.webm', poster: film(g, n) + '.webp' }); v.tabIndex = -1; return v; };
   // Called while the brief is up, so the films are here before they are wanted.
   function prepare(games, n) { ready = { key: games + n, films: Object.fromEntries(games.map(g => [g, video(g, n)])) }; }
 
@@ -33,7 +33,7 @@ export function makeGoals({ GAMES, get, put, esc, calm, falcon, row, frames }) {
       const key = e => { if (document.querySelector('dialog[open]') || e.key === 'Tab' || e.metaKey || e.ctrlKey || e.altKey) return; e.preventDefault(); e.stopPropagation(); if (e.key === 'Escape' || (/^(Enter| )$/.test(e.key) && document.activeElement?.closest?.('.skip'))) finish(); else next?.(); };
       const keep = () => setTimeout(() => { if (!over && document.activeElement?.tagName === 'IFRAME') own.querySelector('.skip').focus({ preventScroll: true }); }); addEventListener('blur', keep); // a game may ask for the keys as it finishes loading
       addEventListener('keydown', key, true); own.onclick = e => { if (e.target.closest('[data-skip]')) finish(); else next?.(); };
-      const run = g => { const v = films[g]; panel[g].classList.add('on', 'lit'); v.play().catch(() => {}); }; // a film that will not play leaves its last picture up
+      const run = g => { const v = films[g]; panel[g].classList.add('on', 'lit'); if (v.getAttribute('src')) v.play().catch(() => {}); }; // a film that will not play leaves its last picture up
       (async () => {
         if (calm) { for (const g of games) { panel[g].classList.add('on', 'lit'); films[g].removeAttribute('src'); } own.classList.add('still'); if (!solo) { await turn(12000); return finish(); } }
         if (together && !solo) { games.forEach(run); await turn(5800); return finish(); }

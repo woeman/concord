@@ -6,7 +6,7 @@
   const game = q.get('game'), session = (q.get('s') || '').replace(/[^\w-]/g, ''), pass = new URLSearchParams();
   const own = f => new URL(f, here).href;
   // scripts Concord adds to a Vassalia map of its own, and where they go
-  const MAPS = { irn: ['iran'], sau: ['saudi'], tig: ['tigris', 'sights', 'houses'], ahw: ['marshes', 'other-you'], bab: ['babylon'] }; // the folder, then any scripts it has besides map.js and look.js
+  const MAPS = { irn: ['iran'], sau: ['saudi'], tig: ['tigris', 'sights', 'houses'], ahw: ['marshes', 'other-you'], bab: ['babylon'], yem: ['yemen'] }; // the folder, then any scripts it has besides map.js and look.js
   const GAMES = {
     vassalia: () => {
       const map = q.get('map') || 'irq', [dir, ...more] = MAPS[map] || [];
@@ -23,14 +23,16 @@
       ] };
     },
     agora: () => {
-      const had = kept();
+      const had = kept(), marib = q.get('mode') === 'marib';
       const marker = `concord.${session}.iraq-origins.v1`;
       // Fresh first encounter only. Existing broad-origin sessions keep their original rules.
       if (q.get('mode') === 'saga' && session) try {
         iraqOrigins = had ? localStorage.getItem(marker) === '1' : true;
         if (!had) localStorage.setItem(marker, '1');
       } catch { /* fail closed */ }
-      pass.set('mode', had ? 'resume' : q.get('mode') || 'quick');
+      pass.set('mode', had ? 'resume' : marib ? 'shallows' : q.get('mode') || 'quick');
+      // This is a Concord extension, not Agora's own Africa Saga stage 7. Keep its saves separate through link/early.js.
+      if (marib) { pass.set('yemen', '1'); pass.set('arena', 'sapphire-nocturne'); pass.set('layers', 'scholarly,fields'); pass.set('rivals', '3'); }
       pass.set('saves', '1'); // Agora keeps a match only when asked; early.js gives it Concord's own place to keep it
       for (const k of ['seed', 'auto', 'tut', 'flat', 'story']) if (q.get(k)) pass.set(k, q.get(k));
       const ships = !!q.get('letters'); // the sea trade trial, only ever opened from its own page (ten/letters/)
@@ -66,6 +68,12 @@
   const tell = how => { window.CONCORD_DOOR = how; }; // heard by the cover over this window (shell/cover.js)
   const say = t => { tell('failed'); document.getElementById('note').textContent = t; };
   if (!GAMES[game]) return say('There is no such game.');
+  if (game === 'agora' && q.get('mode') === 'marib') {
+    // Match fresh or existing Concord Marib session. The title's existing campaign gate is still authoritative.
+    let current;
+    try { current = JSON.parse(localStorage.getItem(`concord.${session}`)); } catch { /* unavailable */ }
+    if (current?.map !== 'yem' || current.n !== 7 || current.mode !== 'marib' || !current.games?.includes('agora')) return say('Open the Marib encounter from Concord.');
+  }
   if (game !== 'vassalia' && rest()) return tell('rest'); // Vassalia keeps its last page itself
   const g = GAMES[game](), tag = f => `<script${f.endsWith('.mjs') ? ' type="module"' : ''} src="${own(f)}"><\/script>`;
   let html;

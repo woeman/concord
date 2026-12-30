@@ -55,4 +55,12 @@ export const ENDINGS = {
     said: { yes: 'You said you would still be you.', no: 'You said you were what you held.', later: 'It is gone now. I am asking.' },
     truth: 'The Tigris and the Euphrates do meet at Qurna, and go on to the sea as one river. Ibn Sina did ask what would be left of you in empty air with nothing to touch, about a thousand years ago. The one across the water is invented. Probably.',
   },
+  7: {
+    both: ['The water stayed', 'Both gardens are green. Someone has remembered to close the gates.'],
+    vassalia: ['The harvest held', 'There is grain to share. The argument can wait until the morning.'],
+    agora: ['The court held', 'There are still hands to tend the gates. The gardens can be planted again.'],
+    neither: ['Dry stone', 'The stone is still here. So are the seeds.'],
+    said: { share: 'You chose both gardens.', reserve: 'You kept some for the dry season.', repair: 'You chose to repair the gates.' },
+    truth: 'Marib and the Great Dam are real. The system irrigated fields on either side of the wadi. The arguments and events in this match are invented.',
+  },
 };

@@ -11,6 +11,7 @@ import {iraqEnabled, broadRealm} from './ten/iraq.js';
 // A match picked up again keeps the shop it began with: a champion who arrived since then waits for the next match.
 function saved(){try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!k.startsWith(`concord.${globalThis.CONCORD.session}.save.agora-court`))continue;const g=JSON.parse(globalThis.Storage.prototype.getItem.call(localStorage,k)||'null')?.game;if(g?.pool)return g}}catch{/* nothing kept */}return null}
 const q=new URLSearchParams(globalThis.location?.search||''),mode=q.get('mode')||'',game=mode==='resume'?saved():null;
+const yemen=mode==='shallows'&&q.get('yemen')==='1'&&globalThis.CONCORD?.session; // Concord's new Marib encounter, not Saga 7
 // If Agora has a champion of that name, Agora's own stands.
 export const added=finished.filter(c=>!byId[c.id]&&(!game||c.id in game.pool));
 for(const c of added){const d={id:c.id,...c.data,realm:home(c.data.realm,REALMS)};CREATURES.push(d);byId[c.id]=d;RIGGED.add(c.id);if(c.move)MOVES[c.id]=c.move} // move: 'ground' keeps a winged one that is rooted to something off the wing
@@ -37,8 +38,8 @@ export function draw(list,must,random){
 const n=/^saga([2-6]?)$/.exec(mode),folk=()=>CREATURES.filter(c=>RIGGED.has(c.id)&&!c.dragon&&REALMS[c.realm]?.region==='mideast');
 let keep=null;
 if(game){if(LANDS.some(r=>folk().some(c=>broadRealm(c)===r&&c.id in game.pool)))keep=new Set(Object.keys(game.pool))}
-else if(added.length&&(n||mode==='quick')){
-  const must=new Set(added.slice(0,NEWEST).map(c=>c.id)),m=n?+(n[1]||1):0;if(m)try{for(const t of [arriving(m),...leftBehind(m)])if(t?.cid)must.add(t.cid)}catch{/* nobody travels */}
+else if(added.length&&(n||mode==='quick'||yemen)){
+  const must=new Set(added.slice(0,NEWEST).map(c=>c.id)),m=n?+(n[1]||1):0;if(yemen)for(const id of ['damrat','incense','phoenix'])must.add(id);if(m)try{for(const t of [arriving(m),...leftBehind(m)])if(t?.cid)must.add(t.cid)}catch{/* nobody travels */}
   let s=+q.get('seed')||Math.floor(Math.random()*2147483646)+1;const random=()=>(s=s*48271%2147483647)/2147483647;
   keep=new Set(draw(folk(),must,random).map(c=>c.id));
 }

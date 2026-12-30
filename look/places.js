@@ -25,6 +25,8 @@
       dark: '#090a10', deep: '#11131c', mid: '#1a1d2a', soft: '#292e42', pale: '#3b425d', light: '#566080', metal: '#b8965c', shine: '#efdbb0', worn: '#725938', accent: '#8fae7a', glaze: '#2e4674', glaze2: '#182542', stone: '#a8623f', water: '#2b6f86', muted: '#b4b1b0', agora: { panel: [268, .24], glow: [70, .6], trim: [80, .65] } },
     { n: 6, name: 'qurna', // the marshes: reed green, silver, still water
       dark: '#080b08', deep: '#111811', mid: '#1a231b', soft: '#29362a', pale: '#3b4b3c', light: '#576b58', metal: '#aeab90', shine: '#eae8d4', worn: '#6d6c58', accent: '#96bcb8', glaze: '#3d6144', glaze2: '#203524', stone: '#8f9a63', water: '#9fc0c2', muted: '#afb5a6', agora: { panel: [150, .22], glow: [80, .5], trim: [100, .4] } },
+    { n: 7, name: 'marib', // Sheba: green terraces, irrigation turquoise, worn red stone
+      dark: '#091b1d', deep: '#102729', mid: '#163639', soft: '#20484b', pale: '#31595a', light: '#58756a', metal: '#d4aa6c', shine: '#f4e5c3', worn: '#ac763d', accent: '#42b9b0', glaze: '#206363', glaze2: '#123839', stone: '#a55339', water: '#2b989e', muted: '#b9c2b7', agora: { panel: [158,.28], glow: [74,.55], trim: [80,.5] } },
   ].map(p => p && { ...all, ...p });
 
   // The materials. The first is each place's own colours, as above. The others give one stone to every place, and the place keeps
@@ -53,5 +55,12 @@
   // within a material, the pieces that differ from place to place (OWN in look/build/regalia.py)
   const OWN = new Set(['panel', 'w-frieze', 'medal', 'crest', 'apron', 'band', 'bandv', 'w-end', 'w-parapet', 'w-stele', 'standard']);
   // where a piece is, from Concord's own address
-  root.CONCORD_FRAME = (p, piece, base) => (piece = ALIAS[piece] || piece, new URL(p.theme === 'slate' || !p.theme ? `look/${p.name}/${piece}.webp` : `look/themes/${p.theme}/${OWN.has(piece) ? p.name + '/' : ''}${piece}.webp`, base).href);
+  const MARIB_UI = new Set(['frame','panel','band','bandv','rule-l','rule-r','medal','ring','cloth','canopy','crest','apron','pillar-top','pillar-mid','pillar-foot','pendant','swag','fringe','plaque','w-top','w-ledge','w-wall','w-spl','w-spr','w-tab','w-tab-on','w-end','w-tile','w-btn','w-rim']);
+  root.CONCORD_FRAME = (p, piece, base) => {
+    // The map's own new frames are used wherever supplied. Generic shared carvings fill the remaining slots.
+    if (p.n === 7 && p.theme === 'slate' && MARIB_UI.has(piece)) return new URL(`maps/yemen/ui/${piece}.webp`, base).href;
+    piece = ALIAS[piece] || piece;
+    const name = p.n === 7 ? 'qurna' : p.name;
+    return new URL(p.theme === 'slate' || !p.theme ? `look/${name}/${piece}.webp` : `look/themes/${p.theme}/${OWN.has(piece) ? name + '/' : ''}${piece}.webp`, base).href;
+  };
 })(globalThis);
