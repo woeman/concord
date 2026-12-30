@@ -80,7 +80,7 @@ export function advance(s,dt){
     // the actual melee approaches within the profile's engagement envelope.
     const run=radius*(1+p.dart*Math.sin(s.theta*3.4))*(1-.24*incoming);
     const next={x:Math.max(-3.4,Math.min(3.4,centre.x+Math.cos(s.theta)*run)),
-      y:air?Math.max(p.height,p.heightScale*size(r))+p.hover*Math.sin(s.theta*2)-.20*incoming:p.height,
+      y:air?Math.max(p.height,p.heightScale*size(r))+p.hover*Math.sin(s.theta*2)-(r.cid==='phoenix'?.29:.20)*incoming:p.height,
       z:Math.max(-3.9,Math.min(3.9,centre.z+Math.sin(s.theta)*run))};
     // Bank from the current pose rather than resetting when a strike arrives.
     s.position=approach(s.position,recoil(r,next,c),dt*p.speed);
