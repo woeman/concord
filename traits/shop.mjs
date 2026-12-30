@@ -49,7 +49,7 @@ function install(D, shop) {
     return traits.length ? { card, cid, d: D.byId[cid], traits } : null;
   };
 
-  let showing = null;
+  let showing = null, dismissedCard = null;
   function hide() { showing = null; tooltip.hidden = true; }
   function place() {
     if (!showing?.card.isConnected || !shop.getClientRects().length) return hide();
@@ -60,7 +60,10 @@ function install(D, shop) {
   }
   function show(target) {
     const s = slot(target);
-    if (!s || !s.card.getClientRects().length) return hide();
+    if (!s || !s.card.getClientRects().length) { dismissedCard = null; return hide(); }
+    // Escape dismisses the current card until the pointer/focus moves to another.
+    if (dismissedCard === s.card) return hide();
+    dismissedCard = null;
     if (showing?.card === s.card && showing.cid === s.cid) return;
     const title = Object.assign(document.createElement('strong'), { textContent: s.d.name });
     const row = Object.assign(document.createElement('div'), { className: 'shop-trait-names' });
@@ -89,7 +92,7 @@ function install(D, shop) {
       if (info) info.setAttribute('aria-label', 'Inspect ' + s.d.name + ' without recruiting · Traits: ' + list);
     }
   }
-  const change = new MutationObserver(() => { hide(); decorate(); });
+  const change = new MutationObserver(() => { dismissedCard = null; hide(); decorate(); });
   change.observe(shop, { childList: true });
   decorate();
 
@@ -101,16 +104,19 @@ function install(D, shop) {
   shop.addEventListener('pointermove', e => {
     if (e.pointerType !== 'touch' && !e.buttons) show(e.target);
   });
-  shop.addEventListener('pointerleave', hide);
+  shop.addEventListener('pointerleave', () => { dismissedCard = null; hide(); });
   shop.addEventListener('pointerdown', hide);
   shop.addEventListener('focusin', e => {
     // Touch taps already recruit or open the existing inspect dialog.
     if (e.target.matches(':focus-visible')) show(e.target);
   });
   shop.addEventListener('focusout', e => {
-    if (!shop.contains(e.relatedTarget)) hide();
+    if (!shop.contains(e.relatedTarget)) { dismissedCard = null; hide(); }
   });
-  addEventListener('keydown', e => { if (e.key === 'Escape') hide(); });
+  // Capture before Agora's ordinary key handling, without consuming Escape.
+  addEventListener('keydown', e => {
+    if (e.key === 'Escape' && showing) { dismissedCard = showing.card; hide(); }
+  }, true);
   addEventListener('blur', hide);
   addEventListener('resize', hide);
   addEventListener('scroll', hide, true);
