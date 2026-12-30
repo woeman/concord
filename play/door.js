@@ -9,6 +9,7 @@
   const MAPS = { irn: ['iran'], sau: ['saudi'], tig: ['tigris', 'sights', 'houses'], ahw: ['marshes', 'other-you'], bab: ['babylon'] }; // the folder, then any scripts it has besides map.js and look.js
   const GAMES = {
     vassalia: () => {
+      const council = true; // match 1's Hint button opens the Hint Council (council/NOTES.md). false puts Vassalia's own hint back
       const map = q.get('map') || 'irq', [dir, ...more] = MAPS[map] || [];
       if (!q.get('watch') && left(map)) resume = true; // link/vassalia.js opens the match itself, whichever it is
       play = { map, watch: !!q.get('watch') };
@@ -19,7 +20,7 @@
         ['js/boardfx.js', ['look/carved/board.js']], // number stones, army counts and arms in the look of the place
         ['js/title3d.js', ['link/straight.js']], // no menu, and no country behind it, before the match
         ['js/look3d.js', ['maps/light.js', 'maps/glb.js', 'maps/footing.js', 'maps/alive.js', 'maps/far.js']], // the light on the board, the check that nothing hangs over an edge, what moves, and plainer shapes for things far away; each leaves a map alone unless it has something for it
-        ['js/flourish.js', ['link/tiles.js', 'link/asks.js', 'link/vassalia.js', 'link/watch.js']],
+        ['js/flourish.js', ['link/tiles.js', 'link/asks.js', ...map === 'irq' && council ? ['council/mind.js', 'council/forecast.js', 'council/panel.js'] : [], 'link/vassalia.js', 'link/watch.js']],
       ] };
     },
     agora: () => {

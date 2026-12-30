@@ -1,0 +1,35 @@
+/* The Hint Council. Colours and stone are the place's own (look/look.js), with plain ones behind them for the games' own look. */
+#concordCouncil{position:fixed;left:12px;top:90px;z-index:46;box-sizing:border-box;width:380px;max-width:calc(100vw - 16px);max-height:calc(100vh - 16px);overflow:auto;padding:4px 8px 6px;color:var(--l-letter,#f3e7cd);background:var(--l-slab,#16222c);border:7px solid transparent;border-image:var(--l-panel,none) 84/24px stretch;background-clip:padding-box;box-shadow:0 10px 26px #000a;font:16px/1.3 var(--body,"Alegreya Sans","Gill Sans",sans-serif)}
+#concordCouncil[hidden]{display:none}
+html:not([data-look]) #concordCouncil{border:1px solid #b99a5c;border-radius:6px}
+#concordCouncil#concordCouncil :is(header,footer){display:flex;align-items:center;gap:8px}
+#concordCouncil#concordCouncil h2{margin:0;flex:1;font:400 20px/1.2 var(--disp,Forum,Palatino,serif);color:inherit}
+/* the carved look dresses every button in a frame; in here the panel is the frame, so its buttons are plain */
+#concordCouncil#concordCouncil button{all:unset;box-sizing:border-box;cursor:pointer;min-height:0;border:0!important;border-image:none!important;background:none!important;box-shadow:none!important;text-shadow:none!important;font-weight:400;letter-spacing:0;text-transform:none;color:inherit}
+#concordCouncil#concordCouncil button::before,#concordCouncil#concordCouncil button::after{content:none!important}
+#concordCouncil#concordCouncil button:focus-visible{outline:2px solid var(--l-shine,#ffd98a);outline-offset:-2px}
+#concordCouncil#concordCouncil [data-c=shut]{width:30px;height:30px;text-align:center;font-size:22px;line-height:28px}
+.cc-level{display:flex;align-items:center;gap:6px;color:var(--l-muted,#cdbb95);font-size:15px}
+.cc-level i{width:11px;height:11px;border-radius:50%;background:#e6a94a;opacity:.5}.cc-level i[data-n="2"]{opacity:1}.cc-level i[data-n="3"]{opacity:1;box-shadow:0 0 0 3px #ffd98a66,0 0 10px 3px #ffb84a}
+#concordCouncil#concordCouncil .cc-row{display:grid;grid-template-columns:40px 1fr;column-gap:10px;width:100%;padding:7px 4px;border-top:1px solid color-mix(in srgb,currentColor 22%,transparent)}
+#concordCouncil#concordCouncil button.cc-row:hover,#concordCouncil#concordCouncil .cc-warn:hover{background:color-mix(in srgb,currentColor 9%,transparent)!important}
+.cc-row>:not(.cc-faces){grid-column:2}.cc-faces{grid-row:1/4;display:flex;flex-direction:column;gap:3px}
+.cc-row strong{font-size:18px;line-height:1.2;font-weight:700}.cc-who{font-size:14.5px;color:var(--l-muted,#cdbb95)}.cc-who b{font-weight:700}
+.cc-say em{font-style:normal;color:var(--l-muted,#cdbb95)}.cc-far{display:block;font-style:normal;font-weight:700}
+.cc-none{grid-template-columns:40px 1fr!important;opacity:.8}
+.cc-face{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;overflow:hidden;color:#fff6e0;box-shadow:inset 0 0 0 1.5px #ffe9c866}
+.cc-face svg{width:25px;height:25px}.cc-face img{width:100%;height:100%;object-fit:cover;object-position:50% 12%}
+.cc-treasurer{background:#8a6320}.cc-marshal{background:#7c2f2a}.cc-chancellor{background:#2d5a78}.cc-scribe{background:#5c5140}
+.cc-faces:has(:nth-child(2)) .cc-face{width:30px;height:30px}.cc-faces:has(:nth-child(2)) svg{width:20px;height:20px}
+#concordCouncil#concordCouncil .cc-warn{display:block;width:100%;margin:2px 0 6px;padding:6px 8px;background:#8d2b22!important;color:#fff3e2;border-radius:3px}#concordCouncil#concordCouncil .cc-warn:hover{background:#a2362b!important}
+#concordCouncil#concordCouncil .cc-rows>*{border-top:1px solid color-mix(in srgb,currentColor 22%,transparent)!important}
+.cc-save{margin:4px 0 8px}
+.cc-sage{border-top:1px solid color-mix(in srgb,currentColor 22%,transparent);padding:6px 4px}
+#concordCouncil#concordCouncil .cc-sage button{display:flex!important;align-items:center;gap:10px;width:100%;font-weight:700}.cc-sage small{display:block;font-weight:400;font-size:14.5px;color:var(--l-muted,#cdbb95)}
+.cc-sage p{margin:5px 0 2px}
+#concordCouncil#concordCouncil footer{justify-content:flex-end;border-top:1px solid color-mix(in srgb,currentColor 22%,transparent);padding-top:3px}
+#concordCouncil#concordCouncil footer button{padding:4px 6px;color:var(--l-muted,#cdbb95);text-decoration:underline;text-underline-offset:3px}
+#concordMark{position:absolute;left:0;top:0;width:92px;height:56px;border:3px solid #ffd98a;border-radius:50%;box-shadow:0 0 0 2px #0009,0 0 18px #ffb84a;pointer-events:none;z-index:3}
+/* no open ground tall enough: shorter, and it scrolls */
+#concordCouncil[data-size=small]{max-height:62vh}
+@media (max-width:760px){#concordCouncil[data-size=small]{max-height:44vh}#concordCouncil{width:330px;font-size:15px}#concordCouncil#concordCouncil .cc-row{padding:5px 2px}}

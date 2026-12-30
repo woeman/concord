@@ -36,8 +36,10 @@ export const GIVE = {
 };
 // What crosses without being a row of its own. `art` is a drawing in link/slip.js.
 export const ALSO = [
-  { from: 'agora', to: 'vassalia', art: 'lamp', on: 'You win a fight', give: 'Your lamp brightens. The Hint button tells you more' },
-  { from: 'agora', to: 'vassalia', art: 'lamp', on: 'You lose two fights in a row', give: 'Your lamp dims. Hints are vaguer, never wrong' },
+  { from: 'agora', to: 'vassalia', only: 1, art: 'lamp', on: 'You win a fight', give: 'Your council sees further: first what a move should earn, then the rivals’ next turn' },
+  { from: 'agora', to: 'vassalia', only: 1, art: 'lamp', on: 'You lose two fights in a row', give: 'Your council sees one step less. It always keeps the advice, the costs and the odds' },
+  { from: 'agora', to: 'vassalia', not: 1, art: 'lamp', on: 'You win a fight', give: 'Your lamp brightens. The Hint button tells you more' },
+  { from: 'agora', to: 'vassalia', not: 1, art: 'lamp', on: 'You lose two fights in a row', give: 'Your lamp dims. Hints are vaguer, never wrong' },
   { from: 'agora', to: 'vassalia', only: 1, art: 'lamp', on: 'You beat a rival who holds land', give: 'They lose 1 of whatever they have most of' },
   { from: 'vassalia', to: 'agora', art: 'crown', on: 'You hold the crown', give: 'A free look at the shop, every round. Still yours if you hold it when Vassalia ends' },
 ];

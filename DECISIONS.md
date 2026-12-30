@@ -11,7 +11,7 @@ Choices made without asking, newest last. Any of them can be changed.
 7. **The Sundering is the first match for everyone,** because Agora already leaves it open. The other places say they open from inside Agora.
 8. **You are the Sumerians of Ur in the first match, with no head start.** Iraq's usual head start was tuned for the Babylonians.
 9. **Winning at court is worth 3, 2 or 1 points in Vassalia, not a win outright.** It is a culture victory in spirit. In bot games, more than that decided too many matches.
-10. **Hints get vaguer, never wrong.** Two lost fights in a row lower the lamp. It never stays low for more than two turns, and never hides a threat to your capital or the crown. A bright lamp gives reasons.
+10. **Hints get vaguer, never wrong.** (Not in match 1 since 30 December: see 59.) Two lost fights in a row lower the lamp. It never stays low for more than two turns, and never hides a threat to your capital or the crown. A bright lamp gives reasons.
 11. **No hints in Agora.** It has its own coach, and a second voice would crowd a small window.
 12. **The question is asked by the Under-Scribe, about a thinker's idea,** never in a real thinker's voice. That is Agora's own rule.
 13. **The water comes up from the Gulf:** Basra, then Dhi Qar and Maysan, then Wasit. Land under water pays nobody for a round, then pays silt to whoever holds it.
@@ -60,3 +60,4 @@ Choices made without asking, newest last. Any of them can be changed.
 56. **Match 1 has shared rivals.** Two powers hold land in Vassalia and also sit at Agora's table, and a third sits at the table only. Beating one in either game weakens the same one in the other, within fixed limits. Take `cast: true` out of `shell/places.js` and each game has its own rivals again.
 57. **Match 1 is harder, and new champions are kept level.** `origins/fair.mjs` gives the first match's rivals a few items and evens out four champions. Every draw in `origins/newcomers.js` now seats two of each kind of hunter first, because matches 2 to 6 cannot start without them.
 58. **Fights sound like fights.** Agora's blows and Vassalia's battles use real recordings, cut and layered in `sounds/` (SOURCES.md names each one; all are free of rights). Will turned down a first set and chose this one by ear.
+59. **Match 1's Hint button opens a council.** Will said yes on 30 December, for match 1 only. A Treasurer, a Marshal and a Chancellor each advise a different legal move, and the philosopher invited at court asks what they are really arguing about. Hints there get sharper with wins at court and never fall below plain, full help, which replaces rule 10 in that match. Nothing goes back to Agora yet. Set `council = false` in `play/door.js` to have the old hint back. See `council/NOTES.md`.

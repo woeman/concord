@@ -139,6 +139,8 @@ Add one at a time, and only if the session feels thin.
 
 ## 4. Hints
 
+**Match 1 has the Hint Council instead of what follows** (`council/NOTES.md`). The lamp below still runs matches 2 to 6.
+
 The hint is always worked out by Vassalia's own Hint button. Concord only decides how much of it you read.
 
 | Lamp | You read | Example |

@@ -24,6 +24,7 @@ Each folder has one owner, so that two people never edit the same file.
 |---|---|---|
 | `index.html`, `shell/` | Concord’s own page and the layouts | Link and shell |
 | `play/`, `link/` | The door into each game, and what crosses between them | Link and shell |
+| `council/`, `tests/council.mjs`, `tests/link/council.mjs` | The Hint Council of match 1 | Link and shell |
 | `lab/` | A bare page that shows the live events of each game | Link and shell |
 | `patches/` | The smallest change each real game would need | Link and shell |
 | `tools/`, `tests/link/` | The local server and the link's tests | Link and shell |

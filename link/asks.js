@@ -8,7 +8,7 @@
 window.CONCORD.ASKS = {
   1: { who: 'The Under-Scribe asks', q: 'The water is at the door. What do you carry out first?', a: [
     ['grain', 'The grain', 'Each flood leaves you 2 more Food.', { flood: { F: 2 } }],
-    ['tablets', 'The tablets', 'Your lamp never goes low.', { floor: 1 }],
+    ['tablets', 'The tablets', 'Your council always sees at least clearly.', { floor: 1 }],
     ['people', 'The people', 'Each flood sends you 1 army.', { flood: { army: 1 } }]] },
   2: { who: 'After an old bargain with gods', q: 'The river offers to stop. What will you owe it?', a: [
     ['harvest', 'A harvest', '3 Food now. 1 Food less every turn after.', { now: { F: 3 }, each: { F: -1 } }],

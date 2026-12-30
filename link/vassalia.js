@@ -121,7 +121,7 @@
   const pay = produce; // land under water pays nobody: it is hidden from the roll for a moment, as unsettled land is
   produce = t => { const w = S.concord?.wet?.ps || [], was = w.map(p => S.pv[p].o); w.forEach(p => { S.pv[p].o = -1; }); const g = pay(t); w.forEach((p, i) => { S.pv[p].o = was[i]; }); return g; };
   // the water on the board, drawn over the land it covers
-  let sea = null, going = 0;
+  let sea = null, going = 0; C.spotOf = p => spot(p);
   const spot = p => { if (V3.on) return V3.project ? V3.project(p, 1) : null; const c = $('#map').getBoundingClientRect(), w = $('#mapwrap').getBoundingClientRect(); return [c.left - w.left + (P[p].lx + .5) * Cpx, c.top - w.top + (P[p].ly + .5) * Cpx]; };
   function waves() {
     const w = S?.concord?.wet?.ps || []; sea?.remove(); sea = null; cancelAnimationFrame(going); if (!w.length) return;
@@ -140,14 +140,23 @@
     if (own >= 0) mark().hold.splice(own, 1); else mark().chairs--; S.f[fi].bc.atk = 6; C.slip(`${S.f[fi].name} hold back`, 'An empty chair at court', 'chair');
   };
 
+  // Match 1 has the Hint Council instead (council/): it starts at 1, Plain, which is all the help there is, and never goes under it.
+  // 2 is Clear and 3 Far-sighted. Everywhere else 0 is low, 1 steady and 2 bright.
+  const council = () => !!C.council && (set.n || 1) === 1, LEVEL = ['', 'Plain', 'Clear', 'Far-sighted'];
   const DIM = 0, RUN = 2; // the lamp: two fights lost in a row lower it a step, one won raises it
   function lampLight(fresh) {
-    const m = mark(), was = m.sight;
+    const m = mark(), was = m.sight; if (council()) return void counsel(fresh);
     for (const e of fresh) { if (e.type === 'won') { m.run = 0; m.sight = Math.min(2, m.sight + 1); } else if (e.type === 'lost' && ++m.run >= RUN) { m.run = 0; m.sight = Math.max(DIM, m.sight - 1); } }
     m.dim = m.sight ? 0 : m.dim + 1; if (m.dim > 2) { m.sight = 1; m.dim = 0; } // never low for more than two turns
     if (fx().bright) m.sight = 2;
     if (S.round <= 2 || fx().floor) m.sight = Math.max(1, m.sight);
     if (was !== m.sight && m.sight !== 1) C.slip(m.sight ? 'The lamp burns bright' : 'The lamp gutters', m.sight ? 'Hints give their reasons' : 'Hints are vaguer, never wrong', 'lamp');
+  }
+  function counsel(fresh) {
+    const m = mark(), was = Math.max(1, m.sight), low = fx().floor ? 2 : 1; m.sight = was;
+    for (const e of fresh) { if (e.type === 'won') { m.run = 0; m.sight = Math.min(3, m.sight + 1); } else if (e.type === 'lost' && ++m.run >= RUN) { m.run = 0; m.sight = Math.max(low, m.sight - 1); } }
+    m.sight = Math.max(low, m.sight);
+    if (m.sight !== was) C.slip(`Your council is ${LEVEL[m.sight].toLowerCase()}`, ['', 'The same advice, with less detail', m.sight > was ? 'Hints say what a move should earn' : 'No more forecasts for now', 'Hints forecast the rivals’ next turn'][m.sight], 'lamp');
   }
   const begin = beginTurn;
   beginTurn = () => {
@@ -232,7 +241,7 @@
     d.addEventListener('click', e => {
       const b = e.target.closest('button'); if (!b) return;
       const k = b.dataset.k, x = ASK.a.find(a => a[0] === k)[3], now = x.now || {}, f = S.f[me()];
-      Object.assign(mark(), { said: k, fx: x, skip: x.skip || 0 }); if (x.bright) mark().sight = 2; if (x.floor) mark().sight = Math.max(1, mark().sight);
+      Object.assign(mark(), { said: k, fx: x, skip: x.skip || 0 }); if (x.bright) mark().sight = 2; if (x.floor) mark().sight = Math.max(council() ? 2 : 1, mark().sight);
       if (now.F) f.res.F += now.F; if (now.army) muster(now.army);
       C.send('answered', { what: k, part: now.part || 0, lost: x.lost || 0 }); EASY.save(); d.remove(); renderAll();
     });
@@ -245,6 +254,7 @@
   const hint = HINT.show;
   HINT.show = () => {
     if (!live() || !myTurn() || S.over) return hint();
+    if (council()) return C.council.open(hint); // the old hint is one press away inside it
     const m = mark(), h = HINT.pick(me()), near = p => p >= 0 && (p === S.f[me()].cap || S.crown?.p === p), s = m.sight || (/raise an army/.test(h.t) && near(h.p) ? 1 : 0);
     if (s === 1 || h.end && s === 0) return hint();
     if (s === 2) { hint(); return toast(h.t, 8000); }
@@ -254,6 +264,7 @@
   };
   const lamp = () => {
     const b = document.getElementById('hintBtn'); if (!b || !S?.concord) return;
+    if (council()) { const n = Math.max(1, S.concord.sight); b.dataset.lamp = n > 1 ? 2 : 1; b.title = `Ask your council (H). It is ${LEVEL[n].toLowerCase()}`; b.setAttribute('aria-expanded', C.council.shown()); return void C.council.again(); }
     b.dataset.lamp = S.concord.sight; b.title = ['The advisers’ lamp is low: hints are vague (H)', 'Show me a good move (H)', 'The advisers’ lamp is bright: hints give their reasons (H)'][S.concord.sight];
   };
   document.head.appendChild(Object.assign(document.createElement('style'), { textContent: `#concordSea{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:2}#concordSea svg{position:absolute;left:0;top:0;width:74px;animation:caSea 3.4s ease-in-out infinite alternate}@keyframes caSea{from{opacity:.72}to{opacity:1}}@media (prefers-reduced-motion:reduce){#concordSea svg{animation:none}}

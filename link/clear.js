@@ -17,7 +17,7 @@
       keep: '.topbar,.rail,.turnctl,.mapctl,#councilStrip,#card,#drawer,#minimap,#watchBar,#counsel,#quiz',
       yields: '#drawer,#card', // in a narrow window an open panel can fill the page: then a notice may stand on the panel, never on a button outside it
       within: '#drawer button,#card button,#card .ch',
-      notes: [MEET, ['#toast', 'bottom', { must: 1 }], ['#race', 'top'], ['#herald', 'top', { stack: 1, small: 1 }], SLIP, ['#advise', 'left bottom'], VIEW],
+      notes: [MEET, ['#concordCouncil', 'left', { must: 1, small: 1 }], ['#toast', 'bottom', { must: 1 }], ['#race', 'top'], ['#herald', 'top', { stack: 1, small: 1 }], SLIP, ['#advise', 'left bottom'], VIEW],
     },
     agora: {
       keep: '#shop .card,#shopbar button,#bench .slot,#tools .btn,#tray,#tray .it,#tray .quick-items,#inspect,.logbox,#traits,#lobby,#floor .cap,#stats span,#strip .chipx,.top .btn,.top .back,.top .brand,#sky,#socrates,.hud3,.btn3,#readout',
