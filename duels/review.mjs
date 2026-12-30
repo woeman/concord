@@ -26,18 +26,22 @@ waitModel();
 let running=false;
 if(q.get('fixed')==='1'){
  const originalFrame=board.frame.bind(board),originalPaint=board.paintFrame.bind(board);
+ const takeCount=new Map();
  const captureSurface=()=>{
   if(q.get('surface')!=='1')return;
   const actor=[...board.figs.values()].find(f=>f.cid===opponent),target=[...board.figs.values()].find(f=>f.cid===species);
   if(!actor?.lunge||!actor.lungeT||!target||actor.dead||target.dead)return;
   const phase=actor.lungeT-actor.lunge,at=.4*actor.lungeT;
   if(Math.abs(phase-at)>.009)return;
-  proof.surface.push({t:battle.t,phase,at,clip:actor.active?.getClip()?.name||null,regions:surfaceContact(actor,target)});
+  const clip=actor.active?.getClip()?.name||null,role=clip==='attack4'?'left':'club';proof.surface.push({t:battle.t,phase,at,clip,role,regions:surfaceContact(actor,target)});
  };
  window.__step=(n,paint=false)=>{
  for(let i=0;i<n&&!battle.over;i++){
   battle.step(.05);const events=battle.events.splice(0);proof.trace.push({t:+battle.t.toFixed(3),events:JSON.parse(JSON.stringify(events)),units:battle.units.map(u=>({cid:u.cid,c:u.c,r:u.r,hp:u.hp,mana:u.mana,alive:u.alive}))});
-  if(battle.units.some(u=>!board.figs.has('b'+u.uid)))board.sync(list(),battle);board.events(events);
+  if(battle.units.some(u=>!board.figs.has('b'+u.uid)))board.sync(list(),battle);
+  // Matched presentation test only, not in production: exercise every authored basic clip in the same order on each side. Simulation RNG untouched.
+  if(q.get('matchedClips')==='1')for(const e of events)if(e.t==='atk'&&!e.ruby){const f=board.byUid(e.a),n=takeCount.get(e.a)||0;if(f?.acts){const clips=['attack','attack2','attack3','attack4'].filter(k=>f.acts[k]);if(clips.length)f.takes=[clips[n%clips.length]];takeCount.set(e.a,n+1)}}
+  board.events(events);
   originalFrame();captureSurface();originalFrame();captureSurface();originalFrame();captureSurface();
   proof.samples.push({t:+battle.t.toFixed(3),figs:[...board.figs.values()].filter(f=>f.unit).map(f=>{const p=point(f),g=f.g.position;return{cid:f.cid,x:p.x,y:p.y,z:p.z,homeX:g.x,homeZ:g.z,air:!!f.air,drop:f.air?.drop||0,knock:f.knock||0,lunge:f.lunge||0,lungeT:f.lungeT||0,dead:f.dead}})});
  }
@@ -47,6 +51,7 @@ if(q.get('fixed')==='1'){
  };
  start.onclick=()=>{if(running||!proof.ready)return;running=true;start.disabled=true;
  board.frame=()=>{};board.paintFrame=()=>{};board.clock.getDelta=()=>{board.clock.elapsedTime+=.05/3;return .05/3;};
+ if(q.get('matchedClips')==='1')for(const f of board.figs.values())if(f.unit){f.bob=(Number(f.unit.uid)||1)*.618;}
  proof.clips=Object.fromEntries([...board.figs.values()].filter(f=>f.unit).map(f=>[f.cid,Object.keys(f.acts||{})]));};
 }else start.onclick=()=>{if(running||!proof.ready)return;running=true;start.disabled=true;
   let last=performance.now(),acc=0,next=0;
