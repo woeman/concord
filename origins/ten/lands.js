@@ -5,6 +5,7 @@ import {ORIGINS, PAIRS, STEPS} from './origins.js';
 // their own yet (Jordan, Syria and Israel), so they visit: Palmyra's merchants kept a harbour at Charax, beside Qurna; Judah's exiles
 // lived in Babylon and at Susa; and Nabonidus of Babylon spent ten years at Tayma, near Hegra.
 export const SHOP = {
+  saga: {sumer: 7, babylon: 7, persians: 6},
   saga2: {hittites: 4, phoenicia: 6, palmyra: 6, moab: 4},
   saga3: {nabataeans: 7, sheba: 6, babylon: 7},
   saga4: {persians: 7, israel: 6, sumer: 7},

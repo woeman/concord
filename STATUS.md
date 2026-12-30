@@ -114,3 +114,4 @@ Each release below was tested as a whole. To go back, `git revert` what came aft
 | 31 Dec, after midnight | `ae5db78` | Match 4 opens the Persians, Israel and Sumer with the Road Home. Take `saga4` out of SHOP in origins/ten/lands.js to undo it |
 | 31 Dec, after midnight | `7d2cbc3` | Match 5 opens Babylon, Sumer and Israel with the Epic of Gilgamesh. Take `saga5` out of SHOP in origins/ten/lands.js to undo it |
 | 31 Dec, after midnight | `0533ddc` | Match 6 opens Sumer, Babylon, Palmyra and Moab with two pairs. Take `saga6` out of SHOP in origins/ten/lands.js to undo it |
+| 31 Dec, after midnight | `49d596d` | Match 1 opens Sumer, Babylon and the Persians, with 4 more gold at the start. Matches begun under the first Sumer and Babylon split keep it. Take `saga` out of SHOP in origins/ten/lands.js to undo it |
