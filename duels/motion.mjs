@@ -1,3 +1,4 @@
+import {groundSpecialProfile,specialPose,cueSpecial} from './ground-special.mjs';
 // A presentation-only trial for TWO surviving opponents, never a change to the
 // board's squares, targeting, event stream, attack clock or combat RNG.
 const states = new WeakMap();
@@ -38,15 +39,15 @@ export function prepare(board,grounded){
   if(!board.battle || board.still || !board.figs){release(board);return;}
   if(s&&s.battle!==board.battle){release(board);s=null;}
   const pair=[...board.figs.values()].filter(alive);
-  const r=pair.find(f=>f.cid==='peri'||f.cid==='mushussu'), m=pair.find(f=>f!==r);
+  const r=pair.find(f=>f.cid==='peri'||f.cid==='mushussu'||groundSpecialProfile(f)), m=pair.find(f=>f!==r);
   const valid=!board.battle.over&&pair.length===2&&r&&m&&r.side!==m.side&&
-    !['peri','mushussu','manticore'].includes(m.cid)&&grounded(m)&&m.unit.range<=2;
+    !['peri','mushussu','manticore'].includes(m.cid)&&!groundSpecialProfile(m)&&grounded(m)&&m.unit.range<=2;
   if(valid && (!s || s.roamer!==r || s.melee!==m)){
     release(board);
     const p=pose(r), c=m.g.position;
     s={battle:board.battle,roamer:r,melee:m,clock:0,frame:0,ticked:-1,
       theta:Math.atan2(p.z-c.z,p.x-c.x),position:p,heading:r.g.rotation.y,
-      meleePosition:pose(m),strike:null,closing:false};
+      meleePosition:pose(m),strike:null,closing:false,profile:groundSpecialProfile(r)};
     states.set(board,s);r.concordDuel=m.concordDuel=s;
   }else if(s){s.closing=!valid;}
   if(s)s.frame++;
@@ -65,6 +66,7 @@ function recoil(f,p,c){
 export function advance(s,dt){
   if(!s||s.ticked===s.frame)return s;
   s.ticked=s.frame;dt=Math.max(0,Math.min(.2,dt||0));s.clock+=dt;
+  if(s.profile?.pattern&&!s.closing)return specialPose(s,dt,{approach,pose});
   const r=s.roamer,m=s.melee,air=r.cid==='peri', c=m.g.position;
   if(!s.closing){
     if(!(r.unit.stun>0||r.pushed>0||r.pulled>0))s.theta+=(air?1.1:.78)*dt*(r.side==='A'?1:-1);
@@ -83,8 +85,9 @@ export function advance(s,dt){
   }
   return s;
 }
-export function cue(board,actor,target){
+export function cue(board,actor,target,event){
   const s=state(board);
+  cueSpecial(s,actor,target,event);
   // Keep specialised, signature attacks on their own authored path. The
   // renderer has already chosen the ordinary attack clip and contact time.
   if(!s||s.closing||actor!==s.melee||target!==s.roamer||!(actor.lungeT>0 && actor.lunge>0)||actor.lungeK<=0)return;
@@ -128,3 +131,5 @@ export function meleePose(board,f,dt){
   if(t>=total&&Math.hypot(p.x-s.meleePosition.x,p.z-s.meleePosition.z,p.y-s.meleePosition.y)<.045)s.strike=null;
 }
 export function resetMelee(board,f){const s=state(board);if(s&&f===s.melee&&!s.strike)s.meleePosition=pose(f);}
+
+export function contactSample(board){const s=state(board);if(!s)return null;const a=pose(s.roamer),b=pose(s.melee);return {actor:s.roamer.cid,target:s.melee.cid,phase:s.specialStrike?'special-strike':s.strike?'melee-strike':s.closing?'recover':'idle',clock:s.clock,hit:s.specialStrike?.hit??s.strike?.hit??null,actorPoint:a,targetPoint:b,separation:Math.hypot(a.x-b.x,a.z-b.z),logicalA:{...s.roamer.g.position},logicalB:{...s.melee.g.position}};}

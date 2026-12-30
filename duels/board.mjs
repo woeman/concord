@@ -16,7 +16,7 @@ export class Board extends NativeBoard {
   }
   events(list){
     const out=super.events(list);
-    for(const e of list)if(e.t==='atk'&&!e.ranged&&!e.ruby&&!e.clash)cue(this,this.byUid(e.a),this.byUid(e.b));
+    for(const e of list)if(e.t==='atk'&&!e.ranged&&!e.ruby&&!e.clash)cue(this,this.byUid(e.a),this.byUid(e.b),e);
     return out;
   }
 }
