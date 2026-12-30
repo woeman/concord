@@ -26,10 +26,11 @@ function sampleVertices(figure,role){
  });
  old.set(key,parts);return parts;
 }
-function points(figure,role){
+function points(figure,role,max=Infinity){
  figure.g.updateMatrixWorld(true);const p=[];
- for(const {mesh,indices} of sampleVertices(figure,role))if(visible(mesh)){
-  for(const i of indices){const q=mesh.getVertexPosition(i,new Vector3()).applyMatrix4(mesh.matrixWorld);if([q.x,q.y,q.z].every(Number.isFinite))p.push(q)}
+ const parts=sampleVertices(figure,role),stride=Math.max(1,Math.ceil(parts.reduce((n,p)=>n+p.indices.length,0)/max));
+ for(const {mesh,indices} of parts)if(visible(mesh)){
+  for(const i of indices.filter((_,j)=>j%stride===0)){const q=mesh.getVertexPosition(i,new Vector3()).applyMatrix4(mesh.matrixWorld);if([q.x,q.y,q.z].every(Number.isFinite))p.push(q)}
  }
  return p;
 }
@@ -44,4 +45,12 @@ export function surfaceContact(actor,target){
   result.regions[role]={samples:source.length,gap:Number.isFinite(gap)?Math.sqrt(gap):null,actorPoint:xyz(a),targetPoint:xyz(b)};
  }
  return result;
+}
+
+// Constrained cheaper contact solver: actual posed surface points, limited to
+// fewer than ~200 vertices, only during the active authored swing window.
+export function sampledPair(actor,target,role='club',max=72){
+ const source=points(actor,role,max),torso=points(target,'torso',max);let best=Infinity,a=null,b=null;
+ for(const s of source)for(const t of torso){const d=s.distanceToSquared(t);if(d<best){best=d;a=s;b=t}}
+ return a&&b?{gap:Math.sqrt(best),actorPoint:xyz(a),targetPoint:xyz(b)}:null;
 }
