@@ -13,12 +13,16 @@ export function contactLock(board){
  const lock=s.lock??={actor:zero(),target:zero(),wantA:zero(),wantR:zero(),at:-1,clock:0};
  lock.clock+=dt;
  const phase=a.lungeT-a.lunge,at=.4*a.lungeT;
+ // Authored attack4 is an offhand swipe: actual GLB has a static club track.
+ // All other ordinary attacks use the club. Trace and align the real region.
+ const clip=a.active?.getClip()?.name,role=clip==='attack4'?'left':'club';
+ if(role!==lock.role){lock.role=role;lock.at=-1;}
  const weight=a.lunge>0&&at>0?smooth((phase-at+.30)/.30)*(1-smooth((phase-at-.045)/.31)):0;
  if(weight>.002){
   // Actual club and torso surface, not root guesses. Re-evaluate with new
   // native body poses at 20 Hz, with an immediate new sample near contact.
   if(lock.clock-lock.at>.049||Math.abs(phase-at)<dt){
-   const hit=sampledPair(a,r,'club',72);
+   const hit=sampledPair(a,r,role,72);
    lock.at=lock.clock;
    if(hit){
     const d={x:hit.targetPoint.x-hit.actorPoint.x,y:hit.targetPoint.y-hit.actorPoint.y,z:hit.targetPoint.z-hit.actorPoint.z},flat=Math.hypot(d.x,d.z);
@@ -38,6 +42,6 @@ export function contactLock(board){
  if(weight>0)a.body.rotation.x+=clamp(-lock.wantR.y*.28,-.10,.10)*weight;
  if(r.air){r.air.point?.set(next.x,next.y,next.z);r.air.last?.copy(r.body.position)}
  if(Math.abs(phase-at)<dt&&weight>.25){
-  const measured=sampledPair(a,r,'club',72);s.socketTrace=measured?{phase,contactAt:at,...measured}:null;
+  const measured=sampledPair(a,r,role,72);s.socketTrace=measured?{phase,contactAt:at,role,clip,...measured}:null;
  }else s.socketTrace=null;
 }
