@@ -104,3 +104,8 @@ html[data-traits] body.court:has(#arena3d.planning):has(#game:not(.lesson)){
 #moreBox{width:270px;padding:4px;display:grid}#moreBox button{all:unset;box-sizing:border-box;cursor:pointer;min-height:48px;padding:7px 10px;display:grid;align-content:center;gap:1px}
 #moreBox button+button{border-top:1px solid #ffffff1c}#moreBox b{font-weight:600;font-size:16px;color:#fff0d2}#moreBox small{font-size:13px;color:#b4b0a3}#moreBox button:is(:hover,:focus-visible){background:#ffffff14}#moreBox button:focus-visible{outline:2px solid #ffe3a6;outline-offset:-2px}
 @media (prefers-reduced-motion:no-preference){#traitCard:not([hidden]),#moreBox:not([hidden]){animation:traitIn .12s ease-out}@keyframes traitIn{from{opacity:0}}}
+/* the pair of peoples a match can light, under the traits (origins/ten/lands.js) */
+#traits .ten-pairs{flex:none}
+#traits .ten-pair{margin:1px 0;padding:5px 7px;font-size:12px;line-height:1.25;color:#cfc8b8;background:#151821;border-left:2px solid #59617a}
+#traits .ten-pair b{display:block;font-weight:600;color:#eee4cb}
+#traits .ten-pair[data-lit]{color:#eee4cb;border-left-color:#e2b766}

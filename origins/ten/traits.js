@@ -2,17 +2,18 @@
 // numbers, so its page is left as it is and only the words of a class are put right as they appear.
 import * as own from '../../../Agora/bestiary/modes/js/agora/traits.js?own';
 import {CLASSES, STEPS, words} from './classes.js';
-import {iraqEnabled, IRAQ, originWords} from './iraq.js';
-const fine = k => iraqEnabled && IRAQ.includes(k);
-const marks = {sumer:'M3 21h18M5 21v-5h14v5M7 16v-5h10v5M10 11V6h4v5M10 4h4',babylon:'M3 21V8h4v4h3V8h4v4h3V8h4v13M8 21v-5a4 4 0 018 0v5'};
-export function crest(k){return fine(k)?`<svg class="sigil" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="${marks[k]}"/></svg>`:own.crest(k)}
+import {iraqEnabled, IRAQ, originWords as iraqWords} from './iraq.js';
+import {isLand, originWords as landWords, MARKS} from './lands.js';
+import {ORIGINS, STEPS as ORIGIN_STEPS} from './origins.js';
+const fine = k => isLand(k) || iraqEnabled && IRAQ.includes(k), originWords = (k, i) => isLand(k) ? landWords(k, i) : iraqWords(k, i);
+export function crest(k){return fine(k)?`<svg class="sigil" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="${MARKS[k]}"/></svg>`:own.crest(k)}
 export * from '../../../Agora/bestiary/modes/js/agora/traits.js?own';
 const by = Object.fromEntries(Object.entries(CLASSES).map(([k, c]) => [c.tag, k]));
 function mend(root) {
   for (const x of root.querySelectorAll('[data-pick] small, .trait-head small')) if (x.textContent === 'Role') x.textContent = 'Calling';
   for (const steps of root.querySelectorAll('.trait-steps')) {
-    const head = steps.parentElement?.querySelector('.trait-head'), name=head?.querySelector('h3')?.textContent, fk=IRAQ.find(k=>k==='sumer'?name==='Sumer':name==='Babylon'), k = by[name]||fk; if (!k) continue;
-    if(fine(k)){ const icon=head.querySelector('i.trait-art'); if(icon)icon.outerHTML=crest(k); for(const step of steps.children){const i=[2,4,6].indexOf(+step.querySelector('b')?.textContent); if(i>=0){const line=step.querySelector('div');const t=originWords(k,i);if(line.textContent!==t)line.textContent=t;}} continue; }
+    const head = steps.parentElement?.querySelector('.trait-head'), name=head?.querySelector('h3')?.textContent, fk=Object.keys(ORIGINS).find(k=>ORIGINS[k].name===name&&fine(k)), k = by[name]||fk; if (!k) continue;
+    if(fine(k)){ const icon=head.querySelector('i.trait-art'); if(icon)icon.outerHTML=crest(k); for(const step of steps.children){const i=ORIGIN_STEPS.indexOf(+step.querySelector('b')?.textContent); if(i>=0){const line=step.querySelector('div');const t=originWords(k,i);if(line.textContent!==t)line.textContent=t;}} continue; }
     for (const step of steps.children) { const i = STEPS.indexOf(+step.querySelector('b')?.textContent), line = step.querySelector('div'), say = i < 0 ? '' : words(k, i + 1); if (say && line.textContent !== say) line.textContent = say; }
   }
 }

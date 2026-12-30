@@ -108,3 +108,4 @@ Each release below was tested as a whole. To go back, `git revert` what came aft
 | 30 Dec, 10:35 pm | `41f8d22` | With a mouse, Agora's strip of items stays away until Armoury is pressed (traits/list.mjs and list.css) |
 | 30 Dec, late evening | `d00e66d` | Match 1: rivals build Sumer and Babylon, and the shop always holds six of one and four or more of the other (origins/newcomers.js, origins/ten/iraq.js, link/cast.js, link/agora.js) |
 | 30 Dec, 11:20 pm | `64aacec` | Match 1's Hint button opens the Hint Council (council/). `council = false` in play/door.js puts the old hint back |
+| 31 Dec, after midnight | `f919ec0` | Marib opens three of the ten peoples (Sheba, the Nabataeans, Phoenicia) with their pair and trade gold; 60 health and rivals with items there. Take `marib` out of SHOP in origins/ten/lands.js to undo it |

@@ -33,13 +33,6 @@ export const PAIRS = [
 export const NEED = 2; // from each side of a pair
 export const STEPS = [2, 4, 6];
 const pc = x => Math.round(x * 100) + '%';
-// Which origins each match's shop opens: its own first, then the other half of its pair, then a visitor.
-export const OPEN = {
-  1: ['sumer', 'babylon', 'persians'],      2: ['hittites', 'phoenicia', 'palmyra'],
-  3: ['persians', 'israel', 'sumer'],       4: ['nabataeans', 'sheba', 'moab'],
-  5: ['phoenicia', 'hittites', 'israel'],   6: ['sheba', 'nabataeans', 'phoenicia'],
-  7: ['moab', 'palmyra', 'nabataeans'],     8: ['palmyra', 'moab', 'hittites'],
-  9: ['israel', 'persians', 'babylon'],    10: ['babylon', 'sumer', 'sheba', 'israel'], // the finale opens a fourth: with three it was won half as often as today's
-};
+// Which origins each match opens: lands.js.
 // The list says 'persia'. Agora's own fight already gives something to that name, so here it is 'persians'.
 export const KEY = {persia: 'persians'};

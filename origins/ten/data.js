@@ -4,9 +4,11 @@
 import * as own from '../../../Agora/bestiary/js/data.js?own';
 import {CLASSES, CALLING, STEPS, words} from './classes.js';
 import {registerIraq} from './iraq.js';
+import {register} from './lands.js';
 export * from '../../../Agora/bestiary/js/data.js?own';
 const {TRAITS, ROLES} = own;
 registerIraq(own.REALMS, TRAITS, own.CREATURES);
+register(own.REALMS, TRAITS, own.CREATURES); // the ten peoples, in a match that opens them
 for (const k in CLASSES) { const c = CLASSES[k]; TRAITS[k] = Object.assign(TRAITS[k], {name: c.tag, col: c.col, about: c.about, th: STEPS, txt: STEPS.map((_, i) => words(k, i + 1))}); }
 for (const r in CALLING) { if (CALLING[r] !== r) delete TRAITS[r]; ROLES[r] = TRAITS[CALLING[r]]; } // the five callings take the ten roles' place
 export const traitsOf = d => own.traitsOf(d).map(k => CALLING[k] || k);

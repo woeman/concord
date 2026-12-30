@@ -2,6 +2,7 @@
 // experimental Letters trial separate; the query is the original, unmapped URL.
 import * as A from '../../Agora/bestiary/modes/js/agora/rules.js?own';
 import { makeAutoFill } from './autofill.mjs';
+import { withPeoples } from '../origins/ten/match.js';
 export * from '../../Agora/bestiary/modes/js/agora/rules.js?own';
 
 const browser = typeof document !== 'undefined';
@@ -29,7 +30,7 @@ if (browser) {
   }).observe(toast, {childList: true, characterData: true, subtree: true});
 }
 
-const R = makeAutoFill(A, {
+const R = makeAutoFill(withPeoples(A), { // Agora's rules, the ten peoples' gold over them, and the filling over both
   enabled: G => !G.setup?.lesson && !G.setup?.trial && !G.setup?.previewArena && q.get('auto') !== '1' && q.get('preview') !== '1',
   state: on => { if (root) root.toggleAttribute('data-concord-auto-fill', on); },
   bought: on => { joins = on; },

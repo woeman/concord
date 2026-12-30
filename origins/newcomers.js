@@ -7,6 +7,7 @@ import {HUNTERS} from '../../Agora/bestiary/modes/js/agora/layers.js';
 import {arriving,leftBehind} from '../../Agora/bestiary/modes/js/saga-progress.js';
 import {finished,home} from './finished.js';
 import {iraqEnabled, broadRealm} from './ten/iraq.js';
+import {on as peoples, lands, shop, PEOPLE} from './ten/lands.js';
 
 // A match picked up again keeps the shop it began with: a champion who arrived since then waits for the next match.
 function saved(){try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!k.startsWith(`concord.${globalThis.CONCORD.session}.save.agora-court`))continue;const g=JSON.parse(globalThis.Storage.prototype.getItem.call(localStorage,k)||'null')?.game;if(g?.pool)return g}}catch{/* nothing kept */}return null}
@@ -41,9 +42,18 @@ export function draw(list,must,random){
 const yemen=mode==='shallows'&&q.get('yemen')==='1'&&globalThis.CONCORD?.session; // Concord's new Marib encounter, not Saga 7
 const n=/^saga([2-6]?)$/.exec(mode),folk=()=>CREATURES.filter(c=>RIGGED.has(c.id)&&!c.dragon&&REALMS[c.realm]?.region==='mideast');
 let keep=null;
-if(game){if(LANDS.some(r=>folk().some(c=>broadRealm(c)===r&&c.id in game.pool)))keep=new Set(Object.keys(game.pool))}
+const must=new Set(),stage=n?+(n[1]||1):0;if(stage)try{for(const t of [arriving(stage),...leftBehind(stage)])if(t?.cid)must.add(t.cid)}catch{/* nobody travels */} // the champion who travels with you, and in the last match those you left on the way
+if(peoples){ // the ten peoples: the shop is the table in ten/lands.js, and nobody else is in the match
+  const all=CREATURES.filter(c=>RIGGED.has(c.id)&&!c.dragon&&(PEOPLE[c.id]||added.some(a=>a.id===c.id)));let s=+q.get('seed')||Math.floor(Math.random()*2147483646)+1;
+  keep=new Set(game?all.filter(c=>c.id in game.pool).map(c=>c.id):shop(all,must,()=>(s=s*48271%2147483647)/2147483647).map(c=>c.id));
+  for(const c of all)if(!keep.has(c.id))RIGGED.delete(c.id);else REALMS[c.realm].region='mideast'; // a traveller from a people who are not here can still be bought
+  for(const c of CREATURES)if(c.dragon&&PEOPLE[c.id]&&c.id!=='zahhak'&&!lands.includes(c.realm))RIGGED.delete(c.id);
+  // who can come hunting for the champion you carry: Agora names its own, and everybody else is sorted by the same rule (who leaps, who breaks armour, who holds)
+  for(const c of all){const as=c.role==='assassin'?'far':['sorcerer','hexer','hunter'].includes(c.role)?'tank':['bulwark','juggernaut'].includes(c.role)||c.kinds[0]==='guardian'?'near':null;if(as&&keep.has(c.id)&&!HUNTERS.mideast[as].includes(c.id))HUNTERS.mideast[as].push(c.id)}
+  keep=null;
+}else if(game){if(LANDS.some(r=>folk().some(c=>broadRealm(c)===r&&c.id in game.pool)))keep=new Set(Object.keys(game.pool))}
 else if(added.length&&(n||mode==='quick'||yemen)){
-  const must=new Set(added.slice(0,iraqEnabled?0:NEWEST).map(c=>c.id)),m=n?+(n[1]||1):0;if(yemen)for(const id of ['damrat','incense','phoenix'])must.add(id);if(m)try{for(const t of [arriving(m),...leftBehind(m)])if(t?.cid)must.add(t.cid)}catch{/* nobody travels */}
+  for(const c of added.slice(0,iraqEnabled?0:NEWEST))must.add(c.id);if(yemen)for(const id of ['damrat','incense','phoenix'])must.add(id);
   let s=+q.get('seed')||Math.floor(Math.random()*2147483646)+1;const random=()=>(s=s*48271%2147483647)/2147483647;
   keep=new Set(draw(folk(),must,random).map(c=>c.id));
 }

@@ -5,6 +5,7 @@ import {TRAITS} from '../../../Agora/bestiary/js/data.js';
 import {ORIGINS as O, PAIRS, NEED} from './origins.js';
 import {CLASSES} from './classes.js';
 import {classes} from './classfight.js';
+import {on} from './lands.js';
 export * from '../../../Agora/bestiary/js/sim.js?own';
 
 const other = {A: 'B', B: 'A'};
@@ -19,7 +20,15 @@ function setUp(a) {
 }
 const NEVER = [99];
 
-export function createBattle(...a) {
+// Agora's gods, its Tablet and Hammurabi do more for 'mesopotamia', which is now Sumer and Babylon. Agora adds those gifts between making
+// a fight and its first step, so for just that long both peoples answer to the old name.
+function elders(B) {
+  const own = B.units.filter(u => u.d.realm === 'sumer' || u.d.realm === 'babylon').map(u => [u, u.d]); if (!own.length) return;
+  for (const [u, d] of own) u.d = {...d, realm: 'mesopotamia'};
+  const step = B.step; let begun = false; B.step = dt => { if (!begun) { begun = true; for (const [u, d] of own) u.d = d; } return step(dt); };
+}
+export function createBattle(...a) { const B = fight(...a); if (on) elders(B); return B; }
+function fight(...a) {
   const B = setUp(a), only = a[3]?.only, boss = !!a[3]?.boss, S = {A: {}, B: {}}, by = new Map(B.units.map(u => [u.uid, u]));
   const credit = (u, n) => { if (n > 0) { u.dealt = (u.dealt || 0) + n; u.otherDamage = (u.otherDamage || 0) + n; } };
   const mend = (u, n) => { const h = Math.min(u.maxhp - u.hp, Math.round(n * (B.side[u.side].healMul || 1))); if (h > 0) { u.hp += h; u.healed = (u.healed || 0) + h; B.events.push({t: 'heal', u: u.uid, n: h}); } };

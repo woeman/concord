@@ -31,9 +31,12 @@
         iraqOrigins = had ? localStorage.getItem(marker) === '1' : true;
         if (!had) localStorage.setItem(marker, '1');
       } catch { /* fail closed */ }
+      // The ten peoples (origins/ten/lands.js says which matches open which). A match begun without them, or picked up again, keeps what it began with.
+      // The sea trade trial stays as it was.
+      if (session && !q.get('letters')) try { const at = `concord.${session}.origins.v2`, mode = q.get('mode') || 'quick'; lands = had ? localStorage.getItem(at) || '' : '?' + mode; if (!had) localStorage.removeItem(at); } catch { lands = ''; }
       pass.set('mode', had ? 'resume' : marib ? 'shallows' : q.get('mode') || 'quick');
       // This is a Concord extension, not Agora's own Africa Saga stage 7. Keep its saves separate through link/early.js.
-      if (marib) { pass.set('yemen', '1'); pass.set('arena', 'sapphire-nocturne'); pass.set('layers', 'scholarly,fields'); pass.set('rivals', '3'); }
+      if (marib) { yemen = true; pass.set('yemen', '1'); pass.set('arena', 'sapphire-nocturne'); pass.set('layers', 'scholarly,fields'); pass.set('rivals', '3'); }
       pass.set('saves', '1'); // Agora keeps a match only when asked; early.js gives it Concord's own place to keep it
       for (const k of ['seed', 'auto', 'tut', 'flat', 'story']) if (q.get(k)) pass.set(k, q.get(k));
       const ships = !!q.get('letters'); // the sea trade trial, only ever opened from its own page (ten/letters/)
@@ -41,7 +44,7 @@
       // origins/newcomers: Concord's own finished champions, ready before Agora counts who is playable (origins/finished.js lists them)
       // origins/again: Concord's new bodies for five of Agora's own champions
       // traits/list: the team's traits always in sight, and fewer buttons
-      return { url: 'Agora/bestiary/modes/agora.html', put: [['../js/ui-style.js', ['origins/newcomers.mjs', 'origins/fair.mjs', 'origins/again.mjs', ...deep ? ['origins/ten/page.mjs'] : [], 'traits/list.mjs', ...ships ? ['ten/letters/harbour.mjs'] : []]]], early: ['link/first.js', 'link/agora.js', 'link/sages.js', 'link/watch.js', 'origins/again.js'], courts: true, swap: { '../js/music.js': 'link/score-agora.mjs', '../js/creature-voices.js': 'sounds/voices.js', '../js/rank-forms.js': 'origins/forms.js', ...deep && { '../js/data.js': 'origins/ten/data.js', '../js/sim.js': 'origins/ten/battle.js', './js/agora/traits.js': 'origins/ten/traits.js' }, './js/agora/rules.js': ships ? 'ten/letters/rules.js' : 'link/autofill-rules.mjs' } };
+      return { url: 'Agora/bestiary/modes/agora.html', put: [['../js/ui-style.js', ['origins/newcomers.mjs', 'origins/fair.mjs', 'origins/again.mjs', ...deep ? ['origins/ten/page.mjs'] : [], 'traits/list.mjs', ...ships ? ['ten/letters/harbour.mjs'] : []]]], early: ['link/first.js', 'link/agora.js', 'link/sages.js', 'link/watch.js', 'origins/again.js'], courts: true, swap: { '../js/music.js': 'link/score-agora.mjs', '../js/creature-voices.js': 'sounds/voices.js', '../js/rank-forms.js': 'origins/forms.js', ...deep && { '../js/data.js': 'origins/ten/data.js', '../js/sim.js': 'origins/ten/battle.js', './js/agora/traits.js': 'origins/ten/traits.js', '../js/synergies.js': 'origins/ten/synergies.js', './js/agora/layers.js': 'origins/ten/layers.js' }, './js/agora/rules.js': ships ? 'ten/letters/rules.js' : 'link/autofill-rules.mjs' } };
     },
     yew: () => {
       const swap = { [new URL('yew/sound/music.js', root).pathname]: 'link/score-yew.mjs' }; // Vassalia's music in every window
@@ -57,7 +60,7 @@
   function left(map) { try { const o = JSON.parse(localStorage.getItem(`concord.${session}.save.vassalia.easy.v1`)); return !!o?.concord && o.map === map; } catch { return false; } }
   // an Agora match this session left half way: Agora picks it up itself
   function kept() { try { return Object.keys(localStorage).some(k => k.startsWith(`concord.${session}.save.agora-court`) && !JSON.parse(localStorage.getItem(k)).game.over); } catch { return false; } }
-  let resume = false, play = null, iraqOrigins = false;
+  let resume = false, play = null, iraqOrigins = false, lands = '', yemen = false;
   // A game this session has already finished is not started again: the window says how it went and waits for the others.
   function rest() {
     let o; try { o = JSON.parse(localStorage.getItem(`concord.${session}.st.${game}`))?.over; } catch { /* nothing kept */ } if (!o) return false;
@@ -110,7 +113,7 @@
     });
   } catch (e) { console.warn('Concord: Agora opens in its own rooms.', e); }
 
-  const early = `<script>window.CONCORD=${JSON.stringify({ game, session, resume, play, iraqOrigins, base: here.href })};<\/script>` + ['link/early.js', 'look/places.js', 'look/look.js', 'link/bus.js', 'link/ready.js', 'link/score.js', 'link/calm.js', 'link/links.js', 'link/cast.js', 'link/slip.js', 'link/words.js', 'link/clear.js', 'link/guests.js', 'link/meet.js', 'link/flood.js', 'link/views.js', 'link/camera.js', ...g.early || []].map(tag).join('');
+  const early = `<script>window.CONCORD=${JSON.stringify({ game, session, resume, play, iraqOrigins, lands, marib: yemen, base: here.href })};<\/script>` + ['link/early.js', 'look/places.js', 'look/look.js', 'link/bus.js', 'link/ready.js', 'link/score.js', 'link/calm.js', 'link/links.js', 'link/cast.js', 'link/slip.js', 'link/words.js', 'link/clear.js', 'link/guests.js', 'link/meet.js', 'link/flood.js', 'link/views.js', 'link/camera.js', ...g.early || []].map(tag).join('');
   html = html.replace(/<head[^>]*>/i, m => m + early);
 
   // Games are built one at a time, in every window of the browser: two at once fight over the machine. link/ready.js passes the

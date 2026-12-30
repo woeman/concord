@@ -7,6 +7,7 @@ const $ = id => document.getElementById(id), box = $('traits'), page = document.
 const esc = s => String(s).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
 const link = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: new URL('list.css', import.meta.url).href });
 link.dataset.uiStyle = ''; document.head.append(link); page.dataset.traits = ''; document.body.append(box);
+import * as T10 from '../origins/ten/lands.js';
 let D, S, W, F; // Agora's creatures and bonuses, its counting, its words, its small portraits
 const ready = Promise.all(['../js/data.js', '../js/sim.js', 'js/agora/traits.js', 'js/agora/champion.js'].map(at)).then(m => { [D, S, W, F] = m; dress(); });
 const match = () => window.CONCORD?.match?.(), me = () => match()?.players[0], fighting = () => !!document.querySelector('#arena3d.on');
@@ -29,6 +30,11 @@ function dress() {
     const n=S.traitCounts(me().board), a=n.sumer||0,b=n.babylon||0; let pair=box.querySelector('.iraq-pair');
     if(!pair){pair=document.createElement('p');pair.className='iraq-pair';pair.style.cssText='font-size:12px;line-height:1.2;padding:5px 7px;margin:1px 0;color:#eee4cb;background:#151821;flex:none;border-left:2px solid #9ca7c0';box.append(pair)}
     const label=`Epic of Gilgamesh · Sumer ${a}/2, Babylon ${b}/2${a>=2&&b>=2?' · ACTIVE +12% damage':''}`;if(pair.textContent!==label)pair.textContent=label;
+  }
+  if (T10.on && me()) { // the pairs of peoples this match can light (origins/ten/lands.js), once somebody from one of them is on the floor
+    const n = S.traitCounts(me().board), said = T10.pairs.filter(p => p.of.some(k => n[k])).map(p => { const lit = p.of.every(k => (n[k] || 0) >= 2); return `<p class="ten-pair"${lit ? ' data-lit' : ''}><b>${esc(p.name)}</b> ${p.of.map(k => `${esc(D.TRAITS[k].name)} ${Math.min(2, n[k] || 0)}/2`).join(' + ')}${lit ? `<br>${esc(p.txt(p.v))}` : ''}</p>`; }).join('');
+    let pair = box.querySelector('.ten-pairs'); if (!pair && said) box.append(pair = Object.assign(document.createElement('div'), { className: 'ten-pairs' }));
+    if (pair && pair.dataset.said !== said) { pair.dataset.said = said; pair.innerHTML = said; }
   }
   watch.takeRecords(); if (offer) lean(offer);
   if (shown) { const row = box.querySelector(`[data-bond="${shown}"]`); if (row) fill(row); else hide(); }

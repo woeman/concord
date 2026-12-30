@@ -6,16 +6,17 @@
 //           Nobody here is also an adviser in Vassalia's Iraq, so nobody serves two houses.
 //   realm, kind   the homeland and class they buy first in Agora
 //   people        the homeland instead, in a match at Ur that counts Sumer and Babylon apart (origins/ten/iraq.js)
+//   origin        the homeland instead, in a match that opens the ten peoples (origins/ten/lands.js)
 (() => {
   const C = window.CONCORD ||= {};
   C.CAST = {
     irq0: { name: 'Babylonians', the: 'the Babylonians', capital: 'Babil', col: '#e2473a', ruler: 'Nabopolassar', realm: 'mesopotamia', people: 'babylon', kind: 'serpent' },
     irq1: { name: 'Assyrians', the: 'the Assyrians', capital: 'Nineveh', col: '#9a5bd6', ruler: 'Sennacherib', realm: 'mesopotamia', people: 'babylon', kind: 'guardian' },
-    irq3: { name: 'Abbasids', the: 'the Abbasids', capital: 'Baghdad', col: '#f07f1f', ruler: 'Al-Mansur', realm: 'arabia', kind: 'winged' },
-    irq4: { name: 'Adiabene', the: 'Adiabene', capital: 'Erbil', col: '#4f7be8', ruler: 'Queen Helena', realm: 'persia', kind: 'winged' },
-    irq5: { name: 'Characene', the: 'Characene', capital: 'Basra', col: '#e05a9d', ruler: 'Hyspaosines', realm: 'arabia', kind: 'trickster' },
+    irq3: { name: 'Abbasids', the: 'the Abbasids', capital: 'Baghdad', col: '#f07f1f', ruler: 'Al-Mansur', realm: 'arabia', origin: 'babylon', kind: 'winged' },
+    irq4: { name: 'Adiabene', the: 'Adiabene', capital: 'Erbil', col: '#4f7be8', ruler: 'Queen Helena', realm: 'persia', origin: 'persians', kind: 'winged' },
+    irq5: { name: 'Characene', the: 'Characene', capital: 'Basra', col: '#e05a9d', ruler: 'Hyspaosines', realm: 'arabia', origin: 'sumer', kind: 'trickster' },
     irq6: { name: 'Uruk', the: 'Uruk', capital: 'Muthanna', col: '#e3b62e', ruler: 'Enmerkar', realm: 'mesopotamia', people: 'sumer', kind: 'beast' },
-    irq7: { name: 'Babans', the: 'the Babans', capital: 'Sulaymaniyah', col: '#79c843', ruler: 'Ibrahim Pasha', realm: 'persia', kind: 'beast' },
+    irq7: { name: 'Babans', the: 'the Babans', capital: 'Sulaymaniyah', col: '#79c843', ruler: 'Ibrahim Pasha', realm: 'persia', origin: 'persians', kind: 'beast' },
   };
   const PAIRS = [['irq1', 'irq7'], ['irq0', 'irq4']]; // the two pairs Vassalia itself puts on the map when you are Ur
   C.pickCast = (random = Math.random) => {

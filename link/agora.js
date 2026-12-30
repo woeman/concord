@@ -15,8 +15,10 @@
   function dress(g) {
     // where Sumer and Babylon count apart, a rival who would have built Mesopotamia builds one of the two
     if (C.iraqOrigins) g.players.forEach((p, i) => { if (i && p.realm === 'mesopotamia') p.realm = i % 2 ? 'babylon' : 'sumer'; });
+    // where the ten peoples are open, the rivals take one each, starting from a different one each match
+    if (C.open) g.players.forEach((p, i) => { if (i && !p.boss) p.realm = C.open[(g.seed + i) % C.open.length]; });
     const c = C.cast?.(); if (!c || g.players.length !== 4 || !(g.setup.saga || g.setup.sundering)) return;
-    [...c.land, c.table].forEach((id, i) => { const x = C.CAST[id], p = g.players[i + 1]; Object.assign(p, { power: id, land: i < c.land.length, name: x.ruler, short: x.name, title: `of ${x.the}`, realm: C.iraqOrigins && x.people || x.realm, kind: x.kind, lines: [] }); });
+    [...c.land, c.table].forEach((id, i) => { const x = C.CAST[id], p = g.players[i + 1]; Object.assign(p, { power: id, land: i < c.land.length, name: x.ruler, short: x.name, title: `of ${x.the}`, realm: C.open && (x.people || x.origin) || C.iraqOrigins && x.people || x.realm, kind: x.kind, lines: [] }); });
   }
   const foeOf = p => p.power ? { foe: C.CAST[p.power].the, id: p.power, land: p.land ? 1 : 0 } : { foe: p.name };
   // their arms and colours on the seats, and a small tower on whoever holds land too. Style only: nothing runs while you play.
@@ -65,7 +67,7 @@
       if (g.xp) { grow(p, g.xp); got.push(`${g.xp} experience`); }
       if (g.look) { looks += g.look; got.push('a free look at the shop'); }
       if (g.heal) { const h = Math.min(g.heal, G.startHp - p.hp); if (h > 0) { p.hp += h; got.push(`${h} health`); } else { p.gold += 2; got.push('2 gold'); } }
-      if (g.friend) { const n = friend(p, HOME[v?.map] || 'mesopotamia'); if (n) got.push(`${n} joins your bench`); else { p.gold++; got.push('No room on your bench. 1 gold'); } if (said.lost) g.part = (g.part || 0) + 1; }
+      if (g.friend) { const n = friend(p, C.open?.[0] || HOME[v?.map] || 'mesopotamia'); if (n) got.push(`${n} joins your bench`); else { p.gold++; got.push('No room on your bench. 1 gold'); } if (said.lost) g.part = (g.part || 0) + 1; }
       if (g.wound) { // their land fell to you, so they come to the table weaker. Never out: that is still yours to do here
         const q = G.players.find(q => q.power === x.e.id), n = q ? Math.min(g.wound, q.hp - 1) : 0; if (!(n > 0)) continue;
         q.hp -= n; const say = `${up(C.CAST[q.power].the)} down ${n} health`; if (told?.e === x.e) told.got.push(say); else slips.push(told = { e: x.e, say: x.say, got: [say], art: x.link.art }); continue;

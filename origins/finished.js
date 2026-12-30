@@ -47,4 +47,4 @@ export const finished=[wanderrocks,grinmask,ginnaye,ugallu,damrat,kulullu,ashmed
 // Most of their own lands are still to come. Until then each stands with the nearest land the Middle East already has, and its
 // card says who its people were. When a land arrives, take its line out here.
 const until={headwaters:'mesopotamia',sumer:'mesopotamia',hittites:'mesopotamia',phoenicia:'mesopotamia',moab:'mesopotamia',palmyra:'mesopotamia',israel:'mesopotamia',babylon:'mesopotamia',nabataeans:'arabia',sheba:'arabia'};
-export const home=(realm,lands)=>lands[realm]?realm:until[realm]||realm;
+export const home=(realm,lands)=>lands.persians&&realm==='persia'?'persians':lands[realm]?realm:until[realm]||realm; // with the ten peoples open (ten/lands.js) everyone is at home
