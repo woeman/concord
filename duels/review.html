@@ -15,7 +15,7 @@ const ag=n=>new URL('../../Agora/bestiary/js/'+n,location.href).href, ours=n=>ne
 const imports={'three':ag('vendor/three.module.min.js'),'three/addons/':ag('vendor/addons/'),
   [ag('data.js')]:ours('origins/ten/data.js'),[ag('sim.js')]:ours('origins/ten/battle.js'),[ag('rank-forms.js')]:ours('origins/forms.js')};
 if(after)Object.assign(imports,{[ag('board.js')]:ours('duels/board.mjs'),
-  [ag('winged-flight.js')]:ours('duels/winged-flight.mjs'),[ag('footwork.js')]:ours('duels/footwork.mjs')});
+  [ag('winged-flight.js')]:ours('duels/winged-flight.mjs'),[ag('footwork.js')]:ours('duels/footwork.mjs'),[ag('sun-gate.js')]:ours('duels/sun-gate.mjs')});
 document.write('<script type="importmap">'+JSON.stringify({imports})+'<\/script>');
 </script>
 </head><body><header><b id="label">Concord · private review</b><a href="?species=peri">Peri · before</a><a href="?species=peri&after=1">Peri · after</a><a href="?species=mushussu">Mushussu · before</a><a href="?species=mushussu&after=1">Mushussu · after</a><a href="?species=phoenix">Phoenix before</a><a href="?species=phoenix&after=1">Phoenix after</a><a href="?species=eagle">Eagle rank 2 before</a><a href="?species=eagle&after=1">Eagle rank 2 after</a><a href="?species=bee">Bee before</a><a href="?species=bee&after=1">Bee after</a><button id="start" disabled>Start duel</button></header>
