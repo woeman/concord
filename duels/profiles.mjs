@@ -2,7 +2,7 @@
 export const groundProfiles={
  damrat:{air:false,omega:2.7,minRadius:.80,radiusScale:.56,speed:3.65,arc:.54,faceRate:10,bob:.008,near:2.10},
  tyredog:{air:false,omega:1.9,minRadius:.90,radiusScale:.59,speed:4.10,arc:.72,faceRate:9,bob:.012,near:2.35},
- timnasnake:{air:false,omega:1.35,minRadius:1.05,radiusScale:.60,speed:2.65,arc:.43,faceRate:7,bob:0,near:2.65}
+ timnasnake:{air:false,omega:1.35,minRadius:1.05,radiusScale:.60,speed:2.65,arc:.43,faceRate:7,bob:0,near:2.65,contactSpacing:.53}
 };
 export function groundProfileFor(f){
  const p=groundProfiles[f.cid]; if(!p||f.air)return null;

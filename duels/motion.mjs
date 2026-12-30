@@ -130,7 +130,16 @@ export function meleePose(board,f,dt){
   // The native swing is left intact. Add only a bounded, weighted follow-up
   // towards the actual projected roamer, so feet return to the logical stance.
   const k=Math.min(1.6,shift)/len;
-  const aim={x:p.x+dx*k,y:p.y,z:p.z+dz*k};
+  let aim={x:p.x+dx*k,y:p.y,z:p.z+dz*k};
+  // Timna is elongated: the native swing can pass its silhouette centre.
+  // Use the stable logical approach direction, not the overreaching body
+  // vector. At impact leave room for the serpent's visible head/coil.
+  if(s.profile.contactSpacing){
+    const gx=q.x-f.g.position.x,gz=q.z-f.g.position.z,n=Math.max(.001,Math.hypot(gx,gz));
+    const gap=Math.max(.78,Math.min(1.2,s.profile.contactSpacing*(size(f)+size(s.roamer))));
+    const contact={x:q.x-gx/n*gap,y:p.y,z:q.z-gz/n*gap};
+    aim=approach(p,contact,Math.min(1.6,Math.hypot(contact.x-p.x,contact.z-p.z))*factor);
+  }
   s.meleePosition=approach(s.meleePosition,aim,Math.max(0,dt)*7);
   place(f,s.meleePosition);
   const face=Math.atan2(q.x-s.meleePosition.x,q.z-s.meleePosition.z);
