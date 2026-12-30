@@ -49,7 +49,8 @@ function install(D, shop) {
     return traits.length ? { card, cid, d: D.byId[cid], traits } : null;
   };
 
-  let showing = null, dismissedCard = null;
+  let showing = null, dismissed = null;
+  const offerKey = s => s.card.dataset.i + ':' + s.cid;
   function hide() { showing = null; tooltip.hidden = true; }
   function place() {
     if (!showing?.card.isConnected || !shop.getClientRects().length) return hide();
@@ -60,10 +61,9 @@ function install(D, shop) {
   }
   function show(target) {
     const s = slot(target);
-    if (!s || !s.card.getClientRects().length) { dismissedCard = null; return hide(); }
-    // Escape dismisses the current card until the pointer/focus moves to another.
-    if (dismissedCard === s.card) return hide();
-    dismissedCard = null;
+    if (!s || !s.card.getClientRects().length) return hide();
+    if (dismissed === offerKey(s)) return hide();
+    dismissed = null;
     if (showing?.card === s.card && showing.cid === s.cid) return;
     const title = Object.assign(document.createElement('strong'), { textContent: s.d.name });
     const row = Object.assign(document.createElement('div'), { className: 'shop-trait-names' });
@@ -92,7 +92,7 @@ function install(D, shop) {
       if (info) info.setAttribute('aria-label', 'Inspect ' + s.d.name + ' without recruiting · Traits: ' + list);
     }
   }
-  const change = new MutationObserver(() => { dismissedCard = null; hide(); decorate(); });
+  const change = new MutationObserver(() => { hide(); decorate(); });
   change.observe(shop, { childList: true });
   decorate();
 
@@ -104,18 +104,26 @@ function install(D, shop) {
   shop.addEventListener('pointermove', e => {
     if (e.pointerType !== 'touch' && !e.buttons) show(e.target);
   });
-  shop.addEventListener('pointerleave', () => { dismissedCard = null; hide(); });
+  shop.addEventListener('pointerleave', hide);
   shop.addEventListener('pointerdown', hide);
   shop.addEventListener('focusin', e => {
     // Touch taps already recruit or open the existing inspect dialog.
     if (e.target.matches(':focus-visible')) show(e.target);
   });
   shop.addEventListener('focusout', e => {
-    if (!shop.contains(e.relatedTarget)) { dismissedCard = null; hide(); }
+    if (!shop.contains(e.relatedTarget)) hide();
   });
-  // Capture before Agora's ordinary key handling, without consuming Escape.
+  // Capture before Agora's ordinary Escape handler redraws all shop cards.
+  // The stable slot+champion key survives that redraw; re-enter only after
+  // the pointer moves away or previews a different offer.
   addEventListener('keydown', e => {
-    if (e.key === 'Escape' && showing) { dismissedCard = showing.card; hide(); }
+    if (e.key === 'Escape' && showing) { dismissed = offerKey(showing); hide(); }
+  }, true);
+  addEventListener('pointermove', e => {
+    if (e.pointerType === 'touch') return;
+    const next = slot(e.target);
+    if (!next) { dismissed = null; hide(); }
+    else if (dismissed && dismissed !== offerKey(next)) dismissed = null;
   }, true);
   addEventListener('blur', hide);
   addEventListener('resize', hide);
