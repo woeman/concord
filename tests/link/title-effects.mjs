@@ -1,0 +1,26 @@
+// node tests/link/title-effects.mjs
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { waterSamples, waterGain } from '../../shell/title-water.mjs';
+const a = waterSamples(48000), b = waterSamples(48000, 12, 0x3dc0);
+assert.equal(a.length, b.length);
+assert.equal(a.length, 570240);
+assert.ok(a.every(Number.isFinite) && b.every(Number.isFinite));
+assert.ok(a.some((v, i) => Math.abs(v - b[i]) > .05));
+const rms = Math.sqrt(a.reduce((s, v) => s + v * v, 0) / a.length);
+assert.ok(rms > .02 && rms < .12);
+assert.ok(a.every(v => Math.abs(v) < 1));
+assert.ok(Math.abs(a[0] - a.at(-1)) < .05);
+assert.equal(waterGain({vol:.35}, true, false, true), .077);
+assert.equal(waterGain({on:false,vol:1}, true, false, true), 0);
+assert.equal(waterGain({vol:0}, true, false, true), 0);
+assert.equal(waterGain({}, false, false, true), 0);
+assert.equal(waterGain({}, true, true, true), 0);
+assert.equal(waterGain({}, true, false, false), 0);
+const flood = readFileSync(new URL('../../shell/flood/flood.js', import.meta.url), 'utf8');
+const shell = readFileSync(new URL('../../shell/shell.js', import.meta.url), 'utf8');
+assert.ok(flood.includes('const k = onTitle() ? 1 : s(idle ? 1.3 : 5.5)'));
+assert.ok(flood.includes("!onTitle()) one([lamp[0], lamp[1] + .1"));
+assert.ok(shell.includes('lampAt(e.clientX, e.clientY); relief.aim(e.clientX, e.clientY);'));
+assert.ok(shell.includes("e.pointerType !== 'touch'"));
+console.log('Title light source and original water buffer/gain checks passed.');

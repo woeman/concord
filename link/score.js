@@ -4,7 +4,7 @@
 // same piece up where it was. Off is off everywhere, and so is the loudness: the settings of all three games turn the same knob.
 //   CONCORD.score.set({on, vol})   a player changed a setting. vol is 0 to 1, .35 unless they moved it
 //   CONCORD.score.ear(f)           f({on, vol}) is called when it was changed in another game
-//   CONCORD.score.duck(v)          this game wants the music at v of its loudness for now, 1 to give it back. Only the game you are in is heard
+//   CONCORD.score.duck(v)          compatibility for old scene adapters; the shared score has one steady user-controlled level
 //   CONCORD.score.end(won)         Vassalia is over: its closing piece, once
 (() => {
   const C = window.CONCORD; if (!C) return;
@@ -17,7 +17,8 @@
   const KEY = 'concord.music', PLACE = `concord.${C.session}.score`, FADE = 3, get = (k, or) => { try { return JSON.parse(localStorage.getItem(k)) ?? or; } catch { return or; } };
   const put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* full, or a private window */ } };
   const post = 'BroadcastChannel' in window ? new BroadcastChannel('concord-score') : null, ears = new Set();
-  let want = { on: true, vol: .35, ...get(KEY, {}) }, wish = 1, heard = 1, now = 1, open = false, refused = false, give = null, ask = null, voices = [], beat = 0, wrote = 0, ticked = 0;
+  const valid = v => ({ on: v?.on !== false, vol: Number.isFinite(v?.vol) ? Math.max(0, Math.min(1, v.vol)) : .35 });
+  let want = valid(get(KEY, {})), open = false, refused = false, give = null, ask = null, voices = [], beat = 0, wrote = 0, ticked = 0;
   const list = () => SETS[C.play?.map || C.session_?.()?.map] || SETS.irq, bad = new Set();
   const wanted = () => open && !document.hidden && want.on && want.vol > 0 && !refused;
 
@@ -44,11 +45,10 @@
   }
   function tick() {
     const dt = Math.min(2, (performance.now() - ticked) / 1000); ticked = performance.now(); // by the clock: a busy machine ticks late
-    now += (heard - now) * (1 - Math.exp(-dt / .35));
     for (const v of [...voices]) {
       v.fade = v.to ? Math.min(1, v.fade + dt / FADE) : Math.max(0, v.fade - dt / FADE);
       if (!v.to && !v.fade) { stop(v); continue; }
-      v.el.volume = Math.min(1, want.vol * 10 ** ((GAIN[v.id] || 0) / 20) * v.fade * now);
+      v.el.volume = Math.min(1, want.vol * 10 ** ((GAIN[v.id] || 0) / 20) * v.fade);
       if (v.to && (v.el.ended || v.el.duration && v.el.duration - v.el.currentTime < FADE)) next();
     }
     const t = performance.now(), v = voices.at(-1); if (v && t - wrote > 1000) { wrote = t; put(PLACE, { id: v.id, t: v.el.currentTime }); }
@@ -63,24 +63,27 @@
     if (!wanted()) { ask?.abort(); ask = null; give?.(); return; }
     if (give || ask) return;
     const hold = () => new Promise(done => { ask = null; give = () => { give = null; hush(); done(); }; if (wanted()) begin(); else give(); });
-    if (!navigator.locks) return void hold();
+    if (!navigator.locks) { if (C.game === (C.session_?.()?.games?.[0] || 'vassalia')) void hold(); return; }
     const mine = ask = new AbortController(); navigator.locks.request('concord-music', { signal: mine.signal }, hold).catch(() => { }).finally(() => { if (ask === mine) ask = null; });
   }
-  const tell = m => post?.postMessage(m), lean = () => { if (document.hasFocus()) { heard = wish; tell({ duck: wish }); } };
+  const tell = m => post?.postMessage(m);
+  const receive = v => { const o = valid(v); if (o.on === want.on && o.vol === want.vol) return; want = o; settle(); for (const f of ears) f({ ...want }); };
   if (post) post.onmessage = ({ data: m }) => {
-    if ('duck' in m) heard = m.duck;
-    if (m.want) { want = m.want; settle(); for (const f of ears) f({ ...want }); }
+    if (m.want) receive(m.want);
     if ('end' in m && m.s === C.session) close(m.end);
   };
+  // The shell does not play a second score; it only writes the same preference and broadcasts it.
+  // Storage also keeps the settings in sync if BroadcastChannel is unavailable.
+  addEventListener('storage', e => { if (e.key === KEY) receive(get(KEY, {})); });
   function close(won) { if (!give) return; for (const v of voices) v.to = 0; voice(won ? 'tur-victory' : 'tur-defeat', 0, true); }
   for (const e of ['pointerdown', 'pointerup', 'keydown', 'click']) addEventListener(e, ev => { if (ev.isTrusted && e !== 'pointerdown') bless(); if (refused) { refused = false; settle(); } }, true);
-  document.addEventListener('visibilitychange', settle); addEventListener('focus', lean);
+  document.addEventListener('visibilitychange', settle);
   addEventListener('pagehide', () => { open = false; settle(); }); addEventListener('pageshow', e => { if (e.persisted) { open = true; settle(); } });
   C.score = {
     get want() { return { ...want }; }, chosen: !!get(KEY, null),
-    set(v) { const o = { ...want, ...v }; if (o.on === want.on && o.vol === want.vol) return; want = o; put(KEY, want); tell({ want }); settle(); },
-    ear: f => ears.add(f), duck(v) { if (v === wish) return; wish = v; lean(); }, end(won) { close(won); tell({ end: won, s: C.session }); },
-    state: () => ({ holds: !!give, refused, ...want, heard, voices: voices.map(v => ({ id: v.id, t: +v.el.currentTime.toFixed(1), vol: +v.el.volume.toFixed(3), paused: v.el.paused })) }),
+    set(v) { const o = valid({ ...want, ...v }); if (o.on === want.on && o.vol === want.vol) return; want = o; put(KEY, want); tell({ want }); settle(); },
+    ear: f => ears.add(f), duck() { /* a focus switch or scene never changes the shared user volume */ }, end(won) { close(won); tell({ end: won, s: C.session }); },
+    state: () => ({ holds: !!give, refused, ...want, heard: 1, voices: voices.map(v => ({ id: v.id, t: +v.el.currentTime.toFixed(1), vol: +v.el.volume.toFixed(3), paused: v.el.paused })) }),
   };
   const go = () => { open = true; settle(); }; // not while the game is still being built
   addEventListener('DOMContentLoaded', () => C.lifted ? C.lifted(go) : go());
