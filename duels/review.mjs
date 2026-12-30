@@ -4,6 +4,7 @@ import {Board} from '../../Agora/bestiary/js/board.js';
 import {createBattle} from '../../Agora/bestiary/js/sim.js';
 import {byId} from '../../Agora/bestiary/js/data.js';
 import * as THREE from 'three';
+import {surfaceContact} from './contact-geometry.mjs';
 const q=new URLSearchParams(location.search), species=['mushussu','peri','phoenix','eagle','bee'].includes(q.get('species'))?q.get('species'):'peri', after=q.get('after')==='1',opponent=q.get('opponent')==='whitediv'?'whitediv':'kusarikku',star=species==='eagle'?([1,2,3].includes(+q.get('rank'))?+q.get('rank'):2):1;
 const stage=document.querySelector('#stage'),status=document.querySelector('#status'),start=document.querySelector('#start');
 document.querySelector('#label').textContent=(after?'Candidate':'Baseline')+' · '+byId[species].name+' · rank '+star+' vs '+byId[opponent].name;
@@ -15,7 +16,7 @@ board.setArena('combat');board.nocturne(true);board.setArenaPhase('combat');boar
 const resize=()=>{const box=stage.getBoundingClientRect();board.resize(box.width,box.height);board.home.multiplyScalar(.76);board.C.position.copy(board.home);board.look.set(0,.45,0);board.C.lookAt(board.look);};resize();window.addEventListener('resize',resize);
 const point=f=>f.body.getWorldPosition(new THREE.Vector3());
 board.sync(list(),battle);
-const proof=window.__duel={species,after,seed,star,opponent,contacts:[],ready:false,done:false,trace:[],samples:[],models:{}};
+const proof=window.__duel={species,after,seed,star,opponent,contacts:[],surface:[],ready:false,done:false,trace:[],samples:[],models:{}};
 board.duelTrace=sample=>{proof.contacts.push(sample)};
 const waitModel=()=>{proof.models=Object.fromEntries([species,opponent].map(id=>[id,board.hasModel(id)]));
   if(Object.values(proof.models).every(x=>x==='ok')){proof.ready=true;start.disabled=false;status.textContent='Real models loaded · start the duel';}
@@ -25,11 +26,19 @@ waitModel();
 let running=false;
 if(q.get('fixed')==='1'){
  const originalFrame=board.frame.bind(board),originalPaint=board.paintFrame.bind(board);
+ const captureSurface=()=>{
+  if(q.get('surface')!=='1')return;
+  const actor=[...board.figs.values()].find(f=>f.cid===opponent),target=[...board.figs.values()].find(f=>f.cid===species);
+  if(!actor?.lunge||!actor.lungeT||!target||actor.dead||target.dead)return;
+  const phase=actor.lungeT-actor.lunge,at=.4*actor.lungeT;
+  if(Math.abs(phase-at)>.009)return;
+  proof.surface.push({t:battle.t,phase,at,clip:actor.active?.getClip()?.name||null,regions:surfaceContact(actor,target)});
+ };
  window.__step=(n,paint=false)=>{
  for(let i=0;i<n&&!battle.over;i++){
   battle.step(.05);const events=battle.events.splice(0);proof.trace.push({t:+battle.t.toFixed(3),events:JSON.parse(JSON.stringify(events)),units:battle.units.map(u=>({cid:u.cid,c:u.c,r:u.r,hp:u.hp,mana:u.mana,alive:u.alive}))});
   if(battle.units.some(u=>!board.figs.has('b'+u.uid)))board.sync(list(),battle);board.events(events);
-  originalFrame();originalFrame();originalFrame();
+  originalFrame();captureSurface();originalFrame();captureSurface();originalFrame();captureSurface();
   proof.samples.push({t:+battle.t.toFixed(3),figs:[...board.figs.values()].filter(f=>f.unit).map(f=>{const p=point(f),g=f.g.position;return{cid:f.cid,x:p.x,y:p.y,z:p.z,homeX:g.x,homeZ:g.z,air:!!f.air,drop:f.air?.drop||0,knock:f.knock||0,lunge:f.lunge||0,lungeT:f.lungeT||0,dead:f.dead}})});
  }
  if(paint)originalPaint();status.textContent=battle.units.map(u=>byId[u.cid].name+': '+Math.round(u.hp)+'/'+u.maxhp).join(' · ')+' · '+battle.t.toFixed(2)+'s';
