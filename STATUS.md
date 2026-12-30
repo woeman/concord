@@ -110,3 +110,4 @@ Each release below was tested as a whole. To go back, `git revert` what came aft
 | 30 Dec, 11:20 pm | `64aacec` | Match 1's Hint button opens the Hint Council (council/). `council = false` in play/door.js puts the old hint back |
 | 31 Dec, after midnight | `f919ec0` | Marib opens three of the ten peoples (Sheba, the Nabataeans, Phoenicia) with their pair and trade gold; 60 health and rivals with items there. Take `marib` out of SHOP in origins/ten/lands.js to undo it |
 | 31 Dec, after midnight | `938e8fe` | Match 2 opens four of the ten peoples (Hittites, Phoenicia, Palmyra, Moab) with two pairs; its two gods favour Phoenicia and Palmyra. Take `saga2` out of SHOP in origins/ten/lands.js to undo it |
+| 31 Dec, after midnight | `d5e00ba` | Match 3 opens the Nabataeans, Sheba and Babylon with the Incense Road. Take `saga3` out of SHOP in origins/ten/lands.js to undo it |
