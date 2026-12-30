@@ -17,7 +17,7 @@ function sampleVertices(figure,role){
    for(let k=0;k<4;k++){
     const bone=bones[ix.getComponent(i,k)]?.name||'';
     const valid=role==='torso'?/^(hips|head|spine(?:_\d+)?|chest|neck(?:_\d+)?|abd_[12])$/i.test(bone):
-     role==='club'?/^club$/i.test(bone):role==='left'?/^hand_L$/i.test(bone):/^hand_R$/i.test(bone);
+     role==='head'?/^(head|neck)$/i.test(bone):role==='club'?/^club$/i.test(bone):role==='left'?/^hand_L$/i.test(bone):/^hand_R$/i.test(bone);
     if(valid)weight+=wt.getComponent(i,k);
    }
    if(weight>.55)indices.push(i);
@@ -53,4 +53,19 @@ export function sampledPair(actor,target,role='club',max=72){
  const source=points(actor,role,max),torso=points(target,'torso',max);let best=Infinity,a=null,b=null;
  for(const s of source)for(const t of torso){const d=s.distanceToSquared(t);if(d<best){best=d;a=s;b=t}}
  return a&&b?{gap:Math.sqrt(best),actorPoint:xyz(a),targetPoint:xyz(b)}:null;
+}
+
+// A charging bull's authored reach varies by attack. Select the actual
+// leading surface region (head or hand) at each posed contact frame. The
+// contact measure is the nearest sampled forward vertex to target torso,
+// not the logical square, and never a collision/damage calculation.
+export function sampledBullFront(actor,target,max=72){
+ const yaw=actor.g.rotation.y,front={x:Math.sin(yaw),z:Math.cos(yaw)},origin=actor.g.position;
+ const torso=points(target,'torso',max),candidate=[];let leading=-Infinity;
+ for(const role of ['head','left','right'])for(const p of points(actor,role,max)){
+  const ahead=(p.x-origin.x)*front.x+(p.z-origin.z)*front.z;
+  candidate.push({p,role,ahead});leading=Math.max(leading,ahead);
+ }
+ let best=Infinity,a=null,b=null,role=null;for(const q of candidate)if(q.ahead>=leading-.20)for(const t of torso){const d=q.p.distanceToSquared(t);if(d<best){best=d;a=q.p;b=t;role=q.role}}
+ return a&&b?{gap:Math.sqrt(best),actorPoint:xyz(a),targetPoint:xyz(b),role,torsoSamples:torso.length,leading,frontSamples:candidate.length}:null;
 }
