@@ -1,11 +1,13 @@
+import '../origins/newcomers.mjs';
+import '../origins/fair.mjs';
 import {Board} from '../../Agora/bestiary/js/board.js';
 import {createBattle} from '../../Agora/bestiary/js/sim.js';
 import {byId} from '../../Agora/bestiary/js/data.js';
 import * as THREE from 'three';
-const q=new URLSearchParams(location.search), species=q.get('species')==='mushussu'?'mushussu':'peri', after=q.get('after')==='1';
+const q=new URLSearchParams(location.search), species=['mushussu','peri','phoenix','eagle','bee'].includes(q.get('species'))?q.get('species'):'peri', after=q.get('after')==='1',star=species==='eagle'?([1,2,3].includes(+q.get('rank'))?+q.get('rank'):2):1;
 const stage=document.querySelector('#stage'),status=document.querySelector('#status'),start=document.querySelector('#start');
-document.querySelector('#label').textContent=(after?'Candidate':'Baseline')+' · '+byId[species].name+' vs Kusarikku';
-const A=[{cid:species,star:1,c:3,r:5}],B=[{cid:'kusarikku',star:1,c:3,r:2}];
+document.querySelector('#label').textContent=(after?'Candidate':'Baseline')+' · '+byId[species].name+' · rank '+star+' vs Kusarikku';
+const A=[{cid:species,star,c:3,r:5}],B=[{cid:'kusarikku',star:1,c:3,r:2}];
 const seed=87, battle=createBattle(A,B,seed,{formation:true});
 const list = () => battle.units.map(u=>({key:'b'+u.uid,cid:u.cid,star:u.star,side:u.side,zone:'board',c:u.c,r:u.r,unit:u}));
 const board=new Board(document.querySelector('#gl3'),document.querySelector('#overlay'),{base:new URL('../../Agora/bestiary/',location.href).href,deferArena:true});
@@ -13,7 +15,8 @@ board.setArena('combat');board.nocturne(true);board.setArenaPhase('combat');boar
 const resize=()=>{const box=stage.getBoundingClientRect();board.resize(box.width,box.height);board.home.multiplyScalar(.76);board.C.position.copy(board.home);board.look.set(0,.45,0);board.C.lookAt(board.look);};resize();window.addEventListener('resize',resize);
 const point=f=>f.body.getWorldPosition(new THREE.Vector3());
 board.sync(list(),battle);
-const proof=window.__duel={species,after,seed,ready:false,done:false,trace:[],samples:[],models:{}};
+const proof=window.__duel={species,after,seed,star,contacts:[],ready:false,done:false,trace:[],samples:[],models:{}};
+board.duelTrace=sample=>{proof.contacts.push(sample)};
 const waitModel=()=>{proof.models=Object.fromEntries([species,'kusarikku'].map(id=>[id,board.hasModel(id)]));
   if(Object.values(proof.models).every(x=>x==='ok')){proof.ready=true;start.disabled=false;status.textContent='Real models loaded · start the duel';}
   else if(Object.values(proof.models).includes('none')){status.textContent='Model load failed; this is not visual proof.';}
