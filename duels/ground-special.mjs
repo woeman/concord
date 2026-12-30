@@ -6,7 +6,7 @@ const sm=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};
 const wrap=x=>Math.atan2(Math.sin(x),Math.cos(x));
 const size=f=>f.size||1;
 export const groundSpecialProfile=f=>({
-  ziz:{pattern:'stand',air:false,speed:2.6,faceRate:3.2},
+  ziz:{pattern:'stand',air:false,speed:2.6,faceRate:3.2,contactGap:.82},
   fountaincat:{pattern:'stalk',air:false,speed:5.2,faceRate:10,pounceHeight:.15},
   ibex:{pattern:'charge',air:false,speed:6.2,faceRate:8}
 }[f?.cid]||null);
@@ -62,4 +62,21 @@ export function specialPose(s,dt,{approach,pose}){
   s.position=approach(s.position,dest,Math.max(0,dt)*profile.speed);
   s.heading+=wrap(heading-s.heading)*(1-Math.exp(-dt*profile.faceRate));
   return s;
+}
+
+// Anatomical presentation support. This is a body-centre-to-striker-centre
+// gap proxy, not a simulation hitbox or a guaranteed bone collision. Use the
+// actual leg/hip bones to estimate the relevant surface instead of wing span.
+export function anatomyGap(s,p,q){
+  if(!s?.profile?.contactGap)return null;
+  const target=s.roamer,body=target.body;
+  const dx=p.x-q.x,dz=p.z-q.z,len=Math.max(.001,Math.hypot(dx,dz));
+  const base=s.profile.contactGap,center=target.g.position;
+  if(!s.surfaceBones)s.surfaceBones=['leg_L_1','leg_R_1','leg_L_4','leg_R_4','toes_L','toes_R'].map(n=>body.getObjectByName?.(n)).filter(Boolean);
+  const v=center.clone?.();
+  if(!v)return base;
+  let projection=0;
+  for(const bone of s.surfaceBones){bone.getWorldPosition(v);projection=Math.max(projection,((v.x-q.x)*dx+(v.z-q.z)*dz)/len);}
+  // Narrow clamping avoids overreacting to animated toes or a large wing.
+  return clamp(Math.max(base,projection+.38),base,1.15);
 }

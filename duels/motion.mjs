@@ -1,4 +1,4 @@
-import {groundSpecialProfile,specialPose,cueSpecial} from './ground-special.mjs';
+import {groundSpecialProfile,specialPose,cueSpecial,anatomyGap} from './ground-special.mjs';
 // A presentation-only trial for TWO surviving opponents, never a change to the
 // board's squares, targeting, event stream, attack clock or combat RNG.
 const states = new WeakMap();
@@ -118,14 +118,18 @@ export function meleePose(board,f,dt){
   const factor=pulse(t,hit,total);
   const p=pose(f),q=s.position;
   const dx=q.x-p.x,dz=q.z-p.z,len=Math.max(.001,Math.hypot(dx,dz));
-  const reach=Math.max(.36,Math.min(1.05,.42*(size(f)+size(s.roamer))));
-  const shift=Math.max(0,len-reach)*factor;
+  const anatomy=anatomyGap(s,p,q);
+  const reach=anatomy??Math.max(.36,Math.min(1.05,.42*(size(f)+size(s.roamer))));
+  // Signed correction for Ziz only: if native swing already penetrates the
+  // giant's core, hold at the estimated leg/chest surface, not the centre.
+  const shift=(anatomy!==null?Math.max(-.65,len-reach):Math.max(0,len-reach))*factor;
   // The native swing is left intact. Add only a bounded, weighted follow-up
   // towards the actual projected roamer, so feet return to the logical stance.
-  const k=Math.min(1.6,shift)/len;
+  const k=Math.max(-.65,Math.min(1.6,shift))/len;
   const aim={x:p.x+dx*k,y:p.y,z:p.z+dz*k};
   s.meleePosition=approach(s.meleePosition,aim,Math.max(0,dt)*7);
   place(f,s.meleePosition);
+  s.contactGap=anatomy??null;
   const face=Math.atan2(q.x-s.meleePosition.x,q.z-s.meleePosition.z);
   f.body.rotation.y+=wrap(face-f.g.rotation.y-f.body.rotation.y)*factor;
   if(t>=total&&Math.hypot(p.x-s.meleePosition.x,p.z-s.meleePosition.z,p.y-s.meleePosition.y)<.045)s.strike=null;
