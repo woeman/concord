@@ -68,7 +68,8 @@ export function advance(s,dt){
   s.ticked=s.frame;dt=Math.max(0,Math.min(.2,dt||0));s.clock+=dt;
   const r=s.roamer,m=s.melee,p=s.profile,air=p.air, c=m.g.position;
   if(!s.closing){
-    if(!(r.unit.stun>0||r.pushed>0||r.pulled>0))s.theta+=p.omega*dt*(r.side==='A'?1:-1);
+    const incoming=p.rangedAnchor&&s.strike ? pulse(s.clock-s.strike.at,s.strike.hit,s.strike.total):0;
+    if(!(r.unit.stun>0||r.pushed>0||r.pulled>0))s.theta+=p.omega*dt*(r.side==='A'?1:-1)*(1-.48*incoming);
     const hit=r.air?.strike, engaged=hit&&!hit.ranged ? pulse(hit.t||0,Math.max(.15,hit.delay||.4),Math.max(.55,(hit.hold||hit.delay||.4)+.65)) :
       r.lunge>0&&r.lungeT>0 ? pulse(r.lungeT-r.lunge,.4*r.lungeT,r.lungeT):0;
     const distance=Math.hypot(r.g.position.x-c.x,r.g.position.z-c.z), hold=p.rangedAnchor&&distance>p.engageRadius;
@@ -77,9 +78,9 @@ export function advance(s,dt){
     // A compact smooth dart (not teleportation) for the bee; larger birds
     // bank through longer arcs. Preserve original ranged separation until
     // the actual melee approaches within the profile's engagement envelope.
-    const run=radius*(1+p.dart*Math.sin(s.theta*3.4));
+    const run=radius*(1+p.dart*Math.sin(s.theta*3.4))*(1-.24*incoming);
     const next={x:Math.max(-3.4,Math.min(3.4,centre.x+Math.cos(s.theta)*run)),
-      y:air?Math.max(p.height,p.heightScale*size(r))+p.hover*Math.sin(s.theta*2):p.height,
+      y:air?Math.max(p.height,p.heightScale*size(r))+p.hover*Math.sin(s.theta*2)-.20*incoming:p.height,
       z:Math.max(-3.9,Math.min(3.9,centre.z+Math.sin(s.theta)*run))};
     // Bank from the current pose rather than resetting when a strike arrives.
     s.position=approach(s.position,recoil(r,next,c),dt*p.speed);
@@ -122,7 +123,8 @@ export function meleePose(board,f,dt){
   const factor=pulse(t,hit,total);
   const p=pose(f),q=s.position;
   const dx=q.x-p.x,dz=q.z-p.z,len=Math.max(.001,Math.hypot(dx,dz));
-  const reach=Math.max(.36,Math.min(1.05,.42*(size(f)+size(s.roamer))));
+  const follow=s.profile.rangedAnchor?.32:.42;
+  const reach=Math.max(.32,Math.min(s.profile.rangedAnchor?.88:1.05,follow*(size(f)+size(s.roamer))));
   const shift=Math.max(0,len-reach)*factor;
   // The native swing is left intact. Add only a bounded, weighted follow-up
   // towards the actual projected roamer, so feet return to the logical stance.
@@ -146,5 +148,5 @@ export function contactSample(board){
    actorLogical:{x:actor.g.position.x,y:actor.g.position.y,z:actor.g.position.z},
    targetLogical:{x:target.g.position.x,y:target.g.position.y,z:target.g.position.z},
    planarGap:Math.hypot(a.x-b.x,a.z-b.z),gap:Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z),
-   phase,contactAt:s.strike?.hit??null,active:phase!=null&&phase<(s.strike?.total||0)};
+   phase,contactAt:s.strike?.hit??null,active:phase!=null&&phase<(s.strike?.total||0),socket:s.socketTrace||null};
 }
