@@ -133,3 +133,6 @@ each(bar, () => {
   price(x); price(r); r.title = 'Deal a new shop (D)'; if (x.querySelector('em')) x.title = 'Buy 4 experience (F)';
 });
 export { ready };
+
+// A shop offer shows all of the traits its actual match counts.
+import './shop.mjs';
