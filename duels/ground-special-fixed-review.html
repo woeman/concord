@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Concord · Ground movement review</title>
+<style>
+html,body{margin:0;background:#100f10;color:#e8e7de;font:14px system-ui,sans-serif}
+header{display:flex; flex-wrap:wrap; padding:.8rem 1.2rem;gap:1rem;align-items:center}
+a{color:#e0bb7c}button{background:#284354;color:#ecece2;border:1px solid #7a8f91;padding:.6rem;cursor:pointer}
+#stage{position:relative;height:calc(100dvh - 104px);min-height:320px;overflow:hidden}
+canvas,#overlay{position:absolute;inset:0;width:100%;height:100%}#overlay{pointer-events:none}
+#overlay .fig{position:absolute}#status{padding:.4rem 1.2rem}
+</style>
+<script>
+const q=new URLSearchParams(location.search), after=q.get('after')==='1';
+const ag=n=>new URL('../../Agora/bestiary/js/'+n,location.href).href, ours=n=>new URL('../'+n,location.href).href;
+const imports={'three':ag('vendor/three.module.min.js'),'three/addons/':ag('vendor/addons/'),
+  [ag('data.js')]:ours('origins/ten/data.js'),[ag('sim.js')]:ours('origins/ten/battle.js'),[ag('rank-forms.js')]:ours('origins/forms.js')};
+if(after)Object.assign(imports,{[ag('board.js')]:ours('duels/board.mjs'),
+  [ag('winged-flight.js')]:ours('duels/winged-flight.mjs'),[ag('footwork.js')]:ours('duels/footwork.mjs')});
+document.write('<script type="importmap">'+JSON.stringify({imports})+'<\/script>');
+</script>
+</head><body><header><b id="label">Concord · private review</b><a href="?species=ziz">Ziz · before</a><a href="?species=ziz&after=1">Ziz · after</a><a href="?species=fountaincat">Leopard · before</a><a href="?species=fountaincat&after=1">Leopard · after</a><a href="?species=ibex">Ibex · before</a><a href="?species=ibex&after=1">Ibex · after</a><button id="start" disabled>Start duel</button></header>
+<div id="status">Loading the actual board and champion models…</div><div id="stage"><canvas id="gl3"></canvas><div id="overlay"></div></div>
+<script type="module" src="ground-special-fixed-review.mjs"></script></body></html>
