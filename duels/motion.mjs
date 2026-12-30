@@ -50,7 +50,7 @@ export function prepare(board,grounded){
       meleePosition:pose(m),strike:null,closing:false};
     states.set(board,s);r.concordDuel=m.concordDuel=s;
   }else if(s){s.closing=!valid;}
-  if(s)s.frame++;
+  if(s){s.frame++;s.bullContact=null;}
   return s;
 }
 export function matched(f){return f?.concordDuel && f.concordDuel.roamer===f && !f.concordDuel.closing;}
@@ -68,7 +68,9 @@ export function advance(s,dt){
   s.ticked=s.frame;dt=Math.max(0,Math.min(.2,dt||0));s.clock+=dt;
   const r=s.roamer,m=s.melee,p=s.profile,air=p.air, c=m.g.position;
   if(!s.closing){
-    const incoming=p.rangedAnchor&&s.strike ? pulse(s.clock-s.strike.at,s.strike.hit,s.strike.total):0;
+    const bull=m.bullStrike,bp=bull?.target===r&&bull.action.getClip().name!=='cast'?bull.action.time/bull.action.getClip().duration:null;
+    const bullW=bp==null?0:smooth((bp-.20)/.395)*(1-smooth((bp-.65)/.30));
+    const incoming=p.rangedAnchor?Math.max(bullW,s.strike?pulse(s.clock-s.strike.at,s.strike.hit,s.strike.total):0):0;
     if(!(r.unit.stun>0||r.pushed>0||r.pulled>0))s.theta+=p.omega*dt*(r.side==='A'?1:-1)*(1-.48*incoming);
     const hit=r.air?.strike, engaged=hit&&!hit.ranged ? pulse(hit.t||0,Math.max(.15,hit.delay||.4),Math.max(.55,(hit.hold||hit.delay||.4)+.65)) :
       r.lunge>0&&r.lungeT>0 ? pulse(r.lungeT-r.lunge,.4*r.lungeT,r.lungeT):0;
@@ -148,5 +150,5 @@ export function contactSample(board){
    actorLogical:{x:actor.g.position.x,y:actor.g.position.y,z:actor.g.position.z},
    targetLogical:{x:target.g.position.x,y:target.g.position.y,z:target.g.position.z},
    planarGap:Math.hypot(a.x-b.x,a.z-b.z),gap:Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z),
-   phase,contactAt:s.strike?.hit??null,active:phase!=null&&phase<(s.strike?.total||0),socket:s.socketTrace||null};
+   phase,contactAt:s.strike?.hit??null,active:phase!=null&&phase<(s.strike?.total||0),socket:s.socketTrace||null,bull:s.bullContact||null};
 }
