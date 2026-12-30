@@ -5,7 +5,7 @@ import {TRAITS} from '../../../Agora/bestiary/js/data.js';
 import {ORIGINS as O, PAIRS, NEED} from './origins.js';
 import {CLASSES} from './classes.js';
 import {classes} from './classfight.js';
-import {on} from './lands.js';
+import {on, kin} from './lands.js';
 export * from '../../../Agora/bestiary/js/sim.js?own';
 
 const other = {A: 'B', B: 'A'};
@@ -20,10 +20,10 @@ function setUp(a) {
 }
 const NEVER = [99];
 
-// Agora's gods, its Tablet and Hammurabi do more for 'mesopotamia', which is now Sumer and Babylon. Agora adds those gifts between making
-// a fight and its first step, so for just that long both peoples answer to the old name.
+// Agora's gods, its Tablet and Hammurabi do more for 'mesopotamia', which is now Sumer and Babylon (or `kin` in lands.js). Agora adds those gifts between making
+// a fight and its first step, so for just that long those peoples answer to the old name.
 function elders(B) {
-  const own = B.units.filter(u => u.d.realm === 'sumer' || u.d.realm === 'babylon').map(u => [u, u.d]); if (!own.length) return;
+  const own = B.units.filter(u => kin.has(u.d.realm)).map(u => [u, u.d]); if (!own.length) return;
   for (const [u, d] of own) u.d = {...d, realm: 'mesopotamia'};
   const step = B.step; let begun = false; B.step = dt => { if (!begun) { begun = true; for (const [u, d] of own) u.d = d; } return step(dt); };
 }

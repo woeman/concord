@@ -50,6 +50,8 @@ if(peoples){ // the ten peoples: the shop is the table in ten/lands.js, and nobo
   for(const c of CREATURES)if(c.dragon&&PEOPLE[c.id]&&c.id!=='zahhak'&&!lands.includes(c.realm))RIGGED.delete(c.id);
   // who can come hunting for the champion you carry: Agora names its own, and everybody else is sorted by the same rule (who leaps, who breaks armour, who holds)
   for(const c of all){const as=c.role==='assassin'?'far':['sorcerer','hexer','hunter'].includes(c.role)?'tank':['bulwark','juggernaut'].includes(c.role)||c.kinds[0]==='guardian'?'near':null;if(as&&keep.has(c.id)&&!HUNTERS.mideast[as].includes(c.id))HUNTERS.mideast[as].push(c.id)}
+  // a shop with fewer than two who leap: the ones who fly, or shoot furthest, come for the back row instead
+  {const far=HUNTERS.mideast.far;let n=far.filter(id=>RIGGED.has(id)).length;const reach=c=>(c.kinds.includes('winged')?2:0)+c.range;for(const c of all.filter(c=>keep.has(c.id)&&!far.includes(c.id)).sort((a,b)=>reach(b)-reach(a)))if(n<2){far.push(c.id);n++}}
   keep=null;
 }else if(game){if(LANDS.some(r=>folk().some(c=>broadRealm(c)===r&&c.id in game.pool)))keep=new Set(Object.keys(game.pool))}
 else if(added.length&&(n||mode==='quick'||yemen)){

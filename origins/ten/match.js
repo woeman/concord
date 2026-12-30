@@ -8,6 +8,8 @@ import {on, lands} from './lands.js';
 
 // Marib was Agora's short game: 32 health and rivals without items. Now it has the 60 of the other six, and its rivals find item parts as theirs do.
 export const MARIB = {hp: 60, drops: .9};
+// The first match should be the kindest. With three whole peoples in the shop everybody's team is stronger, so you begin it with a little more gold.
+export const FIRST_GOLD = 4;
 const marib = () => globalThis.CONCORD?.marib === true;
 const worth = u => byId[u.cid].cost * 3 ** (u.star - 1);
 export function trade(p) {
@@ -20,6 +22,7 @@ export function withPeoples(A) {
   return {...A,
     newGame(setup) {
       const G = A.newGame(setup); if (marib() && setup.shallows && !G.boss) { const more = MARIB.hp - G.startHp; G.startHp += more; for (const p of G.players) p.hp += more; G.foes = {drops: MARIB.drops, nemeses: 0}; }
+      if (setup.saga && (setup.sagaMap || 1) === 1 && !G.boss) A.you(G).gold += FIRST_GOLD;
       return G;
     },
     finishFight(G) {

@@ -25,3 +25,4 @@ Object.defineProperty(Object.prototype, 'foes', {configurable: true, set(v) {
   if (process.env.CAST && mode === 'saga') { let r = g.seed >>> 0; const c = cast.pickCast(() => (r = (r * 48271 + 11) % 2147483647) / 2147483647); [...c.land, c.table].forEach((id, i) => { const x = cast.CAST[id], p = g.players[i + 1]; Object.assign(p, {realm: C.open && (x.people || x.origin) || C.iraqOrigins && x.people || x.realm, kind: x.kind}); if (i < 2) p.hp -= 10; }); }
 }});
 await import(T('origins/newcomers.js')); await import(T('origins/fair.mjs'));
+if (process.env.FOES) (await import(A('modes/js/agora/layers.js'))).SAGA_FOES[map].drops = +process.env.FOES; // try another number of parts for the rivals

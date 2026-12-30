@@ -5,6 +5,7 @@ import {ORIGINS, PAIRS, STEPS} from './origins.js';
 // their own yet (Jordan, Syria and Israel), so they visit: Palmyra's merchants kept a harbour at Charax, beside Qurna; Judah's exiles
 // lived in Babylon and at Susa; and Nabonidus of Babylon spent ten years at Tayma, near Hegra.
 export const SHOP = {
+  saga2: {hittites: 4, phoenicia: 6, palmyra: 6, moab: 4},
   marib: {sheba: 6, nabataeans: 7, phoenicia: 6},
 };
 // Agora's own champions of the Middle East, by the people whose story each comes from. Concord's say so in their own files.
@@ -28,6 +29,11 @@ export const key = realm => realm === 'persia' ? 'persians' : realm; // Agora al
 export const isLand = k => on && !!ORIGINS[k];
 export const pairs = PAIRS.filter(p => p.of.every(k => lands.includes(k)));
 export const people = {hittites: 'Hittites', persians: 'Persians', nabataeans: 'Nabataeans', sumer: 'Sumerians', babylon: 'Babylonians', phoenicia: 'Phoenicians', sheba: 'Sabaeans', moab: 'Moabites', palmyra: 'Palmyrenes', israel: 'Israelites'};
+// What Agora's gods, its Tablet and Hammurabi do for 'Mesopotamian creatures' goes to Sumer and Babylon, whichever are here. Birkleyn has
+// neither, and its two gods had other names further west: Ishtar was Astarte in Phoenicia, and Marduk was Bel in Palmyra. So it goes to them.
+const near = [['sumer', 'babylon'], ['phoenicia', 'palmyra']].map(l => l.filter(k => lands.includes(k))).find(l => l.length) || [];
+export const kin = new Set(near);
+export const kinWords = t => near.length ? t.replace(/Mesopotamian creature/g, near.map(k => people[k].slice(0, -1)).join(' and ') + ' creature') : t;
 export function originWords(k, i) { // the pair is said once, with the first step
   const p = pairs.find(p => p.of.includes(k)), other = p && people[p.of.find(x => x !== k)];
   return `${ORIGINS[k].txt(ORIGINS[k].v[i + 1], i + 1)}.${p && !i ? ` Two ${people[k]} and two ${other} light ${p.name.replace(/^The/, 'the')}: ${p.txt(p.v).replace(/^\w/, c => c.toLowerCase())}.` : ''}`;
@@ -50,7 +56,7 @@ export function shop(list, must, random) {
   let best = null, least = Infinity; for (let i = 0; i < 9; i++) random(); // the first numbers after a small seed are all small
   for (let t = 0; t < 300 && least; t++) {
     const out = lands.flatMap(k => { const of = mix(list.filter(d => d.realm === k)), first = of.filter(d => must.has(d.id)); return [...first, ...of.filter(d => !must.has(d.id))].slice(0, Math.max(quota[k], first.length)); });
-    const wrong = SIZE.reduce((s, n, c) => s + (c ? Math.abs(out.filter(d => d.cost === c).length - n) : 0), 0); if (wrong < least) { least = wrong; best = out; }
+    const wrong = SIZE.reduce((s, n, c) => s + (c ? Math.abs(out.filter(d => d.cost === c).length - n) * (c > 4 ? 1.5 : 1) : 0), 0); if (wrong < least) { least = wrong; best = out; }
   }
   return [...best, ...list.filter(d => must.has(d.id) && !best.includes(d))]; // whoever travels with you comes too, from wherever they are
 }

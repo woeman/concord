@@ -41,8 +41,8 @@ if (L.pairs.some(p => p.id === 'highway')) assert.equal(trade({...P, board: team
 let ended = 0, paid = 0; for (let seed = 1; seed <= 8; seed++) {
   const g = R.newGame(setup(seed)); let k = 0;
   while (!g.over && k++ < 200) { R.autoTurn(g); if (g.pending.length) continue; const F = R.startFight(g); if (F) { const r = R.finishFight(g); if (r?.traded) { paid++; assert.notEqual(r.kind, 'pve'); } }
-    if (seed === 1 && g.round === 6 && !g.saved) { g.saved = 1; const snap = R.snapshot(g), e = {...process.env, SAVED: '/tmp/saved-' + mode + process.pid + '.json', LANDS: localStorage.getItem('concord.trial.origins.v2'), AGAIN: JSON.stringify({snap, pool: g.pool, lands: L.lands, shop: R.shopList(g).map(d => d.id).sort()})};
+    let snap; if (seed === 1 && g.round >= 6 && !g.saved && (snap = R.snapshot(g))) { g.saved = 1; const e = {...process.env, SAVED: '/tmp/saved-' + mode + process.pid + '.json', LANDS: localStorage.getItem('concord.trial.origins.v2'), AGAIN: JSON.stringify({snap, pool: g.pool, lands: L.lands, shop: R.shopList(g).map(d => d.id).sort()})};
       fs.writeFileSync(e.SAVED, JSON.stringify({'concord.trial.save.agora-court-v1': JSON.stringify({game: {pool: g.pool}})})); const x = spawnSync(process.execPath, ['--import', './tests/origins/hook.mjs', 'tests/origins/proof.mjs'], {env: e, encoding: 'utf8'}); fs.unlinkSync(e.SAVED); assert.equal(x.status, 0, x.stderr); } }
-  assert.ok(g.over); ended++;
+  assert.ok(g.over); assert.ok(seed > 1 || g.saved, 'never saved'); ended++;
 }
 console.log(`PASS ${mode}: ${Object.entries(n).map(([k, x]) => `${ORIGINS[k].name} ${x} (reaches ${reach[k]})`).join(', ')}; costs within ${worst} of Agora's; ${ended} matches ended, trade paid ${paid} times, a saved one picked up again`);
