@@ -68,10 +68,11 @@ export function advance(s,dt){
   s.ticked=s.frame;dt=Math.max(0,Math.min(.2,dt||0));s.clock+=dt;
   const r=s.roamer,m=s.melee,p=s.profile,air=p.air, c=m.g.position;
   if(!s.closing){
-    const bull=m.bullStrike,bp=bull?.target===r&&bull.action.getClip().name!=='cast'?bull.action.time/bull.action.getClip().duration:null;
-    const bullW=bp==null?0:smooth((bp-.20)/.395)*(1-smooth((bp-.65)/.30));
+    const bull=m.bullStrike,bp=p.rangedAnchor&&bull?.target===r&&bull.action.getClip().name!=='cast'?bull.action.time/bull.action.getClip().duration:null;
+    const bullW=bp==null?0:smooth((bp-.10)/.495)*(1-smooth((bp-.65)/.30));
     const incoming=p.rangedAnchor?Math.max(bullW,s.strike?pulse(s.clock-s.strike.at,s.strike.hit,s.strike.total):0):0;
-    if(!(r.unit.stun>0||r.pushed>0||r.pulled>0))s.theta+=p.omega*dt*(r.side==='A'?1:-1)*(1-.48*incoming);
+    if(!(r.unit.stun>0||r.pushed>0||r.pulled>0)){s.theta+=p.omega*dt*(r.side==='A'?1:-1)*(1-.48*incoming);
+      if(bullW>0){const ahead=Math.atan2(Math.cos(m.g.rotation.y),Math.sin(m.g.rotation.y));s.theta+=wrap(ahead-s.theta)*(1-Math.exp(-dt*5*bullW));}}
     const hit=r.air?.strike, engaged=hit&&!hit.ranged ? pulse(hit.t||0,Math.max(.15,hit.delay||.4),Math.max(.55,(hit.hold||hit.delay||.4)+.65)) :
       r.lunge>0&&r.lungeT>0 ? pulse(r.lungeT-r.lunge,.4*r.lungeT,r.lungeT):0;
     const distance=Math.hypot(r.g.position.x-c.x,r.g.position.z-c.z), hold=p.rangedAnchor&&distance>p.engageRadius;
@@ -80,7 +81,8 @@ export function advance(s,dt){
     // A compact smooth dart (not teleportation) for the bee; larger birds
     // bank through longer arcs. Preserve original ranged separation until
     // the actual melee approaches within the profile's engagement envelope.
-    const run=radius*(1+p.dart*Math.sin(s.theta*3.4))*(1-.24*incoming);
+    const arc=radius*(1+p.dart*Math.sin(s.theta*3.4))*(1-.24*incoming);
+    const run=arc*(1-bullW)+Math.max(.6,Math.min(1.44,(bull?.extent||.85)+.20*size(r)))*bullW;
     const next={x:Math.max(-3.4,Math.min(3.4,centre.x+Math.cos(s.theta)*run)),
       y:air?Math.max(p.height,p.heightScale*size(r))+p.hover*Math.sin(s.theta*2)-(r.cid==='phoenix'?.29:.20)*incoming:p.height,
       z:Math.max(-3.9,Math.min(3.9,centre.z+Math.sin(s.theta)*run))};
