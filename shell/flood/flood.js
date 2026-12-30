@@ -134,6 +134,7 @@ export function makeFlood(canvas, { lit = {}, calm = false, order = ['vassalia',
   const st = { turn: first - 1, from: first - 1, to: first - 1, t0: -1e9, near: 0, nearTo: 0, cx: .5, cy: .5, sx: 0, sy: 0, wide: 1, open: calm ? 1 : 0 };
   let odd = false, now = 0, still = false, raf = 0, last = 0, aimed = null, lamp = null, lampTo = null, lastAim = -1e9, busy = 0, count = 0, sum = 0, born = null;
   const want = { ...lit }, glow = Object.fromEntries(order.map(g => [g, lit[g] ? 1 : 0])), flash = { at: 6, x: [0, 0, 0], k: 0, big: false };
+  const onTitle = () => canvas.parentElement?.id === 'title' && !canvas.parentElement.hidden;
   const nearest = () => ((Math.round(st.turn) % 6) + 6) % 6;
   function weather() { const a = ((Math.floor(st.turn) % 6) + 6) % 6, b = (a + 1) % 6, t = st.turn - Math.floor(st.turn), k = t * t * (3 - 2 * t), p = WEATHER[a], q = WEATHER[b], o = {}; for (const x of ['far', 'tall', 'top', 'low', 'glow', 'sea', 'fog', 'key', 'haze', 'wind', 'fall', 'drops', 'mid', 'from']) o[x] = mix(p[x], q[x], k); return o; }
   let cam = null;
@@ -162,7 +163,11 @@ export function makeFlood(canvas, { lit = {}, calm = false, order = ['vassalia',
   function under(x, y) {
     const m = cam.IV, n = [x / W * 2 - 1, 1 - y / H * 2, 1, 1], q = [0, 1, 2, 3].map(r => m[r] * n[0] + m[r + 4] * n[1] + m[r + 8] * n[2] + m[r + 12]), d = [0, 1, 2].map(k => q[k] / q[3] - cam.eye[k]), l = Math.hypot(...d); d.forEach((_, k) => { d[k] /= l; });
     const i = nearest(); let t = 9; const top = cam.o.far * 1.25; for (let k = 0; k < 60 && t < top; k++) { const p = d.map((v, j) => cam.eye[j] + v * t), s = Math.min(dist(i, p), (p[1] - .2) / Math.max(.05, -d[1])); if (s < .15) break; t += Math.max(.2, s * .9); }
-    t = Math.max(7, Math.min(t, top) - 4.4); const p = d.map((v, j) => cam.eye[j] + v * t); p[1] = Math.max(p[1], 1.9); return p;
+    t = Math.max(7, Math.min(t, top) - 4.4);
+    // In the title, keep the light on the cursor's ray even near the water.
+    // Shortening the ray retains its screen position; lifting y alone does not.
+    if (onTitle() && d[1] < 0) t = Math.max(.5, Math.min(t, (cam.eye[1] - 1.9) / -d[1]));
+    const p = d.map((v, j) => cam.eye[j] + v * t); if (!onTitle()) p[1] = Math.max(p[1], 1.9); return p;
   }
   // ---- lightning: one slow swell of light with a flutter in it, never a strobe
   function strike(big) {
@@ -178,9 +183,9 @@ export function makeFlood(canvas, { lit = {}, calm = false, order = ['vassalia',
     const s = k => still ? 1 : 1 - Math.exp(-dt * k); st.near += (st.nearTo - st.near) * s(1.7); st.sx += (st.cx * 2 - 1 - st.sx) * s(3); st.sy += (1 - st.cy * 2 - st.sy) * s(3); st.wide += (st.w - st.wide) * s(3); if (born !== null) st.open += (1 - st.open) * s(.8);
     for (const g of order) glow[g] += ((want[g] ? 1 : 0) - glow[g]) * s(want[g] ? 2.2 : 3.5);
     for (const t of Object.values(things)) if (t.vao) t.seen += (1 - t.seen) * s(1.1);
-    cam = rig(); const i = nearest(), hold = WEATHER[i].home, w0 = world(i, hold), idle = now - lastAim > 7 || !aimed, T = now;
-    lampTo = idle ? (still ? w0 : [w0[0] + Math.sin(T * .23) * 5 * cam.r[0], w0[1] + Math.sin(T * .31) * 1.6, w0[2] + Math.sin(T * .23) * 5 * cam.r[2]]) : under(...aimed); if (!lamp) lamp = [...lampTo];
-    const k = s(idle ? 1.3 : 5.5); lamp = lamp.map((v, j) => v + (lampTo[j] - v) * k);
+    cam = rig(); const i = nearest(), hold = WEATHER[i].home, w0 = world(i, hold), idle = !aimed || (!onTitle() && now - lastAim > 7), T = now;
+    lampTo = idle ? (still || onTitle() ? w0 : [w0[0] + Math.sin(T * .23) * 5 * cam.r[0], w0[1] + Math.sin(T * .31) * 1.6, w0[2] + Math.sin(T * .23) * 5 * cam.r[2]]) : under(...aimed); if (!lamp) lamp = [...lampTo];
+    const k = onTitle() ? 1 : s(idle ? 1.3 : 5.5); lamp = lamp.map((v, j) => v + (lampTo[j] - v) * k);
     if (!still && now > flash.at && st.open > .6) strike(things.deep?.vao && count++ % 3 === 1);
   }
   let texUnits = false;
@@ -188,7 +193,7 @@ export function makeFlood(canvas, { lit = {}, calm = false, order = ['vassalia',
     const u = q.u, o = cam.o, set3 = (k, v) => u[k] && gl.uniform3fv(u[k], v), a = cam.a + Math.PI + o.from, kd = [Math.sin(a) * .93, .36, Math.cos(a) * .93]; gl.useProgram(q.p);
     if (u.VP) gl.uniformMatrix4fv(u.VP, false, cam.VP); if (u.IV) gl.uniformMatrix4fv(u.IV, false, cam.IV); set3('eye', cam.eye); if (u.T) gl.uniform1f(u.T, now); if (u.flip) gl.uniform1f(u.flip, flip); if (u.px) gl.uniform2f(u.px, 2 / w, 2 / h);
     set3('cTop', o.top); set3('cLow', o.low); set3('cGlow', o.glow); set3('cSea', o.sea); set3('cFog', o.fog); set3('cKey', o.key); set3('keyDir', kd); const f = now - (flash.start ?? -99); if (u.bolt) gl.uniform4f(u.bolt, ...flash.x, still ? 0 : shine(f) * (flash.big ? 1.35 : 1));
-    set3('lamp', lamp); if (u.lampOn) gl.uniform1f(u.lampOn, st.open * lerp(1, .74, st.near) * (still ? 1 : .94 + .035 * Math.sin(now * 7.3) + .03 * Math.sin(now * 11.7 + 1))); if (u.haze) gl.uniform1f(u.haze, o.haze); if (u.wind) gl.uniform1f(u.wind, o.wind);
+    set3('lamp', lamp); if (u.lampOn) gl.uniform1f(u.lampOn, st.open * lerp(1, .74, st.near) * (still || onTitle() ? 1 : .94 + .035 * Math.sin(now * 7.3) + .03 * Math.sin(now * 11.7 + 1))); if (u.haze) gl.uniform1f(u.haze, o.haze); if (u.wind) gl.uniform1f(u.wind, o.wind);
     if (u.bowls) gl.uniform4fv(u.bowls, cam.bw.flatMap((p, i) => [p[0], swell(p) + .75, p[2], glow[order[i]] * (.93 + .07 * Math.sin(now * 8 + i * 2))]));
     if (u.grain) gl.uniform1i(u.grain, 0); return u;
   }
@@ -212,7 +217,7 @@ export function makeFlood(canvas, { lit = {}, calm = false, order = ['vassalia',
   function fires(flip) {
     const q = ready('fire'); if (!q) return; const u = common(q, flip), one = (p, sx, sy, kind, seed, amt) => { gl.uniform4f(u.at, ...p, seed); gl.uniform3f(u.size, sx, sy, kind); gl.uniform1f(u.amt, amt); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }; gl.bindVertexArray(none);
     cam.bw.forEach((p, i) => { const k = glow[order[i]]; if (k < .02) return; const y = swell(p); one([p[0], y + .62, p[2]], 1.5, 1.5, 0, 0, k * .8); one([p[0], y + .60, p[2]], .62, .62 * (.5 + .5 * k), 1, i + 1.3, k); });
-    one(lamp, 3.4, 3.4, 0, 0, st.open * .9); one([lamp[0], lamp[1] + .1, lamp[2]], .52, .60, 1, 7.7, st.open);
+    one(lamp, 3.4, 3.4, 0, 0, st.open * .9); if (!onTitle()) one([lamp[0], lamp[1] + .1, lamp[2]], .52, .60, 1, 7.7, st.open);
   }
   function draw() {
     if (!W || !B || !cam) return; gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE); gl.depthMask(true); gl.disable(gl.BLEND); bind(0, gl.TEXTURE_2D, grain);
@@ -233,15 +238,15 @@ export function makeFlood(canvas, { lit = {}, calm = false, order = ['vassalia',
   // A machine that can't keep up is given a smaller picture. It is asked only while the page is in view and has settled.
   function pace(ms) { sum += ms; if (++busy < 45) return; const m = sum / busy; busy = sum = 0; if (m > 27 && quality > .45) { quality = Math.max(.45, quality * (m > 45 ? .68 : .82)); build(); } }
   // One that can't manage four pictures a second is given a still, painted again only when something is chosen.
-  let slow = 0, later = 0; function settle() { cancelAnimationFrame(raf); raf = 0; still = true; st.open = 1; quality = .7; build(); once(); onlamp?.(...project(lamp)); }
+  let slow = 0, later = 0; function settle() { cancelAnimationFrame(raf); raf = 0; still = true; st.open = 1; quality = .7; build(); once(); onlamp?.(...(onTitle() && aimed ? aimed : project(lamp))); }
   function loop(t) { raf = requestAnimationFrame(loop); const ms = last ? t - last : 33; const rest = now - lastAim > 25 && now - st.t0 > 25; if (ms < (rest ? 30 : 15)) return; last = t; // half the pictures once nobody has moved for a while
     if (ms > 250 && !document.hidden && document.hasFocus()) { if (++slow > 5) return settle(); } else slow = 0;
-    const dt = Math.min(.05, ms / 1000); now += dt; move(dt); draw(); if (onlamp && (odd = !odd)) onlamp(...project(lamp)); if (!rest && ms < 250 && now > 4 && !document.hidden) pace(ms); }
+    const dt = Math.min(.05, ms / 1000); now += dt; move(dt); draw(); if (onlamp && (odd = !odd)) onlamp(...(onTitle() && aimed ? aimed : project(lamp))); if (!rest && ms < 250 && now > 4 && !document.hidden) pace(ms); }
   const once = () => { if (!W) return; for (const k of Object.keys(progs)) ready(k, true); move(0); draw(); };
   canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); lost = true; cancelAnimationFrame(raf); });
   // The place you are looking at comes first, then the ones beside it, then the rest.
   const f0 = first - 1; const begin = painted.then(() => { born = now; }).then(() => fetchThing(WEATHER[f0].file, WEATHER[f0].kind)).then(async () => { if (still) { st.open = 1; once(); } for (const d of [1, 5, 2, 4, 3]) { while (!B && !still) await new Promise(ok => setTimeout(ok, 1500)); const o = WEATHER[(f0 + d) % 6]; await fetchThing(o.file, o.kind); } await fetchThing('deep', 6); }).catch(() => {});
-  still = calm; if (still) begin.then(() => onlamp?.(...project(lamp)));
+  still = calm; if (still) begin.then(() => onlamp?.(...(onTitle() && aimed ? aimed : project(lamp))));
 
   const api = {
     // `free` is the part of the page with nothing on it, in CSS pixels. The place is kept in the middle of it.
@@ -249,11 +254,15 @@ export function makeFlood(canvas, { lit = {}, calm = false, order = ['vassalia',
     size() { const r = canvas.getBoundingClientRect(); if (!r.width) return; W = r.width; H = r.height; st.w ??= 1; build(); if (still) once(); else { move(0); draw(); } },
     go(n) { const i = n - 1; if (!fetchThing || i === ((st.to % 6) + 6) % 6) return; let d = (i - st.turn) % 6; if (d > 3) d -= 6; if (d < -3) d += 6; st.from = st.turn; st.to = Math.round(st.turn + d); if (st.to < 0) { st.to += 6; st.from += 6; st.turn += 6; } st.t0 = now; lastAim = -1e9; fetchThing(WEATHER[i].file, WEATHER[i].kind); if (still) once(); },
     light(o) { Object.assign(want, o); if (still) once(); },
-    aim(x, y) { if (!Number.isFinite(x)) return; aimed = [x, y]; lastAim = now; if (still && cam) { clearTimeout(later); later = setTimeout(() => { once(); onlamp?.(...project(lamp)); }, slow ? 250 : 16); } },
+    aim(x, y) { if (!Number.isFinite(x) || !Number.isFinite(y)) return; aimed = [x, y]; lastAim = now;
+      if (onTitle()) onlamp?.(x, y); // DOM glint follows the actual event, not a smoothed projection.
+      if (still && cam && !later) later = requestAnimationFrame(() => { later = 0; once(); onlamp?.(...(onTitle() && aimed ? aimed : project(lamp))); });
+    },
+    restLamp() { aimed = null; lastAim = -1e9; if (cam && still && !later) later = requestAnimationFrame(() => { later = 0; once(); onlamp?.(...project(lamp)); }); },
     close(o) { st.nearTo = o ? 1 : 0; if (o?.at) api.go(idx(o.at) + 1); if (still) once(); },
     // where a place, or a game's own bowl, is on the page just now
     spot(at) { if (!cam) return [innerWidth / 2, innerHeight / 2]; if (typeof at === 'string') { const p = cam.bw[order.indexOf(at)]; return project([p[0], .9, p[2]]); } const i = idx(at); return project(world(i, [0, WEATHER[i].mid[1], 0])); },
-    start() { cancelAnimationFrame(raf); last = 0; if (!B) api.size(); if (still) once(); else raf = requestAnimationFrame(loop); }, stop() { cancelAnimationFrame(raf); raf = 0; if (B) { for (const t of Object.values(B)) t.free(); B = null; canvas.width = canvas.height = 1; } }, // the match gets the whole graphics card
+    start() { cancelAnimationFrame(raf); last = 0; if (!B) api.size(); if (still) once(); else raf = requestAnimationFrame(loop); }, stop() { cancelAnimationFrame(raf); cancelAnimationFrame(later); later = 0; raf = 0; if (B) { for (const t of Object.values(B)) t.free(); B = null; canvas.width = canvas.height = 1; } }, // the match gets the whole graphics card
     // for tests and for taking pictures: set the clock, then paint one picture
     async still(t, { flashAt = null, big = false } = {}) { cancelAnimationFrame(raf); await begin; for (const k of Object.keys(progs)) ready(k, true); st.open = 1; for (const x of Object.values(things)) x.seen = 1; const dt = t - now; now = t; move(Math.max(.001, dt)); if (flashAt !== null) { strike(big); flash.start = now - flashAt; } flash.at = now + 99; draw(); },
     time(n = 30, q = quality) { if (q !== quality) { quality = q; build(); } const px = new Uint8Array(4), t0 = performance.now(); for (let i = 0; i < n; i++) { now += .016; move(.016); draw(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); } return (performance.now() - t0) / n; }, // the cost of one picture, waiting for the card each time
