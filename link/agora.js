@@ -13,8 +13,10 @@
   // The shared rivals (link/cast.js). This is a new match, before any creature is dealt, so what a rival buys follows from who
   // they are. Only a table of four, and only while Vassalia is being played beside it. A saved match comes back dressed as it was.
   function dress(g) {
+    // where Sumer and Babylon count apart, a rival who would have built Mesopotamia builds one of the two
+    if (C.iraqOrigins) g.players.forEach((p, i) => { if (i && p.realm === 'mesopotamia') p.realm = i % 2 ? 'babylon' : 'sumer'; });
     const c = C.cast?.(); if (!c || g.players.length !== 4 || !(g.setup.saga || g.setup.sundering)) return;
-    [...c.land, c.table].forEach((id, i) => { const x = C.CAST[id], p = g.players[i + 1]; Object.assign(p, { power: id, land: i < c.land.length, name: x.ruler, short: x.name, title: `of ${x.the}`, realm: x.realm, kind: x.kind, lines: [] }); });
+    [...c.land, c.table].forEach((id, i) => { const x = C.CAST[id], p = g.players[i + 1]; Object.assign(p, { power: id, land: i < c.land.length, name: x.ruler, short: x.name, title: `of ${x.the}`, realm: C.iraqOrigins && x.people || x.realm, kind: x.kind, lines: [] }); });
   }
   const foeOf = p => p.power ? { foe: C.CAST[p.power].the, id: p.power, land: p.land ? 1 : 0 } : { foe: p.name };
   // their arms and colours on the seats, and a small tower on whoever holds land too. Style only: nothing runs while you play.

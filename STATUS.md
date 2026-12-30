@@ -106,3 +106,4 @@ Each release below was tested as a whole. To go back, `git revert` what came aft
 | 29 Dec, 7:55 am | `c5550a5` | The Ginnaye and the Grinning Mask (origins/finished.js lists them), with a new number in origins/fair.mjs, and grey smoke for Ugallu |
 | 29 Dec, 11:53 am | `56a1951` | The Wandering Rocks of Tyre (origins/finished.js lists them), with new numbers in origins/fair.mjs |
 | 30 Dec, 10:35 pm | `41f8d22` | With a mouse, Agora's strip of items stays away until Armoury is pressed (traits/list.mjs and list.css) |
+| 30 Dec, late evening | `d00e66d` | Match 1: rivals build Sumer and Babylon, and the shop always holds six of one and four or more of the other (origins/newcomers.js, origins/ten/iraq.js, link/cast.js, link/agora.js) |
