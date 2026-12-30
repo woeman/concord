@@ -14,6 +14,7 @@
 <link rel="stylesheet" href="shell/cover/cover.css">
 <link rel="stylesheet" href="guide/goals/goals.css">
 <link rel="stylesheet" href="shell/ribbon.css">
+<link rel="stylesheet" href="shell/shared-ui.css">
 </head>
 <body>
 <main id="title">
@@ -35,9 +36,22 @@
     <button id="home" class="plain" title="Back to the first page">Concord</button>
     <div id="news" role="status" aria-live="polite"></div>
     <button id="guideBtn" title="Guide (Alt or Option, and 0)">Guide</button>
+    <button id="sharedControlBtn" type="button" aria-expanded="false" aria-controls="concordControls" title="Shared music and game settings">Controls</button>
     <div id="views" role="group" aria-label="How the windows sit"></div>
   </header>
   <div id="frames"></div>
+  <section id="concordControls" hidden aria-labelledby="concordControlsTitle">
+    <h2 id="concordControlsTitle">Shared controls</h2>
+    <div class="score-control">
+      <button type="button" id="concordMusicToggle" aria-pressed="true">Music on</button>
+      <label for="concordMusicVolume">Volume</label>
+      <input id="concordMusicVolume" type="range" min="0" max="100" step="5" value="35">
+      <output id="concordMusicValue" for="concordMusicVolume">35%</output>
+    </div>
+    <p class="score-note">One soundtrack across the table.</p>
+    <button type="button" id="concordVassaliaSettings" hidden>Vassalia settings</button>
+    <div id="compactViews"></div>
+  </section>
   <section id="ending" hidden role="dialog" aria-modal="true" aria-labelledby="endH"></section>
 </main>
 <noscript><p style="position:fixed;inset:auto 24px 24px;color:#fff">Concord needs JavaScript.</p></noscript>
@@ -45,5 +59,6 @@
 <script src="link/words.js"></script>
 <script type="module" src="shell/shell.js"></script>
 <script type="module" src="look/table.js"></script>
+<script type="module" src="shell/shared-ui.js"></script>
 </body>
 </html>
