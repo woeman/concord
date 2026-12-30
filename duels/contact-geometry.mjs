@@ -60,7 +60,7 @@ export function sampledPair(actor,target,role='club',max=72){
 // contact measure is the nearest sampled forward vertex to target torso,
 // not the logical square, and never a collision/damage calculation.
 export function sampledBullFront(actor,target,max=72){
- const yaw=actor.g.rotation.y,front={x:Math.sin(yaw),z:Math.cos(yaw)},origin=actor.g.position;
+ const yaw=actor.g.rotation.y+actor.body.rotation.y,front={x:Math.sin(yaw),z:Math.cos(yaw)},origin=actor.g.position;
  const torso=points(target,'torso',max),candidate=[];let leading=-Infinity;
  for(const role of ['head','left','right'])for(const p of points(actor,role,max)){
   const ahead=(p.x-origin.x)*front.x+(p.z-origin.z)*front.z;
