@@ -50,7 +50,7 @@ export function prepare(board,grounded){
       meleePosition:pose(m),strike:null,closing:false};
     states.set(board,s);r.concordDuel=m.concordDuel=s;
   }else if(s){s.closing=!valid;}
-  if(s)s.frame++;
+  if(s){s.frame++;s.gateContact=null;}
   return s;
 }
 export function matched(f){return f?.concordDuel && f.concordDuel.roamer===f && !f.concordDuel.closing;}
@@ -78,8 +78,10 @@ export function advance(s,dt){
     // bank through longer arcs. Preserve original ranged separation until
     // the actual melee approaches within the profile's engagement envelope.
     const run=radius*(1+p.dart*Math.sin(s.theta*3.4));
+    const jaw=m.gateStrike, jtime=jaw?.target===r&&!jaw.big?jaw.action.time-jaw.at:null;
+    const jWeight=jtime==null?0:smooth((jtime+.28)/.28)*(1-smooth((jtime-.04)/.40));
     const next={x:Math.max(-3.4,Math.min(3.4,centre.x+Math.cos(s.theta)*run)),
-      y:air?Math.max(p.height,p.heightScale*size(r))+p.hover*Math.sin(s.theta*2):p.height,
+      y:air?Math.max(p.height,p.heightScale*size(r))+p.hover*Math.sin(s.theta*2)-Math.min(.22,jWeight*.22):p.height,
       z:Math.max(-3.9,Math.min(3.9,centre.z+Math.sin(s.theta)*run))};
     // Bank from the current pose rather than resetting when a strike arrives.
     s.position=approach(s.position,recoil(r,next,c),dt*p.speed);
@@ -146,5 +148,5 @@ export function contactSample(board){
    actorLogical:{x:actor.g.position.x,y:actor.g.position.y,z:actor.g.position.z},
    targetLogical:{x:target.g.position.x,y:target.g.position.y,z:target.g.position.z},
    planarGap:Math.hypot(a.x-b.x,a.z-b.z),gap:Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z),
-   phase,contactAt:s.strike?.hit??null,active:phase!=null&&phase<(s.strike?.total||0)};
+   phase,contactAt:s.strike?.hit??null,active:phase!=null&&phase<(s.strike?.total||0),jaw:s.gateContact||null};
 }
