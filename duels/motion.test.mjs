@@ -6,8 +6,8 @@ const fig=(cid,side,x,z,range=1,y=.1)=>({cid,side,size:1,g:{visible:true,positio
   unit:Object.freeze({alive:true,hidden:false,range,stun:0,c:x,r:z,hp:600}),lunge:0,lungeT:0});
 const asDist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z);
 let maxStep=0,maxContact=0;
-for(const species of ['peri','mushussu']){
-  const r=fig(species,'A',3,3,1,species==='peri'?1.9:.1),m=fig('kusarikku','B',0,0);
+for(const species of ['peri','mushussu','damrat','tyredog','timnasnake']){
+  const r=fig(species,'A',1,1,1,species==='peri'?1.9:.1),m=fig('kusarikku','B',0,0);
   const battle=Object.freeze({over:false}),board={battle,figs:new Map([['r',r],['m',m]])};
   const initial=pose(r),logical=JSON.stringify([r.unit,m.unit,battle]);
   let s=prepare(board,()=>true);assert.equal(s.roamer,r);assert.equal(s.melee,m);assert.equal(matched(r),true);
@@ -17,7 +17,7 @@ for(const species of ['peri','mushussu']){
     s=prepare(board,()=>true);advance(s,1/60);
     // Native render writes local body positions every frame. Simulate the
     // old logical parent path including an orbiter's quick return.
-    r.g.position.z=species==='mushussu'?(i%40<20?3:0):3;
+    r.g.position.z=species==='mushussu'?(i%40<20?3:0):1;
     r.body.position.set(0,.1,0);m.body.position.set(0,.1,0);
     if(i===60){m.lunge=m.lungeT=1;m.lungeK=.5;cue(board,m,r);}
     if(i>=62&&i<=100)m.lunge=Math.max(0,m.lunge-1/60);

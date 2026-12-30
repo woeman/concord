@@ -1,11 +1,13 @@
 import {Board} from '../../Agora/bestiary/js/board.js';
 import {createBattle} from '../../Agora/bestiary/js/sim.js';
 import {byId} from '../../Agora/bestiary/js/data.js';
+import '../origins/newcomers.mjs';
+import '../origins/fair.mjs';
 import * as THREE from 'three';
-const q=new URLSearchParams(location.search), species=q.get('species')==='mushussu'?'mushussu':'peri', after=q.get('after')==='1';
+const q=new URLSearchParams(location.search), species=['peri','mushussu','damrat','tyredog','timnasnake'].includes(q.get('species'))?q.get('species'):'peri', after=q.get('after')==='1';
 const stage=document.querySelector('#stage'),status=document.querySelector('#status'),start=document.querySelector('#start');
 document.querySelector('#label').textContent=(after?'Candidate':'Baseline')+' · '+byId[species].name+' vs Kusarikku';
-const A=[{cid:species,star:1,c:3,r:5}],B=[{cid:'kusarikku',star:1,c:3,r:2}];
+const A=[{cid:species,star:Number(q.get('star'))||1,c:3,r:5}],B=[{cid:'kusarikku',star:1,c:3,r:2}];
 const seed=87, battle=createBattle(A,B,seed,{formation:true});
 const list = () => battle.units.map(u=>({key:'b'+u.uid,cid:u.cid,star:u.star,side:u.side,zone:'board',c:u.c,r:u.r,unit:u}));
 const board=new Board(document.querySelector('#gl3'),document.querySelector('#overlay'),{base:new URL('../../Agora/bestiary/',location.href).href,deferArena:true});
