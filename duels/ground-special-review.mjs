@@ -4,9 +4,10 @@ import {createBattle} from '../../Agora/bestiary/js/sim.js';
 import {byId} from '../../Agora/bestiary/js/data.js';
 import * as THREE from 'three';
 const q=new URLSearchParams(location.search), species=['ziz','fountaincat','ibex'].includes(q.get('species'))?q.get('species'):'fountaincat', after=q.get('after')==='1';
+const opponent=q.get('opponent')==='kusarikku'?'kusarikku':'whitediv';
 const stage=document.querySelector('#stage'),status=document.querySelector('#status'),start=document.querySelector('#start');
-document.querySelector('#label').textContent=(after?'Candidate':'Baseline')+' · '+byId[species].name+' vs Kusarikku';
-const A=[{cid:species,star:Math.min(3,Math.max(1,+q.get('star')||1)),c:3,r:5}],B=[{cid:'kusarikku',star:1,c:3,r:2}];
+document.querySelector('#label').textContent=(after?'Candidate':'Baseline')+' · '+byId[species].name+' vs '+byId[opponent].name;
+const A=[{cid:species,star:Math.min(3,Math.max(1,+q.get('star')||1)),c:3,r:5}],B=[{cid:opponent,star:1,c:3,r:2}];
 const seed=87, battle=createBattle(A,B,seed,{formation:true});
 const list = () => battle.units.map(u=>({key:'b'+u.uid,cid:u.cid,star:u.star,side:u.side,zone:'board',c:u.c,r:u.r,unit:u}));
 const board=new Board(document.querySelector('#gl3'),document.querySelector('#overlay'),{base:new URL('../../Agora/bestiary/',location.href).href,deferArena:true});
@@ -15,7 +16,7 @@ const resize=()=>{const box=stage.getBoundingClientRect();board.resize(box.width
 const point=f=>f.body.getWorldPosition(new THREE.Vector3());
 board.sync(list(),battle);
 const proof=window.__duel={species,after,seed,ready:false,done:false,trace:[],samples:[],models:{},frameIntervals:[]};
-const waitModel=()=>{proof.models=Object.fromEntries([species,'kusarikku'].map(id=>[id,board.hasModel(id)]));
+const waitModel=()=>{proof.models=Object.fromEntries([species,opponent].map(id=>[id,board.hasModel(id)]));
   if(Object.values(proof.models).every(x=>x==='ok')){proof.ready=true;start.disabled=false;status.textContent='Real models loaded · start the duel';}
   else if(Object.values(proof.models).includes('none')){status.textContent='Model load failed; this is not visual proof.';}
   else setTimeout(waitModel,200);};
