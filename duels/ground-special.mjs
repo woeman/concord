@@ -7,7 +7,7 @@ const wrap=x=>Math.atan2(Math.sin(x),Math.cos(x));
 const size=f=>f.size||1;
 export const groundSpecialProfile=f=>({
   ziz:{pattern:'stand',air:false,speed:2.6,faceRate:3.2,contactGap:.82},
-  fountaincat:{pattern:'stalk',air:false,speed:5.2,faceRate:10,pounceHeight:.15},
+  fountaincat:{pattern:'stalk',air:false,speed:5.2,faceRate:10,pounceHeight:.15,reachScale:.30},
   ibex:{pattern:'charge',air:false,speed:6.2,faceRate:8}
 }[f?.cid]||null);
 const nativeAction=f=>!!(f.sortie||f.leap||f.pushed>0||f.pulled>0||f.unit?.stun>0||f.acts?.cast?.isRunning?.());
@@ -41,7 +41,7 @@ export function specialPose(s,dt,{approach,pose}){
   }
   const strike=s.specialStrike;
   if(strike){
-    const t=s.clock-strike.at,reach=clamp(.46*(size(f)+size(target)),.42,1.1);
+    const t=s.clock-strike.at,reach=clamp((profile.reachScale||.46)*(size(f)+size(target)),profile.pattern==='stalk'?.48:.42,profile.pattern==='stalk'?.82:1.1);
     const desired=clamp(d-reach,0,profile.pattern==='charge'?.95:.95);
     const out=sm(t/strike.hit),recover=1-sm((t-strike.hit)/(strike.total-strike.hit));
     const weight=t<=strike.hit?out:recover;
