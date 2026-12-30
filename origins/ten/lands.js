@@ -7,6 +7,7 @@ import {ORIGINS, PAIRS, STEPS} from './origins.js';
 export const SHOP = {
   saga2: {hittites: 4, phoenicia: 6, palmyra: 6, moab: 4},
   saga3: {nabataeans: 7, sheba: 6, babylon: 7},
+  saga4: {persians: 7, israel: 6, sumer: 7},
   marib: {sheba: 6, nabataeans: 7, phoenicia: 6},
 };
 // Agora's own champions of the Middle East, by the people whose story each comes from. Concord's say so in their own files.
