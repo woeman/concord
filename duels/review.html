@@ -5,7 +5,7 @@
 html,body{margin:0;background:#100f10;color:#e8e7de;font:14px system-ui,sans-serif}
 header{display:flex; flex-wrap:wrap; padding:.8rem 1.2rem;gap:1rem;align-items:center}
 a{color:#e0bb7c}button{background:#284354;color:#ecece2;border:1px solid #7a8f91;padding:.6rem;cursor:pointer}
-#stage{position:relative;height:calc(100dvh - 104px);min-height:320px;overflow:hidden}
+#stage{position:relative;height:calc(100dvh - 138px);min-height:320px;overflow:hidden}
 canvas,#overlay{position:absolute;inset:0;width:100%;height:100%}#overlay{pointer-events:none}
 #overlay .fig{position:absolute}#status{padding:.4rem 1.2rem}
 </style>
@@ -18,6 +18,6 @@ if(after)Object.assign(imports,{[ag('board.js')]:ours('duels/board.mjs'),
   [ag('winged-flight.js')]:ours('duels/winged-flight.mjs'),[ag('footwork.js')]:ours('duels/footwork.mjs')});
 document.write('<script type="importmap">'+JSON.stringify({imports})+'<\/script>');
 </script>
-</head><body><header><b id="label">Concord · private review</b><a href="?species=peri">Peri · before</a><a href="?species=peri&after=1">Peri · after</a><a href="?species=mushussu">Mushussu · before</a><a href="?species=mushussu&after=1">Mushussu · after</a><button id="start" disabled>Start duel</button></header>
+</head><body><header><b id="label">Concord · private review</b><a href="?species=peri">Peri · before</a><a href="?species=peri&after=1">Peri · after</a><a href="?species=mushussu">Mushussu · before</a><a href="?species=mushussu&after=1">Mushussu · after</a><a href="?species=phoenix">Phoenix before</a><a href="?species=phoenix&after=1">Phoenix after</a><a href="?species=eagle">Eagle rank 2 before</a><a href="?species=eagle&after=1">Eagle rank 2 after</a><a href="?species=bee">Bee before</a><a href="?species=bee&after=1">Bee after</a><button id="start" disabled>Start duel</button></header>
 <div id="status">Loading the actual board and champion models…</div><div id="stage"><canvas id="gl3"></canvas><div id="overlay"></div></div>
 <script type="module" src="review.mjs"></script></body></html>
