@@ -1,5 +1,6 @@
 // A presentation-only trial for TWO surviving opponents, never a change to the
 // board's squares, targeting, event stream, attack clock or combat RNG.
+import {profileFor} from './profiles.mjs';
 const states = new WeakMap();
 const clamp = x => Math.max(0, Math.min(1,x));
 const smooth = x => { x=clamp(x); return x*x*(3-2*x); };
@@ -38,13 +39,13 @@ export function prepare(board,grounded){
   if(!board.battle || board.still || !board.figs){release(board);return;}
   if(s&&s.battle!==board.battle){release(board);s=null;}
   const pair=[...board.figs.values()].filter(alive);
-  const r=pair.find(f=>f.cid==='peri'||f.cid==='mushussu'), m=pair.find(f=>f!==r);
+  const r=pair.find(f=>profileFor(f)), m=pair.find(f=>f!==r), profile=profileFor(r);
   const valid=!board.battle.over&&pair.length===2&&r&&m&&r.side!==m.side&&
-    !['peri','mushussu','manticore'].includes(m.cid)&&grounded(m)&&m.unit.range<=2;
+    !profileFor(m)&&m.cid!=='manticore'&&grounded(m)&&m.unit.range<=2;
   if(valid && (!s || s.roamer!==r || s.melee!==m)){
     release(board);
     const p=pose(r), c=m.g.position;
-    s={battle:board.battle,roamer:r,melee:m,clock:0,frame:0,ticked:-1,
+    s={battle:board.battle,roamer:r,melee:m,profile,clock:0,frame:0,ticked:-1,
       theta:Math.atan2(p.z-c.z,p.x-c.x),position:p,heading:r.g.rotation.y,
       meleePosition:pose(m),strike:null,closing:false};
     states.set(board,s);r.concordDuel=m.concordDuel=s;
@@ -65,21 +66,27 @@ function recoil(f,p,c){
 export function advance(s,dt){
   if(!s||s.ticked===s.frame)return s;
   s.ticked=s.frame;dt=Math.max(0,Math.min(.2,dt||0));s.clock+=dt;
-  const r=s.roamer,m=s.melee,air=r.cid==='peri', c=m.g.position;
+  const r=s.roamer,m=s.melee,p=s.profile,air=p.air, c=m.g.position;
   if(!s.closing){
-    if(!(r.unit.stun>0||r.pushed>0||r.pulled>0))s.theta+=(air?1.1:.78)*dt*(r.side==='A'?1:-1);
+    if(!(r.unit.stun>0||r.pushed>0||r.pulled>0))s.theta+=p.omega*dt*(r.side==='A'?1:-1);
     const hit=r.air?.strike, engaged=hit&&!hit.ranged ? pulse(hit.t||0,Math.max(.15,hit.delay||.4),Math.max(.55,(hit.hold||hit.delay||.4)+.65)) :
       r.lunge>0&&r.lungeT>0 ? pulse(r.lungeT-r.lunge,.4*r.lungeT,r.lungeT):0;
-    const radius=Math.max(air?.78:.82,(size(r)+size(m))*(air?.56:.58))*(1-.28*engaged);
-    const next={x:Math.max(-3.4,Math.min(3.4,c.x+Math.cos(s.theta)*radius)),
-      y:air?Math.max(.48,.50*size(r))+.14*Math.sin(s.theta*2):.10,
-      z:Math.max(-3.9,Math.min(3.9,c.z+Math.sin(s.theta)*radius))};
+    const distance=Math.hypot(r.g.position.x-c.x,r.g.position.z-c.z), hold=p.rangedAnchor&&distance>p.engageRadius;
+    const centre=hold?r.g.position:c;
+    const radius=hold?Math.min(.38,p.minRadius*.34):Math.max(p.minRadius,(size(r)+size(m))*p.radiusScale)*(1-.28*engaged);
+    // A compact smooth dart (not teleportation) for the bee; larger birds
+    // bank through longer arcs. Preserve original ranged separation until
+    // the actual melee approaches within the profile's engagement envelope.
+    const run=radius*(1+p.dart*Math.sin(s.theta*3.4));
+    const next={x:Math.max(-3.4,Math.min(3.4,centre.x+Math.cos(s.theta)*run)),
+      y:air?Math.max(p.height,p.heightScale*size(r))+p.hover*Math.sin(s.theta*2):p.height,
+      z:Math.max(-3.9,Math.min(3.9,centre.z+Math.sin(s.theta)*run))};
     // Bank from the current pose rather than resetting when a strike arrives.
-    s.position=approach(s.position,recoil(r,next,c),dt*(air?5.6:4.0));
+    s.position=approach(s.position,recoil(r,next,c),dt*p.speed);
     const tangent=Math.atan2(-Math.sin(s.theta)*(r.side==='A'?1:-1),Math.cos(s.theta)*(r.side==='A'?1:-1));
     const facing=Math.atan2(c.x-s.position.x,c.z-s.position.z);
     const want=air ? tangent+wrap(facing-tangent)*engaged : facing;
-    s.heading+=wrap(want-s.heading)*(1-Math.exp(-dt*8));
+    s.heading+=wrap(want-s.heading)*(1-Math.exp(-dt*p.faceRate));
   }
   return s;
 }
@@ -100,7 +107,7 @@ export function roamerPose(board,f,dt){
   // previous pose when the engagement ends instead of snapping to the tile.
   if(s.closing)s.position=approach(s.position,pose(f),Math.max(0,dt)*3.5);
   place(f,s.position);
-  if(!s.closing)f.body.rotation.y=wrap(s.heading-f.g.rotation.y);
+  if(!s.closing){f.body.rotation.y=wrap(s.heading-f.g.rotation.y);if(s.profile.bank)f.body.rotation.z+=s.profile.bank*(f.side==='A'?-1:1)*(1-.42*Math.cos(s.theta*2));}
   if(f.air){
     f.air.point?.set(s.position.x,s.position.y,s.position.z);
     f.air.last?.copy(f.body.position);
@@ -128,3 +135,16 @@ export function meleePose(board,f,dt){
   if(t>=total&&Math.hypot(p.x-s.meleePosition.x,p.z-s.meleePosition.z,p.y-s.meleePosition.y)<.045)s.strike=null;
 }
 export function resetMelee(board,f){const s=state(board);if(s&&f===s.melee&&!s.strike)s.meleePosition=pose(f);}
+
+// Optional diagnostic: inspect presentation roots, logical positions and the
+// existing melee contact clock. No simulation objects are altered or retained.
+export function contactSample(board){
+ const s=state(board);if(!s||s.closing)return null;
+ const actor=s.melee,target=s.roamer,a=pose(actor),b=pose(target);
+ const phase=s.strike?Math.max(0,s.clock-s.strike.at):null;
+ return {clock:s.clock,actor:actor.cid,target:target.cid,star:target.star||1,actorRoot:a,targetRoot:b,
+   actorLogical:{x:actor.g.position.x,y:actor.g.position.y,z:actor.g.position.z},
+   targetLogical:{x:target.g.position.x,y:target.g.position.y,z:target.g.position.z},
+   planarGap:Math.hypot(a.x-b.x,a.z-b.z),gap:Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z),
+   phase,contactAt:s.strike?.hit??null,active:phase!=null&&phase<(s.strike?.total||0)};
+}
