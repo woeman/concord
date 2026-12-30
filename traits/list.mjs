@@ -149,3 +149,6 @@ tray.addEventListener('click', e => {
 }, true);
 each(tray, dressTray);
 export { ready };
+
+// A shop offer shows all of the traits its actual match counts.
+import './shop.mjs';
