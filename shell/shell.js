@@ -202,15 +202,16 @@ function ending() {
   if (!S) return; const st = Object.fromEntries(S.games.map(g => [g, C.standing(g)])), wins = S.games.filter(g => st[g]?.over?.won);
   const words = ENDINGS[S.n] || ENDINGS[1], [name, text] = words[wins.length === S.games.length ? 'both' : wins[0] || 'neither'], nth = n => ['first', 'second', 'third', 'fourth'][n - 1] || 'last', carried = words.said[st.vassalia?.said];
   const row = { vassalia: v => `${v.over.won ? 'Won' : `Finished ${nth(v.place)}`} on ${v.score} points`, agora: a => a.over.won ? 'The last keeper standing' : `Out in ${nth(a.over.place)} place`, yew: y => y.over.won ? 'The line held' : 'The line broke' };
-  const told = telling(C, S.games), met = rivals(C), next = PLACES[S.n], way = next && shut(next, S.games); // the place after this one, and what stops you going there
+  const told = telling(C, S.games), met = rivals(C), next = PLACES[S.n], nextGames = next?.games || S.games, way = next && shut(next, nextGames); // the place after this one, and what stops you going there
   // the same water, with only the lamps of the games you won still burning
   $('ending').innerHTML = `<div class="plate"><h2 id="endH">${name}</h2><p>${text}${carried ? ' ' + carried : ''}</p>${guide.first() ? `<p>${guide.first()}</p>` : ''}${told.length ? `<p class="told">${told.map(esc).join(' ')}</p>` : ''}
     <ul>${S.games.map(g => `<li><b>${GAMES[g].name}</b><span>${esc(row[g](st[g]))}</span></li>`).join('')}</ul>${met.length ? `<ul class="met">${met.map(r => `<li><b style="--c:${r.col}"><img src="${C.crestOf(r.id)}" alt="">${esc(r.name)}</b><span>${esc(r.text)}</span></li>`).join('')}</ul>` : ''}<details><summary>What is true here</summary><p>${words.truth}</p></details>
     ${next && way === FIRST ? `<p class="told">${esc(next.place)} is next. Win at court here and the way opens.</p>` : ''}
+    ${next?.games && !way ? '<p class="told">Marib continues with Vassalia and Agora. Its Yew battlefield is not built yet.</p>' : ''}
     <div class="row">${next && !way ? `<button class="big" data-end="next">On to ${esc(next.place)}</button><button class="quiet" data-end="map">Back to the map</button>` : '<button class="big" data-end="map">Set out again</button>'}<button class="quiet" data-end="look">Look at the table</button></div></div>`;
   $('ending').prepend($('relief')); $('ending').hidden = false; relief.light(Object.fromEntries(ORDER.map(g => [g, wins.includes(g)]))); relief.go(S.n); fit(); relief.start(); $('ending').querySelector('button').focus();
 }
-$('ending').onclick = e => { const k = e.target.closest('button')?.dataset.end; if (!k) return; $('ending').hidden = true; relief.stop(); $('title').prepend($('relief')); if (k === 'next') { pick.n = S.n + 1; pick.games = [...S.games]; } if (k !== 'look') $('home').click(); if (k === 'next') $('set').click(); };
+$('ending').onclick = e => { const k = e.target.closest('button')?.dataset.end; if (!k) return; $('ending').hidden = true; relief.stop(); $('title').prepend($('relief')); if (k === 'next') { pick.n = S.n + 1; pick.games = [...(PLACES[S.n]?.games || S.games)]; } if (k !== 'look') $('home').click(); if (k === 'next') $('set').click(); };
 
 place(); drawTitle(); relief.start();
 addEventListener('storage', e => { if (/^agora-saga/.test(e.key || '') && !$('title').hidden) drawTitle(); });

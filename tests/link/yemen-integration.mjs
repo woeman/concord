@@ -34,4 +34,16 @@ assert.match(read('play/door.js'),/yem: \['yemen'\]/);
 assert.match(read('play/door.js'),/marib \? 'shallows'/);
 assert.match(read('origins/newcomers.js'),/\['damrat','incense','phoenix'\]/);
 assert.doesNotMatch(read('shell/places.js'),/mode:\s*'saga7'/);
+
+// Exercise the actual title's unlock decision with test-only state fixtures; no storage or access settings are modified.
+const shutSource=read('shell/shell.js').split('function shut(p, games = pick.games) {')[1].split('\n}\n')[0];
+const gate=(p,games,opened,wins)=>runInNewContext('function gate(p,games){'+shutSource+'\n};gate(p,games)',{p,games,open:()=>opened,won:()=>wins,MADE,FIRST:'Win the place before it first.'});
+assert.match(gate(marib,['vassalia','agora'],false,[]),/opens from inside Agora/);
+assert.match(gate(marib,['vassalia','agora'],true,[]),/Win the place before/);
+assert.equal(gate(marib,['vassalia','agora'],true,[6]),'');
+assert.match(gate(marib,['vassalia','agora','yew'],true,[6]),/not built yet/);
+assert.equal(gate(PLACES[5],['vassalia','agora','yew'],true,[5]),'');
+assert.match(read('shell/shell.js'),/nextGames = next\?\.games \|\| S\.games/);
+assert.match(read('shell/shell.js'),/PLACES\[S\.n\]\?\.games \|\| S\.games/);
+
 console.log('Concord seventh encounter data, first six, map, title art, story, tides and distinct court route passed. Browser test still required.');
