@@ -40,7 +40,7 @@ window.__step=(n,paint=false)=>{
   for(let i=0;i<n&&!battle.over;i++)stepOne();
   if(paint)originalPaint();
   status.textContent=battle.units.map(u=>byId[u.cid].name+': '+Math.round(u.hp)+'/'+u.maxhp).join(' · ')+' · '+battle.t.toFixed(2)+'s';
-  return {t:battle.t,done:proof.done,strike:proof.trace.find(s=>s.events.some(e=>e.t==='atk'))?.t};
+  return {t:battle.t,done:proof.done,strike:proof.trace.find(s=>s.events.some(e=>e.t==='atk'&&(q.get('focus')!=='outgoing'||e.a===1)))?.t};
 };
 window.__fps=()=>{const times=[];for(let i=0;i<5;i++){const st=performance.now();originalPaint();board.R?.getContext?.()?.finish?.();times.push(performance.now()-st);}return times;};
 start.onclick=()=>{
