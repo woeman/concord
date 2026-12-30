@@ -27,7 +27,7 @@ export function contactLock(board){
    if(hit){
     const d={x:hit.targetPoint.x-hit.actorPoint.x,y:hit.targetPoint.y-hit.actorPoint.y,z:hit.targetPoint.z-hit.actorPoint.z},flat=Math.hypot(d.x,d.z);
     const k=flat?Math.min(.96,flat*.82)/flat:0,j=flat?Math.min(.24,flat*.18)/flat:0;
-    lock.wantA={x:d.x*k,y:0,z:d.z*k};lock.wantR={x:-d.x*j,y:-clamp(d.y*.74,-.10,.26),z:-d.z*j};
+    lock.wantA={x:d.x*k,y:0,z:d.z*k};lock.wantR={x:-d.x*j,y:-clamp(d.y*(r.cid==='phoenix'?.90:.74),-.10,r.cid==='phoenix'?.39:.26),z:-d.z*j};
    }else{lock.wantA=zero();lock.wantR=zero()}
   }
  }else{lock.wantA=zero();lock.wantR=zero()}
@@ -36,10 +36,10 @@ export function contactLock(board){
  lock.target=approach(lock.target,scaled(lock.wantR),dt*3.4);
  const pa=pose(a),pr=pose(r);
  place(a,add(pa,lock.actor));
- const next=add(pr,lock.target);next.y=Math.max(.15,next.y);place(r,next);
+ const next=add(pr,lock.target);next.y=Math.max(r.cid==='phoenix'?.08:.15,next.y);place(r,next);
  // Grounded fighter uses torso pitch, not root lift. Avoid rolling the
  // deliberate club clip itself; the artist's animation remains intact.
- if(weight>0)a.body.rotation.x+=clamp(-lock.wantR.y*.28,-.10,.10)*weight;
+ if(weight>0)a.body.rotation.x+=r.cid==='phoenix'?clamp(lock.wantR.y*.55,-.20,.16)*weight:clamp(-lock.wantR.y*.28,-.10,.10)*weight;
  if(r.air){r.air.point?.set(next.x,next.y,next.z);r.air.last?.copy(r.body.position)}
  if(Math.abs(phase-at)<dt&&weight>.25){
   const measured=sampledPair(a,r,role,72);s.socketTrace=measured?{phase,contactAt:at,role,clip,...measured}:null;
