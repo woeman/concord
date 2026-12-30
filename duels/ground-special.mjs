@@ -42,7 +42,7 @@ export function specialPose(s,dt,{approach,pose}){
   const strike=s.specialStrike;
   if(strike){
     const t=s.clock-strike.at,reach=clamp(.46*(size(f)+size(target)),.42,1.1);
-    const desired=clamp(d-reach,0,profile.pattern==='charge'?.95:.7);
+    const desired=clamp(d-reach,0,profile.pattern==='charge'?.95:.95);
     const out=sm(t/strike.hit),recover=1-sm((t-strike.hit)/(strike.total-strike.hit));
     const weight=t<=strike.hit?out:recover;
     const travel=desired*weight;
