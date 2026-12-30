@@ -54,3 +54,9 @@ export function sampledPair(actor,target,role='club',max=72){
  for(const s of source)for(const t of torso){const d=s.distanceToSquared(t);if(d<best){best=d;a=s;b=t}}
  return a&&b?{gap:Math.sqrt(best),actorPoint:xyz(a),targetPoint:xyz(b)}:null;
 }
+
+// Actual target torso surface nearest a native named jaw/limb socket.
+export function closestTorso(target,point,max=144){
+ const body=points(target,'torso',max);let q=null,d=Infinity;for(const v of body){const x=v.distanceToSquared(point);if(x<d){q=v;d=x}}
+ return q?{point:xyz(q),gap:Math.sqrt(d),samples:body.length}:null;
+}
