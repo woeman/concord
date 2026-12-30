@@ -80,7 +80,7 @@
     was = seen(); C.send('round', { label: R?.label(G), stage: stage() }); setTimeout(stand, 0);
   }
   // somebody arrives: one of the province's own if there is one, a one-cost creature you have fewer than two of, so nothing has to be joined up outside the game's own rules
-  const HOME = { irn: 'persia', sau: 'arabia' }; // everywhere else on these maps, the two rivers
+  const HOME = { irn: 'persia', sau: 'arabia', yem: 'arabia' }; // everywhere else on these maps, the two rivers
   function friend(p, home) {
     if (!R || R.seated(p) >= R.BENCH) return '';
     const mine = [...p.board, ...p.bench], all = R.shopList(G).filter(c => c.cost === 1 && G.pool[c.id] > 0 && mine.filter(u => u.cid === c.id).length < 2); if (!all.length) return '';

@@ -57,4 +57,4 @@ export function gives(r) {
 }
 
 // The one colour each place lends to its words. The rest of its look is the weather in shell/flood/flood.js.
-export const LOOKS = { 1: { accent: '#dcae6c' }, 2: { accent: '#b9ccd8' }, 3: { accent: '#d98f5f' }, 4: { accent: '#d9b25a' }, 5: { accent: '#93a5d6' }, 6: { accent: '#a9bd96' } };
+export const LOOKS = { 1: { accent: '#dcae6c' }, 2: { accent: '#b9ccd8' }, 3: { accent: '#d98f5f' }, 4: { accent: '#d9b25a' }, 5: { accent: '#93a5d6' }, 6: { accent: '#a9bd96' }, 7: { accent: '#6abfb6' } };
