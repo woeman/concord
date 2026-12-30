@@ -24,13 +24,16 @@ waitModel();
 // Local test clock; actual Board/sim/model pipeline, fixed-step capture.
 let running=false;
 const originalFrame=board.frame.bind(board), originalPaint=board.paintFrame.bind(board);
+// Test-only visual RNG: make shuffled attack clips comparable. Simulation RNG
+// is independently seeded and never overridden. Production rendering is untouched.
+const seededVisual=(key,fn)=>{let x=(key^0x9e3779b9)>>>0;const saved=Math.random;Math.random=()=>{x^=x<<13;x^=x>>>17;x^=x<<5;return (x>>>0)/4294967296};try{return fn()}finally{Math.random=saved}};
 const stepOne=()=>{
   battle.step(.05);
   const events=battle.events.splice(0);proof.trace.push({t:+battle.t.toFixed(3),events:JSON.parse(JSON.stringify(events)),units:battle.units.map(u=>({cid:u.cid,c:u.c,r:u.r,hp:u.hp,mana:u.mana,alive:u.alive}))});
   if(battle.units.some(u=>!board.figs.has('b'+u.uid)))board.sync(list(),battle);
-  board.events(events);originalFrame();originalFrame();originalFrame();
+  const tick=Math.round(battle.t/.05);seededVisual(tick*31+seed,()=>board.events(events));for(let i=0;i<3;i++)seededVisual(tick*97+seed+i,originalFrame);
   proof.samples.push({t:+battle.t.toFixed(3),figs:[...board.figs.values()].filter(f=>f.unit).map(f=>{
-    const p=point(f),g=f.g.position;return{cid:f.cid,x:p.x,y:p.y,z:p.z,homeX:g.x,homeZ:g.z,dead:f.dead,pattern:f.concordDuel?.profile?.pattern??null,contact:f.concordDuel?.specialStrike?.hit??null};})});
+    const p=point(f),g=f.g.position;return{cid:f.cid,x:p.x,y:p.y,z:p.z,homeX:g.x,homeZ:g.z,dead:f.dead,pattern:f.concordDuel?.profile?.pattern??null,contact:f.concordDuel?.specialStrike?.hit??null,contactGap:f.concordDuel?.contactGap??null,clip:f.lastTake||f.active?.getClip?.()?.name||null};})});
   if(battle.over){proof.done=true;proof.winner=battle.winner}
 };
 window.__step=(n,paint=false)=>{
@@ -41,7 +44,7 @@ window.__step=(n,paint=false)=>{
 };
 window.__fps=()=>{const times=[];for(let i=0;i<5;i++){const st=performance.now();originalPaint();board.R?.getContext?.()?.finish?.();times.push(performance.now()-st);}return times;};
 start.onclick=()=>{
- if(running||!proof.ready)return;running=true;start.disabled=true;board.frame=()=>{};board.paintFrame=()=>{};
+ if(running||!proof.ready)return;running=true;start.disabled=true;for(const f of board.figs.values()){f.takes=[];f.lastTake=null}board.frame=()=>{};board.paintFrame=()=>{};
  board.clock.getDelta=()=>{board.clock.elapsedTime+=.05/3;return .05/3;};
 };
 
