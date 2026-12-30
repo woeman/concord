@@ -38,11 +38,12 @@ export function draw(list,must,random){
   }
   return best;
 }
+const yemen=mode==='shallows'&&q.get('yemen')==='1'&&globalThis.CONCORD?.session; // Concord's new Marib encounter, not Saga 7
 const n=/^saga([2-6]?)$/.exec(mode),folk=()=>CREATURES.filter(c=>RIGGED.has(c.id)&&!c.dragon&&REALMS[c.realm]?.region==='mideast');
 let keep=null;
 if(game){if(LANDS.some(r=>folk().some(c=>broadRealm(c)===r&&c.id in game.pool)))keep=new Set(Object.keys(game.pool))}
-else if(added.length&&(n||mode==='quick')){
-  const must=new Set(added.slice(0,iraqEnabled?0:NEWEST).map(c=>c.id)),m=n?+(n[1]||1):0;if(m)try{for(const t of [arriving(m),...leftBehind(m)])if(t?.cid)must.add(t.cid)}catch{/* nobody travels */}
+else if(added.length&&(n||mode==='quick'||yemen)){
+  const must=new Set(added.slice(0,iraqEnabled?0:NEWEST).map(c=>c.id)),m=n?+(n[1]||1):0;if(yemen)for(const id of ['damrat','incense','phoenix'])must.add(id);if(m)try{for(const t of [arriving(m),...leftBehind(m)])if(t?.cid)must.add(t.cid)}catch{/* nobody travels */}
   let s=+q.get('seed')||Math.floor(Math.random()*2147483646)+1;const random=()=>(s=s*48271%2147483647)/2147483647;
   keep=new Set(draw(folk(),must,random).map(c=>c.id));
 }

@@ -8,7 +8,7 @@ window.CONCORD_PLAIN = {
     yew: { verb: 'Hold', what: 'the wall', line: 'Don’t let the line break.', live: 'This one runs in real time. The others wait for you.', short: 'in real time' },
   },
   waits: 'Waiting', cross: 'What happens in one changes the others.', two: 'What happens in one changes the other.',
-  near: { 1: 'Maysan', 2: 'Mardin', 3: 'Tayma', 4: 'Ilam', 5: 'Kish', 6: 'Nasiriyah' }, // a province close to your seat, for the example that crosses
+  near: { 1: 'Maysan', 2: 'Mardin', 3: 'Tayma', 4: 'Ilam', 5: 'Kish', 6: 'Nasiriyah', 7: 'Abyan Garden' }, // a province close to your seat, for the example that crosses
   // word: true of what they do in Agora (modes/js/agora/rules.js). kind: the creatures that earn the larger gift. film: guide/goals/<film>.webm
   sages: {
     alfarabi: { word: 'Faster', line: 'Your creatures use their powers sooner.', kind: 'trickster', many: 'Tricksters', film: 'faster' },

@@ -87,10 +87,10 @@ export function makeGuide({ relief, refit, GAMES, PLACES, get, put, esc, order, 
   }
   async function brief(p, games, begin) {
     story ||= fetch('story/matches.json').then(r => r.json()).then(j => j.matches).catch(() => []);
-    const s = (await story).find(m => m.n === p.n) || { open: [p.line] }, look = LOOKS[p.n];
+    const s = (p.map === 'yem' ? await fetch('story/yemen.json').then(r => r.ok ? r.json() : null).catch(() => null) : (await story).find(m => m.n === p.n)) || { open: [p.line] }, look = LOOKS[p.n];
     stage('brief'); scene.style.setProperty('--accent', look.accent); scene.innerHTML = ''; lit(games);
     move({ at: p.at });
-    const who = { vassalia: `You lead the ${p.house || HOUSES[p.map]}`, agora: p.name, yew: 'The wall' };
+    const who = { vassalia: `You lead the ${p.house || HOUSES[p.map]}`, agora: p.map === 'yem' ? 'Harvest court · neutral arena' : p.name, yew: 'The wall' };
     show(`<p class="land">${esc(p.land)}</p><h2>${esc(p.place)}</h2><p class="lines">${s.open.map(l => `<span>${esc(l)}</span>`).join(' ')}</p>
       ${p.n === 6 ? first() : ''}<ul class="aims">${games.map(g => `<li><b>${GAMES[g].name}</b><span>${esc(who[g])}</span><em>${VOICES[g].wins}</em></li>`).join('')}</ul>
       ${s.idea ? `<p class="idea">${esc(s.idea)}</p>` : ''}

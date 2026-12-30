@@ -241,7 +241,7 @@ export function makeFlood(canvas, { lit = {}, calm = false, order = ['vassalia',
   canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); lost = true; cancelAnimationFrame(raf); });
   // The place you are looking at comes first, then the ones beside it, then the rest.
   const f0 = first - 1; const begin = painted.then(() => { born = now; }).then(() => fetchThing(WEATHER[f0].file, WEATHER[f0].kind)).then(async () => { if (still) { st.open = 1; once(); } for (const d of [1, 5, 2, 4, 3]) { while (!B && !still) await new Promise(ok => setTimeout(ok, 1500)); const o = WEATHER[(f0 + d) % 6]; await fetchThing(o.file, o.kind); } await fetchThing('deep', 6); }).catch(() => {});
-  still = calm; if (still) begin.then(() => onlamp?.(...project(lamp)));
+  still = calm; if (still) begin.then(() => { if (cam) onlamp?.(...project(lamp)); });
 
   const api = {
     // `free` is the part of the page with nothing on it, in CSS pixels. The place is kept in the middle of it.

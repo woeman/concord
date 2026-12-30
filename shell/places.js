@@ -20,6 +20,8 @@ export const PLACES = [
   { n: 4, at: [48.26, 32.19], place: 'Susa', land: 'Iran', map: 'irn', house: 'Elamites', battle: 'court', mode: 'saga4', name: 'The Sun Court', line: 'Somebody has carried off the law.' },
   { n: 5, at: [44.42, 32.54], place: 'Babylon', land: 'Iraq', map: 'bab', house: 'Babylonians', head: -1, battle: 'ishtar', mode: 'saga5', name: 'The Ishtar Gate', line: 'The wall has a hole in it the shape of a gate.' },
   { n: 6, at: [47.43, 31.0], place: 'Qurna', land: 'Iraq', map: 'ahw', house: 'Sumerians of Ur', battle: 'confluence', mode: 'saga6', name: 'The Confluence', line: 'Two rivers meet here and neither of them stops.' },
+  // A Concord encounter, not Agora's seventh (African) Saga episode. The Marib court uses The Shallows' neutral arena.
+  { n: 7, at: [45.32, 15.43], place: 'Marib', land: 'Yemen', map: 'yem', house: 'Sheba', head: 1, mode: 'marib', name: 'The Two Gardens', line: 'Two gardens drink from one dam.', games: ['vassalia', 'agora'] },
 ];
 // Maps that Concord adds are listed here once they are in the repo.
-export const MADE = new Set(['irq', 'tur', 'tig', 'irn', 'sau', 'ahw', 'bab']);
+export const MADE = new Set(['irq', 'tur', 'tig', 'irn', 'sau', 'ahw', 'bab', 'yem']);

@@ -30,6 +30,10 @@ window.CONCORD.ASKS = {
     ['yes', 'Yes. I am', 'Whatever you lose sends an item part to the court.', { lost: 1 }],
     ['no', 'No. I am what I hold', 'Each key land you hold at the end is 1 more point. Each one you lose is 1 less.', { keys: 1 }],
     ['later', 'Ask me when it’s gone', 'Your lamp stays bright. Your next good from the court is lost.', { bright: 1, skip: 1 }]] },
+  7: { who: 'The Under-Scribe asks', q: 'One gate is open. Who receives the water first?', a: [
+    ['share', 'Both gardens', 'Every flood leaves you 2 more Food.', { flood: { F: 2 } }],
+    ['reserve', 'Keep some for the dry season', 'Your scarcest good each turn, while you are not in the lead.', { trail: 1 }],
+    ['repair', 'Repair the gates', 'Your lamp never goes low.', { floor: 1 }]] },
 };
 
 // The lands that go under, by map and by the stage Agora has reached. Names are the game's own.
@@ -41,4 +45,6 @@ window.CONCORD.TIDES = {
   irn: { 2: ['Bushehr'], 3: ['Khuzestan', 'Hormozgan'] },
   bab: { 2: ['Kut'], 3: ['Diwaniyah', 'Numaniyah'], 4: ['Isin'] },
   sau: { 2: ['Jeddah'], 3: ['Yanbu', 'Al Qunfudhah'] },
+  // Invented tide events in the low coast and gardens, not a map of historical flooding.
+  yem: { 2: ['Aden'], 3: ['Qana', 'Muza'], 4: ['Abyan Garden'] },
 };
