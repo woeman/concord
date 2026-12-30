@@ -1,0 +1,29 @@
+/* Shared header: no duplicate controls on the inner edge of the land panel. */
+#table #strip{grid-template-columns:auto minmax(0,1fr) auto auto auto auto;gap:clamp(5px,1vw,14px)}
+#table #lookBtn{margin-right:0}
+#sharedControlBtn{height:40px;padding:0 11px;border:1px solid var(--l-worn,#746654);border-radius:3px;font:400 14px/1 var(--show);letter-spacing:.045em;color:inherit;background:linear-gradient(#ffffff0a,#0004)}
+#sharedControlBtn:hover,#sharedControlBtn[aria-expanded=true]{border-color:var(--l-metal,#c8a066);background:#0006}
+#sharedControlBtn[data-music=off]::after{content:' · ♪̸';color:var(--l-muted,#b6ab9d)}
+#concordControls{position:absolute;right:12px;top:52px;width:min(370px,calc(100vw - 24px));z-index:12;box-sizing:border-box;padding:15px;color:var(--l-letter,#e4dccb);background:linear-gradient(#12161cf5,#0c0f14fb),url(stone/slate.webp) 0 0/420px;border:1px solid var(--l-worn,#9b8d77);box-shadow:0 14px 36px #000b}
+#concordControls h2{font:400 18px/1.2 var(--show);letter-spacing:.05em;margin:0 0 14px}
+#concordControls button{min-height:44px;padding:8px 11px;border:1px solid var(--l-worn,#746654);border-radius:2px;background:linear-gradient(#ffffff0a,#0005)}
+#concordControls button:hover,#concordControls button:focus-visible{border-color:var(--l-metal,#c8a066)}
+#concordControls button:disabled{opacity:.45;cursor:default}
+#concordControls .score-control{display:grid;grid-template-columns:auto auto 1fr auto;gap:8px;align-items:center}
+#concordMusicToggle[aria-pressed=true]{color:var(--l-shine,#efd1a0);border-color:var(--l-metal,#9b8d77)}
+#concordMusicVolume{width:100%;min-width:30px;accent-color:var(--l-metal,#c8a066);touch-action:pan-y}
+#concordMusicValue{min-width:3ch;text-align:right;font-variant-numeric:tabular-nums}
+#concordControls .score-note{margin:8px 0 13px;font-size:14px;color:var(--l-muted,#b6ab9d)}
+#compactViews:not(:empty){margin-top:12px;padding-top:12px;border-top:1px solid var(--l-worn,#746654)}
+#compactViews #views{justify-content:space-between}#compactViews #views button{width:48px;min-height:44px;padding:6px}
+#table[data-day] #concordControls{background:var(--l-slab) 0 0/420px}
+/* Existing three-pixel gaps are the engraved join; don't take space from either game. */
+#table #frames{background:repeating-linear-gradient(135deg,#ffffff14 0 1px,transparent 1px 6px),var(--l-worn,#54443a)}
+#table #frames .seat:not(.on)::after{box-shadow:inset 0 0 0 1px var(--l-deep,#27211d)}
+@media(max-width:760px){
+ #table #strip{grid-template-columns:auto minmax(0,1fr) auto auto auto;gap:4px;padding:0 6px}
+ #sharedControlBtn{padding:0 6px;font-size:13px;min-width:44px;min-height:44px}
+ #table #home{font-size:16px}#table #lookBtn{margin-right:0;width:34px}
+ #concordControls{right:6px;width:min(370px,calc(100vw - 12px))}
+}
+@media(max-width:350px){#table #home{font-size:14px}#table #guideBtn{font-size:12px}#table #news{font-size:13px}}

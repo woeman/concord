@@ -1,5 +1,6 @@
 // Concord's own page: the flood where you choose, and the table where the games sit side by side.
 import { GAMES, PLACES, MADE } from './places.js';
+import { installTitleWater } from './title-water.mjs';
 import { makeFlood } from './flood/flood.js';
 import { chart, where, SIGNS, LAMP } from './chart.js';
 import { ENDINGS } from './endings.js';
@@ -79,7 +80,12 @@ function fit() { // the place stands in the part of the page with no words on it
 const place = fit;
 $('rivers').onclick = e => { const g = e.target.closest('button')?.dataset.g; if (!g) return; pick.games = ORDER.filter(x => x === g ? !pick.games.includes(x) : pick.games.includes(x)); drawTitle(); };
 $('marks').onclick = e => { const n = +e.target.closest('button')?.dataset.n; if (n) { pick.n = n; drawTitle(); } };
-addEventListener('pointermove', e => { if (!$('title').hidden && e.clientX + e.clientY) relief.aim(e.clientX, e.clientY); }, { passive: true });
+installTitleWater($('title'));
+addEventListener('pointermove', e => {
+  if (!$('title').hidden && !calm && e.pointerType !== 'touch') { lampAt(e.clientX, e.clientY); relief.aim(e.clientX, e.clientY); }
+}, { passive: true });
+// Finger/gesture users keep a still light; no artificial pointer chasing.
+addEventListener('pointerdown', e => { if (!$('title').hidden && e.pointerType === 'touch') { relief.restLamp?.(); lampAt(innerWidth * .62, innerHeight * .46); } }, { passive: true });
 addEventListener('resize', () => { if (!$('title').hidden) place(); else seat(); if (!$('ending').hidden) fit(); });
 const guide = makeGuide({ relief, refit: () => fit(), GAMES, PLACES, get, put, esc, order: ORDER, pick, calm });
 $('ask').onclick = $('guideBtn').onclick = () => guide.open();
