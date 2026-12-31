@@ -1,0 +1,10 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Concord · Bestiary</title>
+<link rel="stylesheet" href="bestiary.css">
+<script type="importmap">{"imports":{"three":"../../Agora/bestiary/js/vendor/three.module.min.js","three/addons/":"../../Agora/bestiary/js/vendor/addons/"}}</script>
+</head><body>
+<header class="mast"><div><span class="eyebrow">The court’s living archive</span><h1>The Bestiary</h1></div><p id="rosterCount" aria-live="polite">Opening the archive…</p></header>
+<main class="archive">
+<section class="index" aria-label="Champion index"><div class="filters"><label class="search">Find a champion<input type="search" id="search" placeholder="Name, origin, power…" autocomplete="off"></label><div class="filter-row"><label>Origin<select id="origin"><option value="">All origins</option></select></label><label>Trait<select id="trait"><option value="">All traits</option></select></label></div><label class="legend-check"><input type="checkbox" id="legendary" checked> Show legendary unlocks</label><p id="count" role="status"></p></div><div class="entries" id="entries"></div></section>
+<section class="record" id="record" aria-label="Selected champion"><p class="placeholder">Choose a champion to discover its story, ranks and combat abilities.</p></section>
+</main><script type="module" src="app.mjs"></script>
+</body></html>
