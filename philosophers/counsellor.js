@@ -193,17 +193,37 @@ export function seat(board,id){
   }
   seatIn(board,board,id,0);
 }
-export function seatRival(board,id){seatIn(board,board.rival??={},id,1);}
+export function seatRival(board,id){
+  const rival=board.rival??={};
+  const g=window.CONCORD?.match?.();
+  // The native fight calls this with its real opponent's current counsel,
+  // and passes null in planning. Keep one seat, never invent extra advisers.
+  if(g?.setup?.saga&&FIGURES[id]){
+    if(rival.terrace&&rival.terrace!==rival.councilDesk?.root){
+      seatIn(board,rival,null,1);board.S.remove(rival.terrace);rival.terrace=null;rival.sitter=null;rival.desk=null;
+    }
+    return seatCouncil(board,[id],id,1);
+  }
+  if(rival.councilDesk?.root.visible){
+    rival.councilDesk.root.visible=false;rival.observe=null;rival.observerId=null;rival.terrace=null;
+    rival.sitter=null;rival.desk=null;counselLamps(board)[1].intensity=0;
+    for(const slot of rival.councilDesk.slots){slot.wand?.dispose();slot.wand=null;}
+  }
+  seatIn(board,rival,id,1);
+}
 
 
 // Presentation-only joined counsel: the three known Concord rigs sit on the same limestone dais.
 // Never insert the group into board.figs. The engine still computes every boon from me.counsel.
-function councilFurniture(world){
-  const root=new T.Group();root.name='Concord three-seat council';root.position.set(-4.65,.02,0);
-  root.rotation.y=Math.PI/2;world.S.add(root);
-  const stone=new T.MeshStandardMaterial({color:0x74634d,map:stoneGrain(),roughness:.94});
-  const trim=new T.MeshStandardMaterial({color:0x9c7942,metalness:.55,roughness:.44});
-  const wood=new T.MeshStandardMaterial({color:0x422a1d,roughness:.75,map:stoneGrain()});
+function councilFurniture(world,rival=0){
+  const root=new T.Group();root.name=rival?'Concord rival council desk':'Concord three-seat council';
+  root.position.set(rival?4.65:-4.65,.02,0);root.rotation.y=rival?-Math.PI/2:Math.PI/2;world.S.add(root);
+  // Both desks face into the court. The rival has one actual observer, so
+  // a narrower, darker walnut desk reads as theirs without claiming 3 seats.
+  const shorter=rival?2.2:0;
+  const stone=new T.MeshStandardMaterial({color:rival?0x61584b:0x74634d,map:stoneGrain(),roughness:.94});
+  const trim=new T.MeshStandardMaterial({color:rival?0x8c7047:0x9c7942,metalness:.55,roughness:.44});
+  const wood=new T.MeshStandardMaterial({color:rival?0x372820:0x422a1d,roughness:.75,map:stoneGrain()});
   const leather=new T.MeshStandardMaterial({color:0x423832,roughness:.89});
   const page=new T.MeshStandardMaterial({color:0xc3ad79,roughness:.96});
   const solids=new Map(),unitBox=new T.BoxGeometry(1,1,1);
@@ -211,13 +231,13 @@ function councilFurniture(world){
     const q=new T.Mesh(unitBox,mat);q.position.set(x,y,z);q.scale.set(w,h,d);
     parent.add(q);if(!solids.has(mat))solids.set(mat,[]);solids.get(mat).push(q);return q;
   };
-  box(root,stone,0,.04,0,3.5,.08,1.24);box(root,trim,0,.088,0,3.48,.027,1.23);
-  box(root,wood,0,.77,.40,3.43,.09,.42);box(root,trim,0,.813,.60,3.45,.035,.023);
-  box(root,stone,0,.37,.57,3.37,.78,.105);
-  box(root,wood,0,.59,.63,3.27,.16,.02);
-  box(root,stone,0,.25,.06,3.31,.06,.26);box(root,trim,0,.285,.15,3.30,.018,.04);
+  box(root,stone,0,.04,0,3.5-shorter,.08,1.24);box(root,trim,0,.088,0,3.48-shorter,.027,1.23);
+  box(root,wood,0,.77,.40,3.43-shorter,.09,.42);box(root,trim,0,.813,.60,3.45-shorter,.035,.023);
+  box(root,stone,0,.37,.57,3.37-shorter,.78,.105);
+  box(root,wood,0,.59,.63,3.27-shorter,.16,.02);
+  box(root,stone,0,.25,.06,3.31-shorter,.06,.26);box(root,trim,0,.285,.15,3.30-shorter,.018,.04);
   // Individually worked copper panels and tablet rests, sharing the desk.
-  const slots=[-1.10,0,1.10].map((x,i)=>{
+  const slots=(rival?[0]:[-1.10,0,1.10]).map((x,i)=>{
     const group=new T.Group();group.position.set(x,0,0);root.add(group);
     box(group,wood,0,.22,-.34,.50,.43,.45);
     box(group,leather,0,.45,-.32,.51,.06,.49);
@@ -232,7 +252,7 @@ function councilFurniture(world){
     const glow=new T.MeshStandardMaterial({color:0x8a6636,emissive:0xb97528,emissiveIntensity:.03,metalness:.35,roughness:.53});
     const lamp=new T.Mesh(new T.SphereGeometry(.052,12,8),glow);lamp.position.set(.38,.88,.37);group.add(lamp);
     box(group,trim,.38,.832,.37,.12,.03,.12);
-    const guest=new T.Group();guest.position.set(0,.10,-.38);guest.rotation.y=-.26;guest.scale.setScalar(1.36);group.add(guest);
+    const guest=new T.Group();guest.position.set(0,.10,-.38);guest.rotation.y=rival?.26:-.26;guest.scale.setScalar(1.36);group.add(guest);
     return {group,guest,glow,id:null,observe:null,lampSpot:lamp};
   });
   // All fixed wood/stone/bronze/page pieces become one instanced draw per material.
@@ -276,13 +296,13 @@ function seatedRig(guest){
   };
   sit.lowering=lowering;return sit;
 }
-function seatCouncil(world,ids,current){
-  const desk=world.councilDesk??=councilFurniture(world);
-  desk.root.visible=true;world.terrace=desk.root;world.observerId=current;
+function seatCouncil(world,ids,current,rival=0){
+  const host=rival?world.rival:world,desk=host.councilDesk??=councilFurniture(world,rival);
+  desk.root.visible=true;host.terrace=desk.root;host.observerId=current;
   // Ur's painted film owns the camera position. Only its narrow optical
   // window may widen enough to show this new left-hand furniture, with
   // the camera kept at the exact painting viewpoint.
-  world.fitCouncilOptical=()=>{
+  if(!rival)world.fitCouncilOptical=()=>{
     const C=world.C;if(!C?.isPerspectiveCamera||!desk.root.visible||world.cv.clientWidth>600||C.view?.enabled)return;
     C.updateMatrixWorld();const box=new T.Box3(new T.Vector3(-5.32,0,-1.77),new T.Vector3(-4.01,1.47,1.77));
     let edge=0;
@@ -319,7 +339,7 @@ function seatCouncil(world,ids,current){
       h.observe(world.still?0:world.clock?.elapsedTime||0);
       h.guest.userData.seated=true;
     };
-    const key=ours(id,0);
+    const key=ours(id,rival);
     world.loadModel(key,come);
     const retry=setInterval(()=>{
       const model=world.models[key];if(model?.state==='loading'&&h.id===id)return;
@@ -327,16 +347,16 @@ function seatCouncil(world,ids,current){
       if(model?.state==='none'&&h.id===id)world.loadModel('ph-'+id,come);
     },400);
   });
-  world.observe=t=>{
+  host.observe=t=>{
     const active=desk.slots.find(h=>h.id===current);
     for(const h of desk.slots)if(h.id){
       h.observe?.(t);
       if(h!==active&&h.wand){h.wand.dispose();h.wand=null;}
     }
     if(active){
-      lightSeat(world,active,0);const l=counselLamps(world)[0];l.position.y+=.6;l.intensity=1.4;
+      lightSeat(world,active,rival);const l=counselLamps(world)[rival];l.position.y+=.6;l.intensity=1.4;
       if(active.model&&active.observe&&!active.wand){
-        active.wand=arm(world,active,active.model,active.id,0);
+        active.wand=arm(world,active,active.model,active.id,rival);
         if(active.wand)active.wand.gesture=(t,f)=>{
           const pos=active.model.worldToLocal(f.g.getWorldPosition(new T.Vector3()));
           active.observe?.pose?.react?.('cast',t,Math.atan2(pos.x,pos.z));
@@ -345,7 +365,7 @@ function seatCouncil(world,ids,current){
       active.wand?.tick(t);
     }
   };
-  world.observe.react=(e,t)=>{const active=desk.slots.find(h=>h.id===current);active?.observe?.react?.(e,t);active?.wand?.react(e,t);};
-  world.observe.cast=t=>desk.slots.find(h=>h.id===current)?.wand?.due(t);
-  world.observe(world.still?0:world.clock?.elapsedTime||0);
+  host.observe.react=(e,t)=>{const active=desk.slots.find(h=>h.id===current);active?.observe?.react?.(e,t);active?.wand?.react(e,t);};
+  host.observe.cast=t=>desk.slots.find(h=>h.id===current)?.wand?.due(t);
+  host.observe(world.still?0:world.clock?.elapsedTime||0);
 }

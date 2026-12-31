@@ -122,3 +122,34 @@ html[data-traits]:not([data-strip]) #game:not(.lesson) #tray:has(.soc-mark) .arm
 .trait-book .ten-pair[data-lit]{border-left-color:#e2b766}
 .trait-steps [data-step=Unavailable],#traitCard li[data-is=unavailable]{opacity:.75}
 .trait-steps [data-step=Unavailable] small{overflow-wrap:anywhere;min-width:0}
+
+/* The engraved Armoury frame belongs to the tray. Keep its caption and count
+   centred inside that frame rather than letting the 44px touch button spill
+   through the short percentage-height tray and onto the first bench slot. */
+html[data-look][data-traits][data-nocturne] body.court:has(#arena3d.planning) #game:not(.lesson) #tray:has(.arm-toggle){padding:0;box-sizing:border-box}
+html[data-look][data-traits][data-nocturne] body.court:has(#arena3d.planning) #game:not(.lesson) #tray>.arm-toggle{
+  width:100%;height:100%;min-height:0;box-sizing:border-box;margin:0;padding:1px 5px;
+  display:flex;align-items:center;justify-content:center;flex-direction:row;gap:4px;
+  font-size:clamp(12px,1.5vw,15px);line-height:1;white-space:nowrap;
+}
+html[data-look][data-traits][data-nocturne] body.court:has(#arena3d.planning) #game:not(.lesson) #tray>.arm-toggle>span:last-of-type{line-height:1}
+@media (any-pointer:coarse){
+  html[data-look][data-traits][data-nocturne] body.court:has(#arena3d.planning) #game:not(.lesson) #tray:has(.arm-toggle){min-height:44px}
+  html[data-look][data-traits][data-nocturne] body.court:has(#arena3d.planning) #game:not(.lesson) #tray>.arm-toggle{min-height:44px}
+  /* On the unfolded Fold, the old 5%-height frame is about 28px. Borrow
+     only half the missing height from the standings/bench on either side,
+     preserving the gaps and the existing three-by-three bench. */
+  @media (aspect-ratio>=1) and (min-height:551px){
+    html[data-look][data-traits][data-nocturne] body.court:has(#arena3d.planning):has(#game:not(.lesson)){
+      --arm-lift:max(0px,calc((44px - 5dvh)/2));
+      #game #lobby{height:calc(11.2% - var(--arm-lift))}
+      #game:has(#lobby .pl:nth-child(5)) #lobby{height:calc(17.4% - var(--arm-lift))}
+      #game #tools{top:calc(64.1% - var(--arm-lift))}
+      #game #tray:has(.arm-toggle){top:calc(69.6% - var(--arm-lift))}
+      #game #bench{top:calc(75.3% + var(--arm-lift));height:calc(var(--wing) - var(--arm-lift))}
+    }
+  }
+  @media (aspect-ratio<1) and (max-width:400px){
+    html[data-look][data-traits][data-nocturne] body.court:has(#arena3d.planning) #game:not(.lesson) #tray>.arm-toggle>.relic-art{display:none}
+  }
+}
