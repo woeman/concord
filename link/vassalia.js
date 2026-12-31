@@ -118,7 +118,7 @@
     const ps = (C.TIDES[S.map]?.[stage] || []).map(n => P.findIndex(x => x.n === n)).filter(p => p >= 0); if (!ps.length) return;
     mark().wet = { ps, r: S.round };
     log(-1, `The water rose over ${names(ps)}.`); C.slip(`${names(ps)} ${ps.length > 1 ? 'are' : 'is'} under water`, `Pay${ps.length > 1 ? '' : 's'} nothing for a round`, 'wave');
-    if (V3.on && V3.ring) for (const p of ps) V3.ring(p, '#5fc6e8', 4, 2.4);
+    if (V3.on && V3.ring) for (const p of ps) V3.ring(p, C.tideLook?.ringColour() || '#c6b797', 4, 2.4);
     waves();
   }
   function ebb() {
@@ -132,15 +132,9 @@
   const pay = produce; // land under water pays nobody: it is hidden from the roll for a moment, as unsettled land is
   produce = t => { const w = S.concord?.wet?.ps || [], was = w.map(p => S.pv[p].o); w.forEach(p => { S.pv[p].o = -1; }); const g = pay(t); w.forEach((p, i) => { S.pv[p].o = was[i]; }); return g; };
   // the water on the board, drawn over the land it covers
-  let sea = null, going = 0; C.spotOf = p => spot(p);
+  C.spotOf = p => spot(p);
   const spot = p => { if (V3.on) return V3.project ? V3.project(p, 1) : null; const c = $('#map').getBoundingClientRect(), w = $('#mapwrap').getBoundingClientRect(); return [c.left - w.left + (P[p].lx + .5) * Cpx, c.top - w.top + (P[p].ly + .5) * Cpx]; };
-  function waves() {
-    const w = S?.concord?.wet?.ps || []; sea?.remove(); sea = null; cancelAnimationFrame(going); if (!w.length) return;
-    sea = document.createElement('div'); sea.id = 'concordSea'; sea.setAttribute('aria-hidden', 'true');
-    sea.innerHTML = w.map(() => '<svg viewBox="-60 -34 120 68"><ellipse rx="58" ry="30" fill="#0d5f86" fill-opacity=".62"/><g fill="none" stroke="#c9f1ff" stroke-width="2.6" stroke-linecap="round"><path d="M-40-8q8-8 16 0t16 0 16 0 16 0 16 0"/><path d="M-46 5q8-8 16 0t16 0 16 0 16 0 16 0 12-3"/><path d="M-30 17q8-8 16 0t16 0 16 0"/></g></svg>').join('');
-    $('#mapwrap').append(sea);
-    const go = () => { going = requestAnimationFrame(go); w.forEach((p, i) => { const q = spot(p), e = sea.children[i]; e.style.display = q ? '' : 'none'; if (q) e.style.transform = `translate(${q[0].toFixed(1)}px,${q[1].toFixed(1)}px) translate(-50%,-50%)`; }); }; go();
-  }
+  function waves() { C.tideLook?.refresh(); }
   // An empty chair at court: the rival with the most land beside yours lets one attack go. Kept until the rivals start raiding.
   // Someone from the cast who lost their seat holds back too, but only they do.
   const begun = EASY_RULES.turnBegun;
@@ -278,7 +272,7 @@
     if (council()) { C.council.modeButton?.(b); const n = Math.max(1, S.concord.sight); b.dataset.lamp = n > 1 ? 2 : 1; b.title = C.council.preferred?.()==='quick'?'Free quick hint (H)':`Ask your council (H). It is ${LEVEL[n].toLowerCase()}`; b.setAttribute('aria-expanded', C.council.shown()); return void C.council.again(); }
     b.dataset.lamp = S.concord.sight; b.title = ['The advisers’ lamp is low: hints are vague (H)', 'Show me a good move (H)', 'The advisers’ lamp is bright: hints give their reasons (H)'][S.concord.sight];
   };
-  document.head.appendChild(Object.assign(document.createElement('style'), { textContent: `#concordSea{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:2}#concordSea svg{position:absolute;left:0;top:0;width:74px;animation:caSea 3.4s ease-in-out infinite alternate}@keyframes caSea{from{opacity:.72}to{opacity:1}}@media (prefers-reduced-motion:reduce){#concordSea svg{animation:none}}
+  document.head.appendChild(Object.assign(document.createElement('style'), { textContent: `
   #councilStrip .cguest,#treasury .cguest{position:relative}.cguest .medal{box-shadow:0 0 0 2px #7fd0e6,0 0 14px #2e93b0aa!important;overflow:hidden;border-radius:50%}.cguest .medal img{width:100%;height:100%;object-fit:cover;display:block}#treasury .councilrow.cguest>.medal{width:56px;height:56px}
   #hintBtn[data-lamp="2"]{box-shadow:0 0 0 1px #ffd98a,0 0 22px #ffb84a99}#hintBtn[data-lamp="0"]{filter:saturate(.35) brightness(.78)}
   /* in a window under 860 px the game means its turn buttons to sit at the top, but a later rule stretches them down the board */

@@ -20,7 +20,7 @@
         ['js/boardfx.js', ['look/carved/board.js']], // number stones, army counts and arms in the look of the place
         ['js/title3d.js', ['link/straight.js']], // no menu, and no country behind it, before the match
         ['js/look3d.js', ['maps/light.js', 'maps/glb.js', 'maps/footing.js', 'maps/alive.js', 'maps/far.js']], // the light on the board, the check that nothing hangs over an edge, what moves, and plainer shapes for things far away; each leaves a map alone unless it has something for it
-        ['js/flourish.js', ['link/tiles.js', 'link/asks.js', ...map === 'irq' && council ? ['council/mind.js', 'council/forecast.js', 'council/panel.js'] : [], 'link/vassalia.js', 'link/land-standings.js', 'link/watch.js']],
+        ['js/flourish.js', ['link/tiles.js', 'link/asks.js', 'link/tides-look.js', ...map === 'irq' && council ? ['council/mind.js', 'council/forecast.js', 'council/panel.js'] : [], 'link/vassalia.js', 'link/land-standings.js', 'link/watch.js']],
       ] };
     },
     agora: () => {
