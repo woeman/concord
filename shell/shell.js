@@ -96,14 +96,14 @@ $('ask').onclick = $('guideBtn').onclick = () => guide.open();
 guide.shut(() => { if (S) face(front); });
 guide.replay(() => { relief.close(null); guide.opening(() => { place(); drawTitle(); }); });
 $('set').onclick = () => { const p = PLACES[pick.n - 1]; warm(p.n); goals.prepare([...pick.games], p.n); ahead(p, [...pick.games]); guide.brief(p, [...pick.games], begin); }; // the place first, then the table. While it is read, the games' files are on their way
-const firstSteps = makeFirstSteps({pick,story:()=>guide.opening(()=>{place();drawTitle()}),begin:()=>{const p=PLACES[pick.n-1];warm(p.n);ahead(p,[...pick.games]);begin(true)},face,refit:()=>seat()});
+const firstSteps = makeFirstSteps({pick,story:()=>guide.opening(()=>{place();drawTitle()}),begin:()=>{const p=PLACES[pick.n-1];warm(p.n);ahead(p,[...pick.games]);begin(true)},face,refit:()=>seat(),focused:()=>front});
 addEventListener('concord-firststeps-revisit',()=>{if(S)firstSteps.revisit(S);else firstSteps.offer()});
 const castFor = p => p.cast ? { cast: window.CONCORD.pickCast() } : {}; // who you meet in both games
 function begin(quick = false) {
   const p = PLACES[pick.n - 1]; if (p.games && shut(p)) return drawTitle(); const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
   put('concord.' + id, { id, n: p.n, games: pick.games, ...cabinet.take(), ...castFor(p), map: p.map, house: p.house, head: p.head, battle: p.battle || 'ishtar', mode: p.mode, made: Date.now() });
   put('concord.last', id); tidy(id);
-  let told; scenes = new Promise(ok => { told = ok; }); sit(id).then(() => quick ? firstSteps.launch(S) : aims()).then(told, told); // the games come up behind the scenes, and wait for them to end
+  let told; scenes = new Promise(ok => { told = ok; }); sit(id).then(async () => { if (S?.id !== id) return; if (quick) firstSteps.launch(S); else { await aims(); if (S?.id === id) firstSteps.arrival(S); } }).then(told, told); // the games come up behind the scenes, and wait for them to end
 }
 $('back').onclick = () => sit(get('concord.last'));
 if (new URLSearchParams(location.search).get('watch')) { // the table plays itself

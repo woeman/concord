@@ -18,3 +18,24 @@
    cue replaces the duplicate 30px per-seat text ribbon instead of shrinking play. */
 #table:has(#gameSwitch:not([hidden])):has(#firstSteps:not([hidden])) .seat .ribbon{display:none}
 #table:has(#gameSwitch:not([hidden])):has(#firstSteps:not([hidden])) .seat iframe{top:0!important;height:100%!important}
+
+/* Arrival: the finished map is the picture. No full-screen layer, no camera move,
+   no blocked input. The same first-steps strip holds the two short instructions. */
+#firstSteps[data-arrival]{position:relative;min-height:50px;background:linear-gradient(105deg,#30291eeb,#181e1de8 54%,#122129f2),url(stone/slate.webp) center/420px;border-bottom:1px solid #9d7950;box-shadow:inset 0 1px 0 #e8bd7840,inset 0 -2px 0 #080b0a;gap:9px}
+#firstSteps[data-arrival] p{display:grid;gap:2px;line-height:1.12}
+#firstSteps[data-arrival] p strong{font:600 17px/1 var(--show,Georgia,serif);color:#f5dca7;letter-spacing:.045em}
+#firstSteps[data-arrival] p span{font:500 14px/1.18 var(--text,serif);color:#e8decb}
+#firstSteps[data-arrival] .stepsGlyph{display:grid;place-items:center;width:34px;height:34px;border:1px solid #a07c45;border-radius:50%;background:radial-gradient(ellipse at 34% 24%,#765939,#30261e 64%,#171817);box-shadow:inset 0 0 0 2px #2e251c,0 0 0 1px #0c1315}
+#firstSteps[data-arrival] .stepsGlyph svg{width:23px;height:23px;filter:drop-shadow(1px 1px 0 #0a0b09)}
+#firstSteps[data-arrival] .stepNext{background:linear-gradient(#7e5c35,#4b3b28);font-size:15px;letter-spacing:.015em}
+.seat.concord-arrival-reveal::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;box-shadow:inset 0 0 38px 18px #dcb16a35,inset 0 0 3px 2px #e6c89190;animation:concordArrive 1.2s ease-out forwards}
+@keyframes concordArrive{0%{opacity:1}100%{opacity:0}}
+@media(max-width:450px){
+  #firstSteps[data-arrival]{grid-template-columns:30px minmax(0,1fr) auto 44px;gap:5px}
+  #firstSteps[data-arrival] .stepsGlyph{width:28px;height:28px}
+  #firstSteps[data-arrival] .stepsGlyph svg{width:20px;height:20px}
+  #firstSteps[data-arrival] p strong{font-size:15px}
+  #firstSteps[data-arrival] p span{font-size:13px}
+  #firstSteps[data-arrival] .stepNext{font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){.seat.concord-arrival-reveal::before{display:none}}
