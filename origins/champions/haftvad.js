@@ -11,11 +11,28 @@ function hooks(k,p,size,turn,t,col){
   for(const m of [-1,1])for(const [w,c,a] of [[.17,col,.9],[.075,silk,1.3]])k.curve((at,v)=>{const b=-1.25+2.5*v,r=.44*size,x=m*(cos(b)*r*.72+(.34-.40*shut)*size),y=sin(b)*r;return on(k,at,p,x*cos(turn)-y*sin(turn),x*sin(turn)+y*cos(turn))},w*size,c,a*f*shut,10);
   for(let i=0;i<(k.lite?4:8);i++){const j=turn*9+i*4.1,b=i/8*TAU+k.rand(j),r=(.10+.55*ease(t*2.2)*(.5+.6*k.rand(j+1)))*size,y=-1.1*t*t;on(k,C,p,cos(b)*r,sin(b)*r+y);on(k,H,p,cos(b)*r*.72,sin(b)*r*.72+y);k.dash(H,C,.055*size,i%3?juice:col,1.2*f)}
 }
+// PRIVATE V1 · soft-bodied, weighty tunnelling rhythm, anchored to existing
+// signature contact. Lower the animal, not its podium or bars.
+function tunnel(p,o,full){
+  const win=(a,b,c,d)=>ease(clamp((p-a)/(b-a)))*(1-ease(clamp((p-c)/(d-c))));
+  const down=win(.08,.38,.54,.91), up=win(.62,.98,1.05,1.65);
+  const step=win(.30,.99,1.12,1.88),back=win(.04,.21,.32,.58);
+  // The fort is a real third-star silhouette: keep the top legible above stones.
+  const rank=o.f?.star||1,depth=rank===3?.40:rank===2?.61:.53;
+  const scale=full?1:.48;
+  o.y+=scale*(-depth*down+.12*up);
+  o.z+=scale*(.28*step-.07*back);
+  o.rx+=scale*(.16*down-.06*up);
+  for(const [i,w] of [[1,.10],[2,.13],[3,.10],[4,.055]])
+    o.turn('neck_'+i,'x',scale*(w*down-w*.68*up));
+  o.turn('head','x',scale*(.08*down-.08*up));
+  o.turn('jaw','x',scale*.08*up);
+}
 const signature={
   col:juice,
   strike:{ // two bites, a sweep of the horns, and all of its weight
     recover:.55,life:.55,lands:{attack:.55,attack2:.55,attack3:.54,attack4:.71},
-    pose(){},
+    pose(p,o,a){if((a.n||0)%4===0)tunnel(p,o,false);},
     mark(k,e,t){
       const p=near(k,e.p),{size,seed}=e,n=(e.blow||0)%4,f=(1-t)**1.4,c=e.crit?red:juice;
       if(n===2)for(const [w,q,a] of [[.20,flesh,.9],[.06,silk,1.2]])k.curve((at,v)=>{const b=-2.5+2.2*v*ease(t*6);return on(k,at,p,cos(b)*.62*size,-sin(b)*.30*size-.05)},w*size,q,a*f,12);
@@ -26,11 +43,13 @@ const signature={
   },
   cast:{ // Bigger Every Day: one great bite, three gulps on the way down, and the silk it spins of what it ate
     recover:1.05,after:1.2,life:.7,lands:{cast:.82},
-    pose(){},
+    pose(p,o,a){tunnel(p,o,true);},
     draw(k,e,t){
       const s=t*e.life,{size,seed,p,to}=e,pre=clamp(s/e.contact),after=s-e.contact,gone=1-ease((t-.84)/.16);
       joint(e,'head',H,1.);D.copy(to).setY(.6*size);
       if(after<0){k.gleam(H,.30*size*pre,juice,pre*.7);k.floor(p,.9*size*ease(pre*1.2),silk,.40*pre,7,s*.5);
+        const burrow=ease(clamp((pre-.12)/.22))*(1-ease(clamp((pre-.56)/.35)));
+        if(burrow>.02){C.copy(p).setY(.06);k.haze(C,clamp(pre),seed,.48*size,0x8d7155,.36*burrow,k.lite?2:4)}
         for(let i=0;i<(k.lite?3:7);i++){const j=seed+i*4.7,u=(k.rand(j)+s*1.5)%1;C.lerpVectors(D,H,u*.75);C.x+=(k.rand(j+1)-.5)*.6*size*(1-u);C.y+=(k.rand(j+2)-.3)*.7*size*(1-u);k.gleam(C,.075*size,i%2?juice:silk,sin(u*PI)*pre)} // it breathes them in first
         return}
       if(after<.32){const f=1-ease(after/.32);k.gleam(D,.9*size,juice,f);k.sparks(D,after*1.3,seed,silk,1.,k.lite?6:11);k.floor(C.copy(to).setY(.05),(.4+.9*ease(after/.3))*size,juice,f*.8,7,s)}

@@ -13,7 +13,15 @@
   const set = C.session_() || {}, make = newGame, headStart = EASY_RULES.headStart;
   let games = 0;
   newGame = o => {
-    const h = MAPS[o.map]?.houses.find(x => x.name === set.house), ours = h && o.map === set.map ? { ...o, fid: h.id } : o; let r = make(ours);
+    const h = MAPS[o.map]?.houses.find(x => x.name === set.house); let ours = h && o.map === set.map ? { ...o, fid: h.id } : o;
+    // Explicit fresh linked Ur appointment, validated against the actual runtime roster. Never override a resumed save.
+    const t = set.ministers, allowed = set.councilTrial === 1 && set.n === 1 && set.map === 'irq' && h && !C.resume && !set.watch && set.games?.includes('agora');
+    if (allowed && t && !games) {
+      const r = window.council('irq'), ts = ['hammurabi','abu-yusuf','abu-ubayd'], ms = ['castle','alex','alp'], cs = ['al-jazari','ibn-khaldun','al-jahiz'];
+      if (ts.includes(t.treas) && r.treas.some(p=>p.k===t.treas&&!p.late) && ms.includes(t.marsh) && r.marsh.some(p=>p.id===t.marsh) && cs.includes(t.chan) && r.ch.some(p=>p.k===t.chan&&!p.late))
+        ours = {...ours, treas:t.treas, marsh:t.marsh, chan:t.chan};
+    }
+    let r = make(ours);
     // the two rivals this session's cast puts on the land (link/cast.js). Vassalia draws one of two pairs, about evenly, so ask again until it is ours
     const cast = h && o.map === set.map && C.cast?.(); if (cast) for (let n = 0; n < 60 && !cast.land.every(id => S.f.some(f => f.fid === id)); n++) r = make(ours);
     if (games++) { S.concord = null; mark().seen = C.caughtUp(); } // played again: the last game's post is not for this one
@@ -34,7 +42,7 @@
   function stand(extra = {}) {
     if (!live()) return;
     const rk = ranking(), i = rk.findIndex(x => x.i === me()), top = rk[0].s.total, mine = rk[i].s.total;
-    C.stand({ map: S.map, name: MAPD.name, house: S.f[me()].name, round: S.round, of: S.maxRounds, place: i + 1, score: mine, lead: mine - (i ? top : rk[1]?.s.total || 0), all: rk.map(x => [x.s.total, x.i === me() ? 1 : 0]), mine: S.turn === me() && !S.over, sight: mark().sight, renown: mark().renown, crown: !!S.crown && S.pv[S.crown.p].o === me(), crownAt: S.crown ? P[S.crown.p].n : '', crownOf: S.crown && S.pv[S.crown.p].o === rk[0].i ? COACH.the(S.f[rk[0].i].name) : '', crownWorth: S.crown?.v || 0, sealed: sealed(), said: mark().said, you: window.OTHER_YOU?.stand() || undefined, over: S.over ? { won: rk[0].i === me() || S.over.fi === me(), type: S.over.type } : null, rivals: C.cast?.() ? rk.map((x, n) => ({ id: S.f[x.i].fid, place: n + 1, score: x.s.total, alive: S.f[x.i].alive })).filter(x => C.CAST[x.id]) : undefined, ...extra });
+    C.stand({ map: S.map, name: MAPD.name, house: S.f[me()].name, round: S.round, of: S.maxRounds, place: i + 1, score: mine, lead: mine - (i ? top : rk[1]?.s.total || 0), all: rk.map(x => [x.s.total, x.i === me() ? 1 : 0]), mine: S.turn === me() && !S.over, sight: mark().sight, renown: mark().renown, crown: !!S.crown && S.pv[S.crown.p].o === me(), crownAt: S.crown ? P[S.crown.p].n : '', crownOf: S.crown && S.pv[S.crown.p].o === rk[0].i ? COACH.the(S.f[rk[0].i].name) : '', crownWorth: S.crown?.v || 0, sealed: sealed(), said: mark().said, you: window.OTHER_YOU?.stand() || undefined, over: S.over && !sealed() ? { won: rk[0].i === me() || S.over.fi === me(), type: S.over.type } : null, rivals: C.cast?.() ? rk.map((x, n) => ({ id: S.f[x.i].fid, place: n + 1, score: x.s.total, alive: S.f[x.i].alive })).filter(x => C.CAST[x.id]) : undefined, ...extra });
   }
   const claim = doClaim, build = doMarket, attack = doAttack;
   const regions = f => { const was = whole(), r = f(); for (const k of whole()) if (!was.includes(k) && !(mark().told ||= []).includes(k)) { mark().told.push(k); C.send('region', { region: MAPD.reg[k] }); } return r; };
@@ -254,7 +262,7 @@
   const hint = HINT.show;
   HINT.show = () => {
     if (!live() || !myTurn() || S.over) return hint();
-    if (council()) return C.council.open(hint); // the old hint is one press away inside it
+    if (council()) return C.council.preferred?.() === 'quick' ? hint() : C.council.open(hint); // the old hint is one press away inside it
     const m = mark(), h = HINT.pick(me()), near = p => p >= 0 && (p === S.f[me()].cap || S.crown?.p === p), s = m.sight || (/raise an army/.test(h.t) && near(h.p) ? 1 : 0);
     if (s === 1 || h.end && s === 0) return hint();
     if (s === 2) { hint(); return toast(h.t, 8000); }
@@ -264,7 +272,7 @@
   };
   const lamp = () => {
     const b = document.getElementById('hintBtn'); if (!b || !S?.concord) return;
-    if (council()) { const n = Math.max(1, S.concord.sight); b.dataset.lamp = n > 1 ? 2 : 1; b.title = `Ask your council (H). It is ${LEVEL[n].toLowerCase()}`; b.setAttribute('aria-expanded', C.council.shown()); return void C.council.again(); }
+    if (council()) { C.council.modeButton?.(b); const n = Math.max(1, S.concord.sight); b.dataset.lamp = n > 1 ? 2 : 1; b.title = C.council.preferred?.()==='quick'?'Free quick hint (H)':`Ask your council (H). It is ${LEVEL[n].toLowerCase()}`; b.setAttribute('aria-expanded', C.council.shown()); return void C.council.again(); }
     b.dataset.lamp = S.concord.sight; b.title = ['The advisers’ lamp is low: hints are vague (H)', 'Show me a good move (H)', 'The advisers’ lamp is bright: hints give their reasons (H)'][S.concord.sight];
   };
   document.head.appendChild(Object.assign(document.createElement('style'), { textContent: `#concordSea{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:2}#concordSea svg{position:absolute;left:0;top:0;width:74px;animation:caSea 3.4s ease-in-out infinite alternate}@keyframes caSea{from{opacity:.72}to{opacity:1}}@media (prefers-reduced-motion:reduce){#concordSea svg{animation:none}}

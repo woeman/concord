@@ -20,7 +20,7 @@
     try { there = locks ? (await locks.query()).held.some(l => l.name === lock(OTHER)) : !!st && Date.now() - st.at < 120000; } catch { there = false; }
     return there;
   };
-  const joined = () => there && C.others().includes(OTHER) && !!C.standing(OTHER) && !C.standing(OTHER).over;
+  const joined = () => { const st = C.standing(OTHER); return there && C.others().includes(OTHER) && !!st && !st.over && !st.sealed; };
 
   // ---------- the plate: a strip with the wait on it, shown only once you have asked to go on ----------
   let el = null, shown = null;
@@ -36,7 +36,7 @@
     @media (prefers-reduced-motion:reduce){#concordMeet,#concordMeet .sea{animation:none}}`;
   // a tide staff: a notched pole, the water at its foot, and the mark it is coming up to
   const STAFF = '<svg viewBox="0 0 44 64" aria-hidden="true"><path d="M19 4h6v56h-6z" fill="#d8b288"/><path d="M25 12h7M25 20h4M25 28h7M25 36h4M25 44h7" stroke="#d8b288" stroke-width="2"/><path d="M4 20h15" stroke="#e8a24a" stroke-width="3"/><g class="sea"><path d="M0 44q5.5-5 11 0t11 0 11 0 11 0v20H0z" fill="#2e93b0" fill-opacity=".85"/><path d="M0 44q5.5-5 11 0t11 0 11 0 11 0" fill="none" stroke="#c9f1ff" stroke-width="2"/></g></svg>';
-  const face = () => { const i = (C.session_()?.games || []).indexOf(OTHER); if (i >= 0) C.ring({ key: 'Digit' + (i + 1) }); };
+  const face = () => { if (!joined()) return; const i = (C.session_()?.games || []).indexOf(OTHER); if (i >= 0) C.ring({ key: 'Digit' + (i + 1) }); };
   function show(title, line, skip, leave, here = false) { // here: the other game has nothing left to go to
     if (!el) {
       if (!document.getElementById('concordMeetCss')) document.head.appendChild(Object.assign(document.createElement('style'), { id: 'concordMeetCss', textContent: css }));
@@ -51,7 +51,7 @@
       else C.ring({ slip: 1, say: title, gain: `Your turn in ${NAMES[C.game]}`, art: 'laurel' });
     }
     const put = (q, t) => { const e = el.querySelector(q); if (e.textContent !== t) e.textContent = t; };
-    const go = el.querySelector('.go'); if (go) go.hidden = here; el.querySelector('.skip').classList.toggle('now', here);
+    const go = el.querySelector('.go'); if (go) go.hidden = here || !joined(); el.querySelector('.skip').classList.toggle('now', here);
     shown = { leave }; put('b', title); put('p', line); put('.skip', skip);
   }
   function hide() { el?.remove(); el = null; shown = null; }

@@ -7,12 +7,14 @@ import { ENDINGS } from './endings.js';
 import { makeGuide, FALCON } from '../guide/guide.js';
 import { makeGoals } from '../guide/goals/goals.js';
 import { makeRibbon } from './ribbon.js';
+import { makeFirstSteps } from './first-steps.js';
 import { tideline } from './tideline.js';
 import { telling, rivals } from './telling.js';
 import { makeCover, warm } from './cover/cover.js';
 import { ahead } from './ahead.js';
 import { LOOKS } from '../guide/words.js';
 import '../link/cast.js';
+import { makeUrCabinet } from './ur-cabinet.mjs';
 
 const $ = id => document.getElementById(id), esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const get = (k, or = null) => { try { return JSON.parse(localStorage.getItem(k)) ?? or; } catch { return or; } }, put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* closed */ } };
@@ -20,6 +22,7 @@ const ORDER = Object.keys(GAMES), calm = matchMedia('(prefers-reduced-motion: re
 
 // ================================================================ the map
 const pick = get('concord.pick', { games: ['vassalia', 'agora'], n: 1 });
+const cabinet = makeUrCabinet({pick,start:()=> $('set').click()});
 const open = () => ['localStorage', 'sessionStorage'].some(s => { try { return window[s].getItem('agora-saga-open') === '1'; } catch { return false; } });
 const won = () => get('agora-saga', {})?.won || [];
 // What stops a place being played, in a few words, or '' if nothing does. Agora decides what is open there; this only asks.
@@ -70,7 +73,7 @@ function drawTitle() {
   $('where').innerHTML = `<b>${esc(p.place)}</b><i>${esc(p.land)}</i><span>${esc(p.line)}</span>`; $('title').style.setProperty('--accent', LOOKS[p.n].accent);
   $('set').disabled = few || !!why; $('why').textContent = few ? 'Choose at least two.' : why;
   const s = get('concord.last'), old = s && get('concord.' + s); $('back').hidden = !old || old.done; if (old) $('back').textContent = `Go back to ${PLACES[old.n - 1].place}`;
-  put('concord.pick', pick);
+  cabinet.show(); put('concord.pick', pick);
 }
 const tallPage = () => innerWidth <= 760;
 function fit() { // the place stands in the part of the page with no words on it
@@ -78,8 +81,9 @@ function fit() { // the place stands in the part of the page with no words on it
   relief.fit(tall ? { x: 0, y: 0, w, h: h * .5 } : { x: left, y: 0, w: w - left, h: h - 130 }); relief.size();
 }
 const place = fit;
-$('rivers').onclick = e => { const g = e.target.closest('button')?.dataset.g; if (!g) return; pick.games = ORDER.filter(x => x === g ? !pick.games.includes(x) : pick.games.includes(x)); drawTitle(); };
-$('marks').onclick = e => { const n = +e.target.closest('button')?.dataset.n; if (n) { pick.n = n; drawTitle(); } };
+let firstOfferReady=false;
+$('rivers').onclick = e => { const g = e.target.closest('button')?.dataset.g; if (!g) return; cabinet.clear(); pick.games = ORDER.filter(x => x === g ? !pick.games.includes(x) : pick.games.includes(x)); drawTitle(); if(firstOfferReady||!$('firstStepsOffer').hidden)firstSteps.offer(); };
+$('marks').onclick = e => { const n = +e.target.closest('button')?.dataset.n; if (n) { cabinet.clear(); pick.n = n; drawTitle(); if(firstOfferReady||!$('firstStepsOffer').hidden)firstSteps.offer(); } };
 installTitleWater($('title'));
 addEventListener('pointermove', e => {
   if (!$('title').hidden && !calm && e.pointerType !== 'touch') { lampAt(e.clientX, e.clientY); relief.aim(e.clientX, e.clientY); }
@@ -92,12 +96,14 @@ $('ask').onclick = $('guideBtn').onclick = () => guide.open();
 guide.shut(() => { if (S) face(front); });
 guide.replay(() => { relief.close(null); guide.opening(() => { place(); drawTitle(); }); });
 $('set').onclick = () => { const p = PLACES[pick.n - 1]; warm(p.n); goals.prepare([...pick.games], p.n); ahead(p, [...pick.games]); guide.brief(p, [...pick.games], begin); }; // the place first, then the table. While it is read, the games' files are on their way
+const firstSteps = makeFirstSteps({pick,story:()=>guide.opening(()=>{place();drawTitle()}),begin:()=>{const p=PLACES[pick.n-1];warm(p.n);ahead(p,[...pick.games]);begin(true)},face,refit:()=>seat()});
+addEventListener('concord-firststeps-revisit',()=>{if(S)firstSteps.revisit(S);else firstSteps.offer()});
 const castFor = p => p.cast ? { cast: window.CONCORD.pickCast() } : {}; // who you meet in both games
-function begin() {
+function begin(quick = false) {
   const p = PLACES[pick.n - 1]; if (p.games && shut(p)) return drawTitle(); const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
-  put('concord.' + id, { id, n: p.n, games: pick.games, ...castFor(p), map: p.map, house: p.house, head: p.head, battle: p.battle || 'ishtar', mode: p.mode, made: Date.now() });
+  put('concord.' + id, { id, n: p.n, games: pick.games, ...cabinet.take(), ...castFor(p), map: p.map, house: p.house, head: p.head, battle: p.battle || 'ishtar', mode: p.mode, made: Date.now() });
   put('concord.last', id); tidy(id);
-  let told; scenes = new Promise(ok => { told = ok; }); sit(id).then(() => aims()).then(told, told); // the games come up behind the scenes, and wait for them to end
+  let told; scenes = new Promise(ok => { told = ok; }); sit(id).then(() => quick ? firstSteps.launch(S) : aims()).then(told, told); // the games come up behind the scenes, and wait for them to end
 }
 $('back').onclick = () => sit(get('concord.last'));
 if (new URLSearchParams(location.search).get('watch')) { // the table plays itself
@@ -169,7 +175,7 @@ function setView(v) {
   const seats = [...document.querySelectorAll('.seat')];
   document.querySelector('.away')?.remove();
   if (v === 'apart') {
-    showGameSwitch(false); goals.stop(); cover.stop(); scenes = null;
+    firstSteps.end(); showGameSwitch(false); goals.stop(); cover.stop(); scenes = null;
     for (const s of seats) { s.hidden = true; s.firstChild.removeAttribute('src'); s.firstChild.dataset.at = ''; }
     $('frames').insertAdjacentHTML('beforeend', `<div class="away"><h2>Put them where you like</h2><p>Each game opens in a window of its own. Leave this page open behind them, or close it: the games stay joined.</p><div class="row">${S.games.map(g => `<button class="big" data-open="${g}">Open ${GAMES[g].name}</button>`).join('')}</div></div>`);
     return;
@@ -204,7 +210,7 @@ $('frames').onclick = e => {
   if (r) reopen(r);
 };
 $('home').onclick = () => {
-  goals.stop(); cover.stop(); off?.(); gameSwitch.hidden = true; $('frames').innerHTML = ''; $('table').hidden = true; $('title').hidden = false; history.replaceState(null, '', location.pathname); S = null; guide.sit(null); place(); drawTitle(); relief.start();
+  firstSteps.end(); goals.stop(); cover.stop(); off?.(); gameSwitch.hidden = true; $('frames').innerHTML = ''; $('table').hidden = true; $('title').hidden = false; history.replaceState(null, '', location.pathname); S = null; guide.sit(null); place(); drawTitle(); relief.start();
 };
 // Alt and a number brings a game forward; ` moves to the next. The games pass these keys on (link/early.js).
 function key(code) { if (!S) return; if (code === 'Digit0') return guide.open(); if (code === 'Backquote') face(S.games[(S.games.indexOf(front) + 1) % S.games.length]); else { const g = S.games[+code.slice(5) - 1]; if (g) face(g); } }
@@ -215,6 +221,7 @@ function say(art, text, gain = '') {
   const n = $('news'); n.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${C.ART[art] || C.ART.seal}</svg><span>${esc(text)}</span>${gain ? `<b>${esc(gain)}</b>` : ''}`; n.classList.remove('in'); void n.offsetWidth; n.classList.add('in');
 }
 function heard(m) {
+  firstSteps.heard(m);
   if (m.what?.slip) { say(m.what.art, m.what.say, m.what.gain); guide.note(m.from, m.what); }
   if (m.what?.key) key(m.what.key);
   if (m.what?.focus && S.games.includes(m.from) && front !== m.from && (!compactTable() || view === 'apart')) { front = m.from; if (view === 'beside') seat(); else for (const s of document.querySelectorAll('.seat')) s.classList.toggle('on', s.dataset.g === front); }
@@ -254,4 +261,4 @@ $('ending').onclick = e => { const k = e.target.closest('button')?.dataset.end; 
 place(); drawTitle(); relief.start();
 addEventListener('storage', e => { if (/^agora-saga/.test(e.key || '') && !$('title').hidden) drawTitle(); });
 const asked = location.hash.slice(1); if (/^[a-z0-9]{9,}$/.test(asked) && get('concord.' + asked)) sit(asked);
-else if (guide.fresh() && !new URLSearchParams(location.search).get('watch')) guide.opening(() => { place(); drawTitle(); });
+else if (guide.fresh() && !get('concord.last') && !new URLSearchParams(location.search).get('watch')) {firstOfferReady=true;firstSteps.offer();}

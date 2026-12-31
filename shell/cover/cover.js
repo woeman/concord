@@ -49,7 +49,17 @@ export function makeCover(box, { GAMES, again, calm = false }) {
       if (!played) left0 = left.length; await wait(150);
     }
     if (!enough && !(until && !left0)) await wait(calm ? 100 : 650); if (mine !== at) return false; // the last lamp is seen to catch
-    for (const s of list) { if (state(s.frame, 0)[0] === 'ready') { show(s.frame); s.el.inert = false; } else veil(s); }
+    // The introductory goals can mark *all* seats inert while this cover is
+    // active, including a compact-layout seat whose own veil already lifted.
+    // Restore every seat, not just the ones visible when we started. A game
+    // still loading retains its own blocking veil until it is ready.
+    for (const s of every) {
+      if (state(s.frame, 0)[0] === 'ready') {
+        show(s.frame); s.el.inert = false; s.frame.inert = false;
+      } else if (s.el.querySelector('.veil:not(.out)')) {
+        s.el.inert = false; // its running veil still owns the iframe lock
+      } else veil(s);
+    }
     own.classList.add('out'); el = null; await wait(calm ? 0 : 60); setTimeout(() => own.remove(), calm ? 0 : 1000); return true;
   }
 

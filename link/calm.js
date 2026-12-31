@@ -17,6 +17,16 @@
   let away = !first() && !document.hasFocus(), touched = performance.now(), theirs = 0, step = 0, choking = false;
   const press = () => Math.max(theirs, choking ? 3 : Math.min(2, step)); // 0 easy, 3 choking
   const calm = () => away && !alone();
+  // In Concord's compact layout only one seat is visible. Rest an actual
+  // hidden seat after it is fully loaded; never infer this merely from focus.
+  // This neither closes the frame nor pauses linked state, letters or audio.
+  const parked = () => {
+    if (!C.dressed || C.covered?.()) return false;
+    try {
+      const frame = window.frameElement, seat = frame?.parentElement;
+      return !!(seat?.classList.contains('seat') && seat.dataset.g === C.game && seat.hidden);
+    } catch { return false; }
+  };
   const ended = () => { try { const e = window.parent !== window && window.parent.document.getElementById('ending'); return !!e && !e.hidden; } catch { return false; } }; // the last page is over the table
   const still = () => C.dressed && C.covered?.() || ended(); // ready and behind the loading cover, or behind the last page: it draws nothing, and leaves the machine to what you can see
   const mine = () => { touched = performance.now(); if (away) { away = false; C.ring({ here: true }); } };
@@ -30,13 +40,13 @@
   });
   const tell = () => C.ring({ press: choking ? 3 : Math.min(2, step) });
   // a game's watcher may look again once this much time has passed since the last rest, so no slow frame from before is counted
-  let rested = 0; const resting = () => { const c = calm() || choking || still(); if (c) rested = performance.now(); return c || performance.now() - rested < 400; };
+  let rested = 0; const resting = () => { const c = calm() || choking || still() || parked(); if (c) rested = performance.now(); return c || performance.now() - rested < 400; };
 
   // How often the browser is ready for a picture, in the game being played. `lower` and `raise` change how many dots it is painted with.
   let n = 0, since = 0, last = 0, long = 0, late = 0, good = 0, hold = 0, trial = null, wait = 45000, vain = 60000, up = 0, enough = 3;
   const forget = () => { n = 0; since = 0; long = 0; };
   function watch(now, dots) {
-    const gap = now - last; last = now; if (calm() || still() || C.covered?.() || document.hidden || gap > 4000) { late = good = 0; trial = null; return forget(); }
+    const gap = now - last; last = now; if (calm() || still() || parked() || C.covered?.() || document.hidden || gap > 4000) { late = good = 0; trial = null; return forget(); }
     if (!since) { since = now; return; } n++; if (gap > 120) long++;
     if (now - since < 1500) return;
     const rate = n * 1000 / (now - since), many = long; forget(); if (now < hold) return;
@@ -53,14 +63,20 @@
 
   if (C.game === 'vassalia') {
     const STEPS = () => { const top = Math.min(window.devicePixelRatio || 1, window.__v3().q.dpr || 1); return [top, ...[1.4, 1.2, 1].filter(r => r < top - .1)]; };
-    let floor = false, R = null, board = null, drawn = 0, opened = 0;
+    let floor = false, R = null, board = null, drawn = 0, opened = 0, tidied = 0;
     const dots = { lower: () => step < STEPS().length - 1 && !!++step, raise: () => step > 0 && (step--, true), least: () => { floor = true; }, free: () => { floor = false; } };
     const fit = () => { const all = STEPS(), want = floor ? Math.min(.85, all[0]) : all[Math.min(step, all.length - 1)]; if (Math.abs(R.getPixelRatio() - want) > .01) { R.setPixelRatio(want); V3.resize(); } };
     const go = now => {
       raf(go); if (typeof V3 === 'undefined' || !V3.on || !(R = window.__v3?.().renderer)) return;
       const scene = window.__v3().scene; if (scene !== board) { board = scene; opened = now; } if (document.hidden) return;
       if (document.querySelector('#title:not([hidden]):not(.see-through)')) return;
-      R.setAnimationLoop(null); if (still()) return; if (now - opened > 5000) watch(now, dots); fit();
+      R.setAnimationLoop(null); if (still()) return; if (parked()) {
+        watch(now, dots);
+        // Keep the land engine's existing no-draw path for visual expiry
+        // and camera bookkeeping, without asking its lens for a GPU picture.
+        if (now - tidied >= 250) { tidied = now; V3.step(now, true); }
+        return;
+      } if (now - opened > 5000) watch(now, dots); fit();
       const k = press(), card = document.querySelector('.modal:not([hidden]):not(.see-through)');
       const gap = calm() ? REST[k] : card ? CARD[k] : choking || now - touched > 12000 && (typeof myTurn !== 'function' || myTurn()) ? 33 : Math.max(14, window.__v3().q.gap || 0); // Vassalia's own Low and Medium draw fewer
       if (now - drawn < gap - 4) return; drawn = now; V3.step(now);
@@ -84,7 +100,20 @@
     gap = () => (C.match?.()?.fight ? FIGHT : REST)[press()];
     quiet = () => performance.now() - touched > 12000 && !C.match?.()?.fight;
     addEventListener('DOMContentLoaded', () => import(new URL('../js/board.js', document.baseURI)).then(({ Board }) => {
-      const P = Board.prototype, pace = P.pace, top = P.ratioTop; P.pace = function (raw) { if (!resting() && !quiet()) return pace.call(this, raw); if (this.R.getPixelRatio?.() > this.ratioTop() + .01) this.R.setPixelRatio(this.ratioTop()); };
+      const P = Board.prototype, pace = P.pace, top = P.ratioTop, paint = P.paintFrame;
+      if (typeof paint === 'function') P.paintFrame = function (...args) {
+        // Keep every native tick, fight and finisher running. Only the
+        // unobservable planning picture is skipped before GPU drawing.
+        if (parked() && !this.battle && !C.match?.()?.fight && !this.finishers?.on) {
+          // The native paint path also advances its out-of-sight shader dress
+          // rehearsals. Preserve those so a newly unlocked figure still loads
+          // while its seat is hidden, rather than hitching or stalling on wake.
+          this.backstage?.tick();
+          return;
+        }
+        return paint.apply(this, args);
+      };
+      P.pace = function (raw) { if (!resting() && !quiet()) return pace.call(this, raw); if (this.R.getPixelRatio?.() > this.ratioTop() + .01) this.R.setPixelRatio(this.ratioTop()); };
       P.ratioTop = function () { const r = top.call(this); return choking ? Math.min(r, .8) : r; };
     }).catch(() => { /* another Agora: it keeps its own watch */ }));
   } else {

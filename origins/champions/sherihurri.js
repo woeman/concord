@@ -8,11 +8,35 @@ const SPINE=['spine_01','spine_02','chest'],TWIN=SPINE.map(b=>'b_'+b);
 // The path of one horn, thick where it bites and thin where it leaves
 function gore(k,p,size,turn,t,col){const q=ease(t*7),f=(1-t)**1.5;
   for(const [w,c,a] of [[.20,col,.9],[.07,k.pearl,1.5]])k.curve((at,v)=>{const b=(-.55+1.5*v*q)*PI*.62,r=(.62+.10*v)*size,x=cos(b)*r-.42*size,y=sin(b)*r-.10*size;return on(k,at,p,x*cos(turn)-y*sin(turn),x*sin(turn)+y*cos(turn))},w*size,c,a*f,14)}
+// PRIVATE V2 · two bulls lower their heads a beat apart and draw together
+// along the existing Storm Chariot line. Rank one keeps its single clay bull.
+function yokeDrive(p,o,a,full){
+  const win=(l,r,h,t)=>ease(clamp((p-l)/(r-l)))*(1-ease(clamp((p-h)/(t-h))));
+  const paired=(o.f?.star||1)>1,side=(a.n||0)%2?1:-1;
+  const setA=win(.06,.42,.70,1.48),setB=win(paired?.20:.06,.55,.70,1.48);
+  const hit=win(.40,1.0,1.06,1.83),brace=win(.05,.28,.35,.66);
+  const strength=full?1:.48;
+  // The authored charge already closes on its rival. Avoid overrunning a
+  // nearby unit; when space is available allow only a short extra draw.
+  const u=o.f?.unit,target=u?.target;
+  const span=target?Math.hypot(target.c-u.c,target.r-u.r):1;
+  const clear=clamp((Number.isFinite(span)?span-1.40:0)/1.60);
+  o.z+=strength*(-.12*brace+(.14*clear-.05*(1-clear))*hit);
+  o.y-=strength*(.035*brace+.01*hit);o.rx+=strength*.045*(brace+hit);
+  const each=(prefix,set,turn)=>{
+    o.turn(prefix+'chest','x',strength*.040*set);
+    o.turn(prefix+'neck','x',strength*(.12*set+.055*hit));
+    o.turn(prefix+'head','x',strength*(-.055*set+.085*hit));
+    o.turn(prefix+'head','y',turn*strength*.045*set*(1-hit));
+  };
+  each('',side>0?setA:setB,-side);
+  if(paired){each('b_',side>0?setB:setA,side);o.turn('yoke','x',strength*.025*(brace-hit))}
+}
 const signature={
   col:amber,
   strike:{ // two pairs of horns, a ram and four forefeet: the clip does all the moving
     recover:.6,life:.55,lands:{attack:.484,attack2:.484,attack3:.47,attack4:.675},
-    pose(){},
+    pose(p,o,a){yokeDrive(p,o,a,false);},
     mark(k,e,t){
       const p=near(k,e.p),{size,seed}=e,n=(e.blow||0)%4,f=(1-t)**1.4,col=e.crit?gold:amber;
       if(n<2){gore(k,p,size,.5,t,col);if(e.star>1||e.rank>1)gore(k,p,size,PI-.5,t,blue)}
@@ -23,7 +47,7 @@ const signature={
   },
   cast:{ // Storm Chariot: they drive down the column, wheel marks burn behind them and the storm breaks on everyone in it
     recover:1.05,after:1.0,life:.8,lands:{cast:1.05},
-    pose(){},
+    pose(p,o,a){yokeDrive(p,o,a,true);},
     draw(k,e,t){
       const s=t*e.life,{size,seed,p,to}=e,pre=clamp(s/e.contact),after=s-e.contact,way=Math.atan2(to.z-p.z,to.x-p.x),cx=cos(way),cz=sin(way),far=Math.max(1.6,Math.hypot(to.x-p.x,to.z-p.z)+1.5);
       const go=ease((pre-.24)/.76)*far,fade=1-ease((after-.25)/.55);

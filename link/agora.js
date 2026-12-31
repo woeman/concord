@@ -36,7 +36,7 @@
   }
   // Watch the two moments that matter: `round` moves on just before the shop is dealt, and `over` is set when it ends.
   function take(g) {
-    if (G && G !== g && mark().ended && !g.concord) g.concord = { seen: C.caughtUp() };
+    if (G && G !== g && mark().ended && !g.concord) g.concord = { seen: C.caughtUp(), postFrom: C.letters(C.game).at(-1)?.n || 0 };
     G = g; was = null; crests();
     let round = g.round, over = g.over;
     Object.defineProperty(g, 'round', { configurable: true, enumerable: true, get: () => round, set: v => { round = v; try { turned(); } catch (e) { console.error('Concord:', e); } } });
@@ -54,7 +54,7 @@
 
   function turned() {
     if (!playing()) return;
-    news();
+    const rows = news();
     // letters land here: after the fight is settled, before the next shop is dealt
     const p = me(), behind = p.hp <= G.startHp * .5;
     const v = C.standing('vassalia'), said = C.letters('vassalia').findLast(e => e.type === 'answered') || {};
@@ -79,7 +79,7 @@
     if (said.part && !mark().gift) { mark().gift = 1; p.tray.push(PARTS[Math.floor(G.R() * PARTS.length)]); C.slip('What you kept from the tomb', 'an item part', 'bundle'); }
     // dealing the round sets the free looks, a moment from now: add ours to whatever it sets
     if (looks) { const base = p.freeRolls; Object.defineProperty(p, 'freeRolls', { configurable: true, enumerable: true, get: () => base + looks, set: v => own(p, 'freeRolls', v + looks) }); }
-    was = seen(); C.send('round', { label: R?.label(G), stage: stage() }); setTimeout(stand, 0);
+    was = seen(); const label = R?.label(G), st = stage(); rows.push(['round', { label, stage: st }]); postCourt('round:' + G.round, rows, e => e.type === 'round' && e.label != null && e.label === label && e.stage === st); setTimeout(stand, 0);
   }
   // somebody arrives: one of the province's own if there is one, a one-cost creature you have fewer than two of, so nothing has to be joined up outside the game's own rules
   const HOME = { irn: 'persia', sau: 'arabia', yem: 'arabia' }; // everywhere else on these maps, the two rivers
@@ -94,20 +94,28 @@
 
   // What the last fight changed, told to the others.
   function news() {
-    if (!was) return;
+    const rows = [], send = (type, data) => rows.push([type, data]);
+    if (!was) return rows;
     const now = seen(), last = G.history?.at(-1), fought = now.hist > was.hist && last;
-    if (fought) { const p = last.opp != null ? G.players[last.opp] : null, foe = p ? foeOf(p) : { foe: '' }; if (last.won) C.send('won', foe); else if (last.lost) C.send('lost', { ...foe, dmg: last.dmg }); }
-    for (const id of now.out) if (id && !was.out.includes(id)) { const p = G.players[id], { foe, ...who } = foeOf(p); C.send('fallen', { name: p.power ? foe : p.short || p.name, ...who }); }
-    for (const id of now.built) if (!was.built.includes(id)) { const w = L?.GATE?.find(w => w.id === id); if (w) C.send('course', { id: ['lions', 'bulls', 'dragons'][L.GATE.indexOf(w)] || id, name: w.name }); }
+    if (fought) { const p = last.opp != null ? G.players[last.opp] : null, foe = p ? foeOf(p) : { foe: '' }; if (last.won) send('won', foe); else if (last.lost) send('lost', { ...foe, dmg: last.dmg }); }
+    for (const id of now.out) if (id && !was.out.includes(id)) { const p = G.players[id], { foe, ...who } = foeOf(p); send('fallen', { name: p.power ? foe : p.short || p.name, ...who }); }
+    for (const id of now.built) if (!was.built.includes(id)) { const w = L?.GATE?.find(w => w.id === id); if (w) send('course', { id: ['lions', 'bulls', 'dragons'][L.GATE.indexOf(w)] || id, name: w.name }); }
     // whoever you invited first sits at your council in Vassalia too. Told once the round is over, so undo cannot send two.
-    const guest = me().counsel[0]; if (C.GUESTS[guest] && !mark().guest) { mark().guest = guest; C.send('guest', { id: guest, name: C.GUESTS[guest].name }); }
-    if (now.stage > was.stage) { C.send('tide', { stage: now.stage }); const v = C.standing('vassalia'); if (!C.others().includes('vassalia') || !v || v.over) C.flood?.(now.stage); } // with the land at the table the water comes in when it lands there
-    was = now;
+    const guest = me().counsel[0]; if (C.GUESTS[guest] && !mark().guest) { mark().guest = guest; send('guest', { id: guest, name: C.GUESTS[guest].name }); }
+    if (now.stage > was.stage) send('tide', { stage: now.stage }); // with the land at the table the water comes in when it lands there
+    was = now; return rows;
+  }
+  function postCourt(source, rows, legacy) {
+    const sent = C.sendBatch((mark().postFrom || 0) + ':' + source, rows, { after: mark().postFrom || 0, legacy });
+    const tide = sent && rows.find(([type]) => type === 'tide');
+    const v = C.standing('vassalia');
+    if (tide && (!C.others().includes('vassalia') || !v || v.over || v.sealed)) C.flood?.(tide[1].stage);
   }
   function ended() {
     if (!playing() || mark().ended) return;
-    news(); mark().ended = true;
-    C.send('over', { won: !!G.over.won, place: G.over.place });
+    const rows = news(); mark().ended = true;
+    rows.push(['over', { won: !!G.over.won, place: G.over.place }]);
+    postCourt('over:' + G.round, rows, e => e.type === 'over');
     stand();
   }
   function stand() {
@@ -140,7 +148,7 @@
     const h = held(); if (!h) return past();
     e.preventDefault(); e.stopImmediatePropagation(); plate(h);
   }, true);
-  setInterval(() => { if (!C.meet?.shown()) return; const h = held(); if (h) return plate(h); C.meet.hide(); if (playing() && !G.over && !G.fight) C.slip('Vassalia has caught up', 'Fight when you are ready', 'wave'); }, 500);
+  setInterval(() => { if (!C.meet?.shown()) return; const h = held(); if (h) return plate(h); C.meet.hide(); if (playing() && !G.over && !G.fight) { const v = C.standing('vassalia'); C.slip(v?.sealed || v?.over ? 'The land has finished its turns' : 'Vassalia has caught up', 'Fight when you are ready', 'wave'); } }, 500);
   C.held = held;
 
   C.kinds = k => L && playing() ? L.kindCount(me().board, k) : 0; // how many of a kind stand on your board, for the philosophers' cards (link/sages.js)

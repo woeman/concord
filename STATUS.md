@@ -1,5 +1,19 @@
 # Status
 
+## 1 January 2027 — Fold and visual quality update
+
+The seven-encounter campaign remains intact. This update combines the completed and tested visual refinements with fixes for the unfolded and narrow touch layouts.
+
+- Hint Council opens as a compact summary on touch, preserves a province's action card when it fits, and restores the card after viewing longer details. The desktop layout retains the full council. Fresh linked Ur also has optional minister appointments, a free quick-hint/council switch and transparent affordability comparisons.
+- Agora's invitation cards fit the unfolded touch screen. The table releases the ready hidden seat after the opening cover, so its controls are not left disabled. The philosopher desk fills its three existing seats; an optional read-only intellectual lens adds no new reward.
+- Optional first-play guide and shared standing strip show the real two-game state. Combined outcome rules and existing saves remain unchanged. Pending council choices cannot duplicate their already-sent rewards; a sealed land result no longer sends the court back to a finished turn. Paired origin bonuses and attainable steps are shown more clearly.
+- Native art includes richer ranked meshes, movement/contact choreography, map materials and atmosphere, a flush combat board with two local death treatments, and refined existing signatures. Inactive hidden seats avoid unnecessary rendering without pausing live combat or linked state. The launcher uses the new Winged Guardian icon; installation scope is unchanged.
+- Regional house/council design drafts, unbuilt encounters and the nine heavier detail meshes remain outside this update. No new stats, damage, hitboxes or combat rules are introduced by the visual refinements.
+
+Testing used Chromium with real touch interactions at Fold and narrow browser dimensions, a native WebGL linked Ur entry and first battle, lightweight linked campaign save/restore, and full desktop-width layout checks. The browser emulates the phone dimensions; actual handset frame rate has not been measured. Existing seven encounter locks and independent game repositories are unchanged.
+
+---
+
 Monday 28 December 2026, before dawn. All six Middle East matches play from the title to an ending. Tested hard by script and through the real screens. Will has looked at it, but nobody has yet played a whole match by hand.
 
 ## Playing it

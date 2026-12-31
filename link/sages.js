@@ -17,6 +17,33 @@
   };
   const land = id => { const G = C.match?.(), g = C.GUESTS?.[id]; return G && g && !G.setup?.lesson && !G.players[0].counsel.length && C.others().includes('vassalia') && !C.standing('vassalia')?.over ? g.does : ''; };
 
+  const trial=()=>C.session_?.()?.councilTrial===1&&C.session_?.()?.n===1&&C.others().includes('vassalia');
+  const METHODS=[
+    {label:'Philosophy',items:[['Ibn Sina','Reason & medicine: what protects your weakest champion?'],['Al-Farabi','Cooperation: do the team’s creatures help one another?'],['Al-Ghazali','Uncertainty: can you afford the risk of a failed dodge?']]},
+    {label:'Quantitative reasoning',items:[['Al-Khwarizmi','Budget: compare your Gold with the shop prices.'],['Al-Biruni','Measurement: compare the public standings.'],['Ibn al-Haytham','Controlled inquiry: change one formation detail, then observe.']]},
+    {label:'Institutions & history',items:[['Enheduanna','Evidence: distinguish an epic claim from a recorded event.'],['Al-Mawardi','Eligibility: check active traits and the next threshold.'],['Nizam al-Mulk','Reserves: keep a fallback budget for the next round.']]}
+  ];
+  function shadow(el){
+    if(!trial()||!el)return;
+    const G=C.match?.(),p=G?.players?.[0],seat=Math.min(2,p?.counsel?.length||0);
+    if(!p||!el.querySelector('.sage'))return;
+    let note=el.querySelector('.urMethod');
+    if(note&&note.dataset.seat===String(seat))return;
+    note?.remove();note=document.createElement('details');note.className='urMethod';note.dataset.seat=seat;
+    const h=document.createElement('summary');h.textContent=METHODS[seat].label+' · Optional thinking lens';note.append(h);
+    const cap=document.createElement('p');cap.textContent='Cross-era scholarship, inspired by history. Existing boons stay the same.';note.append(cap);
+    const row=document.createElement('div');row.className='urMethodChoices';const out=document.createElement('p');out.className='urMethodAnswer';out.setAttribute('role','status');
+    function data(i){
+      if(seat===0)return METHODS[seat].items[i][1];
+      if(seat===1&&i===0){const cards=[...document.querySelectorAll('button[data-tier][data-i]')].filter(b=>b.getClientRects().length).map(b=>b.getAttribute('aria-label')||b.innerText.trim().replace(/\s+/g,' '));return p.gold+' Gold. '+(cards.length?cards.slice(0,5).join(' · '):'Open the shop to compare.')}
+      if(seat===1&&i===1){const a=C.standing('agora');return a?('Your HP '+a.hp+'; '+Math.max(0,(a.left||1)-1)+' rivals remain. Compare the visible Rivals panel.'):'See the public Rivals panel.'}
+      if(seat===2&&i===2)return p.gold+' Gold held. Compare one purchase against that reserve.';
+      return METHODS[seat].items[i][1]+' This is an observation aid, not a new combat effect.';
+    }
+    METHODS[seat].items.forEach(([who,copy],i)=>{const b=document.createElement('button');b.type='button';b.textContent=who;b.setAttribute('aria-pressed','false');b.onclick=e=>{e.stopPropagation();for(const t of row.children)t.setAttribute('aria-pressed',String(t===b));out.textContent=data(i)};row.append(b)});
+    note.append(row,out);note.addEventListener('click',e=>e.stopPropagation());
+    const hall=el.querySelector('.sages');if(!hall)return;const head=hall.querySelector(':scope>header');if(head)head.after(note);else hall.prepend(note);
+  }
   function card(el) {
     const id = el.querySelector('[data-i]')?.dataset.i, s = SAGES[id], words = el.querySelector('.sage-words'); el.dataset.plain = s ? id : ''; if (!s || !words) return;
     const full = document.createElement('details'), n = C.kinds?.(s.kind) || 0, does = land(id), name = words.querySelector('h3'); full.className = 'sage-full'; full.innerHTML = '<summary>In full</summary>';
@@ -41,9 +68,10 @@
     const does = land(box.dataset.counsel || box.querySelector('[data-preview][aria-pressed=true]')?.dataset.preview); if (does) { const l = document.createElement('p'); l.className = 'sage-land'; l.innerHTML = '<span><b>In Vassalia:</b> <span></span></span>'; l.querySelector('span span').textContent = does; more.before(l); }
   }
   addEventListener('DOMContentLoaded', () => {
+    document.head.append(Object.assign(document.createElement('style'),{textContent:'.urMethod{margin:4px auto 8px;max-width:36rem;padding:4px 8px;border:1px solid #9c8254;color:#e8d4aa;background:#24262c;text-align:left;font-size:13px}.urMethod summary{min-height:34px;line-height:34px;cursor:pointer}.urMethod p{margin:3px 0}.urMethodChoices{display:flex;flex-wrap:wrap;gap:5px}.urMethodChoices button{min-height:44px;flex:1;font-size:12px!important}.urMethodChoices button[aria-pressed=true]{outline:2px solid #d5b66e}.urMethodAnswer{line-height:1.4}'}));
     document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: new URL('link/sages.css', C.base).href }));
-    const look = () => { for (const el of document.querySelectorAll('.sage:not([data-plain])')) card(el); const b = document.getElementById('council'); if (b && !b.hidden) small(b); };
+    const look = () => { for (const el of document.querySelectorAll('.sage:not([data-plain])')) card(el); const b = document.getElementById('council'); if (b && !b.hidden) small(b); const modal=document.querySelector('#modal.show');if(modal)shadow(modal); };
     // watched, not timed, so a card is never seen in its old words
-    for (const id of ['box', 'council']) { const e = document.getElementById(id); if (e) new MutationObserver(look).observe(e, { childList: true, subtree: id === 'box' }); } look();
+    for (const id of ['box', 'council', 'modal']) { const e = document.getElementById(id); if (e) new MutationObserver(look).observe(e, { childList: true, subtree: id !== 'council' }); } look();
   });
 })();

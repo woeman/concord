@@ -3,11 +3,12 @@
 // Agora holds this match in one arena with two floors ('gate' above, 'shrine' below) and a fall between them. This is that arena,
 // with the same calls, so the match, its saves and its philosophers never know. If our pictures can't be reached, Agora's own opens.
 import * as T from 'three';
-import { filmSet } from '../../Agora/bestiary/js/saga/film.js';
+import { filmSet } from './motion-film.js';
 import { lift } from './lift.js';
 import { reducedMotion } from '../../Agora/bestiary/js/display.js';
 import { veil } from '../../Agora/bestiary/js/fight-camera.js';
 import { stand } from './framing.js';
+import { dressUr } from './ur-materials.js';
 
 const here = new URL('./', import.meta.url).href;
 const FIRES = [[-6.0, 1.34, -7.0, .72], [6.0, 1.34, -7.0, .72], [-7.0, 1.28, 4.9, .70], [7.0, 1.28, 4.9, .70]];                        // in the four copper bowls
@@ -101,7 +102,7 @@ export const makeArena = agora ? agora.makeArena : function makeArena(board, lev
   }
   let room = null; const SETS_A = {}, rooms = {};
   // Both halves are kept once built. Each remembers the board as it found it, so they are put away last first (dispose).
-  const build = which => rooms[which] ??= SETS[which].makeArena(board);
+  const build = which => rooms[which] ??= which === 'gate' ? dressUr(SETS[which].makeArena(board)) : SETS[which].makeArena(board);
   // The other half, the flood and the lens are made ready while the player is shopping, so nothing stops when the water closes.
   function ready() { below.then(ok => { if (!ok) return; (window.requestIdleCallback || (f => setTimeout(f, 1500)))(() => {
     if (gone || cutting) return; try { const other = build(now === 'shrine' ? 'gate' : 'shrine'); for (const o of [other.root, under, flood, lens]) (R.extensions.has('KHR_parallel_shader_compile') ? R.compileAsync(o, board.C, board.S) : Promise.resolve(R.compile(o, board.C, board.S))).catch(() => {}); } catch (e) { console.warn('Concord: the flood will be made when it comes.', e); }
@@ -120,7 +121,7 @@ export const makeArena = agora ? agora.makeArena : function makeArena(board, lev
   function hold() {
     const C = board.C; if (!C.isPerspectiveCamera || !board.look || !board.home) return; const zoom = C.zoom, { look, home } = pose(C);
     p.subVectors(board.home, board.look); const yaw = Math.atan2(p.x, p.z), pitch = Math.atan2(p.y, Math.hypot(p.x, p.z)), mine = Math.atan2(home[1] - look[1], home[2] - look[2]);
-    if (Math.abs(yaw) < .004 && Math.abs(pitch - mine) < .004) { if (Math.abs(C.position.x - home[0]) + Math.abs(C.position.y - home[1]) + Math.abs(C.position.z - home[2]) > .02 && !board.intro) { C.position.fromArray(home); C.lookAt(...look); C.updateMatrixWorld(); } room.veil(given); }
+    if (Math.abs(yaw) < .004 && Math.abs(pitch - mine) < .004) { if (Math.abs(C.position.x - home[0]) + Math.abs(C.position.y - home[1]) + Math.abs(C.position.z - home[2]) > .02 && !board.intro) { C.position.fromArray(home); C.lookAt(...look); C.updateMatrixWorld(); } room.veil(given); if(board.councilDesk?.root.visible&&!board.intro&&!board.cameraChoices?.orbit&&!board.cameraChoices?.index&&!board.cameraChoices?.rotating) board.fitCouncilOptical?.(); }
     else { C.zoom = zoom; C.updateProjectionMatrix(); room.veil(max(given, veil({ yaw, pitch }))); }
   }
   function paint() {

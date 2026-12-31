@@ -8,6 +8,7 @@ const esc = s => String(s).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
 const link = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: new URL('list.css', import.meta.url).href });
 link.dataset.uiStyle = ''; document.head.append(link); page.dataset.traits = ''; document.body.append(box);
 import * as T10 from '../origins/ten/lands.js';
+import { pairCards } from '../origins/ten/pair-ui.js';
 let D, S, W, F; // Agora's creatures and bonuses, its counting, its words, its small portraits
 const ready = Promise.all(['../js/data.js', '../js/sim.js', 'js/agora/traits.js', 'js/agora/champion.js'].map(at)).then(m => { [D, S, W, F] = m; dress(); });
 const match = () => window.CONCORD?.match?.(), me = () => match()?.players[0], fighting = () => !!document.querySelector('#arena3d.on');
@@ -23,6 +24,13 @@ function dress() {
     row.dataset.step = t; row.dataset.top = t === T.th.length ? 'yes' : '';
     row.querySelector('span').innerHTML = `<b>${esc(T.name)}</b><small>${t ? T.th.map((s, i) => `<i${i === t - 1 ? ' class="on"' : ''}>${s}</i>`).join('') : `${n} of ${T.th[0]}`}</small>`;
     row.querySelector('strong').textContent = n;
+    if (T10.isLand(k) && match()) {
+      const x = W.traitData(match(), k), max = T.th.filter(v => v <= x.cap).at(-1);
+      if (max && max < T.th.at(-1)) {
+        row.querySelector('small').textContent = `Match max ${max}`;
+        row.setAttribute('aria-label', `${T.name}, ${x.n} fielded weight, match maximum ${max}`);
+      }
+    }
   }
   const title = box.querySelector('.trait-title'); if (title && !title.dataset.said) { title.dataset.said = 1; title.innerHTML = 'Traits <span>All ›</span>'; }
   if (title && !box.querySelector('.bond,.none')) title.insertAdjacentHTML('afterend', '<p class="none">Creatures you field light up traits here.</p>');
@@ -32,7 +40,7 @@ function dress() {
     const label=`Epic of Gilgamesh · Sumer ${a}/2, Babylon ${b}/2${a>=2&&b>=2?' · ACTIVE +12% damage':''}`;if(pair.textContent!==label)pair.textContent=label;
   }
   if (T10.on && me()) { // the pairs of peoples this match can light (origins/ten/lands.js), once somebody from one of them is on the floor
-    const n = S.traitCounts(me().board), said = T10.pairs.filter(p => p.of.some(k => n[k])).map(p => { const lit = p.of.every(k => (n[k] || 0) >= 2); return `<p class="ten-pair"${lit ? ' data-lit' : ''}><b>${esc(p.name)}</b> ${p.of.map(k => `${esc(D.TRAITS[k].name)} ${Math.min(2, n[k] || 0)}/2`).join(' + ')}${lit ? `<br>${esc(p.txt(p.v))}` : ''}</p>`; }).join('');
+    const said = pairCards(match(), W.traitData, true);
     let pair = box.querySelector('.ten-pairs'); if (!pair && said) box.append(pair = Object.assign(document.createElement('div'), { className: 'ten-pairs' }));
     if (pair && pair.dataset.said !== said) { pair.dataset.said = said; pair.innerHTML = said; }
   }
@@ -53,10 +61,12 @@ function fill(row) {
   const x = W.traitData(G, k), T = x.T, parts = W.parts?.(k);
   const say = T.th.map((_, i) => parts ? merge(parts[i], x.t - 1 - i) : esc(W.effect(k, i)));
   const about = T.about || (D.REALMS[k] ? T.txt[0].split(':')[0] : '');
-  const left = x.next == null ? 'Every step is lit' : x.cap < x.next ? `No more of them in this match` : `${x.next - x.n} more for the next step`;
+  const max = T.th.filter(v => v <= x.cap).at(-1) || 0;
+  const limited = T10.isLand(k) && max < T.th.at(-1);
+  const left = limited ? `Match maximum ${max}; higher steps unavailable in this pool` : x.next == null ? 'Every step is lit' : x.cap < x.next ? 'No more of them in this match' : `${x.next - x.n} more for the next step`;
   const rank = { Fielded: 0, Bench: 1, Shop: 2 }, who = x.members.filter(m => m.location !== 'Egg').sort((a, b) => (rank[a.location] ?? 3) - (rank[b.location] ?? 3) || a.d.cost - b.d.cost);
   card.innerHTML = `<header>${W.crest(k)}<div><h3>${esc(T.name)}</h3>${about ? `<p>${esc(about)}</p>` : ''}</div><strong>${x.n}</strong></header>
-    <ol>${say.map((s, i) => `<li data-is="${i < x.t ? parts || i === x.t - 1 ? 'on' : 'past' : i === x.t ? 'next' : 'later'}"><b>${T.th[i]}</b><p>${s}</p></li>`).join('')}</ol>
+    <ol>${say.map((s, i) => `<li data-is="${limited && T.th[i] > x.cap ? 'unavailable' : i < x.t ? parts || i === x.t - 1 ? 'on' : 'past' : i === x.t ? 'next' : 'later'}"><b>${T.th[i]}</b><p>${limited && T.th[i] > x.cap ? "Unavailable in this match · " : ""}${s}</p></li>`).join('')}</ol>
     <p class="left">${left}</p>
     <div class="who">${who.map(m => `<figure data-at="${m.location}" title="${esc(m.d.name)}">${F.championFace(m)}<figcaption>${m.location === 'Bench' ? 'Bench' : m.location === 'Shop' ? 'In shop' : esc(m.d.name)}</figcaption></figure>`).join('')}</div>`;
   shown = k; card.hidden = false;

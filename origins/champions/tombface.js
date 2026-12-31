@@ -13,11 +13,34 @@ function bite(k,p,b,size,q,fade){
   for(let i=0;i<4;i++){const top=i<2?1:-1,side=i%2?1:-1,x=side*.13*size,y=top*(.42-.28*q)*size;C.copy(p).addScaledVector(k.right,x*c-y*s).addScaledVector(k.up,x*s+y*c);
     X.copy(k.right).multiplyScalar(top*s).addScaledVector(k.up,-top*c).normalize();Z.copy(k.view);Y.crossVectors(Z,X).normalize();Z.crossVectors(X,Y);lay('fang',C,X,Y,Z,.29*size*fade,.080*size*fade,tooth)}
 }
+// PRIVATE V2 · stone mass barely yields. The head comes round first,
+// then serpent carvings gather toward the old strike; no new hit or jump.
+function monument(p,o,a,full){
+  const win=(l,r,h,t)=>ease(clamp((p-l)/(r-l)))*(1-ease(clamp((p-h)/(t-h))));
+  const look=win(.08,.58,1.12,1.90),turn=win(.04,.42,.60,.96),thrust=win(.48,.98,1.05,1.68);
+  const side=(a.n||0)%2?1:-1;
+  o.y-=.032*look;o.z+=.028*thrust;o.rx+=.035*thrust;
+  // A heavier searching turn which resolves toward the target before contact.
+  o.turn('head','y',side*(full?.18:.10)*turn);o.turn('head','x',.10*look-.070*thrust);
+  const count=(o.f?.star||1)===3?13:(o.f?.star===2?7:2);
+  for(let i=0;i<count;i++){
+    const start=.27+.055*(i%3), gather=win(start,.76,1.06,1.73),q=(full?.19:.12)*gather;
+    o.turn('sn_'+i+'_1','x',q*.45);
+    o.turn('sn_'+i+'_1','y',side*.055*gather*(1-thrust));
+    o.turn('sn_'+i+'_2','x',q);
+    o.turn('sn_'+i+'_3','x',-q*.34+.025*thrust);
+    o.turn('sn_'+i+'_jaw','x',.065*thrust);
+  }
+  if(full&&o.f?.star>1){
+    const door=.075*thrust;
+    o.turn('door_L','y',door);o.turn('door_R','y',-door);
+  }
+}
 const signature={
   col:amber,
   strike:{ // the snakes of one side, then the other, then the whole weight of him, then every snake at once
     recover:.6,life:.6,lands:{attack:.506,attack2:.506,attack3:.529,attack4:.506},
-    pose(){},
+    pose(p,o,a){monument(p,o,a,false);},
     mark(k,e,t){
       const p=near(k,e.p),{size,seed}=e,n=(e.blow||0)%4,f=(1-t)**1.4,fade=1-ease((t-.5)/.4),g=1-ease((t-.65)/.35);
       if(n===2){C.copy(e.p).setY(.09);if(t<.8)k.cracks(C.clone(),t/.8,seed,.95*size,amber,k.lite?4:7);shed(k,e.p,t*.6,seed,rose,.085,k.lite?6:10,1.9,5,{a:g});shed(k,e.p,t*.6,seed+7,cream,.055,6,1.5,4.6,{a:g});k.haze(C.setY(.14),clamp(t*1.1),seed,.8*size,0x9a7050,.6*g,k.lite?4:6)}
@@ -27,7 +50,7 @@ const signature={
   },
   cast:{ // No Trespass: he looks at one of them, his door opens, and a door of stone shuts in front of them. What power they had goes in at his
     recover:1.05,after:1.3,life:.7,lands:{cast:1.0},
-    pose(){},
+    pose(p,o,a){monument(p,o,a,true);},
     draw(k,e,t){
       const s=t*e.life,{to,size,seed}=e,c=e.contact,pre=clamp(s/c),after=s-c,gone=1-ease((after-.80)/.28),dx=e.p.x-to.x,dz=e.p.z-to.z,l=Math.hypot(dx,dz)||1,ux=dx/l,uz=dz/l;
       joint(e,'head',H,1.2);const hx=H.x-ux*.38,hy=H.y+.10,hz=H.z-uz*.38,look=clamp((s-c*.55)/(c*.42));

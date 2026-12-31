@@ -30,3 +30,28 @@ html[data-day] body.court:has(#arena3d.planning) #game #council button[data-invi
   .sage-words .sage-land{gap:8px;margin-top:5px;padding-top:6px;font-size:14px}.sage-land svg{width:24px;height:24px}
   #box .sage[data-plain] .btn{position:static!important;margin:2px 10px 10px;min-height:44px;font-size:14px}
 }
+
+/* A Fold has a wide but short touch viewport once Concord's navigation and
+   result ribbon are visible. Keep each invitation in normal card flow:
+   sticky buttons otherwise float over the explanatory details. The box is
+   the sole scroll surface, with room for the final invitation on touch. */
+@media (pointer:coarse) and (max-width:1100px){
+  html #box:has(.sages){height:100%;overflow:auto;overscroll-behavior:contain}
+  html #box .sages{justify-content:flex-start;min-height:100%;padding:8px 0 max(12px,env(safe-area-inset-bottom));gap:6px}
+  html #box .sage .btn{position:static!important;bottom:auto;margin:6px 6px 10px;min-height:44px;white-space:normal;padding-inline:8px;touch-action:manipulation}
+  html #box .sages header button{min-height:44px;touch-action:manipulation}
+}
+@media (pointer:coarse) and (min-width:540px) and (max-width:1100px){
+  html #box .sage-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:4px 10px 10px;overflow:visible}
+  html #box .sage-row .sage{width:auto;min-width:0}
+  html #box .sage .sage-art img{max-height:min(28dvh,184px);width:auto;max-width:100%;object-fit:contain}
+  html #box .sage .sage-words{padding:6px 8px 0}
+  html #box .sage h3{font-size:clamp(16px,2.8vw,21px)}
+  html #box .sage-word{gap:6px;margin:4px 0 0}
+  html #box .sage-word svg{width:26px;height:26px}
+  html #box .sage-word strong{font-size:clamp(19px,3.2vw,25px)}
+  html #box .sage .sage-line{font-size:15px;line-height:1.2;margin:3px 0}
+  html #box .sage .sage-land{gap:5px;margin:4px 0;padding-top:5px;line-height:1.15;font-size:14px}
+  html #box .sage .sage-land svg{width:21px;height:21px}
+  html #box .sage .sage-full summary{min-height:32px}
+}

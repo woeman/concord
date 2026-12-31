@@ -847,10 +847,62 @@
     }
   }
 
+  // Marib material trial: deepen planted emerald and water, retain the
+  // original baked exact geography, contours, marks and raised geometry.
+  // A single constant shader uniform permits matched native QA; no extra
+  // texture lookup, draw, geometry, per-frame update or owner rule.
+  const maribArt={value:1};
+  const seenArt=new WeakSet();
+  function dressMaterial(m,kind){
+    if(!m||seenArt.has(m)||(kind!=='land'&&!m.map))return;
+    const prior=m.onBeforeCompile,cacheKey=m.customProgramCacheKey;
+    m.userData.maribArt=maribArt;
+    m.onBeforeCompile=function(sh,r){
+      prior.call(this,sh,r);
+      const anchor='#include <map_fragment>';
+      if(!sh.fragmentShader.includes(anchor))return;
+      sh.uniforms.uMaribArt=maribArt;
+      const color = kind==='land' ? `
+        #ifdef USE_MAP
+        {
+          vec3 yc=diffuseColor.rgb;
+          float yl=dot(yc,vec3(.2126,.7152,.0722));
+          float green=smoothstep(.004,.058,yc.g-yc.r)*smoothstep(.015,.065,yc.g-yc.b);
+          float water=smoothstep(.015,.08,yc.b-yc.r)*smoothstep(.01,.06,yc.g-yc.r);
+          float red=smoothstep(.06,.20,yc.r-yc.g)*smoothstep(.04,.14,yc.g-yc.b);
+          float high=smoothstep(.07,.32,yl);
+          vec3 foliage=yc*mix(vec3(.68,1.04,.92),vec3(.84,1.19,1.14),high);
+          vec3 stone=yc*mix(vec3(.93,.85,.92),vec3(1.06,1.015,.96),high);
+          vec3 clear=yc*mix(vec3(.81,1.10,1.16),vec3(.88,1.09,1.07),high);
+          vec3 dressed=mix(yc,foliage,green*.82);
+          dressed=mix(dressed,stone,red*.56);
+          dressed=mix(dressed,clear,water*.55);
+          diffuseColor.rgb=mix(yc,dressed,uMaribArt);
+        }
+        #endif
+      ` : `
+        #ifdef USE_MAP
+        {
+          vec3 mc=diffuseColor.rgb;
+          float ml=dot(mc,vec3(.2126,.7152,.0722));
+          float ochre=smoothstep(.025,.10,mc.r-mc.b)*smoothstep(.01,.055,mc.r-mc.g);
+          float amber=smoothstep(.075,.42,ml);
+          vec3 glazed=mc*mix(vec3(.87,.86,.94),vec3(1.08,1.025,.95),amber);
+          diffuseColor.rgb=mix(mc,glazed,ochre*uMaribArt*.72);
+        }
+        #endif
+      `;
+      sh.fragmentShader='uniform float uMaribArt;\n'+sh.fragmentShader.replace(anchor,anchor+color);
+    };
+    m.customProgramCacheKey=function(){return 'marib-art-'+kind+'-'+cacheKey.call(this);};
+    m.needsUpdate=true;seenArt.add(m);
+  }
+
   let refreshPlate = () => {};
   function completeLandscape(v){
     if(v.tiles!==window.__v3?.()?.tiles || MAPD.id!==ID)return;
     const tex=v.tiles[0]?.topM?.map || scenery.groundTexture;
+    for(const tile of v.tiles) dressMaterial(tile.topM,'land');
     if(scenery.plate && tex?.image && tex.image!==scenery.drawn){
       refreshPlate(tex.image);
       tex.needsUpdate=true;
@@ -1055,10 +1107,12 @@
       // Reuse the packed colour map for shallow joints on the five masonry
       // meshes. Keep the smaller decorative objects on the plain material.
       const photo=M.pic[k];
-      return stuff[k]=new THREE.MeshStandardMaterial({
+      const m=stuff[k]=new THREE.MeshStandardMaterial({
         map:photo, roughness:.84, metalness:0, color:new THREE.Color(1.1,1.08,1.06),
         envMapIntensity:1.25, bumpMap:masonry.has(k)?photo:null, bumpScale:.019
       });
+      if(masonry.has(k))dressMaterial(m,'stone');
+      return m;
     };
     SIGHTS.build=(key,api,x,y,z,s,ry,R,seed)=>{
       if(api.map!==ID||!META[key])return base.build(key,api,x,y,z,s,ry,R,seed);

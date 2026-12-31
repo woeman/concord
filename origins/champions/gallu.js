@@ -1,21 +1,91 @@
 // The Gallu: officers of the underworld. In Inana's Descent (ETCSL 1.4.1) they come up with her when she leaves the land of the dead
 // and hem her in like a reed fence. They eat nothing, drink nothing and take no gifts, so nobody can buy them off.
+import * as T from 'three';
 import {Vector3} from 'three';
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {bump} from '../../../Agora/bestiary/js/signatures/moves.js';
 import {TAU,on,near,bend,falling,shed,clamp,ease} from './kit.js';
-import {stand,toss} from '../solids.js';
+import {bring,toss} from '../solids.js';
 const {sin,cos,PI}=Math,C=new Vector3(),H=new Vector3(),ember=0xff7a34,coal=0xff4a1c,clay=0x8d8274,ash=0x5b5450,reed=0x9a7d4c;
 const SPINE=['spine_01','spine_02','spine_03'];
 // Three scratches drawn across, the way fingers go through wet clay
 function drag(k,p,size,turn,t,col){const f=(1-t)**1.5,q=ease(t*7);for(let i=0;i<3;i++)k.curve((at,v)=>{const x=(v-.5)*1.15*size*q,y=((i-1)*.20-.16*cos((v-.5)*PI)+.08)*size;return on(k,at,p,x*cos(turn)-y*sin(turn),x*sin(turn)+y*cos(turn))},.085*size,i===1?ember:col,1.25*f,12)}
-// The fence: reeds stand up on every side of whoever is taken and lean in over them. `up` is how far they have come, 0 to 1.
-function fence(k,p,size,seed,up,gone,n){
-  for(let i=0;i<n;i++){
-    const j=seed+i*4.7,b=(i+.3*k.rand(j))/n*TAU,r=(.62-.10*up)*size,rise=ease(clamp(up*1.7-.7*k.rand(j+1)))*gone,h=(1.05+.35*k.rand(j+2))*size*rise;if(h<.03)continue;
-    stand('reeds',p.x+cos(b)*r,.05-(1-Math.min(1,h/.25))*.08,p.z+sin(b)*r,.034*size,h,b,.16*(k.rand(j+3)-.5),reed);
+// Binding seal: a shallow, fired-clay collar with pressed wedge relief and a
+// dark bronze seam. Patterns are invented geometric impressions, not text or
+// claims about an actual ancient seal. Terrain lighting, not emissive neon.
+let sealMap;
+function pressedClay(){
+  if(sealMap)return sealMap;
+  const c=document.createElement('canvas');c.width=512;c.height=96;const x=c.getContext('2d');
+  x.fillStyle='#b5a69b';x.fillRect(0,0,512,96);let st=671;
+  const rand=()=>((st=st*16807%2147483647)/2147483647);
+  for(let i=0;i<4200;i++){
+    const v=90+Math.floor(rand()*100);
+    x.fillStyle='rgba('+v+','+(v-8)+','+(v-15)+',.21)';
+    x.fillRect(rand()*512,rand()*96,1+rand()*2.1,1+rand()*1.4);
   }
-  // and one rope of clay rings pulled tight round them all
-  const y=.52*size*ease(up*1.4),r=(.86-.24*ease(up*1.2))*size*gone,m=k.lite?9:14;if(gone>.05)for(let i=0;i<m;i++){const b=i/m*TAU+up*.6;C.set(p.x+cos(b)*r,.08+y,p.z+sin(b)*r);toss('hoop',C,.050*size*gone,i%2?PI/2:0,-b,0,clay)}
+  // One band of regular pressed relief. Alternating shallow impressions and
+  // darker burnished edges give a readable silhouette at battle distance.
+  for(let i=0;i<16;i++){
+    const u=32*i+16,flip=i%2?-1:1;
+    for(let j=0;j<3;j++){
+      const v=33+j*11;
+      x.beginPath();x.moveTo(u-9,v-3);x.lineTo(u+8,v);x.lineTo(u-9,v+3);x.closePath();
+      x.fillStyle='#6a5143';x.fill();
+      x.beginPath();x.moveTo(u-8,v+3);x.lineTo(u+8,v);x.lineTo(u-7,v+5);x.closePath();x.fillStyle='#d1b7a0';x.fill();
+    }
+    x.strokeStyle='rgba(77,51,38,.62)';x.lineWidth=1.7;x.beginPath();x.moveTo(u+flip*10,25);x.lineTo(u+flip*10,70);x.stroke();
+  }
+  for(const y of [17,77]){x.fillStyle='#5d493d';x.fillRect(0,y,512,3);x.fillStyle='#d1b79a';x.fillRect(0,y+3,512,1)}
+  sealMap=new T.CanvasTexture(c);sealMap.colorSpace=T.SRGBColorSpace;sealMap.wrapS=T.RepeatWrapping;return sealMap;
+}
+function collar(){
+  const outline=[[.74,.015],[.79,0],[.98,0],[1.015,.035],[1.012,.115],[.96,.16],[.80,.16],[.755,.125],[.74,.015]];
+  const ring=new T.LatheGeometry(outline.map(p=>new T.Vector2(...p)),56).toNonIndexed();
+  ring.setAttribute('color',new T.Float32BufferAttribute(new Float32Array(ring.attributes.position.count*3).fill(1),3));
+  // Small paired wedges on the flat upper face: darker recessed-looking
+  // impressions with warm glints from their worn lips. One merged mesh, no
+  // floating text or neon, and no extra draw call per relief fragment.
+  const vertices=[],colors=[],uv=[],normals=[];
+  const tri=(a,pts,col,h)=>{
+    for(const [r,d] of pts){vertices.push(cos(a+d)*r,h,sin(a+d)*r);normals.push(0,1,0);uv.push(.012,.06);colors.push(...col);}
+  };
+  for(let i=0;i<12;i++){
+    const a=i/12*TAU;
+    tri(a,[[.818,-.065],[.948,0],[.818,.065]],[.39,.31,.24],.1625);
+    tri(a,[[.821,.065],[.948,0],[.942,.022]],[1.18,1.05,.85],.163);
+    tri(a+.14,[[.84,-.025],[.927,0],[.84,.025]],[.48,.37,.28],.1625);
+  }
+  const relief=new T.BufferGeometry();for(const [key,data,n] of [['position',vertices,3],['color',colors,3],['uv',uv,2],['normal',normals,3]])relief.setAttribute(key,new T.Float32BufferAttribute(data,n));
+  const g=mergeGeometries([ring,relief]);
+  return [g,new T.MeshStandardMaterial({color:0xffffff,map:pressedClay(),bumpMap:pressedClay(),bumpScale:.023,vertexColors:true,roughness:.82,metalness:.12,side:T.DoubleSide})];
+}
+function bronzeEdge(){
+  const g=new T.TorusGeometry(.975,.023,6,56);g.rotateX(-PI/2);g.translate(0,.126,0);
+  return [g,new T.MeshStandardMaterial({roughness:.49,metalness:.57})];
+}
+function sealToken(){
+  const g=new T.CylinderGeometry(.68,.76,.21,7,1);g.translate(0,.10,0);
+  return [g,new T.MeshStandardMaterial({map:pressedClay(),bumpMap:pressedClay(),bumpScale:.028,roughness:.88,metalness:.07})];
+}
+bring('gallu2-clay-collar',collar);bring('gallu2-bronze-seam',bronzeEdge);bring('gallu2-pressed-token',sealToken);
+const fired=0xc89061,aged=0x9b5b3c,bronze=0xd3b47b,soot=0x766252;
+function claySeal(k,p,size,seed,rise,fall,s,windup=false){
+  const r=Math.min(.80,Math.max(.42,.68*size))*(windup?.55+.44*rise:1.09-.13*rise);
+  const shrink=1-.84*fall;
+  if(r*shrink<.075)return;
+  const y=.078+(windup?0:.19*rise)*(1-fall);
+  C.set(p.x,y,p.z);toss('gallu2-clay-collar',C,r*shrink,0,seed*.07,0,windup?aged:fired);
+  toss('gallu2-bronze-seam',C,r*shrink,0,seed*.07,0,bronze);
+  if(windup)return;
+  // Four seal stones arrive after the single impact, each set on the ring.
+  // Keep them below the shins so adjacent champions and bars remain visible.
+  const lock=ease(clamp((s-.075)/.12))*(1-fall),n=k.lite?3:4;
+  for(let i=0;i<n;i++){
+    const a=i/n*TAU+seed*.13,v=.15*Math.min(1,size)*lock;
+    if(v<.015)continue;C.set(p.x+cos(a)*r*.87*shrink,y+.045,p.z+sin(a)*r*.87*shrink);
+    toss('gallu2-pressed-token',C,v,0,a+.24,0,i%2?aged:fired);
+  }
 }
 const signature={
   col:ember,
@@ -31,14 +101,27 @@ const signature={
     recover:1.0,after:.55,life:1.15,lands:{cast:.77},
     pose(){},
     draw(k,e,t){
-      const s=t*e.life,{size,seed,p}=e,pre=clamp(s/e.contact),after=s-e.contact;
-      if(after<0){C.copy(p).setY(.08);k.floor(C,(.4+.7*ease(pre))*size,coal,.55*pre*pre,6,s);for(let i=0;i<(k.lite?5:9);i++){const j=seed+i*3.1,b=k.rand(j)*TAU,u=(pre*1.3+k.rand(j+1))%1;C.set(p.x+cos(b)*(1-u*.7)*size,.08+u*.9*size,p.z+sin(b)*(1-u*.7)*size);k.gleam(C,.05*size,ember,pre*sin(u*PI))}return}
-      C.copy(p).setY(.08);k.floor(C,(1.1+.5*ease(after*3))*size,coal,(1-clamp(after/.5))*.5,6,s);
+      const s=t*e.life,{size,seed,p}=e,pre=clamp(s/Math.max(.01,e.contact)),after=s-e.contact;
+      // A seal is pressed briefly at the caster's feet, dark and solid; the
+      // circle transfers to each real affected target at the existing impact.
+      if(after<0){
+        const ins=ease(clamp((pre-.13)/.70));
+        if(ins>.03)claySeal(k,p,size,seed,ins,1-ins,s,true);
+        C.copy(p).setY(.08);k.floor(C,.47*size*ins,soot,.14*ins,6,s);
+        return;
+      }
+      if(after<.35){C.copy(p).setY(.08);k.haze(C,clamp(after/.35),seed,.63*size,soot,.18*(1-after/.35),k.lite?2:3)}
     },
-    mark(k,e,t){ // on each of the two he takes
-      const {size,seed,p}=e,s=t*1.15,up=ease(clamp(s/.20)),gone=1-ease((s-.86)/.24);
-      fence(k,p,size,seed,up,gone,k.lite?9:14);C.copy(p).setY(.08);if(s<.55)k.cracks(C,s/.55,seed,.9*size,coal,k.lite?4:6);k.haze(C,clamp(s/.8),seed,.8*size,ash,.5*gone,k.lite?3:5);k.floor(C,.85*size,coal,.5*gone,6,s);
-      if(s<.35)k.gleam(near(k,p),.5*size,ember,(1-s/.35)**1.4);
+    mark(k,e,t){
+      const {size,seed,p}=e,s=t*1.15,rise=ease(clamp(s/.17)),decay=ease(clamp((s-.78)/.35));
+      // The native target marker is called exactly once per affected target.
+      // One heavy collar settles and contracts, then sinks into its own clay.
+      claySeal(k,p,size,seed,rise,decay,s);
+      C.copy(p).setY(.083);
+      if(s<.32)k.cracks(C.clone(),s/.32,seed,.66*size,0xa66d44,k.lite?3:5);
+      if(s<.48)k.haze(C,clamp(s/.48),seed,.61*size,soot,.24*(1-s/.48),k.lite?2:4);
+      if(s<.28)k.gleam(near(k,p,.18),.19*size,0xe3ae75,.48*(1-s/.28)**2);
+      if(s>.74&&s<1.1)shed(k,C,s-.74,seed+17,aged,.025,4,.3,4.6,{a:1-decay});
     }
   },
   hit:{T:.42,give:.4,life:.55, // dry clay flakes off, and for a moment you can see what is burning inside

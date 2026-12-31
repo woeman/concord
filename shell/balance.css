@@ -1,0 +1,25 @@
+#concordBalance[hidden],#concordBalance .balanceDetail[hidden]{display:none!important}
+#concordBalance{display:grid;grid-template-columns:minmax(0,1fr) minmax(92px,auto) minmax(0,1fr);gap:3px;padding:2px 5px;background:linear-gradient(100deg,#211d19,#151b20,#192427);border-bottom:1px solid #826b44;position:relative;z-index:2}
+#concordBalance button{display:flex;align-items:center;justify-content:center;gap:5px;min-width:0;min-height:44px;padding:3px 5px;color:#e6d8bb;background:#1d2225;border:1px solid #756b57;border-radius:2px;font:500 15px/1.05 var(--text,serif)}
+#concordBalance svg{width:19px;height:19px;flex:none;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round}
+#concordBalance strong{font-weight:700;white-space:nowrap;font-size:16px}
+#concordBalance i{font:normal 12px/1 sans-serif}
+#concordBalance button[data-tone=ahead]{color:#cadff0;border-color:#8caac5;background:#263d49}
+#concordBalance button[data-tone=behind]{color:#f1c69e;border-color:#bc8864;background:#482f27}
+#concordBalance button[data-tone=level]{color:#dacaa7;border-color:#99835b;background:#302e26}
+#concordBalance button[data-tone=pending]{color:#c7c0ad;background:#22282b}
+#concordBalance button:focus-visible{outline:2px solid #ffdb9e;outline-offset:-3px}
+#concordBalance .balanceDetail{grid-column:1/-1;margin:1px 4px 4px;padding:7px;color:#efdfbd;background:#12191e;border:1px solid #756b57;font:500 15px/1.25 var(--text,serif)}
+#table:has(#concordBalance:not([hidden])){grid-template-rows:46px auto minmax(0,1fr)}
+#table:has(#gameSwitch:not([hidden])):has(#concordBalance:not([hidden])){grid-template-rows:46px auto auto minmax(0,1fr)}
+/* First steps is temporary; don't crowd the phone with both strips. */
+#table:has(#firstSteps[data-active=true]) #concordBalance{display:none!important}
+@media(max-width:430px){#concordBalance button{font-size:13px;gap:3px}#concordBalance strong{font-size:14px}#concordBalance svg{width:16px;height:16px}#concordBalance{grid-template-columns:minmax(0,1fr) minmax(79px,auto) minmax(0,1fr)}}
+
+#concordBalance [data-side=court]{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:auto auto;column-gap:4px;row-gap:0}
+#concordBalance [data-side=court] svg{grid-row:1/3}#concordBalance [data-side=court] span{display:none}#concordBalance [data-side=court] strong{grid-column:2;grid-row:1}#concordBalance [data-side=court] .courtThreat{grid-column:2;grid-row:2;font-size:12px;white-space:nowrap}#concordBalance [data-side=court] i{grid-column:3;grid-row:1/3}
+/* On compact seats the shared standing strip supersedes the duplicate
+   per-seat standing ribbon. Full-size touch controls stay full size. */
+#table:has(#gameSwitch:not([hidden])):has(#concordBalance:not([hidden])):not(:has(#firstSteps[data-active=true])) .seat .ribbon{display:none}
+#table:has(#gameSwitch:not([hidden])):has(#concordBalance:not([hidden])):not(:has(#firstSteps[data-active=true])) .seat iframe{top:0!important;height:100%!important}
+@media(min-width:520px){#concordBalance{width:min(690px,100%);justify-self:center}#concordBalance [data-side=court]{display:flex;justify-content:center;gap:7px}#concordBalance [data-side=court] span{display:inline}#concordBalance [data-side=court] .courtThreat{font-size:13px}}

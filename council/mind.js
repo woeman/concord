@@ -46,7 +46,7 @@ window.COUNCIL = (() => {
     marshal: l => top(l, m => m.k === 'attack' || m.k === 'army' && m.threat >= (soon() ? -1 : 0) ? m.safe : null),
     chancellor: l => top(l, m => m.points > 1 || m.points > 0 && (left() < 3 || m.share >= .5) ? m.points - m.price * .05 + m.share * .5 + pips(S.pv[m.p].num) * .01 : null),
   };
-  const same = (a, b) => !!a && !!b && a.k === b.k && a.p === b.p;
+  const same = (a, b) => !!a && !!b && a.k === b.k && a.p === b.p && (!window.CONCORD?.session_?.()?.councilTrial || a.k !== 'attack' || a.from === b.from);
 
   // the whole sitting: each officer's move or null, the danger everybody names first, and how much of it is a real argument
   function sit(me) {
@@ -83,6 +83,22 @@ window.COUNCIL = (() => {
   // the way the thinker argued. The Under-Scribe says it, "after" them: no real thinker speaks in Concord.
   const total = (me, l) => l.reduce((a, m) => { const c = cost(me, m); for (const r of RES) a[r] = (a[r] || 0) + (c[r] || 0); return a; }, {});
   const both = (me, l) => !!HINT.plan(me, total(me, l));
+  // Read-only pair check: pay the combined bill up-front through the game's real market plan.
+  // Combat is conditional, never an unconditional promise that the next attack remains legal.
+  function compatibility(me, l) {
+    const pair=(a,b)=>{
+      if(a.k==='attack'&&b.k==='attack'&&(a.from===b.from||a.p===b.p||a.from===b.p||b.from===a.p)) return {state:'shared',text:'Shared army or target — choose one.'};
+      if(a.k===b.k&&a.p===b.p&&(a.k!=='attack'||a.from===b.from))return {state:'same',text:'Same move — do it once.'};
+      if(!both(me,[a,b]))return {state:'tradeoff',text:'Not enough goods for both — choose one.'};
+      if(a.k==='attack'||b.k==='attack') return {state:'conditional',text:'Budget fits; the battle may change the next move.'};
+      return {state:'compatible',text:'Both fit the current budget.'};
+    };
+    const pairs=l.flatMap((a,i)=>l.slice(i+1).map(b=>({...pair(a,b),a:does(a),b:does(b)})));
+    let title=l.length<2?'One move on the table':pairs.every(x=>x.state==='compatible')&&both(me,l)?'Compatible':pairs.every(x=>['shared','tradeoff'].includes(x.state))?'Choose one':'Trade-offs to weigh';
+    const sum=total(me,l), bill=RES.filter(r=>sum[r]).map(r=>sum[r]+' '+RN[r]).join(' · '), plan=HINT.plan(me,sum);
+    const note=l.length===3&&pairs.every(x=>x.state==='compatible')&&!plan?'Any two fit, but not all three.':plan?.length?'Bank swaps: '+HINT.tradeWords(me,plan)+'.':'';
+    return {title,bill,note,pairs};
+  }
   const short = m => m.k === 'claim' ? `settle ${P[m.p].n}` : m.k === 'market' ? `build in ${P[m.p].n}` : m.k === 'army' ? `arm ${P[m.p].n}` : `attack ${P[m.p].n}`;
   function afford(me, l) {
     if (l.length < 2) return '';
@@ -115,8 +131,9 @@ window.COUNCIL = (() => {
   function weigh(me, sitting, sage) {
     const l = sitting.real.map(r => r.m); if (!l.length) return '';
     if (l.length === 1) return tidy(`There is only one move on the table. ${calm()} Is there something better to save for?`);
+    if (window.CONCORD?.session_?.()?.councilTrial && l.length>1) return tidy(`${compatibility(me,l).title}. ${SAGE[sage] ? SAGE[sage](me,l) : 'Which constraint matters most this turn?'}`);
     if (sitting.even) return tidy(`Either is fine: they cost and earn about the same. ${afford(me, l)}`);
     return tidy(`${afford(me, l)} ${SAGE[sage] ? SAGE[sage](me, l) : `${calm()} There ${left() === 1 ? 'is 1 round' : `are ${left()} rounds`} after this one. Do you need goods, safety or points most?`}`);
   }
-  return { SEATS, sit, moves, PICK, does, plain, clear, weigh, same, ten };
+  return { SEATS, sit, moves, PICK, does, plain, clear, weigh, same, ten, compatibility };
 })();

@@ -111,7 +111,7 @@ export function makeGuide({ relief, refit, GAMES, PLACES, get, put, esc, order, 
   const PAGES = {
     about: ['What it is about', () => `<h2>What do you carry when the water takes everything else?</h2>
       <div class="voices">${order.map(g => { const v = VOICES[g]; return `<section${playing().includes(g) ? '' : ' class="off"'}><i></i><h3>${GAMES[g].name}</h3><p class="says">${v.say}</p><p>${v.text}</p><dl><dt>You</dt><dd>${v.do}</dd><dt>To win</dt><dd>${v.wins}</dd><dt>It waits</dt><dd>${v.waits.replace(/^Waits /, '').replace(/^./, c => c.toUpperCase())}</dd></dl></section>`; }).join('')}</div>
-      <p class="foot">None of them is wrong. None of them is enough. When every game you play is won, that is Concord.</p><button class="quiet" data-goals${at ? '' : ' hidden'}>See the goals again</button>${at ? '' : '<button class="quiet" data-replay>See the opening again</button>'}`],
+      ${(!at || (at.n===1&&at.games.includes('vassalia')&&at.games.includes('agora'))) ? '<button class="quiet" data-firststeps>First steps</button>' : ''}<button class="quiet" data-balance>Show or hide standings</button><p class="foot">None of them is wrong. None of them is enough. When every game you play is won, that is Concord.</p><button class="quiet" data-goals${at ? '' : ' hidden'}>See the goals again</button>${at ? '' : '<button class="quiet" data-replay>See the opening again</button>'}`],
     crosses: ['What crosses', () => {
       const games = playing(), g = games.includes(from) ? from : from = games[0], n = at?.n || pick.n;
       const rows = [...window.CONCORD.LINKS.filter(r => r.from === g && games.includes(r.to) && (r.on !== 'course' || n === 5) && (!r.only || r.only === n)).map(r => ({ to: r.to, art: r.art, on: when(r), give: gives(r), who: r.give.guest && Object.values(window.CONCORD.GUESTS), limit: [limit(r), UNLESS[r.id]].filter(Boolean).join(', ') })), ...ALSO.filter(r => r.from === g && games.includes(r.to) && (!r.only || r.only === n) && r.not !== n)];
@@ -139,7 +139,7 @@ export function makeGuide({ relief, refit, GAMES, PLACES, get, put, esc, order, 
   box.onclick = e => {
     if (e.target === box) return box.close(); // the dark around it
     const b = e.target.closest('button'); if (!b) return;
-    if ('shut' in b.dataset) box.close(); else if (b.dataset.tab) { tab = b.dataset.tab; draw(`#tab-${tab}`); } else if (b.dataset.from) { from = b.dataset.from; draw(`[data-from=${from}]`); } else if ('replay' in b.dataset) { box.close(); again(); } else if ('goals' in b.dataset) { box.close(); goals(); }
+    if ('balance' in b.dataset) {box.close();dispatchEvent(new CustomEvent('concord-balance-toggle'));} else if ('firststeps' in b.dataset) {box.close();dispatchEvent(new CustomEvent('concord-firststeps-revisit'));} else if ('shut' in b.dataset) box.close(); else if (b.dataset.tab) { tab = b.dataset.tab; draw(`#tab-${tab}`); } else if (b.dataset.from) { from = b.dataset.from; draw(`[data-from=${from}]`); } else if ('replay' in b.dataset) { box.close(); again(); } else if ('goals' in b.dataset) { box.close(); goals(); }
   };
   box.onkeydown = e => {
     if (e.altKey && e.code === 'Digit0') { e.preventDefault(); e.stopPropagation(); return box.close(); }

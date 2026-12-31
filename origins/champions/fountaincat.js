@@ -32,21 +32,65 @@ const signature={
     recover:1.0,after:1.4,life:.75,lands:{cast:1.07},
     pose(){},
     draw(k,e,t){
-      const s=t*e.life,{p,to,size,seed}=e,pre=clamp(s/e.contact),after=s-e.contact,gone=1-ease((after-.85)/.5);
-      const old=1-ease((after-.1)/.5),R=.92*size;
-      if(old>0){C.copy(p).setY(.05);k.floor(C,R*.92*ease(pre*2.2),0x0b5d78,.30*old,6,seed);rings(k,C,R*.95,(pre*1.6)%1,2,.45*old*(1-ease((pre-.45)/.15)));if(pre>.62)rings(k,C,R*1.35,clamp((pre-.62)/.38),2,.5*old)}
-      const there=ease(clamp((pre-.30)/.4))*gone;
-      if(there>.02){C.copy(to).setY(.05);k.floor(C,R*there,0x1d87a3,.5*gone,6,seed+2);if(after<0)rings(k,C,R*there,(s*1.9)%1,2,.6)}
-      if(after<0){const go=clamp((pre-.70)/.30);if(go>0){ // the water he pulls after him as he goes over
-          for(let j=0;j<4;j++){const w=(j-1.5)*.17*size,tail=clamp((go-.45)/.8);k.curve((at,v)=>{const u=tail+(ease(go)-tail)*v;at.lerpVectors(p,to,u);const nx=-(to.z-p.z),nz=to.x-p.x,L=Math.hypot(nx,nz)||1;at.x+=nx/L*w*(1+.4*sin(u*8+j));at.z+=nz/L*w;at.y=.12+(1.15-.12*j)*sin(u*PI)*size*.8;return at},(j===1?.20:.10)*size,[water,pale,water,deep][j],(j===3?.7:1)*(1-.3*go),k.lite?12:20)}
-          C.copy(p).setY(.1);drops(k,C.clone(),go*e.contact*.3,seed,k.lite?8:14,1.3,1-go*.5)}return}
-      if(gone<=0)return;
-      // the crown of water that stands up round him where he comes down
-      const up=sin(PI*clamp(after/.62));if(up>.02){const n=k.lite?9:16;for(let i=0;i<n;i++){const b=i/n*TAU+.2*k.rand(seed+i),h=(.75+.55*k.rand(seed+i*2))*size*up,r=(.62+.35*clamp(after/.62))*size;k.curve((at,v)=>{const q=r*(1+.42*v*v);return at.set(to.x+cos(b)*q,.06+h*(v-.25*v*v),to.z+sin(b)*q)},(.17-.05*(i%2))*size,i%3?water:pale,.95*(1-.35*clamp(after/.62)),8,0,0,i%3===2?k.smoke:k.glow)}}
-      C.copy(to).setY(.35);if(after<.9)drops(k,C.clone(),after,seed+3,k.lite?14:26,1.7,1-ease((after-.55)/.35));C.copy(to).setY(.05);rings(k,C,1.55*size,after/.95,4,1.1*gone);
-      drift(k,to,after,seed,.9*size,.7*size,k.lite?5:9,pale,.5*gone,.1);k.lamp(C.copy(to).setY(.7),water,gone*(after<.3?1.5:.8));
+      // Presentational only: hold the spring at the launch anchor, rather than letting it follow the mesh.
+      const source=e.from||e.p,s=t*e.life,pre=clamp(s/e.contact),after=s-e.contact;
+      const target=after>=0?(e.waterLanding??=e.to.clone()):e.to; // freeze the wet footprint on arrival, too
+      const R=.88*Math.min(1.28,e.size),wet=0x244852,lapis=0x456f78,foam=0xbac8be,bronze=0xa98c65;
+      const drying=(1-ease((after+.02)/.48)),opening=ease(pre/.4);
+      k.floor(source,R*opening,wet,.62*drying,8,e.seed,k.smoke);
+      k.floor(source,R*(.45+.48*opening),lapis,.43*drying,7,e.seed,k.smoke);
+      if(after<0){
+        // Water emerges from the mouth, not an arbitrary screen-space glow.
+        const mouth=e.actor?.mouthB||e.actor?.headB||e.actor?.body?.getObjectByName('jaw');
+        const jaw=mouth?mouth.getWorldPosition(C):C.copy(e.p).addScaledVector(k.up,.12);
+        const q=clamp((pre-.08)/.62),fade=sin(PI*q);
+        if(fade>.01){
+          for(let i=0;i<(k.lite?3:5);i++){
+            const j=e.seed+7*i,u=(q*1.5+i*.23)%1;
+            H.copy(jaw);H.y=Math.max(.085,jaw.y-.52*u*u);H.x+=.075*(k.rand(j)-.5)*u;H.z+=.075*(k.rand(j+1)-.5)*u;
+            const m=.019+.013*k.rand(j+2);k.smoke.tile(H,k.right,k.up,m,m*1.7,i%3?lapis:foam,fade*(1-u)*.80,8,j);
+          }
+        }
+        // One tapered water mantle, swept along the actual source-to-target trajectory.
+        const go=ease(clamp((pre-.55)/.45)),tail=Math.max(0,go-.55);
+        if(go>.025&&target.distanceToSquared(source)>.01){
+          const path=(at,v)=>{const u=tail+(go-tail)*v;at.lerpVectors(source,target,u);at.y=.12+.52*R*sin(PI*u);return at};
+          const f=sin(PI*clamp((pre-.51)/.55));
+          k.curve(path,.17*R,lapis,.84*f,22,5,e.seed,k.smoke);
+          k.curve((at,v)=>{path(at,v);at.y+=.058*R;return at},.039*R,foam,.57*f,20,0,e.seed,k.smoke);
+          for(let i=0;i<(k.lite?5:9);i++){
+            let j=e.seed+9*i,u=tail+(go-tail)*k.rand(j);H.lerpVectors(source,target,u);
+            H.y=Math.max(.08,.12+.52*R*sin(PI*u)-.18*k.rand(j+1));H.x+=(k.rand(j+2)-.5)*.20*R;H.z+=(k.rand(j+3)-.5)*.20*R;
+            const m=.021+.017*k.rand(j+4);k.smoke.tile(H,k.right,k.up,m,m*1.08,i%4?foam:bronze,.70*f,8,j);
+          }
+        }
+        return;
+      }
+      // Arrival is an irregular wet sheen; the one actual contact splash lives in mark.
+      const erode=1-ease(after/1.35);
+      k.floor(target,R*(.65+.35*ease(after/.40)),wet,.58*erode,8,e.seed+2,k.smoke);
+      if(after>.13)k.floor(target,R*(.78+.40*ease(after/.8)),lapis,.24*erode,7,e.seed+3,k.smoke);
     },
-    mark(k,e,t){const p=near(k,e.p),{size}=e;for(const m of [-1,1]){on(k,M,p,m*.26*size,.04*size);claws(k,M,1.35*size,m*.30,t,0)}k.gleam(p,.6*size,pale,(1-t)**1.5*.9)}
+    mark(k,e,t){
+      // One weighted splash on the confirmed hit point. No second crown, lamp or glowing claws.
+      const origin=e.from||e.p,s=t*e.life,R=.85*Math.min(1.28,e.size),wet=0x244852,lapis=0x476d77,foam=0xc6cfc4,bronze=0xa98c65;
+      const decay=1-ease((t-.12)/.88),rise=sin(PI*clamp(s/.42));
+      k.floor(origin,R*(.42+.70*ease(t)),wet,.48*decay,8,e.seed,k.smoke);
+      if(rise>.012)for(let i=0;i<3;i++){
+        const theta=i*TAU/3+.38*k.rand(e.seed+i),height=(.48+.25*k.rand(e.seed+i+4))*R;
+        const path=(at,v)=>{const b=theta+(v-.5)*.85,r=R*(.16+.75*ease(t)+.20*sin(v*PI));return at.set(origin.x+cos(b)*r,.09+rise*height*sin(PI*v),origin.z+sin(b)*r)};
+        k.curve(path,.14*R,lapis,.91*rise*decay,14,5,e.seed+i,k.smoke);
+        k.curve((at,v)=>{path(at,v);at.y+=.064*R;return at},.035*R,foam,.89*rise*decay,12,0,e.seed+i,k.smoke);
+      }
+      for(let i=0;i<(k.lite?8:14);i++){
+        const j=e.seed+i*13.7,z=s-.045*k.rand(j+1);if(z<0)continue;
+        const b=TAU*k.rand(j),vx=(.65+1.5*k.rand(j+2))*R,vy=(1.15+2.12*k.rand(j+3))*R,drag=(1-Math.exp(-1.7*z))/1.7;
+        const y=.12+vy*z-4.9*z*z;if(y<.086)continue;
+        C.set(origin.x+cos(b)*vx*drag,y,origin.z+sin(b)*vx*drag);
+        const m=(.023+.026*k.rand(j+4))*R;
+        k.smoke.tile(C,k.right,k.up,m,m*(1.0+.75*rise),i%6===0?bronze:i%3===0?lapis:foam,decay*.86,8,j);
+      }
+    }
   },
   hit:{T:.42,give:.4,life:.55, // chips of pink stone and a splash
     pose(t,o,h){const s=bump(t,.18)*h.power;bend(o,SPINE,'y',.035*s*h.side);bend(o,TAIL,'y',.08*s*h.side)},

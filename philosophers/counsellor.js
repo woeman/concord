@@ -178,5 +178,174 @@ function seatIn(world,h,id,rival) {
 
 // Your counsel watches from your side of the court; the rival's sits across the water from it (Will, Dec 18:
 // "why doesn't the enemy have a philosopher?"). The rival's is seated as each fight opens, and leaves after it.
-export function seat(board,id){seatIn(board,board,id,0);}
+export function seat(board,id){
+  const g=window.CONCORD?.match?.(), me=g?.players?.[0];
+  // Only the linked saga with these three native regional counsellors.
+  const council=me?.counsel;
+  if(g?.setup?.saga && Array.isArray(council) && council.length && council.length<=3 && council.every(c=>FIGURES[c]) && id){
+    if(board.terrace && board.terrace!==board.councilDesk?.root){seatIn(board,board,null,0);board.S.remove(board.terrace);board.terrace=null;board.sitter=null;board.desk=null;}
+    return seatCouncil(board,council,id);
+  }
+  if(board.councilDesk?.root.visible){
+    board.councilDesk.root.visible=false;board.observe=null;board.observerId=null;board.terrace=null;
+    board.sitter=null;board.desk=null;counselLamps(board)[0].intensity=0;
+    for(const slot of board.councilDesk.slots){slot.wand?.dispose();slot.wand=null}
+  }
+  seatIn(board,board,id,0);
+}
 export function seatRival(board,id){seatIn(board,board.rival??={},id,1);}
+
+
+// Presentation-only joined counsel: the three known Concord rigs sit on the same limestone dais.
+// Never insert the group into board.figs. The engine still computes every boon from me.counsel.
+function councilFurniture(world){
+  const root=new T.Group();root.name='Concord three-seat council';root.position.set(-4.65,.02,0);
+  root.rotation.y=Math.PI/2;world.S.add(root);
+  const stone=new T.MeshStandardMaterial({color:0x74634d,map:stoneGrain(),roughness:.94});
+  const trim=new T.MeshStandardMaterial({color:0x9c7942,metalness:.55,roughness:.44});
+  const wood=new T.MeshStandardMaterial({color:0x422a1d,roughness:.75,map:stoneGrain()});
+  const leather=new T.MeshStandardMaterial({color:0x423832,roughness:.89});
+  const page=new T.MeshStandardMaterial({color:0xc3ad79,roughness:.96});
+  const solids=new Map(),unitBox=new T.BoxGeometry(1,1,1);
+  const box=(parent,mat,x,y,z,w,h,d)=>{
+    const q=new T.Mesh(unitBox,mat);q.position.set(x,y,z);q.scale.set(w,h,d);
+    parent.add(q);if(!solids.has(mat))solids.set(mat,[]);solids.get(mat).push(q);return q;
+  };
+  box(root,stone,0,.04,0,3.5,.08,1.24);box(root,trim,0,.088,0,3.48,.027,1.23);
+  box(root,wood,0,.77,.40,3.43,.09,.42);box(root,trim,0,.813,.60,3.45,.035,.023);
+  box(root,stone,0,.37,.57,3.37,.78,.105);
+  box(root,wood,0,.59,.63,3.27,.16,.02);
+  box(root,stone,0,.25,.06,3.31,.06,.26);box(root,trim,0,.285,.15,3.30,.018,.04);
+  // Individually worked copper panels and tablet rests, sharing the desk.
+  const slots=[-1.10,0,1.10].map((x,i)=>{
+    const group=new T.Group();group.position.set(x,0,0);root.add(group);
+    box(group,wood,0,.22,-.34,.50,.43,.45);
+    box(group,leather,0,.45,-.32,.51,.06,.49);
+    box(group,wood,0,.76,-.59,.52,.57,.075);
+    box(group,trim,0,1.035,-.59,.55,.055,.09);
+    box(group,trim,0,.30,.629,.83,.024,.02);
+    for(const dx of [-.42,.42])box(group,trim,dx,.44,.63,.024,.30,.015);
+    for(let k=0;k<5;k++)box(group,trim,(k-2)*.085,.45,.639,.049,.025,.012).rotation.z=(k%2?.55:-.55);
+    box(group,page,-.08,.833,.40,.18,.027,.24).rotation.y=.05;
+    box(group,page,.10,.833,.40,.17,.027,.24).rotation.y=-.05;
+    for(let k=0;k<4;k++)box(group,wood,-.08,.85,.33+k*.04,.125,.003,.008);
+    const glow=new T.MeshStandardMaterial({color:0x8a6636,emissive:0xb97528,emissiveIntensity:.03,metalness:.35,roughness:.53});
+    const lamp=new T.Mesh(new T.SphereGeometry(.052,12,8),glow);lamp.position.set(.38,.88,.37);group.add(lamp);
+    box(group,trim,.38,.832,.37,.12,.03,.12);
+    const guest=new T.Group();guest.position.set(0,.10,-.38);guest.rotation.y=-.26;guest.scale.setScalar(1.36);group.add(guest);
+    return {group,guest,glow,id:null,observe:null,lampSpot:lamp};
+  });
+  // All fixed wood/stone/bronze/page pieces become one instanced draw per material.
+  root.updateWorldMatrix(true,true);
+  const invert=root.matrixWorld.clone().invert();
+  for(const [mat,items] of solids){
+    const mesh=new T.InstancedMesh(unitBox,mat,items.length);
+    mesh.castShadow=mesh.receiveShadow=true;mesh.name='Joined council furniture';
+    items.forEach((q,i)=>{mesh.setMatrixAt(i,invert.clone().multiply(q.matrixWorld));q.removeFromParent();});
+    mesh.instanceMatrix.needsUpdate=true;mesh.computeBoundingBox();mesh.computeBoundingSphere();root.add(mesh);
+  }
+  return {root,slots};
+}
+// The existing rig is authored standing. Preserve its actual animation above the hips,
+// lower the root to the seat and solve each leg into a thigh-horizontal / shin-down pose.
+// No body scaling shortcuts: the head, shoulders, hands, and mesh silhouette keep their proportions.
+function seatedRig(guest){
+  const b={};guest.traverse(o=>{if(o.isBone)b[o.name]=o});
+  if(!['Hips','LeftUpLeg','LeftLeg','LeftFoot','RightUpLeg','RightLeg','RightFoot'].every(n=>b[n]))return null;
+  guest.updateWorldMatrix(true,true);
+  const modelY=o=>guest.worldToLocal(o.getWorldPosition(new T.Vector3())).y;
+  const modelHeight=(modelY(b.LeftUpLeg)+modelY(b.RightUpLeg))*.5;
+  const lowering=Math.max(0,modelHeight*guest.parent.getWorldScale(new T.Vector3()).y*guest.scale.y-.48);
+  const parentBaseY=guest.position.y;
+  const localZ=new T.Vector3(0,0,1), localY=new T.Vector3(0,-1,0);
+  function align(a,c,dir){
+    guest.updateWorldMatrix(true,true);
+    const before=c.getWorldPosition(new T.Vector3()).sub(a.getWorldPosition(new T.Vector3())).normalize();
+    const wanted=dir.clone().applyQuaternion(guest.getWorldQuaternion(new T.Quaternion())).normalize();
+    const world=a.getWorldQuaternion(new T.Quaternion()).premultiply(new T.Quaternion().setFromUnitVectors(before,wanted));
+    a.quaternion.copy(a.parent.getWorldQuaternion(new T.Quaternion()).invert().multiply(world));
+    a.updateWorldMatrix(true,true);
+  }
+  const sit=()=>{
+    guest.position.y=parentBaseY-lowering;
+    for(const side of ['Left','Right']){
+      align(b[side+'UpLeg'],b[side+'Leg'],localZ);
+      align(b[side+'Leg'],b[side+'Foot'],localY);
+      guest.updateWorldMatrix(true,true);
+    }
+  };
+  sit.lowering=lowering;return sit;
+}
+function seatCouncil(world,ids,current){
+  const desk=world.councilDesk??=councilFurniture(world);
+  desk.root.visible=true;world.terrace=desk.root;world.observerId=current;
+  // Ur's painted film owns the camera position. Only its narrow optical
+  // window may widen enough to show this new left-hand furniture, with
+  // the camera kept at the exact painting viewpoint.
+  world.fitCouncilOptical=()=>{
+    const C=world.C;if(!C?.isPerspectiveCamera||!desk.root.visible||world.cv.clientWidth>600||C.view?.enabled)return;
+    C.updateMatrixWorld();const box=new T.Box3(new T.Vector3(-5.32,0,-1.77),new T.Vector3(-4.01,1.47,1.77));
+    let edge=0;
+    for(const x of [box.min.x,box.max.x]) for(const z of [box.min.z,box.max.z]) for(const y of [0,1.47]) edge=Math.max(edge,Math.abs(new T.Vector3(x,y,z).project(C).x));
+    for(const x of [-3.57,3.57])for(const z of [-4.25,4.25]) edge=Math.max(edge,Math.abs(new T.Vector3(x,0,z).project(C).x));
+    const scale=Math.min(1,.945/edge);
+    if(scale<1){C.zoom*=scale;C.updateProjectionMatrix();}
+  };
+  desk.slots.forEach((h,i)=>{
+    const id=ids[i]||null;
+    h.glow.emissiveIntensity=id===current?1.25:.03;
+    if(h.id===id)return;
+    h.id=id;h.model=null;h.observe=null;delete h.guest.userData.seated;h.wand?.dispose();h.wand=null;
+    h.guest.traverse(o=>{if(o.isSkinnedMesh)o.skeleton.dispose()});h.guest.clear();
+    h.guest.position.y=.10;
+    if(!id)return;
+    const come=async m=>{
+      if(h.id!==id)return;
+      const {orator,mannerOf}=await import('../../Agora/bestiary/js/oratory.js');
+      if(h.id!==id)return;
+      const guest=skinClone(m.scene);guest.traverse(o=>{if(o.isMesh)o.castShadow=true});h.guest.add(guest);
+      const sit=seatedRig(h.guest);if(!sit){h.guest.clear();return}
+      // Target pages in the translated guest space. The native orator is still used for its upper body.
+      h.guest.updateWorldMatrix(true,true);Object.assign(mannerOf(id),CALM);
+      const pages=side=>{
+        const v=h.group.localToWorld(new T.Vector3(side*.10,.85+sit.lowering,.40));
+        return guest.worldToLocal(v);
+      };
+      const pose=orator(guest,id,{Left:pages(1),Right:pages(-1)},()=>!!world.battle&&!world.battle.over);
+      h.observe=t=>{pose?.(t);sit();};
+      h.observe.react=(event,t)=>pose?.react?.(event,t);
+      h.observe.pose=pose;h.model=guest;
+
+      h.observe(world.still?0:world.clock?.elapsedTime||0);
+      h.guest.userData.seated=true;
+    };
+    const key=ours(id,0);
+    world.loadModel(key,come);
+    const retry=setInterval(()=>{
+      const model=world.models[key];if(model?.state==='loading'&&h.id===id)return;
+      clearInterval(retry);
+      if(model?.state==='none'&&h.id===id)world.loadModel('ph-'+id,come);
+    },400);
+  });
+  world.observe=t=>{
+    const active=desk.slots.find(h=>h.id===current);
+    for(const h of desk.slots)if(h.id){
+      h.observe?.(t);
+      if(h!==active&&h.wand){h.wand.dispose();h.wand=null;}
+    }
+    if(active){
+      lightSeat(world,active,0);const l=counselLamps(world)[0];l.position.y+=.6;l.intensity=1.4;
+      if(active.model&&active.observe&&!active.wand){
+        active.wand=arm(world,active,active.model,active.id,0);
+        if(active.wand)active.wand.gesture=(t,f)=>{
+          const pos=active.model.worldToLocal(f.g.getWorldPosition(new T.Vector3()));
+          active.observe?.pose?.react?.('cast',t,Math.atan2(pos.x,pos.z));
+        };
+      }
+      active.wand?.tick(t);
+    }
+  };
+  world.observe.react=(e,t)=>{const active=desk.slots.find(h=>h.id===current);active?.observe?.react?.(e,t);active?.wand?.react(e,t);};
+  world.observe.cast=t=>desk.slots.find(h=>h.id===current)?.wand?.due(t);
+  world.observe(world.still?0:world.clock?.elapsedTime||0);
+}

@@ -117,7 +117,9 @@
       if (!at && o.small && e.dataset.size !== 'small') { mark(e, 'size', 'small'); at = settle(e, want, taken, soft); }
       while (!at && cards.length > 1) { mark(cards.pop(), 'held', ''); at = settle(e, want, taken, soft); }
       if (!at && o.own) { mark(e, 'clear', undefined); const r = e.getBoundingClientRect(); taken.push([r.left, r.top, r.width, r.height]); continue; }
-      if (!at && o.must) at = G.yields && (settle(e, want, [...kept(G.yields, G.within), ...mine], soft) || settle(e, want, [...kept(G.yields), ...mine], soft)) || least(e, taken);
+      // Compact council advice is optional and must never yield over province/drawer content.
+      const compactCouncil = e.id === 'concordCouncil' && e.hasAttribute('data-compact');
+      if (!at && o.must && !compactCouncil) at = G.yields && (settle(e, want, [...kept(G.yields, G.within), ...mine], soft) || settle(e, want, [...kept(G.yields), ...mine], soft)) || least(e, taken);
       if (!at) { mark(e, 'clear', 'wait'); continue; }
       taken.push(at); mine.push(at);
     }

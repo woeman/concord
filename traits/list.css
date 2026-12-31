@@ -113,3 +113,12 @@ html[data-traits]:not([data-strip]) #game:not(.lesson) #tray:has(.soc-mark) .arm
 #traits .ten-pair{margin:1px 0;padding:5px 7px;font-size:12px;line-height:1.25;color:#cfc8b8;background:#151821;border-left:2px solid #59617a}
 #traits .ten-pair b{display:block;font-weight:600;color:#eee4cb}
 #traits .ten-pair[data-lit]{color:#eee4cb;border-left-color:#e2b766}
+
+/* Paired origins are also available in the compact-width Traits book. */
+.trait-book .ten-pairs{padding:8px;border-top:1px solid #9e86567a;display:grid;gap:5px}
+.trait-book .ten-pairs h3{margin:0;color:#f1dbac;font:600 15px/1.2 var(--ui,sans-serif)}
+.trait-book .ten-pair{margin:0;padding:6px 7px;border-left:2px solid #737e8c;background:#151821;color:#d2cbbb;font:12px/1.3 var(--ui,sans-serif)}
+.trait-book .ten-pair b{display:block;color:#f0e3c9}
+.trait-book .ten-pair[data-lit]{border-left-color:#e2b766}
+.trait-steps [data-step=Unavailable],#traitCard li[data-is=unavailable]{opacity:.75}
+.trait-steps [data-step=Unavailable] small{overflow-wrap:anywhere;min-width:0}
