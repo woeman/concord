@@ -1,1 +1,39 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#b58d65"/><g fill="none" stroke="#0d4a6e" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 10c3 12 8 20 20 28v16"/><path d="M34 10c-1 9-3 18-2 28"/><path d="M54 18c-8 6-19 9-22 20"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs>
+ <radialGradient id="stone" cx=".38" cy=".28" r=".76"><stop offset="0" stop-color="#344d65"/><stop offset=".48" stop-color="#172b43"/><stop offset="1" stop-color="#080d18"/></radialGradient>
+ <linearGradient id="rim" x1="0" x2=".78" y1="0" y2="1"><stop offset="0" stop-color="#f4d8a1"/><stop offset=".18" stop-color="#d19952"/><stop offset=".46" stop-color="#71502e"/><stop offset=".65" stop-color="#e0b979"/><stop offset="1" stop-color="#382416"/></linearGradient>
+ <linearGradient id="metal" x1=".2" x2=".83" y1="0" y2="1"><stop offset="0" stop-color="#f9e6b6"/><stop offset=".25" stop-color="#dcb575"/><stop offset=".6" stop-color="#a87535"/><stop offset="1" stop-color="#e0b676"/></linearGradient>
+ <radialGradient id="inset" cx=".4" cy=".25" r=".75"><stop offset="0" stop-color="#284a73"/><stop offset=".6" stop-color="#0e263f"/><stop offset="1" stop-color="#061624"/></radialGradient>
+ <linearGradient id="water" x1="0" x2=".8" y1="0" y2="1"><stop offset="0" stop-color="#c1e1ed"/><stop offset=".45" stop-color="#507f9e"/><stop offset="1" stop-color="#547291"/></linearGradient>
+</defs>
+<rect width="512" height="512" fill="url(#stone)"/>
+<path fill="none" stroke="#111e2e" stroke-width="2" opacity=".7" d="M0 70H512M0 442H512M70 0V512M442 0V512"/>
+<circle cx="256" cy="261" r="200" fill="#010710" opacity=".7"/>
+<circle cx="256" cy="256" r="195" fill="#342619" stroke="#0e141c" stroke-width="5"/>
+<circle cx="256" cy="256" r="191" fill="url(#rim)" stroke="#f2c58a" stroke-width="1.5"/>
+<circle cx="256" cy="256" r="177" fill="#4c3320" stroke="#5b3c24" stroke-width="2"/>
+<circle cx="256" cy="256" r="170" fill="url(#rim)" stroke="#b88e50" stroke-width="2"/>
+<circle cx="256" cy="256" r="158" fill="url(#inset)" stroke="#291d18" stroke-width="6"/>
+<circle cx="256" cy="256" r="153" fill="none" stroke="#f1cd86" stroke-opacity=".55" stroke-width="2"/>
+<circle cx="256" cy="256" r="144" fill="none" stroke="#7197be" stroke-opacity=".25" stroke-width="1.5"/>
+<g fill="none" stroke="#261e18" stroke-width="4" opacity=".78">
+<path d="M436.0 256.0L442.0 256.0"/><path d="M429.9 302.6L435.7 304.1"/><path d="M411.9 346.0L417.1 349.0"/><path d="M383.3 383.3L387.5 387.5"/><path d="M346.0 411.9L349.0 417.1"/><path d="M302.6 429.9L304.1 435.7"/><path d="M256.0 436.0L256.0 442.0"/><path d="M209.4 429.9L207.9 435.7"/><path d="M166.0 411.9L163.0 417.1"/><path d="M128.7 383.3L124.5 387.5"/><path d="M100.1 346.0L94.9 349.0"/><path d="M82.1 302.6L76.3 304.1"/><path d="M76.0 256.0L70.0 256.0"/><path d="M82.1 209.4L76.3 207.9"/><path d="M100.1 166.0L94.9 163.0"/><path d="M128.7 128.7L124.5 124.5"/><path d="M166.0 100.1L163.0 94.9"/><path d="M209.4 82.1L207.9 76.3"/><path d="M256.0 76.0L256.0 70.0"/><path d="M302.6 82.1L304.1 76.3"/><path d="M346.0 100.1L349.0 94.9"/><path d="M383.3 128.7L387.5 124.5"/><path d="M411.9 166.0L417.1 163.0"/><path d="M429.9 209.4L435.7 207.9"/></g>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+ <!-- dark relief cast beneath the raised three-stream glyph -->
+ <path d="M165 158C174 201 203 227 254 260L254 360 M255 142C244 194 244 222 254 260 M347 158C334 201 307 226 254 260" stroke="#040d18" stroke-width="43" transform="translate(0 5)"/>
+ <path d="M165 158C174 201 203 227 254 260L254 360 M255 142C244 194 244 222 254 260 M347 158C334 201 307 226 254 260" stroke="url(#rim)" stroke-width="37"/>
+ <path d="M165 158C174 201 203 227 254 260L254 360 M255 142C244 194 244 222 254 260 M347 158C334 201 307 226 254 260" stroke="url(#metal)" stroke-width="30"/>
+ <path d="M165 158C174 201 203 227 254 260L254 360 M255 142C244 194 244 222 254 260 M347 158C334 201 307 226 254 260" stroke="#0c334d" stroke-width="13"/>
+ <path d="M165 158C174 201 203 227 254 260L254 360 M255 142C244 194 244 222 254 260 M347 158C334 201 307 226 254 260" stroke="url(#water)" stroke-width="6"/>
+</g>
+<g fill="url(#metal)" stroke="#4d331d" stroke-width="2">
+ <path d="M254 242l18 18-18 18-18-18z"/>
+ <path d="M254 247l13 13-13 13-13-13z" fill="#c3ece9" stroke="#73532b"/>
+ <path d="M159 313l12 12-12 12-12-12z" opacity=".82"/>
+ <path d="M351 313l12 12-12 12-12-12z" opacity=".82"/>
+</g>
+<g stroke="#c9a063" stroke-opacity=".65" stroke-width="2" fill="none">
+ <path d="M171 344q23 20 48 25M341 344q-23 20-48 25"/>
+ <path d="M169 143q24-20 48-27M343 143q-24-20-48-27"/>
+</g>
+</svg>

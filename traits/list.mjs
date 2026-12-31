@@ -139,19 +139,25 @@ each(bar, () => {
   price(x); price(r); r.title = 'Deal a new shop (D)'; if (x.querySelector('em')) x.title = 'Buy 4 experience (F)';
 });
 // ---------- the strip of items ----------
-// With a mouse the items you hold stay put away until Armoury is pressed, and another press puts them back. While one is in your hand the
-// strip is out, so you can see it. Agora's full Armoury is at the end of the strip, on the A key, and behind the button when you hold nothing.
-const tray = $('tray'), mouse = matchMedia('(hover:hover) and (pointer:fine)'); let through = false;
-const strip = () => mouse.matches && !tray.querySelector('.it.on') && tray.querySelector('.quick-items');
+// The strip stays put away until Armoury is pressed, on touch or mouse. A selected item stays visible so it can be used or cancelled.
+// The full Armoury is available through All items, A, or directly when the tray has no items.
+const tray = $('tray'); let through = false;
+const strip = () => !tray.closest('#game.lesson') && tray.querySelector('.quick-items');
+const selected = () => !!tray.querySelector('.quick-items .it.on');
 function dressTray() {
-  const s = tray.querySelector('.quick-items'), b = tray.querySelector('[data-armoury]'); if (!b) return;
-  if (s && !s.querySelector('.all-items')) s.insertAdjacentHTML('beforeend', '<button type="button" class="all-items" title="The full Armoury (A)">All items ›</button>');
-  if (strip()) { b.removeAttribute('aria-haspopup'); b.setAttribute('aria-expanded', page.dataset.strip === 'out'); b.title = page.dataset.strip === 'out' ? 'Put your items away' : 'Show your items'; }
+  const s = strip(), b = tray.querySelector('[data-armoury]'); if (!b) return;
+  if (!s) { delete page.dataset.strip; b.removeAttribute('aria-expanded'); b.removeAttribute('aria-controls'); return; }
+  s.id = 'concordQuickItems';
+  if (!s.querySelector('.all-items')) s.insertAdjacentHTML('beforeend', '<button type="button" class="all-items" title="The full Armoury (A)">All items ›</button>');
+  const active = selected(), out = active || page.dataset.strip === 'out';
+  b.removeAttribute('aria-haspopup'); b.setAttribute('aria-controls', s.id); b.setAttribute('aria-expanded', String(out));
+  b.title = active ? 'Cancel item selection' : out ? 'Put your items away' : 'Show your items';
 }
 tray.addEventListener('click', e => {
   if (e.target.closest('.all-items')) { e.stopImmediatePropagation(); through = true; try { press('#tray [data-armoury]'); } finally { through = false; } return; }
-  if (through || !e.target.closest('[data-armoury]') || !strip()) return;
-  e.stopImmediatePropagation(); if (page.dataset.strip) delete page.dataset.strip; else page.dataset.strip = 'out'; dressTray();
+  // The original button cancels a selected item (and opens the full Armoury when no items are held).
+  if (through || !e.target.closest('[data-armoury]') || !strip() || selected()) return;
+  e.stopImmediatePropagation(); if (page.dataset.strip === 'out') delete page.dataset.strip; else page.dataset.strip = 'out'; dressTray();
 }, true);
 each(tray, dressTray);
 export { ready };

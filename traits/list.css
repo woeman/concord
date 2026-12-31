@@ -77,14 +77,18 @@ html[data-traits] body.court:has(#arena3d.planning):has(#game:not(.lesson)){
   }
 }
 
-/* the items you hold: with a mouse they are put away until Armoury is pressed (list.mjs) */
-#game #tray .all-items{display:none}
-@media (hover:hover) and (pointer:fine){
-  html[data-traits]:not([data-strip]) #game:not(.lesson) #tray .quick-items:not(:has(.it.on)){display:none!important}
-  html[data-traits]:not([data-strip]) #game #tray:has(.soc-mark) .arm-toggle{outline:2px solid #ffd873;outline-offset:1px} /* the adviser is pointing at an item inside */
-  #game #tray .all-items{all:unset;box-sizing:border-box;cursor:pointer;flex:none;padding:0 8px;min-height:44px;display:flex;align-items:center;font:600 13px/1 var(--ui,sans-serif);color:#ffe3a5;white-space:nowrap}
-  #game #tray .all-items:hover{color:#fff}#game #tray .all-items:focus-visible{outline:2px solid #ffe3a6;outline-offset:-2px}
-  #game #tray .quick-items:has(.it.on) .all-items{display:none}
+/* The same explicit Armoury strip on mouse and touch; selected items remain visible until used or cancelled. */
+html[data-traits]:not([data-strip]) #game:not(.lesson) #tray .quick-items:not(:has(.it.on)){display:none!important}
+html[data-traits]:not([data-strip]) #game:not(.lesson) #tray:has(.soc-mark) .arm-toggle{outline:2px solid #ffd873;outline-offset:1px} /* the adviser is pointing at an item inside */
+#game #tray .all-items{all:unset;box-sizing:border-box;cursor:pointer;flex:none;padding:0 8px;min-height:44px;display:flex;align-items:center;font:600 13px/1 var(--ui,sans-serif);color:#ffe3a5;white-space:nowrap}
+#game #tray .all-items:hover{color:#fff}#game #tray .all-items:focus-visible{outline:2px solid #ffe3a6;outline-offset:-2px}
+#game #tray .quick-items:has(.it.on) .all-items{display:none}
+@media (any-pointer:coarse){
+  html[data-traits] #game:not(.lesson) #tray .arm-toggle{min-width:44px;min-height:44px;box-sizing:border-box}
+  html[data-traits] #game:not(.lesson) #tray .quick-items .it{min-width:44px;min-height:44px}
+  @media (aspect-ratio<1){
+    html[data-traits] #game:not(.lesson) #tray .quick-items{top:max(calc(100% + 6px),50px)}
+  }
 }
 
 /* ---------- the card beside the list, and the box of seldom-used things ---------- */
