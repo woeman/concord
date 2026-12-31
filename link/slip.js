@@ -31,13 +31,15 @@
   const next = () => {
     const s = queue.shift(); if (!s) { busy = false; return; }
     busy = true;
+    // A receipt arrives in the visible planning UI; if combat temporarily hides that UI, wait without obstructing it.
+    if(s.receipt && window.CONCORD.receipts && !window.CONCORD.receipts.ready(s) && (s.waitTarget||0)<30000){s.waitTarget=(s.waitTarget||0)+300;queue.unshift(s);return void setTimeout(next,300)}
     if (!el) { document.head.appendChild(Object.assign(document.createElement('style'), { textContent: css })); el = document.body.appendChild(Object.assign(document.createElement('div'), { id: 'concordSlip' })); el.setAttribute('role', 'status'); }
-    el.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${ART[s.art] || ART.seal}</svg><span><span></span><b></b></span>`;
+    el.dataset.receipt=s.receipt?'1':'0'; el.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${ART[s.art] || ART.seal}</svg><span><span></span><b></b></span>`;
     el.querySelector('span span').textContent = s.say; el.querySelector('b').textContent = s.gain || '';
     away(); void el.offsetWidth; el.classList.add('in');
     // with no open ground to stand on (link/clear.js) it waits, up to half a minute, and is read once there is
-    let left = queue.length ? 1900 : 3300, held = 30000; const go = () => { away(); if (asked()) return void setTimeout(go, 300); if (el.dataset.clear === 'wait' && held > 0) { held -= 300; return void setTimeout(go, 300); } if (left > 0) { left -= 300; return void setTimeout(go, 300); } el.classList.remove('in'); setTimeout(next, 420); }; go();
+    let left = s.receipt ? 1500 : queue.length ? 1900 : 3300, held = s.receipt ? 1500 : 30000; const go = () => { away(); if (asked()) return void setTimeout(go, 300); if (el.dataset.clear === 'wait' && held > 0) { held -= 300; return void setTimeout(go, 300); } if (left > 0) { left -= 300; return void setTimeout(go, 300); } window.CONCORD.receipts?.fly(s,el); el.classList.remove('in'); setTimeout(next, 420); }; go();
   };
-  window.CONCORD.slip = (say, gain = '', art = 'seal') => { window.CONCORD.ring?.({ slip: 1, say, gain, art }); queue.push({ say, gain, art }); if (queue.length > 4) queue.splice(0, queue.length - 4); if (!busy) { busy = true; (window.CONCORD.lifted || (f => f()))(next); } }; // behind the cover it waits to be seen (link/ready.js)
+  window.CONCORD.slip = (say, gain = '', art = 'seal', receipt = null) => { const s={say,gain,art,receipt}; if(receipt && window.CONCORD.receipts?.record(s)===false)return; window.CONCORD.ring?.({ slip: 1, say, gain, art }); queue.push(s); if (queue.length > 4) queue.splice(0, queue.length - 4); if (!busy) { busy = true; (window.CONCORD.lifted || (f => f()))(next); } }; // behind the cover it waits to be seen (link/ready.js)
   window.CONCORD.ART = ART;
 })();

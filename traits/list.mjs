@@ -9,9 +9,60 @@ const link = Object.assign(document.createElement('link'), { rel: 'stylesheet', 
 link.dataset.uiStyle = ''; document.head.append(link); page.dataset.traits = ''; document.body.append(box);
 import * as T10 from '../origins/ten/lands.js';
 import { pairCards } from '../origins/ten/pair-ui.js';
-let D, S, W, F; // Agora's creatures and bonuses, its counting, its words, its small portraits
-const ready = Promise.all(['../js/data.js', '../js/sim.js', 'js/agora/traits.js', 'js/agora/champion.js'].map(at)).then(m => { [D, S, W, F] = m; dress(); });
+let D, S, W, F, R, L; // Agora's creatures and bonuses, its counting, its words, its small portraits
+const ready = Promise.all(['../js/data.js', '../js/sim.js', 'js/agora/traits.js', 'js/agora/champion.js', 'js/agora/rules.js', 'js/agora/layers.js'].map(at)).then(m => { [D, S, W, F, R, L] = m; dress(); });
 const match = () => window.CONCORD?.match?.(), me = () => match()?.players[0], fighting = () => !!document.querySelector('#arena3d.on');
+
+// The drawers are informational: the original council invitations and the
+// land reward machinery remain the only ways to gain a boon.
+let scholarOpen=false;
+function scholarRibbon(title) {
+  const G=match(),p=me(),C=window.CONCORD;if(!title||!G||!p||!L)return;
+  const sages=G.on?.scholarly ? (p.counsel||[]).map(id=>L.COUNSEL_BY[id]).filter(Boolean) : [];
+  const land=C.landEffects?.();
+  let el=box.querySelector('.concord-scholar');
+  if(!sages.length&&!land){el?.remove();return}
+  if(!el){el=document.createElement('details');el.className='concord-scholar';el.open=scholarOpen;
+    el.addEventListener('toggle',()=>{scholarOpen=el.open});title.after(el);}
+  const pic=c=>new URL('../Agora/art/h/'+(c.head||c.id)+'.webp',C.base).href;
+  const faces=sages.map(c=>`<img src="${esc(pic(c))}" alt="" loading="lazy">`).join('');
+  const rows=sages.map(c=>{
+    const fit=!!c.fit?.(p.board),gift=(fit?c.greater:c.gift)||c.gift||[];
+    return `<div class="scholar-row"><img src="${esc(pic(c))}" alt="" loading="lazy"><div><b>${esc(c.name)}</b><span>${esc(gift.join(' '))}</span>${fit&&c.big?`<small>${esc(c.big)}</small>`:''}</div></div>`;
+  }).join('');
+  const receipts=land?.received||[];
+  const aid=land?`<div class="scholar-land"><b>Vassalia aid</b>${land.crown?'<span>Crown at last deal: 1 free look</span>':''}${land.freeLooks>0?`<span>Free looks left: ${land.freeLooks} (total)</span>`:''}${receipts.map(x=>`<small data-receipt-target="${esc(x.art||'all')}">${esc(x.from)}: ${esc(x.received)}</small>`).join('')}${!land.crown&&!land.freeLooks&&!receipts.length?'<small>No ongoing aid shown</small>':''}</div>`:'';
+  const html=`<summary data-receipt-target="all"><span class="scholar-faces">${faces}</span><b>${sages.length?'Council '+sages.length:'Council'}${land?' · Land':''}</b><span aria-hidden="true">›</span></summary><div class="scholar-contents">${rows}${aid}</div>`;
+  if(el.dataset.said!==html){el.dataset.said=html;el.innerHTML=html;}
+}
+function dressCapacity(){
+  const p=me(),el=$('stats')?.querySelector(':scope>span:last-child');
+  if(!p||!el||!R||!D||!el.textContent.trim().startsWith('Lv'))return;
+  const cap=R.places(p)+'/'+p.lvl, xp=D.XPNEED?.[p.lvl], experience=xp!=null&&p.lvl<D.MAXLVL?'XP '+p.xp+'/'+xp:'';
+  const key=p.lvl+':'+cap+':'+experience;
+  if(el.dataset.capacity===key)return;
+  el.dataset.capacity=key;el.classList.add('concord-levelcap');
+  el.setAttribute('aria-label','Level '+p.lvl+', '+cap+' places used'+(experience?', '+experience:''));
+  el.innerHTML=`<b>Lv ${p.lvl} · ${cap}</b>${experience?`<small>${experience}</small>`:''}`;
+}
+// The native #game is deliberately hidden during combat. Keep a separate,
+// read-only snapshot of the actual reserves instead of re-opening the shop.
+const battleBench=Object.assign(document.createElement('section'),{id:'concordBattleBench'});
+battleBench.setAttribute('aria-label','Reserves, read only');document.body.append(battleBench);
+let benchKey='';
+function battleReserves(){
+  if(!fighting()||!D||!F||!R||!me()){battleBench.hidden=true;return}
+  battleBench.hidden=false;
+  const units=me().bench||[],key=units.map(u=>u.cid+':'+u.star+':'+u.uid).join('|');
+  if(key===benchKey&&battleBench.children.length)return;
+  benchKey=key;
+  battleBench.innerHTML='<h3>Reserves</h3><div class="battle-reserve-grid">'+Array.from({length:R.BENCH||9},(_,i)=>{
+    const u=units[i],d=u&&D.byId[u.cid];
+    return d?`<div class="battle-reserve" aria-label="${esc(d.name+' '+u.star+' stars')}" title="${esc(d.name)}">${F.championFace({d,star:u.star})}<b>${'★'.repeat(u.star||1)}</b></div>`:'<div class="battle-reserve empty" aria-label="Empty reserve"></div>';
+  }).join('')+'</div>';
+}
+new MutationObserver(battleReserves).observe(page,{attributes:true,attributeFilter:['data-battle-hud']});
+const fightArena=$('arena3d');if(fightArena)new MutationObserver(battleReserves).observe(fightArena,{attributes:true,attributeFilter:['class']});
 
 // (the mark keeps Agora's painter from turning the four metals into one)
 
@@ -37,14 +88,14 @@ function dress() {
   if (window.CONCORD?.iraqOrigins && !T10.on && me()) {
     const n=S.traitCounts(me().board), a=n.sumer||0,b=n.babylon||0; let pair=box.querySelector('.iraq-pair');
     if(!pair){pair=document.createElement('p');pair.className='iraq-pair';pair.style.cssText='font-size:12px;line-height:1.2;padding:5px 7px;margin:1px 0;color:#eee4cb;background:#151821;flex:none;border-left:2px solid #9ca7c0';box.append(pair)}
-    const label=`Epic of Gilgamesh · Sumer ${a}/2, Babylon ${b}/2${a>=2&&b>=2?' · ACTIVE +12% damage':''}`;if(pair.textContent!==label)pair.textContent=label;
+    const label=`Epic of Gilgamesh · Sumer ${a}/2 · Babylon ${b}/2 · +12% damage · ${a>=2&&b>=2?'Active':'Available'}`;if(pair.textContent!==label)pair.textContent=label;
   }
   if (T10.on && me()) { // the pairs of peoples this match can light (origins/ten/lands.js), once somebody from one of them is on the floor
     const said = pairCards(match(), W.traitData, true);
     let pair = box.querySelector('.ten-pairs'); if (!pair && said) box.append(pair = Object.assign(document.createElement('div'), { className: 'ten-pairs' }));
     if (pair && pair.dataset.said !== said) { pair.dataset.said = said; pair.innerHTML = said; }
   }
-  watch.takeRecords(); if (offer) lean(offer);
+  scholarRibbon(title); dressCapacity(); battleReserves(); watch.takeRecords(); if (offer) lean(offer);
   if (shown) { const row = box.querySelector(`[data-bond="${shown}"]`); if (row) fill(row); else hide(); }
 }
 
@@ -121,6 +172,26 @@ const MORE = [
   ['Hide the controls', 'H. Press anywhere to bring them back', () => press('#expand'), () => !$('expand').hidden],
 ];
 const button = () => document.querySelector('#tools [data-more]');
+// One Menu instead of two. Keep all of More's existing actions, but place
+// them in the real Agora Menu beside the ordinary settings. Only intercept
+// the buttons we add; closing the original modal uses its own action.
+const nativeMenu=$('menuBtn'),nativeBox=$('box');
+if(nativeMenu&&nativeBox){
+  page.dataset.concordMenu='merged';
+  const menuDress=()=>{
+    if($('game').classList.contains('lesson')||nativeBox.querySelector(':scope > h2')?.textContent.trim()!=='Menu'||!nativeBox.querySelector('[data-a=close]')||nativeBox.querySelector('.concord-menu-actions'))return;
+    const row=document.createElement('div');row.className='row concord-menu-actions';row.setAttribute('aria-label','Board controls');
+    row.innerHTML=MORE.map(([name,hint,,can],i)=>can&&!can()?'':`<button class="btn" type="button" data-board-action="${i}" title="${esc(hint)}">${esc(name)}</button>`).join('');
+    row.addEventListener('click',e=>{
+      const b=e.target.closest('[data-board-action]');if(!b)return;
+      e.preventDefault();e.stopImmediatePropagation();
+      const action=MORE[+b.dataset.boardAction]?.[2];press('#box [data-a=close]');if(action)setTimeout(action);
+    },true);
+    const base=nativeBox.querySelector(':scope > .row');if(base)base.after(row);else nativeBox.append(row);
+  };
+  new MutationObserver(menuDress).observe(nativeBox,{childList:true});menuDress();
+}
+
 function open(yes) {
   if (yes === !more.hidden) return; more.hidden = !yes; button()?.setAttribute('aria-expanded', yes); if (!yes) return;
   more.innerHTML = MORE.map(([name, hint, , can], i) => can && !can() ? '' : `<button type="button" role="menuitem" data-do="${i}"><b>${name}</b><small>${hint}</small></button>`).join('');
@@ -141,6 +212,7 @@ each(tools, () => {
   const u = tools.querySelector('[data-undo]'); u.innerHTML = BACK; u.title = 'Undo (Z)'; u.setAttribute('aria-label', 'Undo');
   tools.insertAdjacentHTML('beforeend', `<button class="btn" type="button" data-more aria-haspopup="menu" aria-expanded="${!more.hidden}" aria-label="More" title="More">${DOTS}</button>`);
 });
+new MutationObserver(dressCapacity).observe($('stats'),{childList:true});
 const bar = $('shopbar');
 each(bar, () => {
   const x = bar.querySelector('[data-a=xp]'), r = bar.querySelector('[data-a=roll]'), l = bar.querySelector('[data-a=lock]'); if (!l || l.dataset.said) return; l.dataset.said = 1;

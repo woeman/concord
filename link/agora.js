@@ -3,7 +3,7 @@
 // for that one property is handed the match, then takes itself away. No file of the game is changed.
 (() => {
   const C = window.CONCORD; if (!C?.session) return;
-  let G = null, R = null, D = null, L = null, was = null;
+  let G = null, R = null, D = null, L = null, was = null, landReceived = [];
   const up = s => s.replace(/^./, c => c.toUpperCase()), me = () => G.players[0], mark = () => (G.concord ||= { seen: {} });
   const own = (o, k, v) => Object.defineProperty(o, k, { value: v, writable: true, enumerable: true, configurable: true });
 
@@ -37,7 +37,7 @@
   // Watch the two moments that matter: `round` moves on just before the shop is dealt, and `over` is set when it ends.
   function take(g) {
     if (G && G !== g && mark().ended && !g.concord) g.concord = { seen: C.caughtUp(), postFrom: C.letters(C.game).at(-1)?.n || 0 };
-    G = g; was = null; crests();
+    G = g; was = null; landReceived = []; crests();
     let round = g.round, over = g.over;
     Object.defineProperty(g, 'round', { configurable: true, enumerable: true, get: () => round, set: v => { round = v; try { turned(); } catch (e) { console.error('Concord:', e); } } });
     Object.defineProperty(g, 'over', { configurable: true, enumerable: true, get: () => over, set: v => { over = v; if (v) setTimeout(ended, 0); } });
@@ -54,7 +54,7 @@
 
   function turned() {
     if (!playing()) return;
-    const rows = news();
+    const rows = news(); landReceived = [];
     // letters land here: after the fight is settled, before the next shop is dealt
     const p = me(), behind = p.hp <= G.startHp * .5;
     const v = C.standing('vassalia'), said = C.letters('vassalia').findLast(e => e.type === 'answered') || {};
@@ -70,13 +70,19 @@
       if (g.friend) { const n = friend(p, C.open?.[0] || HOME[v?.map] || 'mesopotamia'); if (n) got.push(`${n} joins your bench`); else { p.gold++; got.push('No room on your bench. 1 gold'); } if (said.lost) g.part = (g.part || 0) + 1; }
       if (g.wound) { // their land fell to you, so they come to the table weaker. Never out: that is still yours to do here
         const q = G.players.find(q => q.power === x.e.id), n = q ? Math.min(g.wound, q.hp - 1) : 0; if (!(n > 0)) continue;
-        q.hp -= n; const say = `${up(C.CAST[q.power].the)} down ${n} health`; if (told?.e === x.e) told.got.push(say); else slips.push(told = { e: x.e, say: x.say, got: [say], art: x.link.art }); continue;
+        q.hp -= n; const say = `${up(C.CAST[q.power].the)} down ${n} health`; if (told?.e === x.e) told.got.push(say); else slips.push(told = { e: x.e, say: x.say, got: [say], art: x.link.art, link: x.link }); continue;
       }
       if (g.part) { for (let n = 0; n < g.part; n++) p.tray.push(PARTS[Math.floor(G.R() * PARTS.length)]); got.push('an item part'); }
-      slips.push(told = { e: x.e, say: x.say, got, art: x.link.art });
+      slips.push(told = { e: x.e, say: x.say, got, art: x.link.art, link: x.link });
     }
-    for (const s of slips) C.slip(s.say, s.got.join(', '), s.art);
-    if (said.part && !mark().gift) { mark().gift = 1; p.tray.push(PARTS[Math.floor(G.R() * PARTS.length)]); C.slip('What you kept from the tomb', 'an item part', 'bundle'); }
+    for (const s of slips) { C.slip(s.say, s.got.join(', '), s.art, s.got.length ? C.receipts?.meta({...s,round:G.round},s.art):null);
+      // Presentation-only snapshot of rewards actually applied this turn.
+      if(s.e?.from==='vassalia'&&s.got.length) landReceived.push({from:s.say, received:s.got.join(', '), art:s.art});
+    }
+    if (said.part && !mark().gift) { mark().gift = 1; p.tray.push(PARTS[Math.floor(G.R() * PARTS.length)]); C.slip('What you kept from the tomb', 'an item part', 'bundle'); landReceived.push({from:'What you kept from the tomb',received:'an item part',art:'bundle'}); }
+    // Save only the already-applied, presentational receipt so reload and
+    // Undo keep the same explanation for this round. No rule reads it.
+    if (landReceived.length) mark().aidReceipt = { round:G.round, entries:landReceived.map(x=>({...x})) };
     // dealing the round sets the free looks, a moment from now: add ours to whatever it sets
     if (looks) { const base = p.freeRolls; Object.defineProperty(p, 'freeRolls', { configurable: true, enumerable: true, get: () => base + looks, set: v => own(p, 'freeRolls', v + looks) }); }
     was = seen(); const label = R?.label(G), st = stage(); rows.push(['round', { label, stage: st }]); postCourt('round:' + G.round, rows, e => e.type === 'round' && e.label != null && e.label === label && e.stage === st); setTimeout(stand, 0);
@@ -162,6 +168,13 @@
   wait();
   // starting another match from the last page would leave the session: Concord's own way back is the only one
   document.head.appendChild(Object.assign(document.createElement('style'), { textContent: '.chron-actions:has([data-a=again]){display:none!important}' }));
+  // Never infer an active perk from a province score. The crown here is
+  // the one this court actually used at the last shop deal; free looks is
+  // the court's real remaining budget (not all necessarily from the land).
+  C.landEffects = () => G && C.others().includes('vassalia') ? {
+    crown: !!G.concord?.crown, freeLooks: Math.max(0,me().freeRolls||0),
+    received: (G.concord?.aidReceipt?.round===G.round ? G.concord.aidReceipt.entries || [] : landReceived).map(x=>({...x}))
+  } : null;
   C.match = () => G;
   C.ready = true; C.ring('here');
   setInterval(() => { if (G && !G.over) stand(); }, 4000);

@@ -199,7 +199,7 @@
   // shop, undo) and D costs gold, so they keep their meaning unless Shift is held. In a fight all ten are the camera's.
   function agora() {
     let M = null, ended = 0, was = false, owed = 0, spot = [0, 0], down = null, real = 0;
-    addEventListener('DOMContentLoaded', () => import(new URL('js/agora/fight3d.js', document.baseURI)).then(m => { M = m; }).catch(() => { /* another Agora: it keeps its own camera */ }));
+    addEventListener('DOMContentLoaded', () => import(new URL('js/agora/fight3d.js', document.baseURI)).then(m => { M = m; mountPlanningCamera(); }).catch(() => { /* another Agora: it keeps its own camera */ }));
     const $ = id => document.getElementById(id), gl = () => $('gl3'), fighting = () => !!document.querySelector('#battleCamera:not([hidden])') && !!M?.b3on;
     const looking = () => !!M?.cameraLooking() || fighting(), modal = () => $('modal')?.classList.contains('show') || document.querySelector('#rankStage[open],#tale.on');
     setInterval(() => { const f = fighting(); if (was && !f) { ended = performance.now(); held.clear(); } was = f; }, 100);
@@ -214,6 +214,156 @@
       spot = [spot[0] + dx, spot[1] + dy]; send('pointermove', -1, BITS[b]);
     }
     const v = { x: 0, y: 0, yaw: 0, tilt: 0, zoom: 0 }; let aim = null;
+
+    // Planning has its own small, quiet strip. This is the same native lens
+    // and pointer adapter used by the keyboard; it never calls a shop or rule
+    // action and disappears before a fight. All control areas stay 44px.
+    function mountPlanningCamera() {
+      if (!M?.cameraKey || !M.returnToBoard || $('concordPlanCamera') || !document.body) return;
+      const arena = $('arena3d'), host = $('game'); if (!arena || !host) return;
+      const icons = {
+        home: 'M3 10 12 3l9 7M5 9v12h14V9M10 21v-7h4v7',
+        out: 'M10 17a7 7 0 1 1 0-14 7 7 0 0 1 0 14Zm5-2 6 6M7 10h6',
+        in: 'M10 17a7 7 0 1 1 0-14 7 7 0 0 1 0 14Zm5-2 6 6M7 10h6M10 7v6',
+        left: 'M5 12h15M5 12l5-5M5 12l5 5',
+        right: 'M4 12h15M19 12l-5-5M19 12l-5 5',
+        turnLeft: 'M18 5a8 8 0 1 1-12 2M4 4v6h6',
+        turnRight: 'M6 5a8 8 0 1 0 12 2M20 4v6h-6',
+        fold: 'M7 15l5-5 5 5',
+      };
+      const actions = [
+        ['home','Reset to board'], ['out','Zoom out'], ['in','Zoom in'],
+        ['left','Pan left'], ['right','Pan right'], ['turnLeft','Rotate left'], ['turnRight','Rotate right'],
+      ];
+      const icon = name => '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+icons[name]+'"/></svg>';
+      const panel = document.createElement('div'); panel.id = 'concordPlanCamera'; panel.hidden = true;
+      panel.setAttribute('role','group'); panel.setAttribute('aria-label','Planning camera');
+      panel.innerHTML = '<div class="plan-camera-actions">'+actions.map(([a,label])=>
+        '<button type="button" data-plan-camera="'+a+'" aria-label="'+label+'" title="'+label+'">'+icon(a)+'</button>').join('')+
+        '</div><button type="button" data-plan-camera="fold" aria-label="Collapse camera strip" title="Collapse camera strip" aria-expanded="true">'+icon('fold')+'</button>';
+      document.head.append(Object.assign(document.createElement('style'), { textContent: `
+        #concordPlanCamera {position:fixed;z-index:39;left:var(--plan-camera-x,50%);bottom:max(var(--plan-camera-b,7px),env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:2px;padding:2px;background:linear-gradient(#15100b7a,#15100b57);border:1px solid #b59b6870;border-radius:5px;box-shadow:0 2px 8px #0005;color:#f7e7c6;pointer-events:auto;touch-action:manipulation;max-width:calc(100vw - 10px)}
+        #concordPlanCamera[hidden],#concordPlanCamera[data-folded] .plan-camera-actions{display:none!important}
+        #concordPlanCamera .plan-camera-actions{display:flex;align-items:center;gap:2px}
+        #concordPlanCamera button{all:unset;box-sizing:border-box;display:grid;place-items:center;width:44px;height:44px;flex:none;border-radius:3px;cursor:pointer;color:#f7e7c6;background:#1b150c33;touch-action:manipulation}
+        #concordPlanCamera button svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 1px #000b)}
+        #concordPlanCamera button:is(:hover,:focus-visible,:active){background:#eedbb333;outline:1px solid #e0b86b;outline-offset:-1px}
+        #concordPlanCamera button:disabled{opacity:.38;cursor:default}
+        #concordPlanCamera button[data-plan-camera=fold]{border-left:1px solid #b59b685c}
+        #concordPlanCamera[data-folded] button[data-plan-camera=fold]{border:0}
+        #concordPlanCamera:not([data-folded]) button[data-plan-camera=fold] svg{transform:rotate(180deg)}
+        html[data-concord-plan-camera] body.court:has(#arena3d.planning) #game #floor :is(#lensReset,#cameraLook){display:none!important}
+        @media(max-width:549px) and (orientation:portrait){
+          #concordPlanCamera .plan-camera-actions{display:grid;grid-template-columns:repeat(4,44px)}
+        }
+        @media(max-width:350px) and (orientation:portrait){#concordPlanCamera .plan-camera-actions{grid-template-columns:repeat(3,44px)}}
+      ` }));
+      document.body.append(panel);
+      // Keep it in the free central strip. In the outer/portrait phone layout
+      // the shop and reserves make a full-width dock, so measure their top
+      // rather than hard-coding a height for a phone or its gesture bar.
+      const shown = el => el && !el.hidden && el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden' && getComputedStyle(el).display !== 'none';
+      const planning = () => !!M.b3on && !!gl() && arena.classList.contains('planning') &&
+        !fighting() && !host.hidden && !host.classList.contains('lesson') && !host.classList.contains('choosing') &&
+        !modal() && !busy() && !document.body.classList.contains('bare-court') && !document.body.classList.contains('carrying') && !shown($('restoreHud'));
+      const obstacles = ['#bench','#shop','#shopbar','#tools','#tray','#lobby','#traits','#council','#sel','#inspect','#floor .cap','#cameraLook'];
+      let raf=0, lastFixed=null, wasPlanning=false, lastNarrow=null;
+      const fold = yes => {
+        const b=panel.querySelector('[data-plan-camera=fold]');
+        panel.toggleAttribute('data-folded',yes);
+        b.setAttribute('aria-expanded',String(!yes));
+        b.setAttribute('aria-label',yes?'Show camera controls':'Collapse camera strip');
+        b.title=yes?'Show camera controls':'Collapse to return to the original view controls';
+      };
+      const layout = () => {
+        raf=0; const active=planning();
+        if(panel.hidden===active) panel.hidden=!active;
+        if(!active){document.documentElement.removeAttribute('data-concord-plan-camera');wasPlanning=false;return;}
+        // The unfolded Fold and desktop get the full strip. An outer
+        // phone screen starts with its launcher until the player needs it.
+        const narrow=innerWidth<550&&innerHeight>innerWidth;
+        if(lastNarrow!==narrow){fold(narrow);lastNarrow=narrow;}
+        const folded=panel.hasAttribute('data-folded');
+        document.documentElement.toggleAttribute('data-concord-plan-camera',!folded);
+        const fixed=!!M.fixedCamera?.();
+        if(lastFixed!==fixed){for(const b of panel.querySelectorAll('[data-plan-camera^=turn]')){b.disabled=fixed;b.title=fixed?'This painted court has a fixed angle':b.getAttribute('aria-label');}lastFixed=fixed;}
+        // Leave 8px clearance, and use the largest free center region. The
+        // side panels may grow on a Fold; never put buttons over their taps.
+        const boxes=obstacles.map(q=>document.querySelector(q)).filter(shown).map(el=>el.getBoundingClientRect()).filter(r=>r.width&&r.height);
+        const w=panel.offsetWidth,h=panel.offsetHeight, W=innerWidth,H=innerHeight;
+        let x=W/2, bottom=7;
+        const low=boxes.filter(r=>r.bottom>H*.57&&r.top<H-5);
+        if(W>=H){
+          let a=8,b=W-8;
+          for(const r of low){if(r.bottom>H-h-15&&r.width<W*.47){if(r.right<W*.47)a=Math.max(a,r.right+6);else if(r.left>W*.53)b=Math.min(b,r.left-6);}}
+          if(b-a>=w)x=(a+b)/2;
+        }
+        if(narrow){
+          // On the outer phone, the horizontal bench nearly touches the
+          // lower board. A two-row palette in the clear right-hand gallery
+          // avoids covering those tiles or the dock. The folded launcher
+          // occupies the same little corner, not the playing field.
+          x=W-w/2-7;
+          let y=Math.max(118,H*.23);
+          const overlaps=(r,y)=>r.left<x+w/2+3&&r.right>x-w/2-3&&r.top<y+h+3&&r.bottom>y-3;
+          for(let i=0;i<boxes.length;i++){const impact=boxes.filter(r=>overlaps(r,y));if(!impact.length)break;y=Math.max(y,...impact.map(r=>r.bottom+5));}
+          if(y+h>H-7){
+            // Rare temporary sheet across the gallery: move above it rather
+            // than trapping the player beneath an irreversible overlay.
+            y=Math.max(7,Math.min(H-h-7,...boxes.filter(r=>r.left<x+w/2&&r.right>x-w/2&&r.top>h+7).map(r=>r.top-h-5)));
+          }
+          bottom=Math.max(7,H-y-h);
+        }else{
+          // Find the lowest non-overlapping row (normally at the foot).
+          // A full-width dock or an opened item tray moves it up.
+          const collides=r=>r.left<x+w/2+3&&r.right>x-w/2-3&&r.top<H-bottom-2&&r.bottom>H-bottom-h-3;
+          for(let i=0;i<boxes.length;i++){const impact=low.filter(collides);if(!impact.length)break;bottom=Math.max(bottom,...impact.map(r=>H-r.top+5));}
+        }
+        panel.style.setProperty('--plan-camera-x',x+'px');
+        panel.style.setProperty('--plan-camera-b',bottom+'px');
+        wasPlanning=true;
+      };
+      const schedule=()=>{if(!raf)raf=requestAnimationFrame(layout);};
+      // A separate 44px hide action leaves the player a way to recover the
+      // unobstructed screenshot; the same thumb target brings it back.
+      panel.addEventListener('click',e=>{
+        const btn=e.target.closest('[data-plan-camera]');if(!btn)return;e.stopPropagation();e.preventDefault();
+        const a=btn.dataset.planCamera;
+        if(a==='fold'){
+          fold(!panel.hasAttribute('data-folded'));schedule();return;
+        }
+        if(!planning()||btn.disabled)return;
+        // Clear any pending keyboard/wheel drift before issuing a deliberate
+        // tap. Home must restore the true native board pose, not a custom view.
+        owed=0;held.clear();for(const k in v)v[k]=0;release();
+        if(a==='home') M.returnToBoard();
+        else if(a==='in'||a==='out')M.cameraKey({key:a==='in'?'+':'-',target:btn});
+        else if(a==='left'||a==='right'){
+          drag(false,(a==='left'?1:-1)*Math.max(28,Math.min(60,gl().clientWidth*.065)),0);release();
+          // The native drag controller suppresses the click which ordinarily
+          // follows a real drag for 400ms. A button's synthetic drag generates
+          // no click. End with a motionless middle-pointer pair to clear that
+          // stale guard, so a quick thumb tap can immediately select a unit.
+          const el=gl();el.setPointerCapture=()=>{};
+          send('pointerdown',1,4);send('pointerup',1,0);delete el.setPointerCapture;
+        }
+        else if(a==='turnLeft'||a==='turnRight'){
+          if(!window.__b3?.cameraChoices?.orbit)M.freeCamera();
+          M.cameraKey({key:a==='turnLeft'?'ArrowLeft':'ArrowRight',target:btn});
+        }
+        schedule();
+      });
+      // Native menu/selection/landing flags are the authority on visibility.
+      const mo=new MutationObserver(schedule);
+      for(const el of [arena,host,document.body,$('modal'),$('tale'),$('rankStage'),$('restoreHud')].filter(Boolean))mo.observe(el,{attributes:true,attributeFilter:['class','hidden','open']});
+      const ro=new ResizeObserver(schedule); for(const q of ['#floor','#bench','#shop','#shopbar','#tools','#tray','#lobby','#traits']){const el=document.querySelector(q);if(el)ro.observe(el);}
+      host.addEventListener('camera-viewchange',schedule,true);
+      addEventListener('resize',schedule); addEventListener('orientationchange',schedule);
+      // Native camera modules may open after the DOM; use the existing
+      // planning flag to wake the strip as soon as the actual board is ready.
+      setInterval(()=>{if(planning()!==wasPlanning || !!M.fixedCamera?.()!==lastFixed&&planning())schedule();},250);
+      schedule();
+    }
     const go = loop(dt => {
       const p = push(), e = still.matches ? 1 : 1 - Math.exp(-dt * 11); let more = false;
       for (const k in v) { v[k] += (p[k] - v[k]) * e; if (!p[k] && Math.abs(v[k]) < .012) v[k] = 0; if (v[k]) more = true; }

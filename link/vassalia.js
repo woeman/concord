@@ -58,6 +58,7 @@
   const onLand = id => { const i = id ? S.f.findIndex(f => f.fid === id && f.alive) : -1; return i === me() ? -1 : i; };
   // several fights can be won or lost between two turns, and one of them is told: one against somebody with land here, if there was one
   const aim = (x, fresh) => { if (x.link.id !== 'lamp' && x.link.id !== 'theirs') return x; const e = fresh.findLast(e => e.type === x.e.type && onLand(e.id) >= 0); return e ? { ...x, e, say: x.link.say(e) } : x; };
+  const noteAid=(x,say,gain)=>{if(x.e.from!=='agora'||!gain)return;const m=mark();if(m.aidReceipt?.round!==S.round||!m.aidReceipt.entries)m.aidReceipt={round:S.round,entries:[]};m.aidReceipt.entries.push({say,gain,art:x.link.art});};
   function land(x) {
     const f = S.f[me()], g = x.give, got = [];
     const rival = onLand(x.e.id);
@@ -72,7 +73,8 @@
     if (g.renown) { mark().renown += g.renown; got.push(`${g.renown} point${g.renown === 1 ? '' : 's'} at the end`); }
     if (g.flood) return flood(g.flood);
     if (g.guest) return welcome(g.guest, x);
-    C.slip(x.say, got.join(', '), x.link.art);
+    noteAid(x,x.say,got.join(', '));
+    C.slip(x.say, got.join(', '), x.link.art, got.length ? C.receipts?.meta({...x,round:S.round},g.renown?'renown':g.chair||g.unseat?'chair':'received'):null);
   }
   // ---------- the guest: whoever you invited first at court, in a chair of their own (link/guests.js) ----------
   const guest = () => C.GUESTS[S?.concord?.guest], isGuest = x => !!guest()?.also.includes(x.name);
@@ -85,7 +87,8 @@
       const f = S.f[from], free = PHIL.filter(p => !isGuest(p) && !S.f.some(o => personOf(o, 'ch').k === p.k)), next = free.find(p => p.id === f.ch) || free.find(p => !p.late && !p.x);
       if (next) { f.ch = next.id; f.cp = next.k; say = `${g.name} leaves ${COACH.the(f.name)} for you`; }
     }
-    log(me(), `${say}. ${g.does}`); C.slip(say, g.does, x.link.art);
+    noteAid(x,say,g.does);
+    log(me(), `${say}. ${g.does}`); C.slip(say, g.does, x.link.art, C.receipts?.meta({...x,round:S.round},'guest'));
   }
   // Al-Farabi: a little gold for a city that trades. Ibn Sina: one of the fallen is back on their feet.
   function counselled() {

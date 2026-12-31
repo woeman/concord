@@ -20,7 +20,7 @@
         ['js/boardfx.js', ['look/carved/board.js']], // number stones, army counts and arms in the look of the place
         ['js/title3d.js', ['link/straight.js']], // no menu, and no country behind it, before the match
         ['js/look3d.js', ['maps/light.js', 'maps/glb.js', 'maps/footing.js', 'maps/alive.js', 'maps/far.js']], // the light on the board, the check that nothing hangs over an edge, what moves, and plainer shapes for things far away; each leaves a map alone unless it has something for it
-        ['js/flourish.js', ['link/tiles.js', 'link/asks.js', ...map === 'irq' && council ? ['council/mind.js', 'council/forecast.js', 'council/panel.js'] : [], 'link/vassalia.js', 'link/watch.js']],
+        ['js/flourish.js', ['link/tiles.js', 'link/asks.js', ...map === 'irq' && council ? ['council/mind.js', 'council/forecast.js', 'council/panel.js'] : [], 'link/vassalia.js', 'link/land-standings.js', 'link/watch.js']],
       ] };
     },
     agora: () => {
@@ -44,7 +44,7 @@
       // origins/newcomers: Concord's own finished champions, ready before Agora counts who is playable (origins/finished.js lists them)
       // origins/again: Concord's new bodies for five of Agora's own champions
       // traits/list: the team's traits always in sight, and fewer buttons
-      return { url: 'Agora/bestiary/modes/agora.html', put: [['../js/ui-style.js', ['origins/newcomers.mjs', ...ships ? [] : ['epic/install.mjs'], 'origins/fair.mjs', 'origins/again.mjs', ...deep ? ['origins/ten/page.mjs'] : [], 'traits/list.mjs', ...ships ? ['ten/letters/harbour.mjs'] : ['look/living-battlefields.mjs']]]], early: ['link/first.js', 'link/agora.js', 'link/sages.js', 'link/watch.js', 'origins/again.js'], courts: true, swap: { ...(!ships ? { '../js/board.js': 'look/battle-board.mjs', '../js/winged-flight.js': 'duels/winged-flight.mjs', '../js/footwork.js': 'duels/footwork.mjs' } : {}), '../js/music.js': 'link/score-agora.mjs', '../js/creature-voices.js': 'sounds/voices.js', '../js/rank-forms.js': 'origins/forms.js', ...deep && { '../js/data.js': 'origins/ten/data.js', '../js/sim.js': 'origins/ten/battle.js', './js/agora/traits.js': 'origins/ten/traits.js', '../js/synergies.js': 'origins/ten/synergies.js', './js/agora/layers.js': 'origins/ten/layers.js' }, './js/agora/rules.js': ships ? 'ten/letters/rules.js' : 'link/autofill-rules.mjs' } };
+      return { url: 'Agora/bestiary/modes/agora.html', put: [['../js/ui-style.js', ['origins/newcomers.mjs', ...ships ? [] : ['epic/install.mjs'], 'origins/fair.mjs', 'origins/again.mjs', ...deep ? ['origins/ten/page.mjs'] : [], 'traits/list.mjs', ...ships ? ['ten/letters/harbour.mjs'] : ['look/living-battlefields.mjs']]]], early: ['link/first.js', 'link/agora.js', 'link/sages.js', 'link/watch.js', 'origins/again.js'], courts: true, swap: { ...(!ships ? { '../js/board.js': 'look/battle-board.mjs', '../js/fight-stats.js': 'look/battle-hud.mjs', '../js/winged-flight.js': 'duels/winged-flight.mjs', '../js/footwork.js': 'duels/footwork.mjs' } : {}), '../js/music.js': 'link/score-agora.mjs', '../js/creature-voices.js': 'sounds/voices.js', '../js/rank-forms.js': 'origins/forms.js', ...deep && { '../js/data.js': 'origins/ten/data.js', '../js/sim.js': 'origins/ten/battle.js', './js/agora/traits.js': 'origins/ten/traits.js', '../js/synergies.js': 'origins/ten/synergies.js', './js/agora/layers.js': 'origins/ten/layers.js' }, './js/agora/rules.js': ships ? 'ten/letters/rules.js' : 'link/autofill-rules.mjs' } };
     },
     yew: () => {
       const swap = { [new URL('yew/sound/music.js', root).pathname]: 'link/score-yew.mjs' }; // Vassalia's music in every window
@@ -113,7 +113,7 @@
     });
   } catch (e) { console.warn('Concord: Agora opens in its own rooms.', e); }
 
-  const early = `<script>window.CONCORD=${JSON.stringify({ game, session, resume, play, iraqOrigins, lands, marib: yemen, base: here.href })};<\/script>` + ['link/early.js', 'look/places.js', 'look/look.js', 'link/bus.js', 'link/ready.js', 'link/score.js', 'link/calm.js', 'link/links.js', 'link/cast.js', 'link/slip.js', 'link/words.js', 'link/clear.js', 'link/guests.js', 'link/meet.js', 'link/flood.js', 'link/views.js', 'link/camera.js', ...g.early || []].map(tag).join('');
+  const early = `<script>window.CONCORD=${JSON.stringify({ game, session, resume, play, iraqOrigins, lands, marib: yemen, base: here.href })};<\/script>` + ['link/early.js', 'look/places.js', 'look/look.js', 'link/bus.js', 'link/ready.js', 'link/score.js', 'link/calm.js', 'link/links.js', 'link/cast.js', 'link/slip.js', 'link/receipts.js', 'link/words.js', 'link/clear.js', 'link/guests.js', 'link/meet.js', 'link/flood.js', 'link/views.js', 'link/camera.js', ...g.early || []].map(tag).join('');
   html = html.replace(/<head[^>]*>/i, m => m + early);
 
   // Games are built one at a time, in every window of the browser: two at once fight over the machine. link/ready.js passes the

@@ -8,6 +8,7 @@
 import * as T from 'three';
 import {skinClone} from '../../Agora/bestiary/js/pose.js';
 import {RIGGED} from '../../Agora/bestiary/js/roster.js';
+import {REALMS} from '../../Agora/bestiary/js/data.js';
 import {arm} from '../../Agora/bestiary/js/wand.js';
 import {welded} from '../../Agora/bestiary/js/welded.js';
 import {wear,shed} from '../../Agora/bestiary/js/detail.js';
@@ -194,17 +195,24 @@ export function seat(board,id){
   seatIn(board,board,id,0);
 }
 export function seatRival(board,id){
-  const rival=board.rival??={};
-  const g=window.CONCORD?.match?.();
-  // The native fight calls this with its real opponent's current counsel,
-  // and passes null in planning. Keep one seat, never invent extra advisers.
-  if(g?.setup?.saga&&FIGURES[id]){
+  const rival=board.rival??={},C=window.CONCORD,g=C?.match?.();
+  // The fight supplies the current observer. The roster of real advisers
+  // is the actual opponent's council, and never the viewer's or a guess.
+  const opp=g?.fight?.opp!=null?g.players?.[g.fight.opp]:null;
+  const regional=g?.setup?.saga&&g.on?.scholarly;
+  if(regional&&(FIGURES[id]||(!id&&!g.fight&&board.councilDesk?.root.visible))){
     if(rival.terrace&&rival.terrace!==rival.councilDesk?.root){
       seatIn(board,rival,null,1);board.S.remove(rival.terrace);rival.terrace=null;rival.sitter=null;rival.desk=null;
     }
-    return seatCouncil(board,[id],id,1);
+    const ids=id?[...new Set([...(opp?.counsel||[]).filter(c=>FIGURES[c]),id])].slice(-3):[];
+    if(!id&&C.crestOf)for(const p of g.players.slice(1))if(C.CAST?.[p.power])loadDeskCrest(C.crestOf(p.power));
+    return seatCouncil(board,ids,id||null,1,id&&opp?rivalIdentity(C,opp):null);
   }
   if(rival.councilDesk?.root.visible){
+    // Native may clear the battle before the next planning view has opened.
+    // Empty its slots, unlight the lamp and remove house identity immediately,
+    // even if the furniture will be hidden for the transition.
+    seatCouncil(board,[],null,1,null);
     rival.councilDesk.root.visible=false;rival.observe=null;rival.observerId=null;rival.terrace=null;
     rival.sitter=null;rival.desk=null;counselLamps(board)[1].intensity=0;
     for(const slot of rival.councilDesk.slots){slot.wand?.dispose();slot.wand=null;}
@@ -212,32 +220,98 @@ export function seatRival(board,id){
   seatIn(board,rival,id,1);
 }
 
+// Only use the existing, current opponent's in-game heraldry. A court-only
+// rival without a linked house gets its real realm's colour and no invented crest.
+function rivalIdentity(C,opp){
+  const house=C.CAST?.[opp.power],realm=REALMS[opp.realm],col=house?.col||realm?.col;
+  if(!col)return null;
+  const accent=new T.Color(col).lerp(new T.Color(0x685646),.28);
+  const cloth=accent.clone().multiplyScalar(1/Math.max(accent.r,accent.g,accent.b,.01));
+  return {key:house?'house:'+opp.power:'realm:'+opp.realm,name:house?.name||realm?.name,accent,cloth,crest:house&&C.crestOf?C.crestOf(opp.power):null};
+}
+const deskCrests=new Map();
+function loadDeskCrest(url){
+  let promised=deskCrests.get(url);
+  if(!promised){
+    promised=new Promise(resolve=>new T.TextureLoader().load(url,t=>{
+      t.colorSpace=T.SRGBColorSpace;t.anisotropy=2;resolve(t);
+    },undefined,()=>{deskCrests.delete(url);resolve(null)}));
+    deskCrests.set(url,promised);
+  }
+  return promised;
+}
+function dressDesk(desk,identity){
+  if(desk.identity?.key===identity?.key&&desk.identity!==undefined)return;
+  desk.identity=identity;desk.root.userData.rivalHouse=identity?.key||null;
+  const accent=identity?.accent||new T.Color(0x665a4b);
+  desk.materials.stone.color.setHex(0x61584b).lerp(accent,.16);
+  desk.materials.trim.color.setHex(0x8c7047).lerp(accent,.14);
+  desk.materials.inlay.color.copy(accent).multiplyScalar(.68);
+  desk.crest.visible=false;desk.materials.sigil.map=null;desk.materials.sigil.needsUpdate=true;
+  const url=identity?.crest;if(!url)return;
+  loadDeskCrest(url).then(t=>{
+    if(!t||desk.identity?.key!==identity.key)return;
+    desk.materials.sigil.map=t;desk.materials.sigil.needsUpdate=true;desk.crest.visible=true;
+  });
+}
+// The authored rival atlas has skin, gold, black wool and crimson silk in
+// one map. Alter only the very red/dark silk texels in the existing shader,
+// preserving face, embroidery, cloth grain, folds and roughness. One cached
+// shader across all houses, no recoloured texture copies or extra geometry.
+function dyeRivalCloth(slot,guest,identity){
+  const dye=slot.dye={colour:{value:identity?.cloth.clone()||new T.Color(1,0,0)},strength:{value:identity?1:0},materials:[]};
+  const set=m=>{
+    if(m.name!=='cloth'||!m.map)return m;
+    const copy=m.clone();dye.materials.push(copy);
+    const prior=m.onBeforeCompile;
+    copy.onBeforeCompile=(shader,renderer)=>{
+      prior?.call(copy,shader,renderer);
+      shader.uniforms.rivalClothDye=dye.colour;shader.uniforms.rivalClothStrength=dye.strength;
+      shader.fragmentShader='uniform vec3 rivalClothDye;\nuniform float rivalClothStrength;\n'+shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+      #ifdef USE_MAP
+        vec3 clothRGB=diffuseColor.rgb;
+        float darkRed=smoothstep(6.0,12.0,clothRGB.r/max(.0003,clothRGB.g))*smoothstep(6.0,12.0,clothRGB.r/max(.0003,clothRGB.b));
+        float silk=darkRed*smoothstep(.007,.021,clothRGB.r)*(1.-smoothstep(.12,.24,clothRGB.r));
+        diffuseColor.rgb=mix(clothRGB,rivalClothDye*clothRGB.r*.96,silk*rivalClothStrength);
+      #endif`);
+    };
+    copy.customProgramCacheKey=()=> 'concord-rival-silk-v1';
+    return copy;
+  };
+  guest.traverse(o=>{if(o.isMesh){if(Array.isArray(o.material))o.material=o.material.map(set);else if(o.material)o.material=set(o.material);}});
+}
+function tintSlot(slot,identity){
+  if(!slot.dye)return;
+  slot.dye.strength.value=identity?1:0;if(identity)slot.dye.colour.value.copy(identity.cloth);
+}
+
+
 
 // Presentation-only joined counsel: the three known Concord rigs sit on the same limestone dais.
 // Never insert the group into board.figs. The engine still computes every boon from me.counsel.
 function councilFurniture(world,rival=0){
   const root=new T.Group();root.name=rival?'Concord rival council desk':'Concord three-seat council';
   root.position.set(rival?4.65:-4.65,.02,0);root.rotation.y=rival?-Math.PI/2:Math.PI/2;world.S.add(root);
-  // Both desks face into the court. The rival has one actual observer, so
-  // a narrower, darker walnut desk reads as theirs without claiming 3 seats.
-  const shorter=rival?2.2:0;
+  // Both desks are exactly the same three-seat size and face into the court.
+  // Empty seats are furniture, not advisers.
   const stone=new T.MeshStandardMaterial({color:rival?0x61584b:0x74634d,map:stoneGrain(),roughness:.94});
   const trim=new T.MeshStandardMaterial({color:rival?0x8c7047:0x9c7942,metalness:.55,roughness:.44});
   const wood=new T.MeshStandardMaterial({color:rival?0x372820:0x422a1d,roughness:.75,map:stoneGrain()});
   const leather=new T.MeshStandardMaterial({color:0x423832,roughness:.89});
+  const inlay=rival?new T.MeshStandardMaterial({color:0x665a4b,metalness:.12,roughness:.8}):null;
   const page=new T.MeshStandardMaterial({color:0xc3ad79,roughness:.96});
   const solids=new Map(),unitBox=new T.BoxGeometry(1,1,1);
   const box=(parent,mat,x,y,z,w,h,d)=>{
     const q=new T.Mesh(unitBox,mat);q.position.set(x,y,z);q.scale.set(w,h,d);
     parent.add(q);if(!solids.has(mat))solids.set(mat,[]);solids.get(mat).push(q);return q;
   };
-  box(root,stone,0,.04,0,3.5-shorter,.08,1.24);box(root,trim,0,.088,0,3.48-shorter,.027,1.23);
-  box(root,wood,0,.77,.40,3.43-shorter,.09,.42);box(root,trim,0,.813,.60,3.45-shorter,.035,.023);
-  box(root,stone,0,.37,.57,3.37-shorter,.78,.105);
-  box(root,wood,0,.59,.63,3.27-shorter,.16,.02);
-  box(root,stone,0,.25,.06,3.31-shorter,.06,.26);box(root,trim,0,.285,.15,3.30-shorter,.018,.04);
+  box(root,stone,0,.04,0,3.5,.08,1.24);box(root,trim,0,.088,0,3.48,.027,1.23);
+  box(root,wood,0,.77,.40,3.43,.09,.42);box(root,trim,0,.813,.60,3.45,.035,.023);
+  box(root,stone,0,.37,.57,3.37,.78,.105);
+  box(root,wood,0,.59,.63,3.27,.16,.02);
+  box(root,stone,0,.25,.06,3.31,.06,.26);box(root,trim,0,.285,.15,3.30,.018,.04);
   // Individually worked copper panels and tablet rests, sharing the desk.
-  const slots=(rival?[0]:[-1.10,0,1.10]).map((x,i)=>{
+  const slots=[-1.10,0,1.10].map((x,i)=>{
     const group=new T.Group();group.position.set(x,0,0);root.add(group);
     box(group,wood,0,.22,-.34,.50,.43,.45);
     box(group,leather,0,.45,-.32,.51,.06,.49);
@@ -245,7 +319,12 @@ function councilFurniture(world,rival=0){
     box(group,trim,0,1.035,-.59,.55,.055,.09);
     box(group,trim,0,.30,.629,.83,.024,.02);
     for(const dx of [-.42,.42])box(group,trim,dx,.44,.63,.024,.30,.015);
-    for(let k=0;k<5;k++)box(group,trim,(k-2)*.085,.45,.639,.049,.025,.012).rotation.z=(k%2?.55:-.55);
+    if(rival){
+      box(group,inlay,0,.45,.654,.73,.205,.016);
+      for(const dx of [-.37,.37])box(group,trim,dx,.45,.666,.018,.215,.016);
+      for(const dy of [.342,.558])box(group,trim,0,dy,.666,.754,.018,.016);
+    }
+    for(let k=0;k<5;k++)box(group,trim,(k-2)*.085,.45,rival?.68:.639,.049,.025,.012).rotation.z=(k%2?.55:-.55);
     box(group,page,-.08,.833,.40,.18,.027,.24).rotation.y=.05;
     box(group,page,.10,.833,.40,.17,.027,.24).rotation.y=-.05;
     for(let k=0;k<4;k++)box(group,wood,-.08,.85,.33+k*.04,.125,.003,.008);
@@ -255,6 +334,19 @@ function councilFurniture(world,rival=0){
     const guest=new T.Group();guest.position.set(0,.10,-.38);guest.rotation.y=rival?.26:-.26;guest.scale.setScalar(1.36);group.add(guest);
     return {group,guest,glow,id:null,observe:null,lampSpot:lamp};
   });
+  let crest=null,sigil=null;
+  if(rival){
+    // Identical end plates, with the camera-facing side's genuine house emblem.
+    // Keep their height below the tabletop and their footprint within the dais.
+    crest=new T.Group();crest.name='Actual rival house crest';crest.visible=false;root.add(crest);
+    sigil=new T.MeshStandardMaterial({color:0xffffff,transparent:true,alphaTest:.04,roughness:.88,metalness:0});
+    for(const side of [-1,1]){
+      box(root,wood,side*1.71,.46,.39,.03,.46,.45);
+      box(root,trim,side*1.732,.46,.39,.016,.44,.43);
+      const medallion=new T.Mesh(new T.PlaneGeometry(.405,.405),sigil);
+      medallion.position.set(side*1.746,.46,.39);medallion.rotation.y=side*Math.PI/2;crest.add(medallion);
+    }
+  }
   // All fixed wood/stone/bronze/page pieces become one instanced draw per material.
   root.updateWorldMatrix(true,true);
   const invert=root.matrixWorld.clone().invert();
@@ -264,7 +356,7 @@ function councilFurniture(world,rival=0){
     items.forEach((q,i)=>{mesh.setMatrixAt(i,invert.clone().multiply(q.matrixWorld));q.removeFromParent();});
     mesh.instanceMatrix.needsUpdate=true;mesh.computeBoundingBox();mesh.computeBoundingSphere();root.add(mesh);
   }
-  return {root,slots};
+  return {root,slots,crest,materials:{stone,trim,inlay,sigil},identity:undefined};
 }
 // The existing rig is authored standing. Preserve its actual animation above the hips,
 // lower the root to the seat and solve each leg into a thigh-horizontal / shin-down pose.
@@ -296,9 +388,10 @@ function seatedRig(guest){
   };
   sit.lowering=lowering;return sit;
 }
-function seatCouncil(world,ids,current,rival=0){
+function seatCouncil(world,ids,current,rival=0,identity=null){
   const host=rival?world.rival:world,desk=host.councilDesk??=councilFurniture(world,rival);
   desk.root.visible=true;host.terrace=desk.root;host.observerId=current;
+  if(rival)dressDesk(desk,identity);
   // Ur's painted film owns the camera position. Only its narrow optical
   // window may widen enough to show this new left-hand furniture, with
   // the camera kept at the exact painting viewpoint.
@@ -313,9 +406,10 @@ function seatCouncil(world,ids,current,rival=0){
   };
   desk.slots.forEach((h,i)=>{
     const id=ids[i]||null;
-    h.glow.emissiveIntensity=id===current?1.25:.03;
-    if(h.id===id)return;
+    h.glow.emissiveIntensity=id&&id===current?1.25:.03;
+    if(h.id===id){if(rival)tintSlot(h,identity);return;}
     h.id=id;h.model=null;h.observe=null;delete h.guest.userData.seated;h.wand?.dispose();h.wand=null;
+    for(const m of h.dye?.materials||[])m.dispose();h.dye=null;
     h.guest.traverse(o=>{if(o.isSkinnedMesh)o.skeleton.dispose()});h.guest.clear();
     h.guest.position.y=.10;
     if(!id)return;
@@ -324,6 +418,7 @@ function seatCouncil(world,ids,current,rival=0){
       const {orator,mannerOf}=await import('../../Agora/bestiary/js/oratory.js');
       if(h.id!==id)return;
       const guest=skinClone(m.scene);guest.traverse(o=>{if(o.isMesh)o.castShadow=true});h.guest.add(guest);
+      if(rival)dyeRivalCloth(h,guest,desk.identity);
       const sit=seatedRig(h.guest);if(!sit){h.guest.clear();return}
       // Target pages in the translated guest space. The native orator is still used for its upper body.
       h.guest.updateWorldMatrix(true,true);Object.assign(mannerOf(id),CALM);
@@ -347,6 +442,7 @@ function seatCouncil(world,ids,current,rival=0){
       if(model?.state==='none'&&h.id===id)world.loadModel('ph-'+id,come);
     },400);
   });
+  if(!current){host.observe=null;counselLamps(world)[rival].intensity=0;return;}
   host.observe=t=>{
     const active=desk.slots.find(h=>h.id===current);
     for(const h of desk.slots)if(h.id){

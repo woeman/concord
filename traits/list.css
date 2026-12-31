@@ -153,3 +153,127 @@ html[data-look][data-traits][data-nocturne] body.court:has(#arena3d.planning) #g
     html[data-look][data-traits][data-nocturne] body.court:has(#arena3d.planning) #game:not(.lesson) #tray>.arm-toggle>.relic-art{display:none}
   }
 }
+
+/* One readable ribbon: factual adviser/land aid, compact paired origins,
+   and board capacity alongside level. The original full book remains. */
+#traits#traits#traits .trait-title{position:sticky;top:0;z-index:2}
+#traits .ten-pair-compact{padding:4px 5px;display:grid;gap:2px;font:500 11px/1.15 var(--ui,sans-serif)}
+#traits .ten-pair-compact b{font-size:12px;line-height:1.12}
+#traits .ten-pair-compact .pair-progress{font-size:11px;overflow-wrap:anywhere}
+#traits .ten-pair-compact .pair-effect{display:flex;align-items:baseline;justify-content:space-between;gap:3px;flex-wrap:wrap;color:#f0dbab}
+#traits .ten-pair-compact .pair-effect small{font:600 10px/1 var(--ui,sans-serif);color:#b6bab8;white-space:nowrap}
+#traits .ten-pair-compact[data-lit] .pair-effect small{color:#e9ca79}
+#traits .ten-pair-compact:not([data-lit]) .pair-effect{color:#a8a69c}
+#traits .concord-scholar{flex:none;background:#151821d9;border-left:2px solid #bba674;color:#eee4cb;margin:1px 0;padding:2px 4px}
+#traits .concord-scholar summary{list-style:none;display:flex;align-items:center;gap:4px;min-height:30px;cursor:pointer;font:600 11px/1.15 var(--ui,sans-serif)}
+#traits .concord-scholar summary::-webkit-details-marker{display:none}
+#traits .concord-scholar summary b{flex:1;line-height:1.1}
+#traits .concord-scholar summary .scholar-faces{display:flex;gap:1px;flex:none}
+#traits .concord-scholar summary img{width:19px;height:19px;border-radius:50%;object-fit:cover}
+#traits .concord-scholar[open] summary>span:last-child{transform:rotate(90deg)}
+#traits .scholar-contents{display:grid;gap:4px;padding:2px 0 4px}
+#traits .scholar-row{display:grid;grid-template-columns:25px minmax(0,1fr);gap:4px;border-top:1px solid #ccb58a40;padding-top:4px}
+#traits .scholar-row img{width:25px;height:25px;border-radius:50%;object-fit:cover}
+#traits .scholar-row div,#traits .scholar-land{display:grid;gap:2px;font:500 11px/1.25 var(--ui,sans-serif)}
+#traits .scholar-row b,#traits .scholar-land b{font-weight:700;color:#f1dca9}
+#traits .scholar-row span,#traits .scholar-land span{color:#efe3c8}
+#traits .scholar-row small,#traits .scholar-land small{font-size:10px;color:#bcb9ab;line-height:1.2}
+#traits .scholar-land{border-top:1px solid #ccb58a40;padding:4px 1px}
+html[data-traits][data-concord-menu=merged] #game:not(.lesson) #tools [data-more]{display:none!important}
+#box .concord-menu-actions{border-top:1px solid #bba67466;padding-top:7px}
+html[data-traits] .top #stats > span.concord-levelcap{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;line-height:1;white-space:nowrap}
+html[data-traits] .top #stats > span.concord-levelcap>b{font:600 clamp(10px,1.4vw,13px)/1 var(--l-cap,Cinzel,serif)}
+html[data-traits] .top #stats > span.concord-levelcap>small{font:600 9px/1.1 var(--ui,sans-serif)}
+html[data-traits] body:has(#stats .concord-levelcap) #game #floor .cap{display:none!important}
+#concordBattleBench{display:none;position:fixed;z-index:17;pointer-events:none;color:#eee4cb;left:5px;bottom:6px;width:130px}
+html[data-battle-hud][data-traits] body:not(.bare-court):has(#arena3d.on) #concordBattleBench:not([hidden]){display:block}
+#concordBattleBench h3{font:600 11px/1.15 var(--l-cap,Cinzel,serif);text-align:center;margin:0 0 3px;text-shadow:0 1px 3px #000}
+#concordBattleBench .battle-reserve-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px}
+#concordBattleBench .battle-reserve{display:grid;place-items:center;position:relative;aspect-ratio:1;overflow:hidden;border:1px solid #b29465;border-radius:50%;background:radial-gradient(#59402a,#161923)}
+#concordBattleBench .battle-reserve.empty{opacity:.4}
+#concordBattleBench .effigy,#concordBattleBench .effigy :is(img,.portrait){width:100%;height:100%;object-fit:cover;display:block}
+#concordBattleBench .battle-reserve>b{position:absolute;bottom:0;left:0;right:0;font:700 12px/1 var(--ui,sans-serif);color:#ffd57b;text-shadow:0 1px 2px #000,0 0 4px #000;text-align:center}
+html[data-battle-hud][data-traits] body.bare-court #concordBattleBench{display:none!important}
+@media (max-width:600px){
+  html[data-battle-hud][data-traits] body:has(#arena3d.on) #traits[id]{max-height:calc(100dvh - 235px)}
+}
+@media (any-pointer:coarse) and (min-width:680px) and (max-width:1100px) and (aspect-ratio>=1) and (min-height:520px){
+  /* A Fold's broad, touch-first window has unused space left of the 3D
+     lectern. Use it, not the board: actual 3x3 reserve targets are 44px+
+     across this range. The right wing and 3D framing are unchanged. */
+  html[data-traits][data-nocturne] body.court{
+    --cc-rail:clamp(136px,19vw,164px);
+    --cc-gap:4px;--cc-bottom:6px;--cc-bench:var(--cc-rail);
+    --cc-arm:44px;--cc-tools:44px;--cc-standing:50px;
+    --cc-arm-bottom:calc(var(--cc-bottom) + var(--cc-bench) + var(--cc-gap));
+    --cc-tools-bottom:calc(var(--cc-arm-bottom) + var(--cc-arm) + var(--cc-gap));
+    --cc-standing-bottom:calc(var(--cc-tools-bottom) + var(--cc-tools) + var(--cc-gap));
+    --cc-traits-bottom:calc(var(--cc-standing-bottom) + var(--cc-standing) + var(--cc-gap));
+  }
+  html[data-traits][data-nocturne] body.court:has(#arena3d.planning):has(#game:not(.lesson)) #traits#traits{
+    left:var(--cc-gap);width:var(--cc-rail);top:5px;bottom:var(--cc-traits-bottom);height:auto;max-height:none;--row:29px;
+  }
+  html[data-traits][data-nocturne] body.court:has(#arena3d.planning):has(#game:not(.lesson)){
+    #game #bench#bench{
+      left:var(--cc-gap);width:var(--cc-rail);top:auto;bottom:var(--cc-bottom);height:var(--cc-bench);gap:2px;
+      grid-template:repeat(3,minmax(0,1fr))/repeat(3,minmax(0,1fr));
+    }
+    #game #bench#bench .slot{width:100%;height:100%;min-width:0;min-height:0;max-width:none;max-height:none}
+    #game #tray#tray:has(.arm-toggle){
+      left:var(--cc-gap);width:var(--cc-rail);top:auto;bottom:var(--cc-arm-bottom);height:var(--cc-arm);min-height:44px;padding:0;
+      border:0!important;border-image:none!important;background:none!important;
+    }
+    /* Draw a slim engraved frame inside the full-height real touch target.
+       This keeps the visible caption inside the box while preserving 44px. */
+    #game #tray#tray:has(.arm-toggle)::before{
+      content:"";display:block;position:absolute;inset:7px 0;pointer-events:none;
+      border:0 solid transparent;border-image:var(--l-tile) 40 fill/18px;background:none;
+    }
+    #game #tray#tray>.arm-toggle{position:relative;height:100%;width:100%;font-size:12px;gap:5px}
+    #game #tools#tools{left:var(--cc-gap);width:var(--cc-rail);top:auto;bottom:var(--cc-tools-bottom);height:var(--cc-tools);display:flex;gap:3px}
+    #game #tools#tools .btn{height:100%;flex:1 1 0;min-width:44px;min-height:44px}
+    #game #lobby#lobby{left:var(--cc-gap);width:var(--cc-rail);top:auto;bottom:var(--cc-standing-bottom);height:var(--cc-standing);grid-template-rows:26% 74%}
+    #game:has(#lobby .pl:nth-child(5)) #lobby#lobby{height:var(--cc-standing);grid-template-rows:20% 40% 40%}
+  }
+  html[data-battle-hud][data-traits] body.court:has(#arena3d.on) #concordBattleBench{left:var(--cc-gap);bottom:var(--cc-bottom);width:var(--cc-rail)}
+  html[data-battle-hud][data-traits] body.court:has(#arena3d.on) #traits#traits{left:var(--cc-gap);width:var(--cc-rail);top:5px;bottom:calc(var(--cc-bottom) + var(--cc-bench) + 22px);height:auto;max-height:none;--row:29px}
+}
+@media (any-pointer:coarse) and (min-width:680px) and (max-width:1100px) and (aspect-ratio>=1) and (min-height:520px){
+  html[data-traits][data-nocturne] body.court:has(#arena3d.planning) #traits#traits#traits .bond[data-step],
+  html[data-battle-hud][data-traits] body.court:has(#arena3d.on) #traits#traits#traits .bond[data-step]{
+    flex-basis:26px;min-height:24px;grid-template-columns:22px 15px minmax(0,1fr);
+  }
+  html[data-traits][data-nocturne] body.court #traits#traits#traits .bond[data-step] :is(.trait-art,.sigil){width:22px;height:22px}
+  html[data-traits][data-nocturne] body.court #traits#traits#traits .bond[data-step] b{font-size:11.5px}
+  html[data-traits][data-nocturne] body.court #traits#traits#traits .bond[data-step] small{font-size:10.5px}
+}
+/* Native battle camera and drag hint occupy the bottom-left ~44px. Keep
+   the read-only reserve grid above that real control row, not over it. */
+html[data-battle-hud][data-traits] body:has(#arena3d.on) #concordBattleBench{bottom:56px}
+html[data-battle-hud][data-traits] body:has(#arena3d.on) #traits#traits{max-height:calc(100dvh - 235px)}
+@media (max-width:600px){
+  html[data-battle-hud][data-traits] body:has(#arena3d.on) #traits#traits{max-height:calc(100dvh - 285px)}
+}
+@media (any-pointer:coarse) and (min-width:680px) and (max-width:1100px) and (aspect-ratio>=1) and (min-height:520px){
+  html[data-battle-hud][data-traits] body.court:has(#arena3d.on) #concordBattleBench{bottom:56px}
+  html[data-battle-hud][data-traits] body.court:has(#arena3d.on) #traits#traits{bottom:calc(56px + var(--cc-bench) + 22px);max-height:none}
+  /* The two text lines fit inside the actual 20–24px engraved Lv frame,
+     rather than touching its ornamental rim at short Fold heights. */
+  html[data-traits][data-nocturne] .top #stats > span.concord-levelcap{gap:0!important;padding-block:1px!important;box-sizing:border-box}
+  html[data-traits][data-nocturne] .top #stats > span.concord-levelcap>b{font-size:10px!important;line-height:1!important}
+  html[data-traits][data-nocturne] .top #stats > span.concord-levelcap>small{font-size:8px!important;line-height:1!important}
+}
+/* The original Inspect and enlarged Armoury shared a wide-seat position.
+   Once the Menu activates Read a creature, replace the tools row with its
+   actual Done button until the player exits; no command or game state changes. */
+@media (aspect-ratio>=1){
+  html[data-traits][data-nocturne] body.court:has(#arena3d.planning):has(#inspect[aria-pressed=true]) #game #tools{visibility:hidden}
+  html[data-traits][data-nocturne] body.court:has(#arena3d.planning) #game #inspect[aria-pressed=true]{
+    left:var(--gap);width:var(--wing);top:64.1%;bottom:auto;height:5%;z-index:7;
+  }
+}
+@media (any-pointer:coarse) and (min-width:680px) and (max-width:1100px) and (aspect-ratio>=1) and (min-height:520px){
+  html[data-traits][data-nocturne] body.court:has(#arena3d.planning) #game #inspect[aria-pressed=true]{
+    left:var(--cc-gap);width:var(--cc-rail);top:auto;bottom:var(--cc-tools-bottom);height:44px;min-height:44px;
+  }
+}

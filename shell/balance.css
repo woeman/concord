@@ -23,3 +23,87 @@
 #table:has(#gameSwitch:not([hidden])):has(#concordBalance:not([hidden])):not(:has(#firstSteps[data-active=true])) .seat .ribbon{display:none}
 #table:has(#gameSwitch:not([hidden])):has(#concordBalance:not([hidden])):not(:has(#firstSteps[data-active=true])) .seat iframe{top:0!important;height:100%!important}
 @media(min-width:520px){#concordBalance{width:min(690px,100%);justify-self:center}#concordBalance [data-side=court]{display:flex;justify-content:center;gap:7px}#concordBalance [data-side=court] span{display:inline}#concordBalance [data-side=court] .courtThreat{font-size:13px}}
+
+/* Fold: keep every control and both live standings, but let the game tabs
+   and the standing seals share one engraved row. No game or save state is
+   moved; #frames gains the entire old tab row. Below 380px, prefer the
+   previous full-width rows so every target and number remains legible. */
+@media (min-width:380px){
+  #table:has(#gameSwitch:not([hidden])):has(#concordBalance:not([hidden])):not(:has(#firstSteps[data-active=true])){
+    grid-template-columns:minmax(0,36fr) minmax(0,64fr);
+    grid-template-rows:46px auto minmax(0,1fr);
+    column-gap:0;
+  }
+  #table:has(#gameSwitch:not([hidden])):has(#concordBalance:not([hidden])):not(:has(#firstSteps[data-active=true]))>#strip{
+    grid-column:1/-1;grid-row:1
+  }
+  #table:has(#gameSwitch:not([hidden])):has(#concordBalance:not([hidden])):not(:has(#firstSteps[data-active=true]))>#gameSwitch{
+    grid-column:1;grid-row:2;align-self:start;gap:2px;
+    padding:1px 2px 1px 3px;min-height:46px;
+    background:linear-gradient(100deg,#211d19,#151b20);
+    border-bottom:0
+  }
+  #table:has(#gameSwitch:not([hidden])):has(#concordBalance:not([hidden])):not(:has(#firstSteps[data-active=true]))>#gameSwitch button{
+    min-width:44px;min-height:44px;padding:0 4px;
+    font:600 16px/1.05 var(--text);border-radius:2px
+  }
+  #table:has(#gameSwitch:not([hidden])):has(#concordBalance:not([hidden])):not(:has(#firstSteps[data-active=true]))>#concordBalance{
+    grid-column:2;grid-row:2;align-self:start;justify-self:stretch;width:100%;
+    padding:1px 3px 1px 0;min-height:46px;gap:2px;border-bottom:0;
+    grid-template-columns:minmax(0,1fr) minmax(74px,.68fr) minmax(0,1.45fr)
+  }
+  #table:has(#gameSwitch:not([hidden])):has(#concordBalance:not([hidden])):not(:has(#firstSteps[data-active=true]))>#concordBalance button{
+    min-width:44px;min-height:44px;padding:2px 3px
+  }
+  #table:has(#gameSwitch:not([hidden])):has(#concordBalance:not([hidden])):not(:has(#firstSteps[data-active=true]))>#frames{
+    grid-column:1/-1;grid-row:3;min-height:0
+  }
+}
+@media (min-width:380px) and (max-width:540px){
+  #table:has(#gameSwitch:not([hidden])):has(#concordBalance:not([hidden])):not(:has(#firstSteps[data-active=true])){
+    grid-template-columns:minmax(0,40fr) minmax(0,60fr)
+  }
+  #table:has(#gameSwitch:not([hidden])):has(#concordBalance:not([hidden])):not(:has(#firstSteps[data-active=true]))>#gameSwitch button{
+    font-size:14px;padding:0 2px
+  }
+  #table:has(#gameSwitch:not([hidden])):has(#concordBalance:not([hidden])):not(:has(#firstSteps[data-active=true]))>#concordBalance{
+    grid-template-columns:minmax(44px,.8fr) minmax(44px,.94fr) minmax(66px,1.15fr)
+  }
+  #table:has(#gameSwitch:not([hidden])):has(#concordBalance:not([hidden])):not(:has(#firstSteps[data-active=true]))>#concordBalance button{
+    font-size:12px;gap:1px
+  }
+  #table:has(#gameSwitch:not([hidden])):has(#concordBalance:not([hidden])):not(:has(#firstSteps[data-active=true]))>#concordBalance svg{display:none}
+  #table:has(#gameSwitch:not([hidden])):has(#concordBalance:not([hidden])):not(:has(#firstSteps[data-active=true]))>#concordBalance strong{
+    font-size:14px;line-height:1.03
+  }
+  #table:has(#gameSwitch:not([hidden])):has(#concordBalance:not([hidden])):not(:has(#firstSteps[data-active=true]))>#concordBalance [data-side=land]{
+    display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto;gap:1px 2px;align-content:center
+  }
+  #table:has(#gameSwitch:not([hidden])):has(#concordBalance:not([hidden])):not(:has(#firstSteps[data-active=true]))>#concordBalance [data-side=land] span{
+    grid-column:1;grid-row:1
+  }
+  #table:has(#gameSwitch:not([hidden])):has(#concordBalance:not([hidden])):not(:has(#firstSteps[data-active=true]))>#concordBalance [data-side=land] strong{
+    grid-column:1;grid-row:2
+  }
+  #table:has(#gameSwitch:not([hidden])):has(#concordBalance:not([hidden])):not(:has(#firstSteps[data-active=true]))>#concordBalance [data-side=land] i{
+    grid-column:2;grid-row:1/3;align-self:center
+  }
+  #table:has(#gameSwitch:not([hidden])):has(#concordBalance:not([hidden])):not(:has(#firstSteps[data-active=true]))>#concordBalance [data-side=court]{
+    display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;gap:0 2px;align-content:center
+  }
+  #table:has(#gameSwitch:not([hidden])):has(#concordBalance:not([hidden])):not(:has(#firstSteps[data-active=true]))>#concordBalance [data-side=court] span{
+    display:none
+  }
+  #table:has(#gameSwitch:not([hidden])):has(#concordBalance:not([hidden])):not(:has(#firstSteps[data-active=true]))>#concordBalance [data-side=court] strong{
+    grid-column:1;grid-row:1
+  }
+  #table:has(#gameSwitch:not([hidden])):has(#concordBalance:not([hidden])):not(:has(#firstSteps[data-active=true]))>#concordBalance [data-side=court] .courtThreat{
+    grid-column:1;grid-row:2;font-size:11px
+  }
+  #table:has(#gameSwitch:not([hidden])):has(#concordBalance:not([hidden])):not(:has(#firstSteps[data-active=true]))>#concordBalance [data-side=court] i{
+    grid-column:2;grid-row:1/3
+  }
+  #table:has(#gameSwitch:not([hidden])):has(#concordBalance:not([hidden])):not(:has(#firstSteps[data-active=true]))>#concordBalance [data-side=seal] strong{
+    white-space:normal;overflow-wrap:anywhere;font-size:13px
+  }
+}
