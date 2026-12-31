@@ -131,3 +131,81 @@ body.marib #relief{opacity:0}body.marib :is(#title,#ending){background:#0b161a u
 #ending .ending-result{font:700 15px/1.2 var(--ui);color:#f1cc97}
 #ending .ending-result[data-won="true"]{color:#bfe1ad}
 @media (hover:none) and (pointer:coarse){#ending .plate{position:relative;top:auto;left:auto;transform:none;width:auto;max-width:580px;margin:0 auto;padding:clamp(42px,15vh,160px) 20px max(48px,env(safe-area-inset-bottom,0px))}}
+
+/* The title is a carved threshold, not another glossy HUD. The existing
+   painting/relief stays the hero; frame the choices in worn slate and bronze. */
+#title{--cut-edge:#b0a18b;--cut-dark:#151619;--cut-warm:#a3885c;--cut-light:#e0d8c5}
+#title h1,#title #scene h2{background-image:var(--glint),linear-gradient(166deg,#f1e7d2 2%,#c5bba6 34%,#a99e8c 52%,#d7c9af 65%,#766e61 100%);filter:drop-shadow(0 -1px 0 #e9dab12b) drop-shadow(0 2px 1px #070607) drop-shadow(0 8px 22px #0008)}
+#title #rivers button,#title #marks,#title #chart{background:linear-gradient(155deg,#1e2226a6 0%,#121417b8 47%,#08090ae0 100%),url(stone/slate.webp) 0 0/360px;box-shadow:inset 0 1px 0 #d0c4aa47,inset 0 -3px 0 #07080aca,inset 2px 0 0 #b0a18b21,inset -2px 0 0 #0007,0 9px 19px #0009}
+#title #rivers button::before,#title #marks::before,#title #chart::before{inset:0;border-width:2px;background:linear-gradient(136deg,#d2c6a6a6,#635b4d 42%,#877359 75%,#342c23) border-box;opacity:.8}
+#title #rivers button::after{inset:3px;box-shadow:inset 0 0 0 1px #c0a16d50,inset 0 0 15px #c6aa6324;background:radial-gradient(150px 78px at 34px 45%,#9b743527,#a3833e00);transition:opacity .24s}
+#title #rivers [aria-pressed=true] b{color:#f3e8cf}
+#title #rivers [aria-pressed=false] b{color:#b7b2a7}
+#title #rivers [aria-pressed=false] span{color:#9c9a92}
+#title #rivers i{filter:drop-shadow(0 2px 3px #000a)}
+#title .lamp .fl{filter:drop-shadow(0 0 2px #be914a);fill:#c9985d;transition:opacity .2s,transform .2s}
+#title [aria-pressed=true] .lamp .fl{animation:none;transform:none}
+#title .lamp .in{fill:#f6e1b1}
+#title #marks button{box-shadow:inset 1px 0 0 #ded0af20,inset -1px 0 0 #0005,inset 0 -3px 0 #0006}
+#title #marks button svg{filter:drop-shadow(0 -1px 0 #e0caa227) drop-shadow(0 1.5px 1px #0009)}
+#title #marks [aria-pressed=true],#title #marks [aria-pressed=true]:hover{color:#e8d3a6;background:radial-gradient(75% 80% at 50% 85%,#9e783d40,#9e783d00)}
+#title #marks [aria-pressed=true]::after{height:2px;background:linear-gradient(90deg,#c0a47700,#c0a477,#c0a47700);box-shadow:0 1px 0 #151009}
+#title #marks .shut{color:#8d887d}
+#title .big{background:url(stone/title-cut.svg) center/100% 100% no-repeat,linear-gradient(155deg,#29292670,#1113159e),url(stone/slate.webp) center/300px;text-shadow:0 1px 0 #000,0 2px 5px #000b;filter:drop-shadow(0 9px 14px #0009);border-radius:4px;overflow:hidden}
+#title .big::after{inset:12% 4%;box-shadow:inset 0 1px 0 #d6bd8c42,inset 0 0 16px #d4b57c25;border-radius:4px;mix-blend-mode:normal}
+#title .big:hover,#title .big:focus-visible{filter:drop-shadow(0 9px 14px #0009) brightness(1.09);color:#fff7e9}
+#title .big:hover::after,#title .big:focus-visible::after{opacity:1}
+#title .big:disabled{filter:grayscale(.75) brightness(.62);color:#bcb3a5}
+#title .quiet{background:linear-gradient(155deg,#282b2d6f,#101112db),url(stone/slate.webp) 0 0/280px;box-shadow:inset 0 1px 0 #c3b59b65,inset 0 -2px 0 #0009,inset 0 0 0 1px #9d876648,0 5px 12px #0006}
+#title .quiet:hover,#title .quiet:focus-visible{background:linear-gradient(155deg,#554e3c70,#151817d9),url(stone/slate.webp) 0 0/280px}
+#title #ask,#title #credits summary{color:#e0d7c8;text-shadow:0 1px 2px #000,0 0 7px #000a}
+#title :is(#ask,#credits summary):focus-visible{outline-offset:2px}
+/* Keep the cover-screen launch action entirely above Android's bottom gesture
+   area on a typical small viewport; the scene still has a real photograph-like
+   upper field, and all seven place buttons remain available by normal scroll. */
+@media(max-width:760px){
+ #title #plate{padding-top:clamp(116px,24vh,188px);margin:0 20px;padding-bottom:8px}
+ #title h1{font-size:clamp(41px,12.8vw,74px);margin-bottom:.18em}
+ #title .lede{font-size:20px;margin-bottom:15px}
+ #title #rivers{gap:7px;margin-bottom:15px}
+ #title #rivers button{min-height:56px;grid-template-columns:46px minmax(0,1fr) auto;gap:10px;padding:0 12px 0 8px}
+ #title #rivers i{width:46px;height:46px}
+ #title #rivers .lamp{width:29px;height:29px}
+ #title #rivers b{font-size:19px;letter-spacing:.065em}
+ #title #rivers span{font-size:18px}
+ #title #here{grid-template-columns:76px minmax(0,1fr);gap:13px;min-height:76px;margin-bottom:14px}
+ #title #chart{height:76px}
+ #title #where b{font-size:28px}
+ #title #where span{font-size:20px}
+ #title #where i{font-size:16px;margin:2px 0 4px}
+ #title #plate .go{gap:8px}
+ #title #plate #set{min-height:68px;width:100%;padding:0 44px}
+ #title #plate #why:empty{min-height:0;height:0;margin:0;overflow:hidden}
+ #title #marks{margin-top:6px}
+}
+@media(max-width:360px){#title #rivers b{font-size:17px}#title #rivers span{font-size:16px}#title #rivers button{grid-template-columns:44px minmax(0,1fr) auto;gap:7px}}
+@media(max-width:760px) and (max-height:620px){#title #plate{padding-top:clamp(70px,19vh,115px)}#title .lede{font-size:18px;margin-bottom:10px}#title #rivers button{min-height:50px}#title #rivers{gap:6px;margin-bottom:10px}#title #here{min-height:62px;margin-bottom:10px}#title #chart{height:62px}#title #plate #set{min-height:60px}}
+@media(prefers-reduced-motion:reduce){#title .lamp .fl,#title .big,#title #rivers button::after{animation:none!important;transition:none!important}}
+#title #rivers [aria-pressed=true]::before{background:linear-gradient(140deg,#d2b78a,#9b825c 40%,#776041 80%,#463729) border-box;opacity:.95}
+#title #rivers [aria-pressed=true]::after{background:radial-gradient(150px 78px at 34px 45%,#bd8b4137,#a3833e00);box-shadow:inset 0 0 0 1px #b3925e4d,inset 0 0 16px #d0b37d1a}
+/* The brief is readable without wasting half the small screen on sky; keep
+   the exact story text, guide controls, theme choices and Begin action. */
+#title button,#table #lookBtn,#table #gameSwitch button{ -webkit-tap-highlight-color:#b69b6b28 }
+@media(max-width:760px){
+ #title[data-scene=brief] #scene{margin:0 20px 24px;padding-top:clamp(82px,15vh,132px)}
+ #title[data-scene=brief] #scene h2{font-size:clamp(42px,11.8vw,58px);margin-bottom:10px}
+ #title[data-scene=brief] #scene p{font-size:18px;line-height:1.26;margin-bottom:12px}
+ #title[data-scene=brief] #scene .land{font-size:16px;margin-bottom:4px}
+ #title[data-scene=brief] .aims{margin-bottom:12px}
+ #title[data-scene=brief] .aims li{grid-template-columns:110px minmax(0,1fr);gap:2px 10px;padding:7px 0}
+ #title[data-scene=brief] .aims b{font-size:16px}
+ #title[data-scene=brief] .aims :is(span,em){font-size:17px;line-height:1.2}
+ #title[data-scene=brief] #scene .idea{font-size:22px;line-height:1.16;margin-bottom:15px}
+ #title[data-scene=brief] #scene .go{width:100%;max-width:none}
+ #title[data-scene=brief] #scene .go .big{min-height:66px;width:100%}
+}
+/* On the unfolded Fold, keep the place tray clear of Set out and Choose ministers.
+   The narrow cover-screen tray still flows normally below the title plate. */
+@media (min-width:761px) and (max-width:980px){
+  #title #marks{width:min(560px,calc(100vw - 304px));grid-template-columns:repeat(7,minmax(44px,1fr))}
+}

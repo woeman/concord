@@ -22,3 +22,31 @@
 #lookBox{position:absolute;top:52px;z-index:6;width:min(470px,calc(100vw - 16px));padding:12px 12px 10px;background:linear-gradient(#0c0f14e6,#0c0f14f5),url(../shell/stone/slate.webp) 0 0/420px;box-shadow:inset 0 0 0 1px #c9c0ae66,0 18px 44px #000c;animation:come .2s both}
 #lookBox .own{grid-column:1/-1;min-height:44px;align-content:center;margin-top:6px;border-top:1px solid #c9c0ae30;font-size:15px}#lookBox .own[aria-checked=true]::after{left:32%;right:32%}
 @media (max-height:760px) and (min-width:761px){#scene .stones{margin-bottom:10px}#scene .stones button{min-height:66px}#scene .stones i{width:80px;height:46px}#scene .stones i::before{width:28px;height:28px}}
+
+/* Worn-stone theme picker: show the material, not a halo. Bright day stones
+   retain ink-on-stone contrast but no longer flash parchment-white surfaces. */
+.stones button[data-t=limestone] i,.stones button[data-t=manuscript] i{filter:saturate(.8) brightness(.77) drop-shadow(0 2px 3px #000a)}
+.stones button[data-t=limestone]:hover i,.stones button[data-t=manuscript]:hover i,.stones button[data-t=limestone][aria-checked=true] i,.stones button[data-t=manuscript][aria-checked=true] i{filter:saturate(.82) brightness(.92) drop-shadow(0 2px 3px #000a)}
+.stones [aria-checked=true]::after{background:linear-gradient(90deg,#bba37c00,#bba37c,#bba37c00);box-shadow:none}
+#lookBox{background:linear-gradient(150deg,#25272ac2,#0d1013ed),url(../shell/stone/slate.webp) 0 0/360px;box-shadow:inset 0 0 0 1px #c0ac8e66,inset 0 1px 0 #e1d5b748,inset 0 -3px 0 #0009,0 18px 44px #000a}
+#table[data-look][data-day] #strip{background:linear-gradient(#514b3f24,#3d372a2e),var(--l-slab) 0 0/420px}
+#table[data-look][data-day] #lookBtn,#table[data-look][data-day] #guideBtn,#table[data-look][data-day] #sharedControlBtn{color:var(--l-letter)}
+/* In a day theme the tab remains a dark engraved inlay with pale lettering;
+   do not place the dark ink colour over its dark background. */
+#table[data-look][data-day] #gameSwitch{background:linear-gradient(#a99b83,#887960);border-color:#66553e}
+#table[data-look][data-day] #gameSwitch button{background:linear-gradient(#302b24,#191815);color:#e6dac2;border-color:#6d5a3d}
+#table[data-look][data-day] #gameSwitch button[aria-pressed=true]{background:linear-gradient(#554633,#30291f);color:#fff0d2;border-color:#b49b72;box-shadow:inset 0 -3px 0 #b49b72}
+#table[data-look][data-day] #lookBtn[aria-expanded=true]{background:#6e5b3e2b;color:var(--l-letter)}
+.stones{grid-template-columns:repeat(5,minmax(0,1fr))}
+.stones i{max-width:100%;min-width:0}
+#scene .stones i,#lookBox .stones i{width:88px;max-width:100%;box-sizing:border-box}
+.stones button{-webkit-tap-highlight-color:#b69b6b28}
+@media(max-width:760px){
+ #lookBox{right:8px!important;left:8px;width:auto;padding:10px 8px}
+ #scene .stones{width:100%;margin:0 0 14px}
+ #scene .stones button,#lookBox .stones button{font-family:var(--text);font-size:14px;font-weight:600;letter-spacing:0;min-height:68px;gap:4px;padding:4px 1px 7px}
+ #scene .stones i,#lookBox .stones i{width:100%;height:50px}
+ #scene .stones i::before,#lookBox .stones i::before{width:30px;height:30px}
+ #lookBox .stones .own{min-height:44px;font-weight:400;font-size:15px}
+}
+@media(max-width:360px){#scene .stones button,#lookBox .stones button{font-size:13px}}

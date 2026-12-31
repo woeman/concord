@@ -26,3 +26,14 @@ html[data-day][data-campaign] :is(.housebanner,.htut,.resume,.unlock){--parch:#f
 html[data-day][data-campaign] .housebanner :is(h2,p,b,small,span){color:#f6ead0;text-shadow:0 1px 3px #000,0 0 8px #000b}html[data-day][data-campaign] .housebanner h2{-webkit-text-fill-color:currentColor;background:none;filter:none}
 html[data-day][data-campaign] :is(.htut,.resume,.unlock) p{color:#f3e6cc}
 html[data-day][data-campaign] #card .ch.painted h2{color:var(--l-letter);text-shadow:0 0 8px rgba(var(--k0),.95),0 0 3px rgba(var(--k0),.9)}
+
+/* A subdued warm-grey patina on light stone, behind the text and counters. */
+html[data-day][data-campaign] .topbar::before{background:var(--l-frieze) center bottom/160px 30px repeat-x,linear-gradient(135deg,#4b41301d,#3a30271f) 0 0/100% calc(100% - 24px) no-repeat,var(--w-top) 0 0/300px}
+html[data-day][data-campaign] .rail{background:var(--l-edge) right 0 top 0/12px 128px repeat-y,linear-gradient(110deg,#4d42321a,#51463720),var(--w-wall) 0 0/300px}
+html[data-day][data-campaign] .lb{background:linear-gradient(#584c3514,#4f443417),var(--u-cloth) 0 0/200px}
+/* The active Council tab originally used bright gold letters intended for
+   dark slate. On light stone keep its label and the budget readable. */
+html[data-day][data-campaign] #concordHintMode[aria-pressed=true]{color:var(--l-letter)!important;text-shadow:none!important}
+html[data-day][data-campaign] #concordCouncil .cc-budget strong{color:var(--l-letter)}
+html[data-day][data-campaign] .endturn:not(:disabled){filter:saturate(.73) drop-shadow(0 3px 5px #0009)}
+html[data-day][data-campaign] .endturn:hover:not(:disabled){filter:saturate(.77) brightness(1.06) drop-shadow(0 3px 5px #0009)}

@@ -34,14 +34,14 @@
   // graded to sit in it. sea: what the map's water leans towards, how far, and how much it is lifted (maps/light.js).
   root.CONCORD_THEMES = {
     slate: { name: 'Slate' },
-    basalt: { name: 'Basalt', floor: 'saturate(.4) sepia(.18) brightness(.88)', sea: ['#30352c', .85],
-      dark: '#080807', deep: '#100f0e', mid: '#191715', soft: '#2a2622', pale: '#40392f', light: '#5e5342', metal: '#b08a50', shine: '#e6cc98', worn: '#6a5230', accent: '#c69a58', glaze: '#6b4d26', glaze2: '#33240f', letter: '#eedbb4', ink: '#f4e2bd', muted: '#b3a68e', agora: { panel: [75, .12], glow: [72, .7], trim: [78, .8] } },
-    limestone: { name: 'Limestone', day: true, floor: 'saturate(.42) sepia(.2) brightness(1.08)', sea: ['#6b7568', .75, .12],
-      dark: '#cbc0aa', deep: '#d5cbb6', mid: '#ddd4c1', soft: '#c2b69e', pale: '#b0a38a', light: '#978a72', metal: '#7a5e3a', shine: '#4a3420', worn: '#8f7d5e', accent: '#7a4a28', glaze: '#8a5a34', glaze2: '#5a3820', letter: '#2a2219', ink: '#f8efdc', muted: '#574c3d', agora: { panel: [80, .1], glow: [72, .6], trim: [80, .5] } },
-    clay: { name: 'Clay', floor: 'saturate(.55) sepia(.42) brightness(.96)', sea: ['#4a4a36', .8],
-      dark: '#160c08', deep: '#22140d', mid: '#301d13', soft: '#4a2e1f', pale: '#69442f', light: '#8c6146', metal: '#c69468', shine: '#f0d2ac', worn: '#80553a', accent: '#d08c58', glaze: '#7c4626', glaze2: '#40220f', letter: '#f7e4c8', ink: '#fbe9cf', muted: '#c9ad92', agora: { panel: [52, .6], glow: [60, .9], trim: [68, .8] } },
-    manuscript: { name: 'Manuscript', day: true, floor: 'saturate(.5) sepia(.38) brightness(1.1)', land: 'sepia(.28) saturate(.86) contrast(.98)', sea: ['#b3b391', .8, .5],
-      dark: '#e2d1ac', deep: '#e6d7b6', mid: '#ecdfc2', soft: '#d2bd92', pale: '#bfa777', light: '#a58c5c', metal: '#9a6f2c', shine: '#7a2a1a', worn: '#a88a54', accent: '#8c2c1c', glaze: '#8c2c1c', glaze2: '#5a160e', letter: '#33200f', ink: '#fbeccb', muted: '#5f4a31', agora: { panel: [48, .7], glow: [70, 1], trim: [82, 1] } },
+    basalt: { name: 'Basalt', floor: 'saturate(.42) sepia(.12) brightness(.87)', sea: ['#30352c', .85],
+      dark: '#080807', deep: '#100f0e', mid: '#191715', soft: '#2a2622', pale: '#40392f', light: '#5e5342', metal: '#b08a50', shine: '#e6cc98', worn: '#6a5230', accent: '#c69a58', glaze: '#6b4d26', glaze2: '#33240f', letter: '#eedbb4', ink: '#f4e2bd', muted: '#b3a68e', agora: { panel: [75, .12], glow: [72, .48], trim: [78, .55] } },
+    limestone: { name: 'Limestone', day: true, floor: 'saturate(.42) sepia(.12) brightness(.99)', land: 'saturate(.94) brightness(.98)', sea: ['#738078', .64, .05],
+      dark: '#b7ad9e', deep: '#c2b7a7', mid: '#c7bdae', soft: '#afa491', pale: '#9d9282', light: '#887e70', metal: '#715a3e', shine: '#3e3025', worn: '#88755c', accent: '#73533a', glaze: '#70543f', glaze2: '#4d3527', letter: '#211e19', ink: '#f3ead8', muted: '#51483c', agora: { panel: [80, .08], glow: [72, .35], trim: [80, .35] } },
+    clay: { name: 'Clay', floor: 'saturate(.48) sepia(.31) brightness(.93)', sea: ['#4a4a36', .8],
+      dark: '#160c08', deep: '#22140d', mid: '#301d13', soft: '#4a2e1f', pale: '#614735', light: '#785743', metal: '#b79570', shine: '#e2c6a5', worn: '#785d43', accent: '#b28b61', glaze: '#6e4930', glaze2: '#3d291a', letter: '#f7e4c8', ink: '#fbe9cf', muted: '#c9ad92', agora: { panel: [52, .36], glow: [60, .48], trim: [68, .52] } },
+    manuscript: { name: 'Manuscript', day: true, floor: 'saturate(.44) sepia(.28) brightness(.96)', land: 'sepia(.18) saturate(.88) brightness(.97)', sea: ['#90917d', .62, .12],
+      dark: '#b8aa8d', deep: '#c3b594', mid: '#cdc09f', soft: '#b6a47f', pale: '#a3916c', light: '#8e7a58', metal: '#856336', shine: '#593c28', worn: '#95805c', accent: '#744932', glaze: '#744932', glaze2: '#4f3022', letter: '#2a2117', ink: '#f4e7c9', muted: '#554633', agora: { panel: [48, .3], glow: [70, .42], trim: [82, .48] } },
   };
   // localStorage 'concord.theme' is the player's choice of material
   root.CONCORD_THEME = () => { let t; try { t = localStorage.getItem('concord.theme'); } catch { /* closed */ } return root.CONCORD_THEMES[t] ? t : 'slate'; };

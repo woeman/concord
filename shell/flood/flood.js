@@ -60,7 +60,17 @@ export function makeFlood(canvas, { lit = {}, calm = false, order = ['vassalia',
   const flat = (i) => { const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(i, 0, 0); return x.getImageData(0, 0, c.width, c.height).data; };
   const mips = (n, data, fmt, inner, w) => texture(gl.TEXTURE_2D, () => { gl.texImage2D(gl.TEXTURE_2D, 0, inner, w, w, 0, fmt, gl.UNSIGNED_BYTE, data); gl.generateMipmap(gl.TEXTURE_2D); const a = gl.getExtension('EXT_texture_filter_anisotropic'); if (a) gl.texParameteri(gl.TEXTURE_2D, a.TEXTURE_MAX_ANISOTROPY_EXT, 4); }, gl.LINEAR_MIPMAP_LINEAR, gl.REPEAT);
   const painted = Promise.all([
-    image('grain.webp').then(i => { const d = flat(i), n = 512, o = new Uint8Array(n * n * 4); for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) for (let k = 0; k < 4; k++) o[(y * n + x) * 4 + k] = d[((y + (k >> 1) * n) * 2 * n + x + (k & 1) * n) * 4]; grain = mips(0, o, gl.RGBA, gl.RGBA8, n); }),
+    // Retain the original three channels for the sea, weather and vegetation. The unused
+    // alpha channel carries the generated damp clay material; no extra GPU sampler or pass.
+    Promise.all([image('grain.webp'), image('stone-grain.webp').catch(() => null)]).then(([i, stone]) => {
+      const d = flat(i), n = 512, m = stone?.width === n && stone?.height === n ? flat(stone) : null, o = new Uint8Array(n * n * 4);
+      for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+        const p = (y * n + x) * 4;
+        for (let k = 0; k < 3; k++) o[p + k] = d[((y + (k >> 1) * n) * 2 * n + x + (k & 1) * n) * 4];
+        o[p + 3] = m ? m[p] : 128;
+      }
+      grain = mips(0, o, gl.RGBA, gl.RGBA8, n); stone?.close(); i.close();
+    }),
     image('beasts.webp').then(i => { const d = flat(i), o = new Uint8Array(512 * 512); for (let k = 0; k < o.length; k++) o[k] = d[k * 4]; beasts = mips(0, o, gl.RED, gl.R8, 512); }),
   ]);
   const buffer = (data, type = gl.ARRAY_BUFFER) => { const b = gl.createBuffer(); gl.bindBuffer(type, b); gl.bufferData(type, data, gl.STATIC_DRAW); return b; };
@@ -195,6 +205,7 @@ export function makeFlood(canvas, { lit = {}, calm = false, order = ['vassalia',
     set3('cTop', o.top); set3('cLow', o.low); set3('cGlow', o.glow); set3('cSea', o.sea); set3('cFog', o.fog); set3('cKey', o.key); set3('keyDir', kd); const f = now - (flash.start ?? -99); if (u.bolt) gl.uniform4f(u.bolt, ...flash.x, still ? 0 : shine(f) * (flash.big ? 1.35 : 1));
     set3('lamp', lamp); if (u.lampOn) gl.uniform1f(u.lampOn, st.open * lerp(1, .74, st.near) * (still || onTitle() ? 1 : .94 + .035 * Math.sin(now * 7.3) + .03 * Math.sin(now * 11.7 + 1))); if (u.haze) gl.uniform1f(u.haze, o.haze); if (u.wind) gl.uniform1f(u.wind, o.wind);
     if (u.bowls) gl.uniform4fv(u.bowls, cam.bw.flatMap((p, i) => [p[0], swell(p) + .75, p[2], glow[order[i]] * (.93 + .07 * Math.sin(now * 8 + i * 2))]));
+    if (u.titleLook) gl.uniform1f(u.titleLook, onTitle() ? 1 : 0);
     if (u.grain) gl.uniform1i(u.grain, 0); return u;
   }
   function stones(flip) {
@@ -233,7 +244,7 @@ export function makeFlood(canvas, { lit = {}, calm = false, order = ['vassalia',
     gl.bindFramebuffer(gl.READ_FRAMEBUFFER, B.main.f); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, B.pic.f); gl.blitFramebuffer(0, 0, w, h, 0, 0, w, h, gl.COLOR_BUFFER_BIT, gl.NEAREST); gl.invalidateFramebuffer(gl.READ_FRAMEBUFFER, [gl.COLOR_ATTACHMENT0, gl.DEPTH_ATTACHMENT]);
     const bl = ready('blur'), ln = ready('lens'); if (!bl || !ln) return; const soften = (from, to, x, y, cut = 0) => { gl.bindFramebuffer(gl.FRAMEBUFFER, to.f); gl.viewport(0, 0, to.w, to.h); gl.useProgram(bl.p); bind(3, gl.TEXTURE_2D, from.tex); gl.uniform1i(bl.u.a, 3); gl.uniform3f(bl.u.d, x / from.w, y / from.h, cut); gl.drawArrays(gl.TRIANGLES, 0, 3); };
     soften(B.pic, B.a1, 1, 1, .85); soften(B.a1, B.a2, 1.4, 0); soften(B.a2, B.a1, 0, 1.4); soften(B.a1, B.b1, 1, 1, .0001); soften(B.b1, B.b2, 1.5, 0); soften(B.b2, B.b1, 0, 1.5);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, w, h); gl.useProgram(ln.p); const u = ln.u; for (const [k, t_, n] of [['a', B.pic, 3], ['b1', B.a1, 4], ['b2', B.b1, 5]]) { bind(n, gl.TEXTURE_2D, t_.tex); gl.uniform1i(u[k], n); } gl.uniform1f(u.T, still ? 0 : now % 7); gl.uniform1f(u.open, clamp(st.open * 1.15, 0, 1)); gl.uniform2f(u.px, 1 / w, 1 / h); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.activeTexture(gl.TEXTURE0);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, w, h); gl.useProgram(ln.p); const u = ln.u; for (const [k, t_, n] of [['a', B.pic, 3], ['b1', B.a1, 4], ['b2', B.b1, 5]]) { bind(n, gl.TEXTURE_2D, t_.tex); gl.uniform1i(u[k], n); } gl.uniform1f(u.T, still ? 0 : now % 7); gl.uniform1f(u.open, clamp(st.open * 1.15, 0, 1)); gl.uniform1f(u.titleLook, onTitle() ? 1 : 0); gl.uniform2f(u.px, 1 / w, 1 / h); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.activeTexture(gl.TEXTURE0);
   }
   // A machine that can't keep up is given a smaller picture. It is asked only while the page is in view and has settled.
   function pace(ms) { sum += ms; if (++busy < 45) return; const m = sum / busy; busy = sum = 0; if (m > 27 && quality > .45) { quality = Math.max(.45, quality * (m > 45 ? .68 : .82)); build(); } }

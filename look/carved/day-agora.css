@@ -20,3 +20,9 @@ html[data-day] #modal .btn:not(.pri):not([class*=primary]):not(:disabled){color:
   html[data-day] body.court:has(#arena3d.planning) #game :is(#traits,#lobby) button:not([data-a=fight]):not(.card):not(.offer-info):not(#_):not(#_),html[data-day] body.court:has(#arena3d.planning) #game :is(#traits,#lobby) button:not([data-a=fight]):not(.card):not(.offer-info):not(#_):not(#_) :is(b,span,small,i,strong,em){color:#eee2ca!important;text-shadow:0 1px 2px #000!important}
 }
 html[data-day] body.court:has(#arena3d.planning) .top .chipx.round:not(#_){background:none!important}
+
+/* Only the board's own broad header surface; coloured champion images and
+   dark reading panels remain untouched. */
+@media not ((orientation:landscape) or (aspect-ratio:1/1)){
+html[data-day] body.court:has(#arena3d.planning) .top{background:linear-gradient(145deg,#51463722,#3b332224),var(--l-slab) 0 0/300px!important}
+}
