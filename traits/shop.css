@@ -50,3 +50,14 @@ html:not([data-nocturne]) #shop .card .origin[data-shop-traits] {
 }
 
 #shopTraitReadout[hidden] { display:none !important; }
+
+/* Keep the result visible next to the action instead of requiring a hover,
+   transient banner, or a second tap on Recap. */
+#game #shopbar [data-a="fight"]:has(.concord-last-result){display:flex;flex-direction:column;justify-content:center;align-items:center;gap:1px;line-height:1.05;white-space:nowrap}
+#game #shopbar [data-a="fight"] .concord-last-result{display:block;font:700 clamp(12px,2.1dvh,15px)/1.05 var(--ui,"Alegreya Sans",sans-serif);color:#ffeab4;text-shadow:0 1px 3px #000}
+#game #shopbar [data-a="fight"] .concord-last-result[data-result="Victory"]{color:#b9e2a5}
+#game #shopbar [data-a="fight"] .concord-last-result[data-result="Defeat"]{color:#ffd0be}
+#game #shopbar [data-a="fight"] .concord-fight-action{display:block}
+
+#box .concord-match-outcome{font:700 16px/1.2 var(--ui,"Alegreya Sans",sans-serif);margin:0 0 8px;color:#ffd0be;text-align:center;letter-spacing:.08em;text-transform:uppercase}
+#box .concord-match-outcome[data-won="true"]{color:#b9e2a5}

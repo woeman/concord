@@ -27,3 +27,18 @@
  #concordControls{right:6px;width:min(370px,calc(100vw - 12px))}
 }
 @media(max-width:350px){#table #home{font-size:14px}#table #guideBtn{font-size:12px}#table #news{font-size:13px}}
+
+/* Compact labelled header; the return-to-title button is an icon, not a logo. */
+#table #home{display:grid;place-items:center;min-width:44px;width:44px;min-height:44px}
+#table #home svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round}
+#table #lookBtn{display:flex;align-items:center;justify-content:center;gap:4px;width:auto;min-width:60px;padding:0 5px;min-height:44px}
+#table #lookBtn svg{width:17px;height:16px;flex:none}
+#table #lookBtn .theme-label{font:600 14px/1 var(--text)}
+#table #guideBtn,#sharedControlBtn{min-width:44px;min-height:44px}
+#table #views button{min-width:44px;min-height:44px}
+#lookBox .stones i{max-width:100%}
+@media (max-width:760px), (hover:none) and (pointer:coarse) and (max-width:1099px){
+  #table #strip{grid-template-columns:auto minmax(0,1fr) auto auto auto;gap:4px;padding:0 6px}
+  #table #lookBtn{margin-right:0;width:auto;min-width:60px}
+  #sharedControlBtn{padding:0 6px;font-size:13px}
+}

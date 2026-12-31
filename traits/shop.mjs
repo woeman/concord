@@ -92,6 +92,37 @@ function install(D, shop) {
       if (info) info.setAttribute('aria-label', 'Inspect ' + s.d.name + ' without recruiting · Traits: ' + list);
     }
   }
+  // Agora's native outcome readout is transient, and its recap label is
+  // hidden by the compact layout. Keep the real last-fight result readable
+  // above the existing Fight action; never infer or change combat results.
+  const bar = document.getElementById('shopbar');
+  function lastResult() {
+    const g = match(), b = bar?.querySelector('[data-a="fight"]');
+    if (!b || !g || g.setup?.lesson) return;
+    const result = g.report?.result, text = b.querySelector('.concord-fight-action')?.textContent || b.textContent.trim();
+    if (g.over || !['Victory','Defeat','Draw'].includes(result) || !/^Fight/i.test(text)) return;
+    if (b.querySelector('.concord-last-result')?.textContent === result) return;
+    const badge = Object.assign(document.createElement('span'),{className:'concord-last-result',textContent:result});
+    badge.dataset.result = result;
+    const action = Object.assign(document.createElement('span'),{className:'concord-fight-action',textContent:text});
+    b.replaceChildren(badge,action);
+    b.setAttribute('aria-label', 'Last fight: ' + result + '. ' + text);
+  }
+  if (bar) {
+    const results = new MutationObserver(() => { lastResult(); results.takeRecords(); });
+    results.observe(bar, {childList:true}); lastResult();
+  }
+
+  const resultBox = document.getElementById('box');
+  function finalResult() {
+    const g = match(), page = resultBox?.querySelector('.chronicle,.res');
+    if (!g?.over || g.setup?.lesson || !page || page.querySelector('.concord-match-outcome')) return;
+    const label = Object.assign(document.createElement('p'), {className:'concord-match-outcome',textContent:g.over.won ? 'Victory' : 'Defeat'});
+    label.dataset.won = !!g.over.won; label.setAttribute('role','status');
+    page.prepend(label);
+  }
+  if (resultBox) { const final = new MutationObserver(() => {finalResult(); final.takeRecords();}); final.observe(resultBox,{childList:true}); finalResult(); }
+
   const change = new MutationObserver(() => { hide(); decorate(); });
   change.observe(shop, { childList: true });
   decorate();

@@ -39,11 +39,17 @@ settings.onclick = () => {
 addEventListener('pointerdown', e => { if (!panel.hidden && !panel.contains(e.target) && !button.contains(e.target)) open(false); });
 addEventListener('blur', () => open(false)); // a pointer in either game closes this convenience panel
 addEventListener('keydown', e => { if (!panel.hidden && e.key === 'Escape') { e.preventDefault(); open(false, true); } });
-const compact = matchMedia('(max-width:760px)');
+const compact = matchMedia('(max-width:760px), (hover:none) and (pointer:coarse) and (max-width:1099px)');
 function place() {
   const views = $('views'), target = compact.matches ? $('compactViews') : strip;
   if (views.parentElement !== target) target.append(views);
-  const look = $('lookBtn'); if (look && look.nextElementSibling !== button) button.before(look);
+  const look = $('lookBtn'); if (look) {
+    if (look.nextElementSibling !== button) button.before(look);
+    if (!look.querySelector('.theme-label')) {
+      look.insertAdjacentHTML('beforeend','<span class="theme-label">Theme</span>');
+      look.title = 'Theme · Change the stone'; look.setAttribute('aria-label','Theme · Change the stone');
+    }
+  }
 }
 compact.addEventListener('change', place);
 addEventListener('concord-sit', () => { queueMicrotask(place); open(false); want = read(); paint(); });

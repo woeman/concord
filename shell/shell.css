@@ -112,3 +112,22 @@ h1,#scene h2,#ending h2{font:400 clamp(58px,6.6vw,112px)/1 var(--show);letter-sp
 /* Marib's own flat title and ending while the seventh storm model is not yet commissioned. */
 body.marib #relief{opacity:0}body.marib :is(#title,#ending){background:#0b161a url(cover/7.svg) 58% 50%/cover}
 @media(min-width:761px) and (max-width:900px){#marks span{font-size:12px}#marks svg{width:32px;height:32px}}
+
+/* Full-size linked game seats have a thumb-accessible selector in compact layouts. */
+#table:has(#gameSwitch:not([hidden])){grid-template-rows:46px auto minmax(0,1fr)}
+#gameSwitch{display:flex;gap:4px;padding:4px 6px;align-items:stretch;background:linear-gradient(#20252c,#10151c);border-bottom:1px solid var(--rule);z-index:2}
+#gameSwitch button{flex:1 1 0;min-height:44px;min-width:0;padding:4px 8px;border:1px solid var(--l-worn,#746654);background:#0a1017;color:var(--pale);font:600 16px/1.2 var(--text);border-radius:3px}
+#gameSwitch button[aria-pressed=true]{border-color:var(--l-metal,var(--gilt));background:#252129;color:var(--l-shine,#ffcf94);box-shadow:inset 0 -3px 0 var(--l-metal,var(--gilt))}
+#gameSwitch button:focus-visible{outline-offset:-3px}
+
+/* Reserve the Android gesture/navigation area outside the game iframes. On
+   devices with zero safe-area inset the 32px minimum still gives clearance. */
+@media (hover:none) and (pointer:coarse){
+  #table{bottom:auto;height:100vh;height:100dvh;max-height:var(--concord-visible-height,100dvh);padding-bottom:max(32px,env(safe-area-inset-bottom,0px))}
+  #table #frames{min-height:0}
+}
+
+#ending .ending-outcome{color:var(--gilt);font:700 16px/1.2 var(--ui);letter-spacing:.1em;text-transform:uppercase;margin:0 0 8px}
+#ending .ending-result{font:700 15px/1.2 var(--ui);color:#f1cc97}
+#ending .ending-result[data-won="true"]{color:#bfe1ad}
+@media (hover:none) and (pointer:coarse){#ending .plate{position:relative;top:auto;left:auto;transform:none;width:auto;max-width:580px;margin:0 auto;padding:clamp(42px,15vh,160px) 20px max(48px,env(safe-area-inset-bottom,0px))}}

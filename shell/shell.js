@@ -111,6 +111,36 @@ function tidy(keep) {
 
 // ================================================================ the table
 let S = null, view = get('concord.view', 'beside'), front = null, C = null, off = null, windows = {};
+// Narrow touch screens use full-size game seats, not a shrunken desktop table.
+// The same linked frames stay alive when another one is visible.
+const touchTable = matchMedia('(hover:none) and (pointer:coarse)');
+const compactTable = () => innerWidth < 700 || (touchTable.matches && innerWidth < 1100);
+const gameSwitch = Object.assign(document.createElement('nav'), {id: 'gameSwitch', hidden: true});
+gameSwitch.setAttribute('aria-label', 'Switch game');
+const home = $('home'); home.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 11 12 3l9 8v10h-6v-7H9v7H3z"/></svg>';
+home.setAttribute('aria-label','Home · Return to title'); home.title = 'Home · Return to title';
+$('frames').before(gameSwitch);
+gameSwitch.addEventListener('click', e => {
+  const g = e.target.closest('button[data-game]')?.dataset.game;
+  if (g) face(g);
+});
+function showGameSwitch(compact = compactTable() && view !== 'apart') {
+  gameSwitch.hidden = !S || !compact;
+  const buttons = gameSwitch.querySelectorAll('button');
+  for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset.game === front));
+}
+touchTable.addEventListener('change', () => { touchViewport(); seat(); });
+function touchViewport() {
+  const vv = window.visualViewport;
+  // Use the real visible viewport when its scale is unchanged; leave pinch
+  // zoom and desktop uses alone. CSS also reserves a small gesture strip.
+  const h = touchTable.matches && vv && Math.abs(vv.scale - 1) < .01 ? Math.floor(vv.height) : null;
+  if (h) $('table').style.setProperty('--concord-visible-height', h + 'px');
+  else $('table').style.removeProperty('--concord-visible-height');
+}
+touchViewport();
+window.visualViewport?.addEventListener('resize', () => { touchViewport(); seat(); });
+window.addEventListener('resize', () => { touchViewport(); seat(); });
 const src = g => { const q = new URLSearchParams({ game: g, s: S.id }); if (g === 'vassalia') q.set('map', S.map); if (g === 'agora') { q.set('mode', S.mode); if (S.watch) q.set('tut', '0'); if (S.flat) q.set('flat', '1'); } if (g === 'yew') q.set('battle', S.battle || 'ishtar'); return 'play/?' + q; };
 const load = f => new Promise((ok, no) => { const s = document.createElement('script'); s.src = f; s.onload = ok; s.onerror = no; document.head.append(s); });
 async function sit(id) {
@@ -119,7 +149,7 @@ async function sit(id) {
   await load('link/bus.js'); await load('link/links.js'); await load('link/cast.js'); await load('link/slip.js'); await load('link/asks.js');
   window.dispatchEvent(new CustomEvent('concord-sit', { detail: S }));
   relief.stop(); $('title').hidden = true; $('table').hidden = false; $('ending').hidden = true;
-  front = S.games.includes(front) ? front : S.games[0]; $('news').innerHTML = ''; $('views').innerHTML = VIEWS.map(([k, t, d]) => `<button data-v="${k}" title="${t}" aria-label="${t}"><svg viewBox="0 0 26 18" aria-hidden="true">${d}</svg></button>`).join('');
+  front = S.games.includes(front) ? front : S.games[0]; gameSwitch.innerHTML = S.games.map(g => `<button type="button" data-game="${g}" aria-pressed="false">${esc(GAMES[g].name)}</button>`).join(''); $('news').innerHTML = ''; $('views').innerHTML = VIEWS.map(([k, t, d]) => `<button data-v="${k}" title="${t}" aria-label="${t}"><svg viewBox="0 0 26 18" aria-hidden="true">${d}</svg></button>`).join('');
   $('frames').innerHTML = S.games.map(g => `<div class="seat" data-g="${g}"><iframe title="${GAMES[g].name}" allow="autoplay; fullscreen; gamepad"></iframe></div>`).join('');
   ribbons = Object.fromEntries(S.games.map(g => { const r = makeRibbon(g, () => face(g)); document.querySelector(`.seat[data-g="${g}"]`).append(r.el); return [g, r]; }));
   off = C.on(heard); history.replaceState(null, '', '#' + id); warm(S.n); setView(view === 'apart' ? 'beside' : view); stands();
@@ -139,7 +169,7 @@ function setView(v) {
   const seats = [...document.querySelectorAll('.seat')];
   document.querySelector('.away')?.remove();
   if (v === 'apart') {
-    goals.stop(); cover.stop(); scenes = null;
+    showGameSwitch(false); goals.stop(); cover.stop(); scenes = null;
     for (const s of seats) { s.hidden = true; s.firstChild.removeAttribute('src'); s.firstChild.dataset.at = ''; }
     $('frames').insertAdjacentHTML('beforeend', `<div class="away"><h2>Put them where you like</h2><p>Each game opens in a window of its own. Leave this page open behind them, or close it: the games stay joined.</p><div class="row">${S.games.map(g => `<button class="big" data-open="${g}">Open ${GAMES[g].name}</button>`).join('')}</div></div>`);
     return;
@@ -152,7 +182,8 @@ function setView(v) {
 // Where each game sits. A game that needs more room than its seat is drawn at the size it needs and shrunk to fit.
 function seat() {
   if (!S || view === 'apart') return;
-  const w = $('frames').clientWidth, h = $('frames').clientHeight, n = S.games.length, gap = 3, tall = w < 700, box = {};
+  const tall = compactTable(); showGameSwitch(tall);
+  const w = $('frames').clientWidth, h = $('frames').clientHeight, n = S.games.length, gap = 3, box = {};
   const rest = S.games.filter(g => g !== front);
   if (tall) S.games.forEach(g => { box[g] = g === front ? [0, 0, w, h] : null; });
   else if (view === 'big') { const side = Math.round(Math.max(300, w * .3)); box[front] = [0, 0, w - side - gap, h]; rest.forEach((g, i) => { const k = (h - gap * (rest.length - 1)) / rest.length; box[g] = [w - side, i * (k + gap), side, k]; }); }
@@ -173,7 +204,7 @@ $('frames').onclick = e => {
   if (r) reopen(r);
 };
 $('home').onclick = () => {
-  goals.stop(); cover.stop(); off?.(); $('frames').innerHTML = ''; $('table').hidden = true; $('title').hidden = false; history.replaceState(null, '', location.pathname); S = null; guide.sit(null); place(); drawTitle(); relief.start();
+  goals.stop(); cover.stop(); off?.(); gameSwitch.hidden = true; $('frames').innerHTML = ''; $('table').hidden = true; $('title').hidden = false; history.replaceState(null, '', location.pathname); S = null; guide.sit(null); place(); drawTitle(); relief.start();
 };
 // Alt and a number brings a game forward; ` moves to the next. The games pass these keys on (link/early.js).
 function key(code) { if (!S) return; if (code === 'Digit0') return guide.open(); if (code === 'Backquote') face(S.games[(S.games.indexOf(front) + 1) % S.games.length]); else { const g = S.games[+code.slice(5) - 1]; if (g) face(g); } }
@@ -186,7 +217,7 @@ function say(art, text, gain = '') {
 function heard(m) {
   if (m.what?.slip) { say(m.what.art, m.what.say, m.what.gain); guide.note(m.from, m.what); }
   if (m.what?.key) key(m.what.key);
-  if (m.what?.focus && S.games.includes(m.from) && front !== m.from) { front = m.from; if (view === 'beside') seat(); else for (const s of document.querySelectorAll('.seat')) s.classList.toggle('on', s.dataset.g === front); }
+  if (m.what?.focus && S.games.includes(m.from) && front !== m.from && (!compactTable() || view === 'apart')) { front = m.from; if (view === 'beside') seat(); else for (const s of document.querySelectorAll('.seat')) s.classList.toggle('on', s.dataset.g === front); }
   if (m.what === 'standing') stands();
 }
 const river = tideline($('strip'));
@@ -209,9 +240,10 @@ function ending() {
   const words = ENDINGS[S.n] || ENDINGS[1], [name, text] = words[wins.length === S.games.length ? 'both' : wins[0] || 'neither'], nth = n => ['first', 'second', 'third', 'fourth'][n - 1] || 'last', carried = words.said[st.vassalia?.said];
   const row = { vassalia: v => `${v.over.won ? 'Won' : `Finished ${nth(v.place)}`} on ${v.score} points`, agora: a => a.over.won ? 'The last keeper standing' : `Out in ${nth(a.over.place)} place`, yew: y => y.over.won ? 'The line held' : 'The line broke' };
   const told = telling(C, S.games), met = rivals(C), next = PLACES[S.n], nextGames = next?.games || S.games, way = next && shut(next, nextGames); // the place after this one, and what stops you going there
+  const outcome = wins.length === S.games.length ? "Victory" : wins.length === 0 ? "Defeat" : "Partial victory";
   // the same water, with only the lamps of the games you won still burning
-  $('ending').innerHTML = `<div class="plate"><h2 id="endH">${name}</h2><p>${text}${carried ? ' ' + carried : ''}</p>${guide.first() ? `<p>${guide.first()}</p>` : ''}${told.length ? `<p class="told">${told.map(esc).join(' ')}</p>` : ''}
-    <ul>${S.games.map(g => `<li><b>${GAMES[g].name}</b><span>${esc(row[g](st[g]))}</span></li>`).join('')}</ul>${met.length ? `<ul class="met">${met.map(r => `<li><b style="--c:${r.col}"><img src="${C.crestOf(r.id)}" alt="">${esc(r.name)}</b><span>${esc(r.text)}</span></li>`).join('')}</ul>` : ''}<details><summary>What is true here</summary><p>${words.truth}</p></details>
+  $('ending').innerHTML = `<div class="plate"><p class="ending-outcome" role="status">${outcome}</p><h2 id="endH">${name}</h2><p>${text}${carried ? ' ' + carried : ''}</p>${guide.first() ? `<p>${guide.first()}</p>` : ''}${told.length ? `<p class="told">${told.map(esc).join(' ')}</p>` : ''}
+    <ul>${S.games.map(g => `<li><b>${GAMES[g].name}</b><span><strong class="ending-result" data-won="${!!st[g].over.won}">${st[g].over.won ? "Victory" : "Defeat"}</strong><br>${esc(row[g](st[g]))}</span></li>`).join('')}</ul>${met.length ? `<ul class="met">${met.map(r => `<li><b style="--c:${r.col}"><img src="${C.crestOf(r.id)}" alt="">${esc(r.name)}</b><span>${esc(r.text)}</span></li>`).join('')}</ul>` : ''}<details><summary>What is true here</summary><p>${words.truth}</p></details>
     ${next && way === FIRST ? `<p class="told">${esc(next.place)} is next. Win at court here and the way opens.</p>` : ''}
     ${next?.games && !way ? '<p class="told">Marib continues with Vassalia and Agora. Its Yew battlefield is not built yet.</p>' : ''}
     <div class="row">${next && !way ? `<button class="big" data-end="next">On to ${esc(next.place)}</button><button class="quiet" data-end="map">Back to the map</button>` : '<button class="big" data-end="map">Set out again</button>'}<button class="quiet" data-end="look">Look at the table</button></div></div>`;
