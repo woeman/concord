@@ -22,7 +22,7 @@ One model: `IRAN_TEX=<textures> python3 build/models/make.py <out> <names> --loo
 - `node helpers/maps/check-words.mjs maps/jordan/build/words.mjs maps/jordan/build/board.json`: complete.
 - `node tests/iran/check.mjs maps/jordan/map.js jor`: all sound.
 - `node tests/iran/balance.mjs maps/jordan/map.js jor 4000`: fair, strongest house 1.11 times its share; a player who follows the hints wins 53%.
-- `node build/held.mjs <out>`: menu, opening, every land held, phone. No page errors. About 2.13 million triangles and 264 draws at the opening; Iran, counted the same way, is 3.30 million and 364. Not timed on a real machine.
+- `node build/held.mjs <out>`: menu, opening, every land held, phone. No page errors. About 2.18 million triangles and 263 draws at the opening; Iran, counted the same way, is 3.30 million and 364. Not timed on a real machine.
 - `node build/look.mjs <out> --clean name=x,z,distance,tilt` takes pictures; `--hour 1` gives the last evening.
 - `tests/footing.mjs` does not fit this map: it needs flat lands, and it opens the map through the door, which doesn't know it yet.
 
