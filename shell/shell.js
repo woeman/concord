@@ -3,6 +3,7 @@ import { GAMES, PLACES, MADE } from './places.js';
 import { installTitleWater } from './title-water.mjs';
 import { makeFlood } from './flood/flood.js';
 import { makeTitleRegionArt } from './title-region-art.mjs';
+import { makeTitleArt } from './title-art.js?v=still1';
 import { chart, where, SIGNS, LAMP } from './chart.js';
 import { ENDINGS } from './endings.js';
 import { makeGuide, FALCON } from '../guide/guide.js';
@@ -19,6 +20,7 @@ import { makeUrCabinet } from './ur-cabinet.mjs';
 
 const $ = id => document.getElementById(id), esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const get = (k, or = null) => { try { return JSON.parse(localStorage.getItem(k)) ?? or; } catch { return or; } }, put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* closed */ } };
+const performanceQuery = new URLSearchParams(location.search), light = performanceQuery.get('perf') === 'light', diagnostic = performanceQuery.get('perfdiag') === '1';
 const ORDER = Object.keys(GAMES), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // ================================================================ the map
@@ -37,29 +39,38 @@ function shut(p, games = pick.games) {
   return '';
 }
 const root = $('title').style, lampAt = (x, y) => { root.setProperty('--lx', Math.round(x) + 'px'); root.setProperty('--ly', Math.round(y) + 'px'); }; // the carved letters and frames catch the same lamp as the stone
-const storm = makeFlood($('relief'), { calm, places: PLACES.slice(0, 6), first: Math.min(pick.n, 6), onlamp: lampAt, lit: Object.fromEntries(ORDER.map(g => [g, pick.games.includes(g)])) }) || flatPicture();
 let sceneN = Math.min(pick.n, 7), stormOn = false, pendingLit = Object.fromEntries(ORDER.map(g => [g, pick.games.includes(g)]));
-// The Qurna and Marib landscapes share the same title/ending, not the launcher.
-// When the regional image has decoded and faded in, pause the covered renderer.
+let storm = null, lastFit = null;
+// The still title needs no flood context or native asset downloads.
+const getStorm = () => {
+  if (!storm) {
+    storm = makeFlood($('relief'), { calm, places: PLACES.slice(0, 6), first: Math.min(sceneN, 6), onlamp: lampAt, lit: pendingLit }) || flatPicture();
+    if(lastFit)storm.fit(lastFit);
+  }
+  return storm;
+};
+// Regional artwork keeps its original loading/fallback behaviour.
 const regionArt = makeTitleRegionArt($('title'), n => { if (sceneN === n) relief.stop(); });
-const pictured = () => sceneN === 7 || regionArt.ready(sceneN);
+const photoArt = makeTitleArt($('title'), () => { relief.go(sceneN); fit(); relief.start(); });
+const pictured = () => photoArt.active(sceneN) || sceneN === 7 || regionArt.ready(sceneN);
 const relief = {
-  ...storm,
-  start() { if (!pictured() && !stormOn) { storm.start(); stormOn = true; storm.light(pendingLit); } },
+  start() { if (!pictured() && !stormOn) { getStorm().start(); stormOn = true; storm.light(pendingLit); } },
   light(o) { pendingLit = o; if (stormOn) storm.light(o); },
   stop() { if (stormOn) storm.stop(); stormOn = false; },
   go(n) {
     const was = sceneN; sceneN = n;
     document.body.classList.toggle('marib', n === 7);
-    regionArt.select(n);
+    regionArt.select(n); photoArt.select(n);
     if (pictured()) { this.stop(); return; }
-    if (was >= 6) storm.size(); storm.go(n); if (!stormOn && (!$('title').hidden || !$('ending').hidden)) this.start();
+    const native = getStorm();
+    if (was >= 6) native.size(); native.go(n); if (!stormOn && (!$('title').hidden || !$('ending').hidden)) this.start();
   },
-  close(p) { if (!pictured()) storm.close(p); },
-  size() { if (!pictured()) storm.size(); },
-  fit(r) { if (!pictured()) storm.fit(r); },
-  aim(x, y) { if (pictured()) lampAt(x, y); else storm.aim(x, y); },
-  spot(at) { return pictured() ? [innerWidth * (typeof at === 'string' ? .55 + .13 * ORDER.indexOf(at) : .68), innerHeight * .74] : storm.spot(at); },
+  close(p) { if (!pictured()) getStorm().close(p); },
+  size() { if (!pictured()) getStorm().size(); },
+  fit(r) { lastFit=r; if (!pictured()) getStorm().fit(r); },
+  aim(x, y) { if (pictured()) lampAt(x, y); else getStorm().aim(x, y); },
+  restLamp() { if (!pictured()) getStorm().restLamp?.(); },
+  spot(at) { return pictured() ? [innerWidth * (typeof at === 'string' ? .55 + .13 * ORDER.indexOf(at) : .68), innerHeight * .74] : getStorm().spot(at); },
 };
 // A browser that can't draw the scene is shown a photograph of it, and everything else still works.
 function flatPicture() { document.body.classList.add('flat'); const no = () => {}, mid = () => [innerWidth * .68, innerHeight * .6]; return { fit: no, size: no, go: no, light: no, aim: lampAt, close: no, start: no, stop: no, spot: at => typeof at === 'string' ? [innerWidth * (.55 + .13 * ORDER.indexOf(at)), innerHeight * .74] : mid() }; }
@@ -100,8 +111,8 @@ const guide = makeGuide({ relief, refit: () => fit(), GAMES, PLACES, get, put, e
 $('ask').onclick = $('guideBtn').onclick = () => guide.open();
 guide.shut(() => { if (S) face(front); });
 guide.replay(() => { relief.close(null); guide.opening(() => { place(); drawTitle(); }); });
-$('set').onclick = () => { const p = PLACES[pick.n - 1]; warm(p.n); goals.prepare([...pick.games], p.n); ahead(p, [...pick.games]); guide.brief(p, [...pick.games], begin); }; // the place first, then the table. While it is read, the games' files are on their way
-const firstSteps = makeFirstSteps({pick,story:()=>guide.opening(()=>{place();drawTitle()}),begin:()=>{const p=PLACES[pick.n-1];warm(p.n);ahead(p,[...pick.games]);begin(true)},face,refit:()=>seat(),focused:()=>front});
+$('set').onclick = () => { const p = PLACES[pick.n - 1]; warm(p.n); goals.prepare([...pick.games], p.n); ahead(p, [...pick.games], {ur3d:tryUr3d, bounded:light}); guide.brief(p, [...pick.games], begin); }; // the place first, then the table. While it is read, the games' files are on their way
+const firstSteps = makeFirstSteps({pick,story:()=>guide.opening(()=>{place();drawTitle()}),begin:()=>{const p=PLACES[pick.n-1];warm(p.n);ahead(p,[...pick.games],{ur3d:tryUr3d,bounded:light});begin(true)},face,refit:()=>seat(),focused:()=>front});
 addEventListener('concord-firststeps-revisit',()=>{if(S)firstSteps.revisit(S);else firstSteps.offer()});
 const castFor = p => p.cast ? { cast: window.CONCORD.pickCast() } : {}; // who you meet in both games
 function begin(quick = false) {
@@ -137,7 +148,7 @@ gameSwitch.addEventListener('click', e => {
 });
 function showGameSwitch(compact = compactTable() && view !== 'apart') {
   gameSwitch.hidden = !S || !compact;
-  const buttons = gameSwitch.querySelectorAll('button');
+  const buttons = gameSwitch.querySelectorAll('button[data-game]');
   for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset.game === front));
 }
 touchTable.addEventListener('change', () => { touchViewport(); seat(); });
@@ -154,7 +165,7 @@ window.visualViewport?.addEventListener('resize', () => { touchViewport(); seat(
 window.addEventListener('resize', () => { touchViewport(); seat(); });
 // Optional visual experiment for this URL only. Never persist or change a match's rules/access.
 const tryUr3d = new URLSearchParams(location.search).get('ur3d') === '1';
-const src = g => { const q = new URLSearchParams({ game: g, s: S.id }); if (g === 'vassalia') q.set('map', S.map); if (g === 'agora') { q.set('mode', S.mode); if (tryUr3d && S.n === 1 && S.mode === 'saga' && !S.flat) q.set('ur3d', '1'); if (S.watch) q.set('tut', '0'); if (S.flat) q.set('flat', '1'); } if (g === 'yew') q.set('battle', S.battle || 'ishtar'); return 'play/?' + q; };
+const src = g => { const q = new URLSearchParams({ game: g, s: S.id }); if (light) q.set('perf','light'); if (diagnostic) q.set('perfdiag','1'); if (g === 'vassalia') q.set('map', S.map); if (g === 'agora') { q.set('mode', S.mode); if (tryUr3d && S.n === 1 && S.mode === 'saga' && !S.flat) q.set('ur3d', '1'); if (S.watch) q.set('tut', '0'); if (S.flat) q.set('flat', '1'); } if (g === 'yew') q.set('battle', S.battle || 'ishtar'); return 'play/?' + q; };
 const load = f => new Promise((ok, no) => { const s = document.createElement('script'); s.src = f; s.onload = ok; s.onerror = no; document.head.append(s); });
 async function sit(id) {
   S = get('concord.' + id); if (!S) return drawTitle(); guide.sit(S);
@@ -167,6 +178,7 @@ async function sit(id) {
   ribbons = Object.fromEntries(S.games.map(g => { const r = makeRibbon(g, () => face(g)); document.querySelector(`.seat[data-g="${g}"]`).append(r.el); return [g, r]; }));
   off = C.on(heard); history.replaceState(null, '', '#' + id); warm(S.n); setView(view === 'apart' ? 'beside' : view); stands();
 }
+if(light||diagnostic) import('./performance-dock.mjs').then(({installPerformanceDock})=>installPerformanceDock({light,diagnostic,focused:()=>front,seat:()=>view==='apart'?windows[front]:document.querySelector('.seat[data-g='+front+'] iframe')?.contentWindow,home:()=>!S}));
 const sitting = () => [...document.querySelectorAll('.seat')].map(el => ({ g: el.dataset.g, el, frame: el.querySelector('iframe') }));
 const reopen = g => { const s = sitting().find(x => x.g === g); if (!s) return; s.el.querySelector('.gone')?.remove(); s.frame.src = src(g); s.frame.contentWindow.CONCORD = s.frame.contentWindow.CONCORD_DOOR = null; cover.veil(s); };
 const cover = makeCover($('frames'), { GAMES, calm, again: reopen });
@@ -217,7 +229,7 @@ $('frames').onclick = e => {
   if (r) reopen(r);
 };
 $('home').onclick = () => {
-  firstSteps.end(); goals.stop(); cover.stop(); off?.(); gameSwitch.hidden = true; $('frames').innerHTML = ''; $('table').hidden = true; $('title').hidden = false; history.replaceState(null, '', location.pathname + (tryUr3d ? '?ur3d=1' : '')); S = null; guide.sit(null); place(); drawTitle(); relief.start();
+  firstSteps.end(); goals.stop(); cover.stop(); off?.(); gameSwitch.hidden = true; $('frames').innerHTML = ''; $('table').hidden = true; $('title').hidden = false; history.replaceState(null, '', location.pathname + (tryUr3d||light||diagnostic?'?'+new URLSearchParams({...tryUr3d&&{ur3d:'1'},...light&&{perf:'light'},...diagnostic&&{perfdiag:'1'}}):'')); S = null; guide.sit(null); place(); drawTitle(); relief.start();
 };
 // Alt and a number brings a game forward; ` moves to the next. The games pass these keys on (link/early.js).
 function key(code) { if (!S) return; if (code === 'Digit0') return guide.open(); if (code === 'Backquote') face(S.games[(S.games.indexOf(front) + 1) % S.games.length]); else { const g = S.games[+code.slice(5) - 1]; if (g) face(g); } }

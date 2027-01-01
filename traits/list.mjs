@@ -317,3 +317,6 @@ export { ready };
 
 // A shop offer shows all of the traits its actual match counts.
 import './shop.mjs';
+
+// The linked native court shares a restrained material hierarchy.
+import "./atelier.mjs";

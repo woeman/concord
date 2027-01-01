@@ -80,6 +80,9 @@
   }
   if (game !== 'vassalia' && rest()) return tell('rest'); // Vassalia keeps its last page itself
   const g = GAMES[game](), tag = f => `<script${f.endsWith('.mjs') ? ' type="module"' : ''} src="${own(f)}"><\/script>`;
+  // The native page and static court map are independent requests. Begin
+  // both together, saving a network round trip rather than changing any art.
+  const courtMap = g.courts ? fetch(own('courts/map.json')).then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(data=>({data}),error=>({error})) : null;
   let html;
   try {
     const r = await fetch(new URL(g.url, root)); if (!r.ok) throw Error(r.status);
@@ -104,8 +107,8 @@
   if (g.courts) try {
     // Loading a module here locks the original document's import map in older Chromium.
     // Fetch the static court map as JSON before replacing the document instead.
-    const rr = await fetch(own('courts/map.json')); if (!rr.ok) throw Error(rr.status);
-    const COURTS = await rr.json(), saga = new URL('../js/saga/', new URL(g.url, root)).href;
+    const {data:COURTS,error} = await courtMap; if(error)throw error;
+    const saga = new URL('../js/saga/', new URL(g.url, root)).href;
     html = html.replace(/(<script type="importmap">)([\s\S]*?)(<\/script>)/, (m, a, json, z) => {
       const map = JSON.parse(json);
       // Explicit visual-only first Ur opt-in. The original painted module and
@@ -119,7 +122,7 @@
     });
   } catch (e) { console.warn('Concord: Agora opens in its own rooms.', e); }
 
-  const early = `<script>window.CONCORD=${JSON.stringify({ game, session, resume, play, iraqOrigins, lands, marib: yemen, base: here.href })};<\/script>` + ['link/early.js', 'look/places.js', 'look/look.js', 'link/bus.js', 'link/ready.js', 'link/score.js', 'link/calm.js', 'link/links.js', 'link/cast.js', 'link/slip.js', 'link/receipts.js', 'link/words.js', 'link/clear.js', 'link/guests.js', 'link/meet.js', 'link/flood.js', 'link/views.js', 'link/camera.js', ...g.early || []].map(tag).join('');
+  const early = `<script>window.CONCORD=${JSON.stringify({ game, session, resume, play, iraqOrigins, lands, marib: yemen, performanceOptions: {light:q.get('perf')==='light',diagnostic:q.get('perfdiag')==='1'}, base: here.href })};<\/script>` + ['link/early.js', 'look/places.js', 'look/look.js', 'link/bus.js', 'link/ready.js', 'link/score.js', ...(q.get('perfdiag')==='1'||q.get('perf')==='light'?['link/perf.js']:[]), 'link/calm.js', 'link/links.js', 'link/cast.js', 'link/slip.js', 'link/receipts.js', 'link/words.js', 'link/clear.js', 'link/guests.js', 'link/meet.js', 'link/flood.js', 'link/views.js', 'link/camera.js', ...g.early || []].map(tag).join('');
   html = html.replace(/<head[^>]*>/i, m => m + early);
 
   // Games are built one at a time, in every window of the browser: two at once fight over the machine. link/ready.js passes the

@@ -74,12 +74,12 @@
         watch(now, dots);
         // Keep the land engine's existing no-draw path for visual expiry
         // and camera bookkeeping, without asking its lens for a GPU picture.
-        if (now - tidied >= 250) { tidied = now; V3.step(now, true); }
+        C.perf?.pause(); if (now - tidied >= 250) { tidied = now; V3.step(now, true); }
         return;
       } if (now - opened > 5000) watch(now, dots); fit();
       const k = press(), card = document.querySelector('.modal:not([hidden]):not(.see-through)');
       const gap = calm() ? REST[k] : card ? CARD[k] : choking || now - touched > 12000 && (typeof myTurn !== 'function' || myTurn()) ? 33 : Math.max(14, window.__v3().q.gap || 0); // Vassalia's own Low and Medium draw fewer
-      if (now - drawn < gap - 4) return; drawn = now; V3.step(now);
+      if (now - drawn < gap - 4) return; drawn = now; if(!C.perf)return V3.step(now); const begin=performance.now(); V3.step(now); C.perf.rendered(R,'map',begin);
     };
     raf(go); return;
   }
@@ -109,9 +109,11 @@
           // rehearsals. Preserve those so a newly unlocked figure still loads
           // while its seat is hidden, rather than hitching or stalling on wake.
           this.backstage?.tick();
-          return;
+          C.perf?.pause();return;
         }
-        return paint.apply(this, args);
+        if(!C.perf)return paint.apply(this,args);
+        const begin=performance.now(),out=paint.apply(this,args);
+        C.perf.rendered(this.R,this.battle?'fight':this.intro?'arrival':'planning',begin,this);return out;
       };
       P.pace = function (raw) { if (!resting() && !quiet()) return pace.call(this, raw); if (this.R.getPixelRatio?.() > this.ratioTop() + .01) this.R.setPixelRatio(this.ratioTop()); };
       P.ratioTop = function () { const r = top.call(this); return choking ? Math.min(r, .8) : r; };
