@@ -117,3 +117,39 @@
     };
   }
 })();
+
+// On a phone: the frame gives way, so that the map keeps the middle of the screen (the same arrangement as Yemen's).
+(() => {
+  if(typeof document==='undefined')return;
+  const style=document.createElement('style');
+  style.textContent=`
+  @media (max-width:860px){
+    html[data-campaign=jor] .turnctl{bottom:auto!important}
+    html[data-campaign=jor] .inspector,html[data-campaign=jor] body.dock-lift .inspector{top:auto!important;bottom:62px;max-height:min(46vh,calc(100vh - var(--top) - 160px))}
+    html[data-campaign=jor] .rail{padding:4px;overflow:visible;background:var(--w-wall) 0 0/64px 128px repeat}
+    html[data-campaign=jor] .rail::after,html[data-campaign=jor] .turnctl::after{display:none}
+    html[data-campaign=jor] #stabs{flex-direction:row;justify-content:center;gap:14px;padding:0}
+    html[data-campaign=jor] #stabs button,html[data-campaign=jor] #stabs button:hover,html[data-campaign=jor] #stabs button[aria-selected=true]{flex:none;width:54px;min-height:52px;padding:6px 0 2px;background-size:54px 52px}
+    html[data-campaign=jor] .mapctl{bottom:74px!important}
+    html[data-campaign=jor] body.inspecting .mapctl,html[data-campaign=jor] body.drawer-open .mapctl{display:none}
+    html[data-campaign=jor] .drawer{top:calc(var(--top) + 84px);bottom:62px}
+  }
+  @media (max-width:520px){
+    html[data-campaign=jor] .topbar{gap:4px 6px;justify-content:space-between;align-content:center;padding:4px 6px}
+    html[data-campaign=jor] .brand h1,html[data-campaign=jor] .brand #houseName,html[data-campaign=jor] .brandemb{display:none}
+    html[data-campaign=jor] .brand{flex:0 0 auto}
+    html[data-campaign=jor] .hud{order:5;flex-basis:100%;min-width:0;justify-content:center}
+    html[data-campaign=jor] .hud .res{padding:1px 5px;column-gap:3px}
+    html[data-campaign=jor] .status{margin-left:0;gap:4px;font-size:12px}
+    html[data-campaign=jor] .turnctl{left:4px;right:4px;width:auto;top:calc(var(--top) + 17px);gap:3px;justify-content:center;padding:3px;min-height:0}
+    html[data-campaign=jor] .turnctl .endturn,html[data-campaign=jor] .turnctl .endturn:disabled{min-width:112px;min-height:44px;padding:0 13px;font-size:13px}
+    html[data-campaign=jor] .turnctl .die{width:26px;height:26px;padding:4px}
+    html[data-campaign=jor] .turnctl .hintbtn{font-size:13px;padding:3px 5px!important}
+    html[data-campaign=jor] .mapctl{left:4px;right:4px;max-width:calc(100vw - 8px);width:auto;justify-content:center;gap:3px;transform:none}
+    html[data-campaign=jor] .mapctl select{display:block;width:110px;max-width:30vw}
+    html[data-campaign=jor] .mapctl button.icon{width:30px}
+    html[data-campaign=jor] .drawer{padding-top:14px}
+    html[data-campaign=jor] .inspector{max-height:46vh}
+  }`;
+  document.head.append(style);
+})();

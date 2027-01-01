@@ -208,6 +208,7 @@
       const m = new T.InstancedMesh(g ? g.mesh.geometry : M.geo[key], g ? g.mesh.material : skin(key), L.length); if (g && g.mesh.instanceColor) for (let j = 0; j < L.length; j++) { g.mesh.getColorAt((j * 7) % g.mesh.count, WHITE); m.setColorAt(j, WHITE); } if (g) m.customDepthMaterial = g.mesh.customDepthMaterial; m.castShadow = m.receiveShadow = true; m.raycast = () => {}; m.frustumCulled = false; m.userData.p = -1; root.add(m);
       L.forEach(([x, z, k, ry], j) => { const t = v.tiles[owner(x, z) - 1]; if (t) t.inst.push({ key, x, z, y: high(x, z) - .02, k: k / wide[key], ry, mesh: m, j }); }); }
     caravans(v, root);
+    { let top = root; while (top.parent) top = top.parent; top.traverse(o => { if (o.isDirectionalLight && o.castShadow) { const c = o.shadow.camera, px = (c.right - c.left) / o.shadow.mapSize.x; o.shadow.normalBias = Math.max(o.shadow.normalBias, px * 1.6); if (px > .1) o.shadow.bias = Math.min(o.shadow.bias, -.0012); window.JORDAN.shade = [px, o.shadow.mapSize.x, o.shadow.normalBias, o.shadow.bias]; } }); } // a hilly land shades itself in stripes where the shadow picture is coarse, as on a phone
     for (const t of v.tiles) t.iy = undefined; if (typeof V3 !== 'undefined' && V3.sync) V3.sync();
   }
   // ---------- the King's Highway: strings of camels going both ways, bending with the road and climbing with the hills ----------
