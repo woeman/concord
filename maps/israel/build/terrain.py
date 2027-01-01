@@ -89,7 +89,7 @@ for i, p in enumerate(P):
     for s, x, z, R, _ in seats[p['n']]: r = np.hypot(xx - x, zz - z) / R; h = high.get(s, 0); k = step(.96, 1.5, r); y = np.where(me & (r < 1.5), y * k + h * (1 - k) * fall ** .5, y)
 for w, L in RIV + WADI: d = near(L, xx, zz, 4); y *= step(w * .7, w * .7 + 1.7, d)
 for L in ROAD: d = near(L, xx, zz, 3); y *= .25 + .75 * step(.25, 1.3, d)
-for nx, nz, a, c in ((74, 124.3, 3.6, .9),): k = step(1.0, 1.7, np.hypot((xx - nx) / a, (zz - nz) / c)); y *= k  # level ground for the one name written on the land
+for nx, nz, a, c in ((79.8, 130.2, 2.9, .75),): k = step(1.0, 1.7, np.hypot((xx - nx) / a, (zz - nz) / c)); y *= k  # level ground for the one name written on the land
 for L in seats.values():  # nothing in front of a sight may stand between it and the viewer
     for s, x, z, R, _ in L: d = zz - z; side = step(R * 1.5, R * .9, np.abs(xx - x)); cap = high.get(s, 0) + .25 + .34 * (np.hypot(xx - x, zz - z) - R).clip(0); m = (d > 0) & (d < R + 9); y = np.where(m, y * (1 - side) + np.minimum(y, cap) * side, y)
 y = nd.gaussian_filter(y, .45); y[(g4 == 0) | (g4 == 255)] = 0; y = y.clip(0, 10)
@@ -159,6 +159,7 @@ def paint(X, Z, board):
     for w, L in RIV: d = near(L, X, Z); w = w * .62; mix('#66883f', step(w * 3 + .9, w * 1.2, d + (noise(X, Z, .5, 93) - .5) * 1.3) * .75); mix('#3f6330', step(w + .5, w * .9, d + (n3 - .5) * .8) * .45); mix('#3d8790', step(w * 1.06, w * .82, d)); mix('#79bdb4', step(w * .7, w * .1, d) * .45)
     # light and grain: hollows darker and cooler, crests paler
     hh = (nd.map_coordinates(y, [Z * U, X * U], order=1) * 300 if board else sm(E, .1)); ao = hh - sm(hh, .7); col *= (1 + np.clip(ao / 260, -.22, .16))[..., None]; fx = E - sm(E, .5); col *= (1 + np.clip(fx / 170, -.15, .12))[..., None]; col *= (.90 + .2 * n3)[..., None]; col *= (.95 + .1 * n2)[..., None]
+    south = step(172, 184, Z + (n1 - .5) * 8)[..., None]; col = col * (1 + south * np.array([.03, -.055, .20]))  # the Negev is apricot and chalk, not mustard
     grey = col.mean(-1, keepdims=True); col = grey + (col - grey) * 1.06
     return col.clip(0, 255), dict(rain=rain, slope=slope, field=field, town=town, E=E, g=g)
 

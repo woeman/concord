@@ -40,7 +40,7 @@
     "Jezreel": [["threshing",86.12,54.88,3.1,0]],
     "Beth Shean": [["bethshean",102.88,57.12,4.5,0],["beehives",101.38,69.88,2.1,0]],
     "Gilboa": [["sheepfold",93.62,70.62,2.7,0]],
-    "Dor": [["dor",65.38,59.62,4.2,0]],
+    "Dor": [["dor",65.2,61.8,4,0]],
     "Sharon": [["flock",61.88,81.12,3.1,0]],
     "Dothan": [["almonds",84.88,73.62,3.3,0]],
     "Samaria": [["samaria",81.88,88.62,4.6,0]],
@@ -57,7 +57,7 @@
     "Judah": [["ramatrahel",80.38,135.88,3.8,0],["vineyard",71.38,149.88,2.4,0]],
     "Judean Desert": [["scrollcaves",93.62,130.88,3.5,0]],
     "En Gedi": [["masada",88.12,163.38,4.1,0],["engedi",88.38,152.62,2.9,0]],
-    "Lachish": [["lachish",61.12,154.62,5.8,0]],
+    "Lachish": [["lachish",61.12,154.62,5.65,0]],
     "Ashkelon": [["ashkelon",39.88,135.38,4.4,0]],
     "Besor": [["besor",27.12,155.38,3.5,0]],
     "Beersheba": [["beersheba",57.88,165.62,4.8,0]],
@@ -110,7 +110,7 @@
     return LOOK3D.shapes[key] = g;
   }
   function planting(root, tiles) {
-    for (const k in LEAF) { const list = (land.plants[k] || []).filter(([x, z]) => !(Math.abs(x - 74) < 3.9 && Math.abs(z - 124.3) < 1.5) && !Object.values(SEATS).flat().some(([, a, b, r]) => Math.hypot(x - a, z - b) < r * 1.12 || Math.abs(x - a) < r * 0.85 && z > b && z < b + r * 1.75)); // nothing grows over the one name, or in front of a sight if (!list.length || typeof MAPLIGHT === 'undefined' || !MAPLIGHT) continue;
+    for (const k in LEAF) { const list = (land.plants[k] || []).filter(([x, z]) => !(Math.abs(x - 79.8) < 3.3 && z > 129.2 && z < 132.6) && !Object.values(SEATS).flat().some(([, a, b, r]) => Math.hypot(x - a, z - b) < r * 1.12 || Math.abs(x - a) < r * 0.85 && z > b && z < b + r * 1.75)); // nothing grows over the one name, or in front of a sight if (!list.length || typeof MAPLIGHT === 'undefined' || !MAPLIGHT) continue;
       const m = new T.InstancedMesh(plantShape(k), new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, metalness: 0, side: T.DoubleSide }), list.length), tint = new T.Color(), size = LEAF[k][2]; m.userData = { p: -1, key: 'tree-' + ID + k, ps: list.map(q => q[3]), plant: k };
       list.forEach(([x, z, s, i], j) => { const t = tiles[i], o = { mesh: m, j, p: i, key: m.userData.key, x, y: t.top + rise(x, z) - 0.03, z, k: s * size, ry: rnd(j, 2) * 6.28 }; (t.inst ||= []).push(o); m.setMatrixAt(j, new T.Matrix4().compose(new T.Vector3(x, o.y + t.mesh.position.y, z), new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 1, 0), o.ry), new T.Vector3(o.k, o.k, o.k))); const f = 0.86 + rnd(j, 7) * 0.26; m.setColorAt(j, tint.setRGB(f * (0.97 + rnd(j, 8) * 0.06), f, f * (0.94 + rnd(j, 9) * 0.1))); });
       m.castShadow = m.receiveShadow = true; m.frustumCulled = false; m.raycast = () => {}; root.add(m); }
@@ -141,7 +141,7 @@
   function paint(cv) {
     const M = MAPS[ID], big = cv.width >= M.W * 10; if (big) { cv.width = M.W * 18; cv.height = M.H * 18; } land.drawn = cv; const g = cv.getContext('2d'), k = cv.width / M.W; g.imageSmoothingQuality = 'high'; g.drawImage(land.ground, 0, 0, cv.width, cv.height);
     // a name on the map and nothing more
-    g.save(); g.translate(74 * k, 124.6 * k); g.textAlign = 'center'; g.font = `600 ${0.84 * k}px Cinzel, Georgia, serif`; g.lineJoin = 'round'; g.lineWidth = 0.34 * k; g.strokeStyle = 'rgba(250,240,214,.85)'; g.strokeText('JERUSALEM', 0, 0); g.fillStyle = '#3c1226'; g.fillText('JERUSALEM', 0, 0); g.restore();
+    g.save(); g.translate(79.8 * k, 130.45 * k); g.textAlign = 'center'; g.font = `600 ${0.70 * k}px Cinzel, Georgia, serif`; g.lineJoin = 'round'; g.lineWidth = 0.26 * k; g.strokeStyle = 'rgba(250,240,214,.85)'; g.strokeText('JERUSALEM', 0, 0); g.fillStyle = '#3c1226'; g.fillText('JERUSALEM', 0, 0); g.restore();
   }
   const Canvas = T.CanvasTexture; T.CanvasTexture = function (cv, ...rest) { if (here() && land.ready && cv && cv.width >= MAPD.W * 4 && cv.width / MAPD.W === cv.height / MAPD.H) try { paint(cv); } catch (e) { console.warn('Israel ground', e); } return new Canvas(cv, ...rest); }; T.CanvasTexture.prototype = Canvas.prototype;
 
@@ -174,7 +174,7 @@
 
 // On phones: restore the original mobile dock layout overridden by the ornate desktop skin.
 (() => {
-  if(typeof document==='undefined')return;
+  if(typeof THREE==='undefined'||typeof document==='undefined'||!document.head)return; // tests run this without a page
   const style=document.createElement('style');
   style.textContent=`
   @media (max-width:860px){
