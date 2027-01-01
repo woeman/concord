@@ -89,7 +89,7 @@ for i, p in enumerate(P):
     for s, x, z, R, _ in seats[p['n']]: r = np.hypot(xx - x, zz - z) / R; h = high.get(s, 0); k = step(.96, 1.5, r); y = np.where(me & (r < 1.5), y * k + h * (1 - k) * fall ** .5, y)
 for w, L in RIV + WADI: d = near(L, xx, zz, 4); y *= step(w * .7, w * .7 + 1.7, d)
 for L in ROAD: d = near(L, xx, zz, 3); y *= .25 + .75 * step(.25, 1.3, d)
-for nx, nz, a, c in ((79.8, 130.2, 2.9, .75),): k = step(1.0, 1.7, np.hypot((xx - nx) / a, (zz - nz) / c)); y *= k  # level ground for the one name written on the land
+for nx, nz, a, c in ((80.4, 130.9, 3.0, 1.0),): k = step(1.0, 1.6, np.hypot((xx - nx) / a, (zz - nz) / c)); y *= k  # level ground for the one name written on the land
 for L in seats.values():  # nothing in front of a sight may stand between it and the viewer
     for s, x, z, R, _ in L: d = zz - z; side = step(R * 1.5, R * .9, np.abs(xx - x)); cap = high.get(s, 0) + .25 + .34 * (np.hypot(xx - x, zz - z) - R).clip(0); m = (d > 0) & (d < R + 9); y = np.where(m, y * (1 - side) + np.minimum(y, cap) * side, y)
 y = nd.gaussian_filter(y, .45); y[(g4 == 0) | (g4 == 255)] = 0; y = y.clip(0, 10)

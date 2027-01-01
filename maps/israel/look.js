@@ -141,7 +141,7 @@
   function paint(cv) {
     const M = MAPS[ID], big = cv.width >= M.W * 10; if (big) { cv.width = M.W * 18; cv.height = M.H * 18; } land.drawn = cv; const g = cv.getContext('2d'), k = cv.width / M.W; g.imageSmoothingQuality = 'high'; g.drawImage(land.ground, 0, 0, cv.width, cv.height);
     // a name on the map and nothing more
-    g.save(); g.translate(79.8 * k, 130.45 * k); g.textAlign = 'center'; g.font = `600 ${0.70 * k}px Cinzel, Georgia, serif`; g.lineJoin = 'round'; g.lineWidth = 0.26 * k; g.strokeStyle = 'rgba(250,240,214,.85)'; g.strokeText('JERUSALEM', 0, 0); g.fillStyle = '#3c1226'; g.fillText('JERUSALEM', 0, 0); g.restore();
+    g.save(); g.translate(80.5 * k, 131.15 * k); g.textAlign = 'center'; g.font = `600 ${0.62 * k}px Cinzel, Georgia, serif`; g.lineJoin = 'round'; g.lineWidth = 0.26 * k; g.strokeStyle = 'rgba(250,240,214,.85)'; g.strokeText('JERUSALEM', 0, 0); g.fillStyle = '#3c1226'; g.fillText('JERUSALEM', 0, 0); g.restore();
   }
   const Canvas = T.CanvasTexture; T.CanvasTexture = function (cv, ...rest) { if (here() && land.ready && cv && cv.width >= MAPD.W * 4 && cv.width / MAPD.W === cv.height / MAPD.H) try { paint(cv); } catch (e) { console.warn('Israel ground', e); } return new Canvas(cv, ...rest); }; T.CanvasTexture.prototype = Canvas.prototype;
 
