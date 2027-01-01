@@ -146,8 +146,8 @@ def _ready():
     _closebake()
 
 # ---------------------------------------------------------------- a tighter unwrap
-# The kit leaves wide gaps between the thousands of small islands these models have, so most of the picture was black. For the four hero models only,
-# the same bake runs with the islands packed shoulder to shoulder, and with more paint for carved and far less for plain, hidden or north-facing stone.
+# The kit leaves wide gaps between the thousands of small islands these models have, so most of the picture was black. The
+# same bake runs with the islands packed shoulder to shoulder, and with more paint for carved and far less for plain, hidden or north-facing stone.
 _FINE = {'heroEnt': 1.45, 'heroCap': 1.4, 'heroGilt': 1.35, 'heroTemenos': 1.25, 'heroRelief': 1.5, 'heroLoculi': 1.4, 'heroGold': 1.5, 'heroBronze': 1.4, 'heroCedar': 1.3, 'heroW1': 1.25, 'heroW2': 1.25, 'heroW3': 1.25, 'heroW4': 1.25, 'heroCourt': 1.2, 'heroArches': 1.3, 'heroShops': 1.2, 'frieze': 1.3, 'silkred': 1.3, 'silkblue': 1.3, 'silkgold': 1.3, 'silkpurple': 1.3, 'heroWater': 1.2,
     'packed': .6, 'rosesand': .6, 'heroEarth': .7, 'sandfloor': .75, 'rock': .8, 'timber': .7, 'timberpale': .7, 'bronze': .9, 'heroRoof': .85, 'heroWet': .6, 'palmdark': .8, 'frond': .85, 'paving': .9}
 def _weigh(me):
@@ -171,9 +171,9 @@ def _closebake():
     if hasattr(kit, '_plainbake'): return
     src = inspect.getsource(kit.bake); a = "bpy.ops.uv.average_islands_scale(); bpy.ops.uv.pack_islands(margin=.0025, rotate=True); bpy.ops.object.mode_set(mode='OBJECT')"; b = 'island_margin=.0025'
     if a not in src or b not in src: return print('hero: the kit has changed, so the plain unwrap is used')
-    kit._weigh = _weigh; kit._plainbake = kit.bake; space = vars(kit)
+    kit._tight = True; kit._weigh = _weigh; kit._plainbake = kit.bake; space = vars(kit)
     src = src.replace(b, 'island_margin=0').replace(a, "bpy.ops.uv.average_islands_scale(); bpy.ops.object.mode_set(mode='OBJECT'); _weigh(ob.data); bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.select_all(action='SELECT'); bpy.ops.uv.pack_islands(margin=2.4 / size, margin_method='FRACTION', rotate=True, shape_method='AABB'); bpy.ops.object.mode_set(mode='OBJECT')").replace('def bake(', 'def _herobake('); exec(src, space)
-    kit.bake = lambda s, out, *a, **k: kit._herobake(s, out, *a, **{**k, 'quality': 86}) if s.name in CELL else kit._plainbake(s, out, *a, **k)
+    kit.bake = lambda s, out, *a, **k: kit._herobake(s, out, *a, **{**k, 'quality': 86}) if s.name in CELL or kit._tight else kit._plainbake(s, out, *a, **k)
 
 # ---------------------------------------------------------------- shared pieces
 def _quad(m, a, b, c, d, mat, u0=0, u1=1, v0=0, v1=1): m.face([a, b, c, d], mat, uv=[(u0, v0), (u1, v0), (u1, v1), (u0, v1)])

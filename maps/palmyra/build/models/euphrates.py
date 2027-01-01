@@ -1,6 +1,7 @@
 """The Euphrates and the siege: the Roman camp, Dura-Europos under attack, Zenobia's fortress, Sergiopolis, Mari, Nicephorium, Circesium and a silk caravan.
 Plans follow the excavated ones in outline (Halabiye's crooked triangle with the barracks halfway up; Dura's straight desert wall, ramp at its south end;
 Resafa's four-sided circuit; Raqqa's horseshoe). Heights, houses, paint and people are our own."""
+import os
 from stone import *
 from PIL import ImageDraw
 
@@ -434,7 +435,8 @@ def _slopes(m, P, prof, top, mats, k=.45, seed=0, wob=.010):
         for j in range(len(a) - 1): m.face([a[j], b[j], b[j + 1], a[j + 1]], mats(*Q[i], j), k=k)
     m.water([p[-1][:2] for p in R], R[0][-1][2], top)
 def _river(m, W, seed=0, z=.016, lip=.05, mat='euphrates', bank='eu_bankgreen', skip=lambda x, y: False):
-    """a reach of river: water inside a low green bank that slopes into the board"""
+    """a reach of river: water inside a low green bank that slopes into the board. On the board the ground itself carries the water (terrain.py paints the same outline), so nothing is built unless RIVER=1"""
+    if not os.environ.get("RIVER"): return
     Q = _norms(W); n = len(Q); m.water(W, z, mat)
     for i in range(n):
         a, b = Q[i], Q[(i + 1) % n]
@@ -976,3 +978,49 @@ def circesium():
     _rows(m, .25, .59, z - .004, .36, .07, 'greenfield', 12, -.03); _rows(m, .875, -.10, z - .004, .10, .22, 'barley', 5, -.05)
     for i in range(9): _reeds(m, -.95 + .05 * abs(i - 4) ** 1.2 * .4, -.45 + .13 * i, .012, .055, i, 5)
     return m, 1024
+def siege():
+    """the works of a siege: a hide-clad tower on wheels, a ram under its shed, stone and bolt throwers behind wicker baskets of earth, and the carpenters' yard that feeds them"""
+    m = _Model('siege'); m.smooth = 50; z = .030
+    P = _norms([(cos(a) * .93 * (1 + .05 * sin(a * 3 + 1)), sin(a) * .80 * (1 + .05 * sin(a * 4))) for a in [2 * pi * i / 40 for i in range(40)]]); _land(m, P, [(.075, 0), (.03, .018), (-.05, z)], 'eu_steppe', ['rosesand', 'packed'], .45, 3, .014)
+    # the rollway of planks, and the tower on it
+    with m.at(-.34, .05, 0, .16):
+        for i in range(13): m.box(.012 * (rnd(i, 1) - .5), -.42 + i * .088, z - .004, .50, .058, .014, 'timberpale' if i % 3 else 'timber', k=.16, turn=.05 * (rnd(i, 2) - .5))
+        _siegetower(m, 0, .02, z + .010, .36, .98, 0, floors=5, drop=.95, lvl=1, pole=.26)
+        for q in (-1, 1): m.tube([(q * .15, -.20, z + .05), (q * .20, -.44, z + .035), (q * .16, -.60, z + .05)], .007, '#cbb48a', 4)
+        for i in range(6): _man(m, (-1) ** i * (.175 + .02 * (i // 2)), -.34 - .11 * (i // 2), z, [4, 0, 3, 1, 0, 4][i], .088, pi, 'work')
+        for i, (x, y, f) in enumerate([(-.06, -.02, 2), (.07, -.05, 3), (0, .02, 5), (-.10, .05, 5), (.10, .0, 5)]): _man(m, x, y, z + .062 + .189 * f, i, .085, pi, 'soldier' if i % 2 else 'archer')
+    # the ram: a beam with a bronze head, slung under a steep shed of hides
+    with m.at(.24, .16, z, -1.86):
+        w, L, h = .15, .33, .15
+        for s in (-1, 1):
+            for v in (-.24, .24): _disc(m, s * (w + .012), v, .042, .042, .020, pi / 2)
+            _bar(m, (s * w, -L, .05), (s * w, L, .05), .012, 'timber')
+            for v in (-L + .02, 0, L - .02): _bar(m, (s * w, v, .05), (s * w, v, h + .012), .010, 'timber'); _bar(m, (s * w, v, h), (0, v, h + .165), .009, 'timber')
+            for i in range(5):
+                v0, v1 = -L - .02 + i * .140, -L - .02 + (i + 1) * .140; a, b = (s * (w + .035), h + .004), (0, h + .18); q = [(a[0], v0, a[1]), (a[0], v1, a[1]), (b[0], v1, b[1]), (b[0], v0, b[1])]; q = q if s > 0 else q[::-1]; t = .003 * (i % 2); m.face([(x, y, c + t) for x, y, c in q], 'eu_rawhide' if i % 2 else 'eu_hide', k=.2); m.face([(x * .985, y, c - .008) for x, y, c in q[::-1]], 'leatherdark', k=.2)
+        _bar(m, (0, -L - .03, h + .182), (0, L + .03, h + .182), .012, 'timber')
+        m.tube([(0, -.38, .105), (0, .52, .105)], .028, 'cedar', 7)
+        for v in (-.30, -.1, .1, .30): m.lathe(0, v, .078, [(.001, 0), (.028, .012), (.028, .042), (.001, .054)], 7, '#d8c08c', k=.1); _bar(m, (0, v, .12), (0, v, h + .17), .004, '#d8c08c')
+        m.box(0, .55, .070, .070, .11, .068, 'bronze', k=.12, taper=.9); m.box(0, .62, .078, .044, .06, .046, 'bronze', k=.12)
+        for s in (-1, 1): m.tube([(s * .026, .53, .142), (s * .066, .51, .150), (s * .084, .55, .112), (s * .062, .585, .088)], .015, 'gilt', 5, r1=.004)
+        for i, v in enumerate((-.26, -.05, .16)): _man(m, -.085, v, 0, i, .085, pi / 2, 'work'); _man(m, .085, v + .07, 0, i + 2, .085, -pi / 2, 'work')
+    # throwers behind baskets of earth
+    def basket(x, y, k=1): m.lathe(x, y, z - .004, [(.046 * k, 0), (.054 * k, .05 * k), (.048 * k, .10 * k), (.030 * k, .112 * k), (0, .118 * k)], 9, 'palmthatch', k=.12, mats=['palmthatch', 'palmthatch', 'packed', 'packed'])
+    for x0, y0, n, a in ((-.80, .44, 4, .45), (.50, .60, 5, -.30)):
+        for i in range(n): u = (i - (n - 1) / 2) * .108; basket(x0 + cos(a) * u, y0 + sin(a) * u + .01 * (i % 2), .95 + .12 * rnd(i, 5))
+    _ballista(m, -.735, .27, z, .2, 1.45); _ballista(m, .37, .455, z, -.2, 1.45); _ballista(m, .58, .41, z, -.3, 1.45)
+    for i, (x, y, t, kd) in enumerate([(-.80, .15, 2.9, 'work'), (-.66, .14, 3.3, 'archer'), (.27, .36, 2.6, 'work'), (.47, .31, 3.2, 'soldier'), (.72, .34, 3.9, 'work')]): _man(m, x, y, z, i + 1, .085, t, kd)
+    # the carpenters' yard in front: logs, sawn planks, a wheel being fitted, stone shot, a cart, a cook fire under an awning
+    for r_, n in ((0, 4), (1, 3), (2, 2)):
+        for i in range(n): X = .30 + (i - (n - 1) / 2) * .050; m.tube([(X - .20, -.46 + (i - (n - 1) / 2) * .052 - .16, z + .024 + r_ * .042), (X + .16 - .0, -.46 + (i - (n - 1) / 2) * .052 - .02, z + .024 + r_ * .042)], .024, 'timber' if (i + r_) % 2 else 'cedar', 7, k=.14)
+    for i in range(4): m.box(-.02, -.52, z + i * .017, .26 - .01 * i, .085, .013, 'timberpale' if i % 2 else 'eu_plankpale', k=.14, turn=.35 + .06 * (i % 2))
+    for a in (-.1, .1): _bar(m, (.02 + a, -.34, z), (.02 + a, -.34, z + .06), .008, 'timber')
+    _bar(m, (-.12, -.345, z + .066), (.17, -.335, z + .066), .013, 'timberpale'); _man(m, -.02, -.40, z, 1, .086, pi, 'work'); _man(m, .10, -.29, z, 3, .086, 0, 'work')
+    _disc(m, -.18, -.53, z + .058, .058, .02, .5); _man(m, -.25, -.50, z, 2, .086, -1.2, 'work')
+    for i, (x, y, h) in enumerate([(.76, -.14, 0), (.82, -.16, 0), (.79, -.10, 0), (.85, -.11, 0), (.795, -.135, .045), (.835, -.13, .045), (.815, -.13, .085)]): m.lathe(x, y, z + h - .003, [(0, 0), (.022, .008), (.029, .027), (.022, .046), (0, .054)], 8, 'limestone' if i % 2 else 'greylime', k=.1)
+    _tent(m, .60, -.34, z, .24, .28, .20, 'eu_hide', -.5, 'silkred'); _tent(m, -.66, -.30, z, .22, .27, .19, 'eu_hide', .5, 'silkpurple')
+    _watercart(m, -.02, .30, z, .5, 1.3); _horse(m, -.42, -.50, z, 1.3, 1.25, cloth='legionred'); _man(m, -.50, -.57, z, 4, .086, .6, 'lead')
+    _standard(m, -.80, -.02, z, .34, 0); _standard(m, .89, .06, z, .32, 1); banner(m, .05, .58, z, .32, 'legionred', .11)
+    for i in range(5): _man(m, -.10 + .078 * i, .52 + .012 * (i % 2), z, 0, .088, pi, 'soldier')
+    _stones(m, [(.91, -.28, z), (-.90, .16, z), (.15, -.70, z), (-.40, -.70, z), (.80, -.40, z)], .035, seed=4)
+    return m, 1536

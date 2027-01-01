@@ -6,12 +6,13 @@ import importlib, math, os, sys, time
 os.environ.setdefault('IRAN_TEX', '/tmp/palmyra/tex'); sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 MODELS = {
     'hero': 'bel colonnade tombs oasis'.split(),
-    'euphrates': 'dura halabiye mari circesium raqqa rusafa camp caravan'.split(),
+    'euphrates': 'dura halabiye mari circesium raqqa rusafa camp caravan siege'.split(),
     'west': 'emesa hama apamea laodicea antarados beroea damascus bostra'.split(),
     'country': 'ebla cyrrhus hierapolis beehives springs nagar station quarry trachon safa tents'.split(),
     'pieces': 'house1 house2 town village farm castle1 castle2 market mine boat'.split(),
 }
-import stone, kit
+import stone, kit; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # this folder's country.py, not Iran's
+import hero; hero._closebake()
 from kit import bpy, Vector, Image, sin, cos
 def look(path, out, tiny=90):
     for o in list(bpy.data.objects): bpy.data.objects.remove(o)

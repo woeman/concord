@@ -2,7 +2,7 @@
 Makes the land of the Syria board: land/ground.webp (the painted ground, 15 dots a cell) and land/relief.bin (heights at half cells, value/24).
 Reads board.json and seats.json. Needs numpy, scipy, opencv, numba and pillow. All hills are a design idea that follows the real lie of the land:
 the Palmyrene folds run south-west to north-east, the coast range stands over the sea, the south is young lava, the Euphrates runs in a cut trench."""
-import base64, json, os, sys
+import base64, glob, gzip, io, json, os, struct, sys
 import cv2, numba as nb, numpy as np
 from scipy import ndimage as nd
 from PIL import Image
@@ -38,6 +38,30 @@ def far(lines, k):
     for l in lines: cv2.polylines(m, [np.round(np.array(l) * k * 16).astype('i4')], False, 0, 1, shift=4)
     return cv2.distanceTransform(m, cv2.DIST_L2, 5) / k
 water = {n: curve(p) for n, p in L['water'].items()}; roads = [curve(p) for p in L['roads']]; siege = [curve(p) for p in L['siege']]
+def smooth(pts, n=4):
+    """the closed outline that build/models/euphrates.py gives its water (_smooth)"""
+    p = np.array(pts, float); o = []
+    for i in range(len(p)):
+        a, b, c, d = p[i - 1], p[i], p[(i + 1) % len(p)], p[(i + 2) % len(p)]
+        for t in np.linspace(0, 1, n, endpoint=False): o.append(.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3))
+    return np.array(o)
+def reach(land, k):
+    """how far each dot lies from the river basin under a fort that stands in the water; less than 0 inside it"""
+    (name, (cx, cz, r, *_)), = S[land].items(); o = smooth(L['reaches'][land]) * [1, -1] * r + [cx, cz]; m = np.zeros((H * k, W * k), 'u1'); cv2.fillPoly(m, [np.round(o * k * 16).astype('i4')], 1, shift=4)
+    return (cv2.distanceTransform(1 - m, cv2.DIST_L2, 5) - cv2.distanceTransform(m, cv2.DIST_L2, 5)) / k
+def topview(name, n=220, span=1.25):
+    """a model seen from straight above, as colours, and where it stands. The ground takes its edge colours from here, so that no model ends in a hard rim"""
+    b = gzip.decompress(open(f'{here}/../models/{name}.glbz', 'rb').read()); q = struct.unpack_from('<I', b, 12)[0]; j = json.loads(b[20:20 + q]); body = b[28 + q:]; node = next(v for v in j['nodes'] if 'mesh' in v); pr = j['meshes'][node['mesh']]['primitives'][0]
+    def read(i):
+        a = j['accessors'][i]; v = j['bufferViews'][a['bufferView']]; t = {5120: 'i1', 5121: 'u1', 5122: '<i2', 5123: '<u2', 5125: '<u4', 5126: '<f4'}[a['componentType']]; c = {'SCALAR': 1, 'VEC2': 2, 'VEC3': 3}[a['type']]; z = np.dtype(t).itemsize; st = v.get('byteStride', c * z)
+        o = np.ndarray((a['count'], c), t, body, v.get('byteOffset', 0) + a.get('byteOffset', 0), (st, z)).astype('f8'); return o / {'i1': 127, 'u1': 255, '<i2': 32767, '<u2': 65535}[t] if a.get('normalized') else o
+    p = read(pr['attributes']['POSITION']) * node.get('scale', [1] * 3) + node.get('translation', [0] * 3); uv = read(pr['attributes']['TEXCOORD_0']); f = read(pr['indices']).astype(int).reshape(-1, 3); v = j['bufferViews'][j['images'][0]['bufferView']]
+    pic = np.asarray(Image.open(io.BytesIO(body[v['byteOffset']:v['byteOffset'] + v['byteLength']])).convert('RGB')); c = uv[f].mean(1); col = pic[np.clip((c[:, 1] * pic.shape[0]).astype(int), 0, pic.shape[0] - 1), np.clip((c[:, 0] * pic.shape[1]).astype(int), 0, pic.shape[1] - 1)]
+    img = np.zeros((n, n, 3), 'u1'); m = np.zeros((n, n), 'u1'); P2 = np.round((p[:, [0, 2]] / span * .5 + .5) * n * 16).astype('i4'); low = p[f][..., 1].max(1)
+    for t in np.argsort(low):
+        if low[t] > .16: break                                           # the ground of the model, not what leans out over it
+        cv2.fillConvexPoly(img, P2[f[t]], col[t].tolist(), cv2.LINE_8, 4); cv2.fillConvexPoly(m, P2[f[t]], 1, cv2.LINE_8, 4)
+    m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((5, 5), 'u1')); return img.astype('f4'), m, span
 def edge(k):
     g = np.kron(G, np.ones((k, k), int)); m = np.ones_like(g, 'u1'); m[:, 1:] &= g[:, 1:] == g[:, :-1]; m[1:] &= g[1:] == g[:-1]; m[(g == 0) | (g == 255)] = 0; return cv2.distanceTransform(m, cv2.DIST_L2, 5) / k
 #            height, grain (cells), kind of hill, ripple of the flat ground
@@ -132,14 +156,17 @@ def paint(hs, kinds, green):
     col = np.zeros((*x.shape, 3), 'f4'); tot = np.zeros_like(x)
     def lay(w, c): nonlocal col, tot; col += c * w[..., None]; tot += w
     band = np.mod(h * 2.6 + N1 * .5 + N2 * .05, 1); strata = ss(.08, .2, band) * (1 - ss(.5, .62, band))
-    c = ramp(n, '#a9613f', '#c98058', '#dea273', '#efc393'); c = mix(c, ramp(strata, '#a2533a', '#e3a878'), ss(.45, 1.1, steep) * .8); rip = np.sin((z * .8 + x * .34 + N1 * 3.2) * 7.5 + N2 * 2); c *= (1 + .035 * rip * ss(.5, .2, steep))[..., None]; lay(rose, c)
-    c = ramp(n, '#a96b3a', '#c98c4f', '#dfae6c', '#edc98d'); c = mix(c, ramp(strata, '#8e5430', '#eec78b'), ss(.35, 1.1, steep) * .55); lay(gold, c)
+    c = ramp(n, '#a05537', '#c0744c', '#d59466', '#e4b081'); c = mix(c, ramp(strata, '#a2533a', '#e3a878'), ss(.45, 1.1, steep) * .8); rip = np.sin((z * .8 + x * .34 + N1 * 3.2) * 7.5 + N2 * 2); c *= (1 + .035 * rip * ss(.5, .2, steep))[..., None]; lay(rose, c)
+    c = ramp(n, '#a16233', '#c08246', '#d5a15e', '#e4ba7b'); c = mix(c, ramp(strata, '#8e5430', '#eec78b'), ss(.35, 1.1, steep) * .55); lay(gold, c)
     f, fe = quilt(x, z, 1.5, 3, ('#d2b35b', '#c6a04a', '#e2c777', '#a98f4b', '#b98a52', '#8f9a4c', '#dcbd66', '#a7783f'), '#8a7a45'); c = mix(ramp(n, '#a88d4c', '#bfa35a', '#d6bd76', '#ddc98d'), f, ss(-.12, .1, N1 + .22 - steep * .5) * ss(1.1, .4, steep) * .92); c = mix(c, ramp(strata, '#8c7147', '#d9c08a'), ss(.5, 1.2, steep) * .6); lay(barley, c)
-    c = ramp(n, '#b27a52', '#c8966a', '#dcb287', '#e6c69d'); c = mix(c, ramp(strata, '#8c5a42', '#e7c197'), ss(.4, 1.0, steep) * .85); lay(dry, c)
-    c = ramp(n + .1 * N2, '#4b6b36', '#66843f', '#86994d', '#a9ab62'); f, _ = quilt(x, z, 1.1, 5, ('#7f9a4a', '#a3a650', '#5f8440', '#c2ae60', '#8b9f4c', '#b98d59'), '#4c6336', 4.2); c = mix(c, f, ss(0, .2, N1 + .05) * ss(.8, .25, steep) * .85); c = mix(c, ramp(strata, '#7d7352', '#cdbf96'), ss(.75, 1.5, steep) * .75); lay(coast, c)
+    c = ramp(n, '#a56f49', '#ba875d', '#cfa175', '#dcb78b'); c = mix(c, ramp(strata, '#8c5a42', '#e7c197'), ss(.4, 1.0, steep) * .85); lay(dry, c)
+    c = ramp(n + .1 * N2, '#4b6b36', '#66843f', '#86994d', '#a9ab62'); f, _ = quilt(x, z, 1.1, 5, ('#7f9a4a', '#a3a650', '#5f8440', '#c2ae60', '#8b9f4c', '#b98d59'), '#4c6336', 4.2); c = mix(c, f, ss(0, .2, N1 + .05) * ss(.8, .25, steep) * .85); c = mix(c, ramp(strata, '#7d7352', '#b3a57c'), ss(.75, 1.5, steep) * .75); lay(coast, c)
     flow = fbm(x * .16 + N2 * .4, z * .2 + N1, 4, 5, .55); rope = np.abs(np.sin((flow * 16 + N2 * 1.3))); c = ramp(.5 + flow * .6 + .2 * N3, '#2a2831', '#3d3941', '#554c55', '#74666a'); c *= (.86 + .2 * rope)[..., None]; c = mix(c, ramp(n, '#7a4a3a', '#9a6549', '#b98a66'), ss(.18, .42, -flow + N2 * .25) * .8); lay(lava, c)
     c = ramp(n, '#8a7b45', '#a59655', '#c0ac6a', '#d3bd80'); c = mix(c, ramp(strata, '#8d6a46', '#dcbb89'), ss(.4, 1., steep) * .8); lay(oasis, c)
     col /= np.maximum(tot, .01)[..., None]
+    # dry washes: pale threads of sand and a little green that wander between the hills of the open country
+    for q, (f1, k1) in enumerate(((.055, 2), (.11, 4))):
+        v = np.abs(fbm(x * f1 + N2 * .03, z * f1 + N2 * .03, k1, 4, .45)); w_ = ss(-.12, .22, fbm(x * .035, z * .035, 5 - q, 3)) * (rose + gold * .8 + dry * .7) * ss(.5, .2, steep) * ss(.5, .1, h); col = mix(col, hexes('#8f6a45')[0], ss(.03, .018, v) * w_ * .28); col = mix(col, ramp(.5 + N2 * .6, '#e2b98a', '#f0d3a8', '#f8e3c0'), ss(.017, .006, v + .004 * N3) * w_ * .62)
     sz = lambda n_: of(n_)                                              # red earth and vines of Bostra; the salt pan; rust on the cones
     f, _ = quilt(x, z, 1.0, 7, ('#8c3f2b', '#a34d33', '#7e4a30', '#6f7a3a', '#96562f', '#587036'), '#3b2c2b', 5.); col = mix(col, f, sz('Bostra') * ss(.0, .25, N1 + .18) * ss(.9, .3, steep) * .9)
     for cx, cz, R, top in CONES:
@@ -148,12 +175,23 @@ def paint(hs, kinds, green):
         r = np.hypot((x - cx) / rx, (z - cz) / rz) + N1 * .22 + N2 * .1; s = ss(1.05, .8, r); crack = np.abs(fbm(x * 1.5, z * 1.5, 1, 3)); c = ramp(.45 + N2 * .5 + .25 * ss(.0, .1, crack), '#cfa695', '#e6cbb6', '#f6e6d2', '#fff5e6'); col = mix(col, hexes('#a9704f')[0], ss(1.3, 1.05, r) * (1 - s) * .5); col = mix(col, c, s * .95); col = mix(col, ramp(n, '#7fa9a6', '#a8c5bd'), ss(.34, .2, r + N2 * .1) * .7)
     G6 = np.clip(up6(green), 0, 1); f, fe = quilt(x, z, .78, 11, ('#3f6f2f', '#56852f', '#2f5c2b', '#7da043', '#6b9238', '#93a84a', '#4b7a34', '#a98a4e'), '#9b7a4c', 5.5); G6 = ss(.25, .7, G6 + N2 * .2); col = mix(col, f, G6 * .97); planted = G6.copy()
     sea = cv2.distanceTransform((g != 0).astype('u1'), cv2.DIST_L2, 5) / F; sh = ss(2.1, .7, sea + N2 * .9); col = mix(col, ramp(.5 + N2 * .5, '#cfae7c', '#ead2a0', '#f6e7c0'), sh * .9)
-    for name, line in water.items():
-        d = far([line], F); a = L['width'][name]; w = a * (1 + .22 * fbm(x * .22, z * .22, 3, 3)) + .07 * N2; big = name == 'Euphrates'; bank = L['strip'][name]
-        f, fe = quilt(x, z, .95, 13 + len(name), ('#5f7f3e', '#7c9a45', '#a7a457', '#4c7238', '#93a04a', '#c0a95c', '#6c8d3c'), '#5b5a35', 4.6); on = ss(bank * 1.1, bank * .72, d + N1 * 1.5 + N2 * .5) * (1 - ss(.8, 1.5, steep)); col = mix(col, f, on * .96); planted = np.maximum(planted, on)
-        col = mix(col, hexes('#3f5f31')[0] * (1 + .25 * N2)[..., None], ss(w + .75, w + .34, d + N3 * .2) * .85); col = mix(col, ramp(.5 + N2 * .5, '#8d7a55', '#b9a374', '#d7c295'), ss(w + .36, w + .16, d + N3 * .08)); t = np.clip(d / w, 0, 1)
-        c = ramp(t ** 1.5 + N2 * .1, '#1f5657', '#2c6b66', '#3f857a', '#6fa892'); st = ss(.16, .3, fbm(x * .7 + N1 * 2, z * 1.9, 4, 4)); c = mix(c, hexes('#a9d3c0')[0], st * .22); col = mix(col, c, ss(w + .05, w - .07, d)); planted = np.where(d < w + .5, 0, planted)
-        if big:                                                          # gravel islets, drawn out along the stream
+    # every model's own edge colour runs out into the ground around it
+    for land, seats in S.items():
+        for name, (cx, cz, r, *_) in seats.items():
+            img, m, span = topview(name); R_ = r * span + 1.6; ix_ = np.ix_(np.abs(z[:, 0] - cz) < R_, np.abs(x[0] - cx) < R_); n_ = img.shape[0]; out_, at_ = nd.distance_transform_edt(m == 0, return_indices=True); full = cv2.GaussianBlur(img[at_[0], at_[1]], (0, 0), 2.2)
+            u = ((x[ix_] - cx) / r / span * .5 + .5) * n_ - .5; v = ((z[ix_] - cz) / r / span * .5 + .5) * n_ - .5; take = lambda a: cv2.remap(a.astype('f4'), u.astype('f4'), v.astype('f4'), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+            d = take(out_) * 2 * span * r / n_ + np.maximum(0, np.maximum(np.abs(x[ix_] - cx), np.abs(z[ix_] - cz)) - r * span); k_ = ss(1.5, .1, d + N2[ix_] * .9 + N1[ix_] * .5); col[ix_] = mix(col[ix_], take(full) * (1 + .1 * N3[ix_] + .1 * N2[ix_])[..., None], k_ * .94); planted[ix_] = planted[ix_] * (1 - k_)
+    basin = {'Euphrates': [reach(n_, F) for n_ in L['reaches']]}; flow_ = []
+    for name, line in water.items():                                     # fields and banks first, all the water after, so that one river runs clean into the other
+        d = far([line], F); a = L['width'][name]
+        for b_ in basin.get(name, []): d = np.minimum(d, np.where(b_ < 0, np.maximum(0, a + b_ * 1.2), a + b_))
+        w = a * (1 + .22 * fbm(x * .22, z * .22, 3, 3)) + .07 * N2; bank = L['strip'][name]; flow_.append((name, line, d, w))
+        f, fe = quilt(x, z, .95, 13 + len(name), ('#5f7f3e', '#7c9a45', '#a7a457', '#4c7238', '#93a04a', '#c0a95c', '#6c8d3c'), '#5b5a35', 4.6); on = ss(bank * 1.1, bank * .72, d + N1 * 1.5 + N2 * .5) * (1 - ss(.8, 1.5, steep)); col = mix(col, f, on * .96); planted = np.where(d < w + .5, 0, np.maximum(planted, on))
+    for name, line, d, w in flow_: col = mix(col, hexes('#3f5f31')[0] * (1 + .25 * N2)[..., None], ss(w + .75, w + .34, d + N3 * .2) * .85)
+    for name, line, d, w in flow_: col = mix(col, ramp(.5 + N2 * .5, '#8d7a55', '#b9a374', '#d7c295'), ss(w + .36, w + .16, d + N3 * .08))
+    for name, line, d, w in flow_:
+        t = np.clip(d / w, 0, 1); c = ramp(t ** 1.5 + N2 * .1, '#1f5657', '#2c6b66', '#3f857a', '#6fa892'); st = ss(.16, .3, fbm(x * .7 + N1 * 2, z * 1.9, 4, 4)); c = mix(c, hexes('#a9d3c0')[0], st * .22); col = mix(col, c, ss(w + .05, w - .07, d))
+        if name == 'Euphrates':                                          # gravel islets, drawn out along the stream
             for q in range(70, len(line) - 40, 47):
                 (ax, az), (bx, bz) = line[q], line[q + 2]; o = np.hypot(bx - ax, bz - az); tx, tz = (bx - ax) / o, (bz - az) / o; off = .3 * (1 if q % 2 else -1); ax -= tz * off; az += tx * off; m = (np.abs(x[0] - ax) < 3), (np.abs(z[:, 0] - az) < 3); k_ = np.ix_(m[1], m[0]); u = (x[k_] - ax) * tx + (z[k_] - az) * tz; v = -(x[k_] - ax) * tz + (z[k_] - az) * tx
                 r_ = np.hypot(u / (.95 + .5 * (q % 3)), v / .25) + N2[k_] * .4; col[k_] = mix(mix(col[k_], ramp(.5 + N2[k_], '#a99468', '#d9c79a'), ss(1.05, .85, r_) * .95), hexes('#5d7c3c')[0], ss(.6, .4, r_) * .9)
@@ -164,16 +202,17 @@ def paint(hs, kinds, green):
         d = far([l], F) + N2 * .1; col = mix(col, hexes('#8a5a38')[0], ss(.66, .36, d) * .34); col = mix(col, ramp(.5 + N3, '#d9b98a', '#f2dcb0'), ss(.42, .26, d) * .86); col = mix(col, hexes('#a67a50')[0], ss(.06, .02, np.abs(d - .15)) * .45)
     d = far(siege, F) + N2 * .05; col = mix(col, hexes('#e2ae7c')[0], ss(.62, .36, d) * .8); col = mix(col, hexes('#5d3426')[0], ss(.2, .1, d) * .8)
     # the light of the morning, cut by the small forms only: the game's own sun does the large ones
-    lam = (-mx * .83 - my * .22 * 1 + .51) / np.sqrt(mx * mx + my * my + 1); k = np.clip(lam / .51, .25, 1.9); k = .56 + .44 * k; shade = np.stack([k ** 1.05, k, k ** .86], -1); col *= shade
+    lam = (-mx * .83 - my * .22 * 1 + .51) / np.sqrt(mx * mx + my * my + 1); k = np.clip(lam / .51, .25, 1.4); k = .56 + .44 * k; shade = np.stack([k ** 1.05, k, k ** .86], -1); col *= shade
+    top = col.max(-1); col *= np.where(top > 196, (196 + (top - 196) * .4) / np.maximum(top, 1), 1)[..., None]   # bright sand is held back: the sun is still to come
     low = cv2.resize(h, (W * 4, H * 4), interpolation=cv2.INTER_AREA); pit = cv2.resize(cv2.GaussianBlur(low, (0, 0), 3.4) - low, (W * F, H * F), interpolation=cv2.INTER_LINEAR); col *= (1 - np.clip(pit, -.16, .5) * .62)[..., None]; col *= (1 + .07 * N3)[..., None]
     # brush, orchards and palms as dabs of paint, each with its shade to the west
     r = np.random.default_rng(6); hm = h[7::F, 7::F]; kindat = {n_: w[7::F, 7::F] for n_, w in dict(rose=rose, gold=gold, barley=barley, dry=dry, coast=coast, lava=lava, oasis=oasis, pl=planted, st=steep).items()}; img = np.clip(col, 0, 255).astype('u1')
     clear = np.ones((H, W)); 
     for p in P: clear[max(0, p['ly'] - 3):p['ly'] + 5, max(0, p['lx'] - 5):p['lx'] + 6] = .15
-    wet = np.minimum.reduce([far([l], 1) - L['width'][n_] for n_, l in water.items()]); way = far(roads, 1); dabs = []
+    wet = np.minimum.reduce([far([l], 1) - L['width'][n_] for n_, l in water.items()] + [reach(n_, 1) for n_ in L['reaches']]); way = far(roads, 1); dabs = []
     for _ in range(150000):
         X, Z = r.random() * W, r.random() * H; i, j = int(Z), int(X)
-        if not 0 < G[i, j] < 255 or wet[i, j] < .5 or way[i, j] < .6: continue
+        if not 0 < G[i, j] < 255 or wet[i, j] < .5 or way[i, j] < .6 or any(np.hypot((X - b[0]) / b[2], (Z - b[1]) / b[3]) < 1.35 for b in L['bays']): continue
         q = {a: b[i, j] for a, b in kindat.items()}; want = .03 * (q['rose'] + q['gold']) + .09 * q['gold'] * (.2 < q['st'] < 1.1) + .05 * q['barley'] + .03 * q['dry'] + .42 * q['coast'] + .035 * q['lava'] + .05 * q['oasis'] + .3 * q['pl']
         if r.random() > want * clear[i, j]: continue
         lush = max(q['pl'], q['coast']); dabs.append((Z, X, (.1 + .17 * r.random()) * (.75 + .5 * lush), lush, r.random()))

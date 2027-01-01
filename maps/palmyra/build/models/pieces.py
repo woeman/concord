@@ -103,20 +103,20 @@ def house1():
     m.box(0, .1, z, 1.5, 1.16, .055, 'goldworn', 'paving', k=.5); z += .055
     shell(m, .0, .36, z, 1.4, .56, 1.0, 'gold', rim=.045, drop=.05, cap='goldpale', k=.62); shell(m, -.18, -.16, z, 1.04, .5, .56, 'gold', 'paving', rim=.04, drop=.05, cap='goldpale', k=.62)
     m.box(0, .36, z + .93, 1.46, .62, .035, 'goldpale', k=.4); m.box(-.18, -.165, z + .5, 1.09, .54, .03, 'goldpale', k=.4)
-    with m.at(0, .36, 0): crown(m, 1.4, .56, z + 1.0, 'goldpale', .045, .1, .2, (0, 1, 3), True)
-    for i in range(3): opening(m, -.44 + i * .28, .08, z + .6, rarch(.17, .17, 6), .034, .035, 'goldpale', INK)          # the gallery looks over the terrace
-    for i in range(4): post(m, -.58 + i * .28, .045, z + .51, .38, .026)
+    with m.at(0, .36, 0): crown(m, 1.4, .56, z + 1.0, 'goldpale', .045, .1, .28, (0, 1, 3), True)
+    for i in range(3): opening(m, -.44 + i * .28, .08, z + .6, rarch(.17, .17, 4), .034, .035, 'goldpale', INK)          # the gallery looks over the terrace
+    for i in range(4): post(m, -.58 + i * .28, .045, z + .51, .38, .026, seg=6)
     m.box(-.16, .05, z + .89, .96, .075, .035, 'goldpale', k=.3)
     window(m, .5, .08, z + .62, .1, .16); doorway(m, .5, .08, z, .15, .3, TURQ)
     doorway(m, -.18, -.41, z, .2, .36, 'cedar'); m.box(-.18, -.445, z + .385, .34, .09, .03, 'goldpale', k=.2)
-    for s in (-1, 1): post(m, -.18 + s * .15, -.455, z, .39, .022)
+    for s in (-1, 1): post(m, -.18 + s * .15, -.455, z, .39, .022, seg=6)
     p = [(-.37, z + .415), (.01, z + .415), (-.18, z + .525)]
     with m.at(-.18, -.495, 0): m.slab([(a + .18, b) for a, b in p], [], .08, 'goldpale', k=.2)
     for x in (-.52, .17): window(m, x, -.41, z + .24, .09, .14)
     awning(m, -.64, -.2, -.36, .07, z + .74, z + .9, [CRIM, '#f0e2c4'], .06, .03, 6)
     for x in (-.63, -.21): m.tube([(x, -.345, z + .5), (x, -.345, z + .75)], .012, 'timber', 5)
     m.box(-.42, -.12, z + .512, .26, .17, .03, 'silkpurple', k=.15); pot(m, .2, -.28, z + .51, .12); shrub(m, .26, -.1, z + .52, .07, 'pomegranate', 2)
-    date(m, .63, -.28, z - .055, .98, 1); pot(m, .36, -.5, z - .05, .13); pot(m, .44, -.57, z - .05, .11, 'adobepale'); folk(m, .1, -.63, z - .055, 1, .17, .3); folk(m, -.02, -.66, z - .055, 0, .165, -1)
+    date(m, .63, -.28, z - .055, .98, 1, 8); pot(m, .36, -.5, z - .05, .13); folk(m, .1, -.63, z - .055, 1, .17, .3)
     return fit(m, 512)
 def house2():
     """a mud-brick court house: four ranges round an open yard with its pool and tree, low in front so that the yard is seen"""
@@ -124,33 +124,33 @@ def house2():
     shell(m, 0, .56, z, 1.56, .42, .78, w, 'adobepale', .05, .06, taper=.97, cap='adobepale', k=.6); shell(m, -.6, .03, z, .38, .68, .56, w, 'adobepale', .045, .05, taper=.97, cap='adobepale', k=.6); shell(m, .62, .03, z, .34, .68, .47, w, 'adobepale', .045, .05, taper=.97, cap='adobepale', k=.6)
     shell(m, -.43, -.47, z, .72, .34, .48, w, 'adobepale', .045, .05, taper=.97, cap='adobepale', k=.6); shell(m, .53, -.5, z, .52, .1, .3, w, 'adobepale', .02, .02, cap='adobepale', k=.6); shell(m, .5, .58, z + .7, .46, .34, .4, w, 'adobepale', .045, .05, taper=.96, cap='adobepale', k=.6)
     m.box(.1, -.49, z, .09, .16, .46, w, k=.5); m.box(.3, -.49, z, .09, .16, .455, w, k=.5); m.box(.2, -.49, z + .42, .36, .2, .08, 'adobepale', k=.5); m.face([(.145, -.46, z), (.255, -.46, z), (.255, -.46, z + .42), (.145, -.46, z + .42)], TURQ); m.box(.2, -.465, z, .01, .01, .41, INK)
-    for q in range(6): m.tube([(-.66 + q * .25, .36, z + .66), (-.66 + q * .25, .3, z + .66)], .016, 'timber', 5)                            # beam ends
+    for q in range(0, 6, 2): m.tube([(-.66 + q * .25, .36, z + .66), (-.66 + q * .25, .3, z + .66)], .016, 'timber', 5)                            # beam ends
     for q in range(4): m.tube([(-.68 + q * .17, -.63, z + .385), (-.68 + q * .17, -.68, z + .385)], .015, 'timber', 5)
     doorway(m, 0, .353, z, .17, .32, 'cedar', 'adobepale', True); window(m, -.27, .353, z + .28, .09, .15, 'adobepale'); window(m, .27, .353, z + .28, .09, .15, 'adobepale'); window(m, .5, .41, z + .83, .1, .14, 'adobepale')
     for x in (-.6, -.28): window(m, x, -.637, z + .17, .09, .14, 'adobepale')
     for i in range(5): m.box(-.33, .28 - i * .085, z, .15, .085, .48 - i * .09, 'adobepale', k=.5)                       # stair to the roof
     pool(m, [(.0, -.2), (.26, -.2), (.26, .0), (.0, .0)], z + .016, 'goldpale', 'spring', .035, .05)
-    m.tube([(.36, .17, z), (.33, .15, z + .36)], .024, 'wood', 5); [shrub(m, .33 + .09 * cos(i * 2.1), .15 + .09 * sin(i * 2.1), z + .3 + .05 * i, .13, 'pomegranate', i) for i in range(3)]
+    m.tube([(.36, .17, z), (.33, .15, z + .36)], .024, 'wood', 5); [shrub(m, .33 + .09 * cos(i * 2.1), .15 + .09 * sin(i * 2.1), z + .3 + .05 * i, .13, 'pomegranate', i) for i in range(2)]
     awning(m, .5, .76, -.24, .3, z + .6, z + .68, [SAFF, '#f0e2c4'], .05, .03, 4)
     for x in (.515, .745): m.tube([(x, -.225, z + .42), (x, -.225, z + .61)], .011, 'timber', 5); m.tube([(x, .285, z + .42), (x, .285, z + .69)], .011, 'timber', 5)
     m.lathe(-.62, .05, z + .51, [(.1, 0), (.12, .05), (.085, .12), (.03, .15), (0, .145)], 8, 'adobered', k=.3)
-    for i, (x, y) in enumerate([(.45, -.68), (.56, -.72), (.53, -.63)]): pot(m, x, y, z, .13 - .02 * i, ['adobered', 'adobepale', 'adobered'][i])
-    folk(m, .17, -.72, z, 3, .165, .2, 'adobered'); folk(m, -.08, -.1, z, 1, .15, 2)
+    for i, (x, y) in enumerate([(.45, -.68), (.56, -.72)]): pot(m, x, y, z, .13 - .02 * i, ['adobered', 'adobepale', 'adobered'][i])
+    folk(m, -.08, -.1, z, 1, .15, 2)
     return fit(m, 512)
 def village():
     """steep mud domes and flat houses round a well under one palm"""
     m = Model('village'); z = earth(m, .98, .76, 'packed', 'sandfloor', 5); dome = [(.245, 0), (.24, .2), (.205, .4), (.135, .59), (.055, .7), (0, .725)]
     for i, (x, y, k) in enumerate([(-.56, .26, 1.14), (-.1, .42, 1.3), (-.74, -.2, .9)]):
-        m.lathe(x, y, z, [(r * k, h * k) for r, h in dome], 14, 'adobepale', k=.55); m.box(x, y, z, .5 * k, .5 * k, .2 * k, 'adobeplain', 'adobepale', k=.5, bev=.02); m.lathe(x, y, z + .7 * k, [(.055 * k, 0), (.06 * k, .03), (.03 * k, .035), (0, .03)], 8, 'adobered', k=.2); doorway(m, x, y - .25 * k, z, .13 * k, .27 * k, 'cedar', 'limewash', True)
+        m.lathe(x, y, z, [(r * k, h * k) for r, h in dome], 11, 'adobepale', k=.55); m.box(x, y, z, .5 * k, .5 * k, .2 * k, 'adobeplain', 'adobepale', k=.5, bev=.02); m.lathe(x, y, z + .7 * k, [(.055 * k, 0), (.06 * k, .03), (.03 * k, .035), (0, .03)], 8, 'adobered', k=.2); doorway(m, x, y - .25 * k, z, .13 * k, .27 * k, 'cedar', 'limewash', True)
         for a in (-.9, .9): (lambda r: m.box(x + sin(a) * r, y - cos(a) * r, z + .42 * k, .042, .02, .042, INK, turn=a))(.19 * k)
     shell(m, .52, .34, z, .66, .46, .5, 'adobeplain', 'adobepale', .045, .05, .0, .97, 'adobepale', k=.6); doorway(m, .4, .112, z, .15, .3, TURQ, 'limewash'); window(m, .66, .112, z + .22, .1, .13, 'limewash')
-    for q in range(5): m.tube([(.28 + q * .12, .12, z + .405), (.28 + q * .12, .06, z + .405)], .014, 'timber', 5)
+    for q in range(0, 5, 2): m.tube([(.28 + q * .12, .12, z + .405), (.28 + q * .12, .06, z + .405)], .014, 'timber', 5)
     awning(m, .2, .56, -.2, .1, z + .36, z + .42, [CRIM, '#f0e2c4'], .05, .03, 4)
     for x in (.215, .545): m.tube([(x, -.185, z), (x, -.185, z + .36)], .013, 'timber', 5)
     m.lathe(-.12, -.22, z, [(.15, 0), (.145, .1), (.1, .1), (.1, .03), (0, .03)], 12, 'goldpale', k=.2, mats=['goldpale', 'goldpale', INK, 'spring'])
     for q in (-1, 1): m.tube([(-.12 + q * .135, -.22, z + .08), (-.12 + q * .1, -.22, z + .36)], .014, 'timber', 5)
     m.tube([(-.28, -.22, z + .345), (.04, -.22, z + .345)], .016, 'timber', 6)
-    date(m, .66, -.1, z, .96, 1); folk(m, .1, -.26, z, 2, .16, 1.9); folk(m, -.3, -.4, z, 4, .16, -2.3, 'adobered')
+    date(m, .66, -.1, z, .96, 1, 9); folk(m, .1, -.26, z, 2, .16, 1.9)
     sheep(m, .5, -.46, z, .4, 2.0)
     for i in range(3): pot(m, .29 + i * .09, .03 - .03 * (i % 2), z, .11, ['adobered', 'adobepale', 'adobered'][i])
     return fit(m, 512)
