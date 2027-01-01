@@ -19,11 +19,11 @@ def paint(x0, y0, x1, y1, R, fine):
     seed = [0]
     def N(cell, octs=1, sx=1, sy=1): # noise made fast: small grids stretched up
         o = np.zeros((h, w), 'f4'); a = 1; t = 0; seed[0] += 1
-        for i in range(octs):
-            c = cell / 2 ** i; r = np.random.default_rng(seed[0] * 97 + i); gw, gh = int((x1 - x0) / c / sx) + 4, int((y1 - y0) / c / sy) + 4; g = r.standard_normal((gh, gw)).astype('f4')
+        for i in range(octs): # one grid for the whole land, so that the board and the land round it match where they meet
+            c = cell / 2 ** i; r = np.random.default_rng(seed[0] * 97 + i)
             if c * R < 1.3: q = r.standard_normal((h, w)).astype('f4') * .6
-            else: W_, H_ = int(gw * c * sx * R), int(gh * c * sy * R); q = np.array(Image.fromarray(g).resize((W_, H_), Image.BICUBIC))[:h, :w]
-            o[:q.shape[0], :q.shape[1]] += a * q; t += a; a *= .5
+            else: g = r.standard_normal((int((ny / K) / c / sy) + 4, int((nx / K) / c / sx) + 4)).astype('f4'); q = np.array(Image.fromarray(g).resize((w, h), Image.BICUBIC, box=((x0 - X0) / c / sx + 1, (y0 - Y0) / c / sy + 1, (x1 - X0) / c / sx + 1, (y1 - Y0) / c / sy + 1)))
+            o += a * q; t += a; a *= .5
         return o / t / .62
     S = lambda a, b, v: smooth(a, b, v).astype('f4'); mix = lambda c, e, k: c + (np.asarray(e, 'f4') - c) * k[..., None]
     Z = up(Z0, 3); u = up(d['u']); t = up(d['t']); red0 = up(d['red']); gorge = up(d['gorge']); head = up(d['head']); A = np.log2(up(np.maximum(1, nd.gaussian_filter(d['A'], .6)))); outs = up(d['outs']); seam = up(d['sea'].astype('f4'))
@@ -55,9 +55,9 @@ def paint(x0, y0, x1, y1, R, fine):
     # pans of pale clay at Jafr and Azraq
     for (px, py), rx_, ry_, c in [((126, 156), 9.5, 4.6, '#eadfc8'), ((152, 52.5), 6.2, 3.6, '#e3d9bd')]: q = np.hypot((warpX - px) / rx_, (Y + sm_ * .7 - py) / ry_); col = mix(col, rgb(c), .88 * S(1.05, .80, q + n1 * .05)); col = mix(col, rgb('#b99f76'), .5 * S(.08, .0, np.abs(q - 1.0)) )
     # ---- fields: long strips on the tableland and the plains ----
-    if fine:
+    if True:
         from scipy.spatial import cKDTree
-        r = np.random.default_rng(9); pts = r.uniform([x0, y0], [x1, y1], (int((x1 - x0) * (y1 - y0) / 5.2), 2)); tr = cKDTree(pts * [1, 1.7]); sub = 3; qx, qy = (X + n1 * .10)[::sub, ::sub], (Y + n1 * .10)[::sub, ::sub]; D_, I_ = tr.query(np.c_[qx.ravel(), qy.ravel() * 1.7], k=2)
+        r = np.random.default_rng(9); pts = r.uniform([X0, Y0], [X0 + nx / K, Y0 + ny / K], (int(nx * ny / K / K / 5.2), 2)); tr = cKDTree(pts * [1, 1.7]); sub = 3; qx, qy = (X + n1 * .10)[::sub, ::sub], (Y + n1 * .10)[::sub, ::sub]; D_, I_ = tr.query(np.c_[qx.ravel(), qy.ravel() * 1.7], k=2)
         hh, ww = qx.shape; bord = (D_[:, 1] - D_[:, 0]).reshape(hh, ww).astype('f4'); who = I_[:, 0].reshape(hh, ww); rep = lambda a, m: np.array(Image.fromarray(a).resize((w, h), m)); bord = rep(bord, Image.BILINEAR); who = np.array(Image.fromarray(who.astype('i4')).resize((w, h), Image.NEAREST))
         rv = r.random((len(pts), 4)).astype('f4'); pal = np.array([rgb(c) for c in ('#dcbb66', '#cda650', '#bb9043', '#a9ab5c', '#919b52', '#c9b577', '#a98052', '#e6cf8c')]); ci = (rv[:, 0] * 8).astype(int); fc = pal[ci][who]; ang = (rv[:, 1] * 3.14)[who]
         fur = np.sin((X * np.cos(ang) + Y * np.sin(ang)) * 6.283 / .34 + n2 * .5); keep = (rv[:, 2] < .80)[who]
@@ -69,7 +69,7 @@ def paint(x0, y0, x1, y1, R, fine):
         k = (z / p) % len(cs); i = np.floor(k).astype(int); f = S(.78, 1.0, k - i); cs = np.array([rgb(c) for c in cs]); return cs[i] * (1 - f[..., None]) + cs[(i + 1) % len(cs)] * f[..., None]
     zz = Z + bedn * 1.6; lime = beds(zz, ['#e3cda0', '#c79f6e', '#eadbb6', '#b98d60', '#d9bd8b', '#a9764f', '#e6d2a6', '#cba877'], .21); low = beds(zz, ['#a9764f', '#b3623f', '#c98a5c', '#8a4d3a', '#b9794f', '#d2a070'], .20); lime = lime + (low - lime) * (S(2.3, 1.1, Z + mid_ * .15) * .85)[..., None]
     rose = beds(zz + n1 * .03, ['#bd6c50', '#a95843', '#cb8a68', '#8f4634', '#c27a5b', '#ddb08a', '#99503f', '#7a4b52', '#bd6c50'], .24); black = beds(zz, ['#3b3a3c', '#55524f', '#45413f'], .3)
-    rock = lime + (rose - lime) * red[..., None]; rock = rock + (black - rock) * (bas * .85 * (1 - gorge * .6))[..., None]; rock *= (1 + n1 * .07 + n2 * .06 + n3 * .05)[..., None]
+    rock = lime + (rose - lime) * red[..., None]; rock = rock + (black - rock) * (bas * .85 * (1 - gorge * .6))[..., None]; rock *= .90 * (1 + n1 * .07 + n2 * .06 + n3 * .05)[..., None]
     far_ = np.zeros_like(col) + rgb('#c9ac86'); rock = rock + (far_ - rock) * (west_ * .45)[..., None]
     k = np.clip(S(.50, .95, slope + n1 * .10 + n2 * .06), 0, 1); k = np.maximum(k, red0 * S(.25, .6, slope) ); k = np.maximum(k, red0 * .72)
     scree = S(.34, .6, slope + n2 * .08) * (1 - k); col = mix(col, rock * .55 + np.array(rgb('#d8bf94')) * .45, scree * .6); col = mix(col, rock, k)
@@ -100,10 +100,10 @@ def paint(x0, y0, x1, y1, R, fine):
     gy, gx = np.gradient(Zf, 1 / R); nn = np.dstack([-gx, np.ones_like(gx), -gy]); nn /= np.linalg.norm(nn, axis=2)[..., None]
     return np.clip(col, 0, 1), nn
 if __name__ == '__main__':
-    R = 7 if FAST else 14; c, n = paint(0, 0, W, H, R, True); save = lambda a, f, q: Image.fromarray((np.clip(a, 0, 1) * 255 + .5).astype('u1')).save(f'{out}/{f}', quality=q, method=4)
+    R = 7 if FAST else 16; c, n = paint(0, 0, W, H, R, True); save = lambda a, f, q: Image.fromarray((np.clip(a, 0, 1) * 255 + .5).astype('u1')).save(f'{out}/{f}', quality=q, method=4)
     save(c, 'ground.webp', 84); nh = np.array(Image.fromarray(((n * .5 + .5) * 255).astype('u1')).resize((W * 9, H * 9), Image.LANCZOS)) / 255 if not FAST else n * .5 + .5; save(nh, 'normal.webp', 80)
-    ey, ex = (ny - 1) / K + Y0, (nx - 1) / K + X0; c2, n2 = paint(X0, Y0, ex, ey, 5, False)
-    L = np.clip(n2 @ (np.array([-.80, .42, .38]) / np.linalg.norm([-.80, .42, .38])), 0, 1)[..., None]; save(c2, 'round.webp', 78)
+    ey, ex = (ny - 1) / K + Y0, (nx - 1) / K + X0; c2, n2 = paint(X0, Y0, ex, ey, 6, False)
+    L = np.clip(n2 @ (np.array([-.80, .42, .38]) / np.linalg.norm([-.80, .42, .38])), 0, 1)[..., None]; save(c2, 'round.webp', 80)
     # heights: the board at half cells, then everything at two cells
     b = Z0[-Y0 * K:(-Y0 + H) * K + 1, -X0 * K:(-X0 + W) * K + 1]; q = nd.gaussian_filter(Z0, 1.2)[::4, ::4]; enc = lambda a: np.clip((a + 2) * 4000, 0, 65535).astype('<u2')
     open(out + '/land.bin', 'wb').write(struct.pack('<6i', b.shape[1], b.shape[0], q.shape[1], q.shape[0], X0, Y0) + enc(b).tobytes() + enc(q).tobytes()); print({f: os.path.getsize(f'{out}/{f}') // 1024 for f in os.listdir(out)})
