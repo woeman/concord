@@ -382,7 +382,7 @@ def sail(m, x, z0, z1, w, mat='sail', belly=.14, turn=0, y=0):
     """a square sail full of wind, on a yard with its ropes, the brails showing as seams"""
     with m.at(x, y, 0, turn):
         f = lambda u, v: (belly * sin(pi * min(1, v * .95 + .03)) ** .8 * (1 - .35 * (2 * u - 1) ** 2), (u - .5) * w * (1 - .06 * sin(pi * v)), z1 - (z1 - z0) * v)
-        m.mesh(f, 14, 10, mat, k=.3, uv=(1, 1)); m.mesh(lambda u, v: (lambda p: (p[0] - .006, p[1], p[2]))(f(1 - u, v)), 14, 10, mat, k=.3, uv=(1, 1))
+        m.mesh(lambda u, v: f(1 - u, v), 14, 10, mat, k=.3, uv=(1, 1)); m.mesh(lambda u, v: (lambda p: (p[0] - .006, p[1], p[2]))(f(u, v)), 14, 10, mat, k=.3, uv=(1, 1))
         m.tube([(0, -w * .54, z1 - .01), (0, 0, z1 + .015), (0, w * .54, z1 - .01)], .011, 'cedar', 6)
         for i in range(5): m.tube([(lambda p: (p[0] + .004, p[1], p[2]))(f(.1 + .2 * i, t / 6)) for t in range(7)], .003, '#efe6d2', 3)
 
