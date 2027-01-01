@@ -40,3 +40,5 @@ Every model was made here in Blender by script. No Meshy model was used and no c
 ## Checks
 `node tests/iran/check.mjs maps/palmyra/map.js syr` passes. `node tests/iran/balance.mjs maps/palmyra/map.js syr 1000`: fair, the strongest house (Mari)
 wins 1.35 times its share; a player who follows the hints wins the quick game 59% of the time (66% as the Palmyrenes).
+Counted in a cloud browser: about 1.22 million triangles with everything on screen (Yemen 0.84 million, Iran about 1.5 million). Not timed on a real Mac. Opens in about 30 seconds there, on a software renderer.
+Looked at close up in the game: every sight, the noon light, and a phone-sized screen.

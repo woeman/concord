@@ -26,7 +26,7 @@
     water: ['#14375e', '#1f6a86', '#4fb0ab'], foam: .4, shine: ['#1d5a7c', '#f0c9a8', .3], land: [[.84, .82, .92], [.98, .94, .88], .4, .6], sat: 1.12, bank: ['#b9855a', '#5d3a33'], leaf: '#b9c070', wind: ['#f0cda4', '#dc9f70', '#a85f4a'], trees: ['palm', 'broad', 'olive'],
   };
   if (typeof MAPALIVE !== 'undefined' && MAPALIVE) {
-    MAPALIVE.DAY[ID] = { sun: [.55, .78, .36], sunCol: '#fff0d2', sunK: 2.55, haze: ['#bcc6da', '#ffe4bd', .12], mist: ['#e9d8c4', 0], shade: [.94, .99, 1.1], glow: [1.03, 1, .97], hor: '#f2dcc0', dim: 1 };   // the morning goes on to a white noon, and the army has no shade
+    MAPALIVE.DAY[ID] = { sun: [.55, .78, .36], sunCol: '#fff0d2', sunK: 2.1, haze: ['#bcc6da', '#ffe4bd', .12], mist: ['#e9d8c4', 0], shade: [.94, .99, 1.1], glow: [1.03, 1, .97], hor: '#f2dcc0', dim: 1 };   // the morning goes on to a white noon, and the army has no shade
     MAPALIVE.LIFE[ID] = { smoke: [22, 2.1, .8, '#f0dccb', '#9a8296'], devils: [3, /Eastern Desert|Heliaramia|Sergiopolis/], walk: ['camel', 2, 6],
       birds: [{ way: 'swarm', n: 60, at: 'Palmyra', r: 7, up: 4.4, size: .27, body: '#3a2c38', tip: '#1a141c' }, { way: 'line', n: 11, at: 'Nicephorium', to: 'Mari', up: 3, size: .62, body: '#f7f2e8', tip: '#26201f' }, { way: 'wheel', n: 4, at: 'Danaba', r: 6, up: 5, size: .75, body: '#5a4030', tip: '#1d1512' }] };
   }
@@ -230,6 +230,10 @@
     });
   }
 
+  // the rose sun and the violet sky grey every green, so leaves are given some of their colour back
+  const leafy = m => { m.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+    { vec3 c = diffuseColor.rgb; float k = smoothstep(.98, 1.25, c.g / max(c.r, .001)) * smoothstep(1.4, 1.95, c.g / max(c.b, .001)); diffuseColor.rgb = mix(c, max(vec3(0.), mix(vec3(dot(c, vec3(.3, .59, .11))), c, 1.42)) * vec3(.98, 1.12, .82), k); }`); }; return m; };
+
   // ---------- what grows and lies about: date palms, orchard trees, brush, stones. One mesh for each land, so that it lifts with the land ----------
   function plant(v) {
     const { sin, cos, hypot, floor, PI } = Math, tau = PI * 2, W = MAPD.W, H = MAPD.H, G = unroll(MAPD.g), cells = v.tiles.map(() => []); G.forEach((id, k) => cells[id - 1] && cells[id - 1].push(k));
@@ -238,7 +242,7 @@
     for (const [w, s, l] of water) stain(wet, l, (k, d) => { wet[k] = Math.min(wet[k], d - w); if (d < s * .86) bank[k] = 1; }, 6); for (const l of ways) stain(way, l, (k, d) => { way[k] = Math.min(way[k], d); }, 3);
     const garden = (x, z) => LINES.gardens.some(([a, b, r, s]) => hypot((x - a) / r, (z - b) / s) < .97);
     const dye = new Map(), C0 = (k, f) => { if (!dye.has(k)) dye.set(k, new THREE.Color(k).convertSRGBToLinear()); const c = dye.get(k); return [f * c.r, f * c.g, f * c.b]; };
-    const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .95, side: THREE.DoubleSide });
+    const mat = leafy(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .95, side: THREE.DoubleSide }));
     //            how many tries at: palm, tree, poplar, brush, stones, grass; stone colours; the most triangles
     const PLAN = { oasis: [170, 60, 0, 60, 14, 30, [0xa9764a, 0xc99a68], 8200], rose: [0, 0, 0, 16, 60, 46, [0x9c5636, 0xc4835a], 1500], gold: [0, 8, 0, 34, 90, 40, [0x9a6436, 0xc99a5e], 2300], barley: [0, 46, 14, 30, 22, 40, [0x94804f, 0xbfaa74], 2300], river: [70, 16, 10, 40, 40, 30, [0x92623f, 0xc49a6e], 2600], coast: [0, 150, 24, 60, 30, 20, [0x8f8763, 0xbdb48a], 4800], lava: [0, 14, 0, 16, 130, 30, [0x26242c, 0x57505c], 2300] };
     for (const [i, t] of v.tiles.entries()) {
@@ -289,7 +293,7 @@
     for (const [m, list] of groups) { if (list.length === m.count) continue; const { ps, footing } = m.userData; list.sort((a, b) => a.j - b.j).forEach((o, n) => { const old = o.j; if (old === n) return; m.instanceMatrix.array.copyWithin(n * 16, old * 16, old * 16 + 16); if (m.instanceColor) m.instanceColor.array.copyWithin(n * 3, old * 3, old * 3 + 3); if (footing) footing[n] = footing[old]; ps[n] = ps[old]; o.j = n; }); m.count = ps.length = list.length; if (footing) footing.length = list.length; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; }
     // the game strews grey rocks; here they take the colour of each land's own stone. The lava keeps them
     const STONE = { rose: [.62, .30, .17], gold: [.62, .36, .17], barley: [.50, .38, .20], river: [.58, .36, .21], coast: [.50, .44, .28], oasis: [.55, .40, .22] };
-    for (const [i, t] of tiles.entries()) { const tint = STONE[lands[MAPD.p[i].n].slice(3)]; if (!tint) continue; t.mesh.traverse(o => { const c = o.isMesh && !o.isInstancedMesh && !o.userData.green && o.geometry?.attributes?.color; if (!c || c.itemSize < 3) return; const a = c.array, k = a instanceof Float32Array ? 1 : a instanceof Uint8Array ? 255 : 65535, n = c.itemSize; for (let j = 0; j < a.length; j += n) { const hi = Math.max(a[j], a[j + 1], a[j + 2]) / k, lo = Math.min(a[j], a[j + 1], a[j + 2]) / k; if (hi < .08 || hi > .62 || hi - lo > .3 * hi) continue; const f = (hi + lo) * .95 * k; for (let q = 0; q < 3; q++) a[j + q] = Math.min(k, f * tint[q] * 1.5); } c.needsUpdate = true; }); }
+    for (const [i, t] of tiles.entries()) { const tint = STONE[lands[MAPD.p[i].n].slice(3)] || [.5, .48, .52]; t.mesh.traverse(o => { const c = o.isMesh && !o.isInstancedMesh && !o.userData.green && o.geometry?.attributes?.color; if (!c || c.itemSize < 3) return; const a = c.array, k = a instanceof Float32Array ? 1 : a instanceof Uint8Array ? 255 : 65535, n = c.itemSize, P = o.geometry.attributes.position.array; let sunk = false; for (let j = 0; j < a.length; j += n) { const hi = Math.max(a[j], a[j + 1], a[j + 2]) / k, lo = Math.min(a[j], a[j + 1], a[j + 2]) / k; if (hi >= .62 && hi - lo < .3 * hi) { a[j] = .66 * k; a[j + 1] = .47 * k; a[j + 2] = .28 * k; continue; } if (hi < .08 || hi > .62 || hi - lo > .3 * hi) continue; const f = (hi + lo) * .95 * k; for (let q = 0; q < 3; q++) a[j + q] = Math.min(k, f * tint[q] * 1.5); const v = j / n * 3, x = P[v], z = P[v + 2]; if (cuts.some(([e, g, s]) => Math.hypot(x - e, z - g) < s) || LINES.bays.some(([e, g, r, s]) => x < e + r && Math.abs(z - g) < s) || river.some(([w, l]) => l.some(([e, g]) => Math.hypot(x - e, z - g) < w + .3))) { P[v + 1] -= 9; sunk = true; } } if (sunk) o.geometry.attributes.position.needsUpdate = true; c.needsUpdate = true; }); }
     queueMicrotask(() => { if (tiles !== window.__v3?.()?.tiles || MAPD.id !== ID) return; const tex = tiles[0]?.topM?.map || scenery.texture; if (scenery.plate && tex?.image && tex.image !== scenery.drawn) { refreshPlate(tex.image); tex.dispose(); tex.needsUpdate = true; } /* the picture grew: the card needs a new one, not an update */ plant(v); });
   }
 
@@ -321,7 +325,7 @@
     };
 
     const quiet = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)'), stuff = {};
-    const material = k => stuff[k] || (stuff[k] = new THREE.MeshStandardMaterial({ map: M.pic[k], roughness: .86, metalness: 0, color: new THREE.Color(.98, .96, .96), envMapIntensity: 1.15 }));
+    const material = k => stuff[k] || (stuff[k] = leafy(new THREE.MeshStandardMaterial({ map: M.pic[k], roughness: .86, metalness: 0, color: new THREE.Color(.98, .96, .96), envMapIntensity: 1.15 })));
     // ---------- what moves on the sights. Places are in the model's own measure: [x, height, z] with z towards the player ----------
     const FIRES = { bel: [[-.43, .21, .32, .05], [-.25, .27, .31, .035], [.10, .27, .31, .035], [-.245, .67, -.055, .04]], tombs: [[.19, .17, .26, .06]], colonnade: [[.23, .06, -.33, .025]], camp: [[-.60, .08, .085, .05], [.60, .08, .085, .05], [0, .08, -.345, .05]], hierapolis: [[0, .17, .132, .05], [0, .12, -.259, .045]], nagar: [[-.205, .48, -.056, .05], [.205, .48, -.056, .05]], station: [[.68, .69, -.34, .09], [.021, .03, .68, .05]], tents: [[0, .03, .217, .07]], laodicea: [[-.725, .48, -.01, .05]] };
     const SMOKE = { raqqa: [[-.66, .24, .405], [-.455, .29, .39], [-.235, .235, .405]], emesa: [[.13, .45, -.01]], damascus: [[.055, .10, -.115]], station: [[.68, .74, -.34]], camp: [[0, .14, -.345], [-.60, .13, .085]], bel: [[-.43, .26, .32]], beehives: [[.503, .05, .139]], tents: [[0, .1, .217]], antarados: [[.635, .09, .52]] };
@@ -420,7 +424,7 @@
     html[data-campaign=syr] .hud .res{padding:1px 5px;column-gap:3px}
     html[data-campaign=syr] .status{margin-left:0;gap:4px;font-size:12px}
     html[data-campaign=syr] .turnctl{left:4px;right:4px;width:auto;top:calc(var(--top) + 17px);gap:3px;justify-content:center;padding:3px;min-height:0}
-    html[data-campaign=syr] .turnctl .endturn,html[data-campaign=syr] .turnctl .endturn:disabled{min-width:112px;min-height:44px;padding:0 13px;font-size:13px}
+    html[data-campaign=syr] .turnctl .endturn,html[data-campaign=syr] .turnctl .endturn:disabled{min-width:118px;min-height:44px;padding:0 10px 0 20px!important;font-size:11.5px;letter-spacing:.02em;white-space:nowrap}
     html[data-campaign=syr] .turnctl .die{width:26px;height:26px;padding:4px}
     html[data-campaign=syr] .turnctl .hintbtn{font-size:13px;padding:3px 5px!important}
     html[data-campaign=syr] .mapctl{left:4px;right:4px;max-width:calc(100vw - 8px);width:auto;justify-content:center;gap:3px;transform:none}
