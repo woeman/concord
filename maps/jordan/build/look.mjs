@@ -1,4 +1,4 @@
-// Pictures of the board from any side.  node build/look.mjs <out folder> [name=x,z,distance,tilt,turn] ... [--size 1400x800] [--scale 1] [--ui] [--clean]
+// Pictures of the board from any side.  node build/look.mjs <out folder> [name=x,z,distance,tilt,turn] ... [--size 1400x800] [--scale 1] [--ui] [--clean] [--hour 0..1]
 // tilt: degrees from straight down. turn: degrees round from the south. Runs its own small server on a free port and closes everything it opened.
 import { createRequire } from 'node:module'; import { spawn } from 'node:child_process'; import { mkdirSync } from 'node:fs'; import { fileURLToPath } from 'node:url';
 const { chromium } = createRequire(import.meta.url)('playwright'), root = fileURLToPath(new URL('../../../', import.meta.url)), A = process.argv.slice(2), out = A[0], opt = (k, d) => A.includes(k) ? A[A.indexOf(k) + 1] : d, [w, h] = opt('--size', '1400x800').split('x').map(Number), port = 8200 + process.pid % 700;
@@ -11,6 +11,7 @@ try {
   await p.goto(`http://localhost:${port}/concord/maps/jordan/index.html`); await p.waitForFunction(() => { try { const v = __v3(); return v.tiles.length && v.tiles[0].mesh.geometry.userData.jor; } catch { return false; } }, null, { timeout: 60000, polling: 500 }); await p.waitForTimeout(2500); say('ready', JSON.stringify(await p.evaluate(() => { const v = __v3(); return { tris: v.tris, calls: v.calls, q: v.q && v.q.tex, build: v.buildMs }; })));
   if (!A.includes('--ui')) await p.addStyleTag({ content: 'body>*:not(#app):not(main):not(#game){visibility:hidden!important} #mapwrap,#mapwrap canvas{visibility:visible!important} #mapwrap{position:fixed!important;inset:0!important;z-index:99999!important;width:100vw!important;height:100vh!important}' + (A.includes('--clean') ? ' #mapwrap>*:not(canvas):not(:has(canvas)){display:none!important}' : '') });
   await p.evaluate(() => dispatchEvent(new Event('resize')));
+  if (A.includes('--hour')) await p.evaluate(h => MAPALIVE.hour(h), +opt('--hour', 0)); // 0 the opening light, 1 the last evening
   for (const s of A.slice(1).filter(a => /=/.test(a))) { const [n, v] = s.split('='), [x, z, d, phi = 48, th = 0] = v.split(',').map(Number);
     await p.evaluate(([x, z, d, phi, th]) => { const { camera: c, controls: o } = __v3(), a = phi * Math.PI / 180, t = th * Math.PI / 180; o.minDistance = 2; o.maxPolarAngle = 3; o.target.set(x, window.JORDAN.high(x, z) * .8, z); c.position.set(x + d * Math.sin(a) * Math.sin(t), o.target.y + d * Math.cos(a), z + d * Math.sin(a) * Math.cos(t)); o.update(); V3.sync && V3.sync(); }, [x, z, d, phi, th]);
     await p.waitForTimeout(+opt('--wait', 1800)); await p.screenshot({ path: `${out}/${n}.png`, timeout: 120000 }); say(n, JSON.stringify(await p.evaluate(() => [__v3().tris, __v3().calls]))); }
