@@ -39,8 +39,10 @@
   // ---------- the height of the ground ----------
   async function readLand() {
     const pic = async f => { const r = await fetch(HERE + 'land/' + f); if (!r.ok) throw new Error(f + ' ' + r.status); const u = URL.createObjectURL(await r.blob()), i = new Image(); i.src = u; await i.decode(); URL.revokeObjectURL(u); return i; };
-    const [bin, ground, normal, round] = await Promise.all([fetch(HERE + 'land/land.bin').then(r => { if (!r.ok) throw new Error('land.bin'); return r.arrayBuffer(); }), pic('ground.webp'), pic('normal.webp'), pic('round.webp')]);
-    const [w, h, qw, qh, x0, y0] = new Int32Array(bin, 0, 6); Object.assign(land, { w, h, a: new Uint16Array(bin, 24, w * h), qw, qh, x0, y0, q: new Uint16Array(bin.slice(24 + w * h * 2)), ground, normal, round, on: true });
+    const [things, bin, ground, normal, round] = await Promise.all([fetch(HERE + 'land/things.json').then(r => r.json()), fetch(HERE + 'land/land.bin').then(r => { if (!r.ok) throw new Error('land.bin'); return r.arrayBuffer(); }), pic('ground.webp'), pic('normal.webp'), pic('round.webp')]);
+    const [w, h, qw, qh, x0, y0] = new Int32Array(bin, 0, 6); Object.assign(land, { w, h, a: new Uint16Array(bin, 24, w * h), qw, qh, x0, y0, q: new Uint16Array(bin.slice(24 + w * h * 2)), ground, normal, round, things, on: true });
+    // the harbour is dug out to just above the sea, so that the ships lie in the gulf and the town stands at its edge
+    for (const [x, z, r, y] of [[18.4, 187.2, 4.3, .14]]) for (let j = Math.max(0, Math.floor((z - r) * 2)); j < Math.min(h, (z + r) * 2); j++) for (let i = Math.max(0, Math.floor((x - r) * 2)); i < (x + r) * 2; i++) { const d = Math.hypot(i / 2 - x, j / 2 - z) / r, t = Math.min(1, Math.max(0, (1 - d) * 4)), k = j * w + i, H0 = land.a[k] / 4000 - 2; if (H0 > y) land.a[k] = Math.round((H0 + (y - H0) * t * t * (3 - 2 * t) + 2) * 4000); }
   }
   const mixAt = (a, w, h, u, v) => { u = Math.max(0, Math.min(w - 1.001, u)); v = Math.max(0, Math.min(h - 1.001, v)); const i = u | 0, j = v | 0, p = u - i, q = v - j, k = j * w + i; return (a[k] * (1 - p) * (1 - q) + a[k + 1] * p * (1 - q) + a[k + w] * (1 - p) * q + a[k + w + 1] * p * q) / 4000 - 2; };
   const high = (x, z) => x >= 0 && z >= 0 && x <= W && z <= H ? mixAt(land.a, land.w, land.h, x * 2, z * 2) : mixAt(land.q, land.qw, land.qh, (x - land.x0) / 2, (z - land.y0) / 2);
@@ -85,7 +87,7 @@
     // the owner's colour along the edge, cut finer so that it follows every rise
     const rb = t.rb.geometry, R = rb.attributes.position.array, O = rb.attributes.edge.array, rp = [], re = [], S = 4, F = 2;
     for (let k = 0; k < R.length; k += 18) { const a0 = [R[k], R[k + 2]], b0 = [R[k + 3], R[k + 5]], b1 = [R[k + 6], R[k + 8]], a1 = [R[k + 15], R[k + 17]], mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], pt = (f, s) => { const p = mix(mix(a0, b0, f), mix(a1, b1, f), s); return [p[0], high(p[0], p[1]) + .045, p[1]]; };
-      for (let f = 0; f < F; f++) for (let s = 0; s < S; s++) { const A = pt(f / F, s / S), B = pt((f + 1) / F, s / S), C = pt((f + 1) / F, (s + 1) / S), D = pt(f / F, (s + 1) / S); rp.push(...A, ...B, ...C, ...A, ...C, ...D); re.push(s / S, s / S, (s + 1) / S, s / S, (s + 1) / S, (s + 1) / S); } }
+      for (let f = 0; f < F; f++) for (let s = 0; s < S; s++) { const A = pt(f / F, s / S), B = pt((f + 1) / F, s / S), C = pt((f + 1) / F, (s + 1) / S), D = pt(f / F, (s + 1) / S); if (Math.max(A[1], B[1], C[1], D[1]) - Math.min(A[1], B[1], C[1], D[1]) > 1.5) continue; rp.push(...A, ...B, ...C, ...A, ...C, ...D); re.push(s / S, s / S, (s + 1) / S, s / S, (s + 1) / S, (s + 1) / S); } }
     const rg = new T.BufferGeometry(); rg.setAttribute('position', new T.Float32BufferAttribute(rp, 3)); rg.setAttribute('edge', new T.Float32BufferAttribute(re, 1)); t.rb.geometry = rg; rb.dispose(); t.rbm.polygonOffsetFactor = -3; t.rbm.polygonOffsetUnits = -6;
   }
 
@@ -111,7 +113,7 @@
     const pos = [], uv = [], idx = [], { x0, y0, qw, qh } = land, tw = (qw - 1) * 2, th = (qh - 1) * 2, part = () => ({ pos: [], uv: [], idx: [], put(x, z, y, u, v) { this.pos.push(x, y, z); this.uv.push(u, v); return this.pos.length / 3 - 1; } }), A = part(), B = part();
     // near the lands: the board's own paint. It also lies a little under their edges, so that the joins read as fine dark lines
     const mineAt = (x, z) => { const v = x >= 0 && z >= 0 && x < W && z < H ? G[z * W + x] : 255; return v > 0 && v < 255 ? v : 0; }, same = (x, z) => { const v = mineAt(x, z); if (!v) return false; for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) if (mineAt(x + b, z + a) !== v) return false; return true; };
-    const ids = new Map(), at = (x, z) => { const k = z * 2 * 1000 + x * 2; if (!ids.has(k)) { let n = 0; for (const [a, b] of [[.1, .1], [-.1, .1], [.1, -.1], [-.1, -.1]]) if (mineAt(Math.floor(x + a), Math.floor(z + b))) n++; let y = high(x, z); if (n === 4) { for (let a = -2; a < 3; a++) for (let b = -2; b < 3; b++) y = Math.min(y, high(x + a * .4, z + b * .4)); y -= .09; } else if (n) y -= .05; ids.set(k, A.put(x, z, y, x, -z)); } return ids.get(k); };
+    const ids = new Map(), at = (x, z) => { const k = z * 2 * 1000 + x * 2; if (!ids.has(k)) { let n = 0; for (const [a, b] of [[.1, .1], [-.1, .1], [.1, -.1], [-.1, -.1]]) if (mineAt(Math.floor(x + a), Math.floor(z + b))) n++; let y = high(x, z); if (n === 4) { for (let a = -2; a < 3; a++) for (let b = -2; b < 3; b++) y = Math.min(y, high(x + a * .26, z + b * .26)); y -= .08; } else if (n) y -= .05; ids.set(k, A.put(x, z, y, x, -z)); } return ids.get(k); };
     for (let z = 0; z < H; z++) for (let x = 0; x < W; x++) { if (same(x, z)) continue; const fine = mineAt(x, z) || tilt(x + .5, z + .5, 1) > .22 || mineAt(x + 1, z) || mineAt(x - 1, z) || mineAt(x, z + 1) || mineAt(x, z - 1), s = fine ? .5 : 1; for (let j = 0; j < 1; j += s) for (let i = 0; i < 1; i += s) { const a = at(x + i, z + j), b = at(x + i + s, z + j), c = at(x + i + s, z + j + s), d = at(x + i, z + j + s); A.idx.push(a, d, b, b, d, c); } }
     const far = new Map(), f = (i, j) => { const k = j * qw + i; if (!far.has(k)) { const x = x0 + i * 2, z = y0 + j * 2, over = x > 0 && x < W && z > 0 && z < H; far.set(k, B.put(x, z, land.q[k] / 4000 - 2 - (over ? .5 : 0), i / (qw - 1), j / (qh - 1))); } return far.get(k); };
     for (let j = 0; j < qh - 1; j++) for (let i = 0; i < qw - 1; i++) { const x = x0 + i * 2, z = y0 + j * 2; if (x >= 2 && x < W - 3 && z >= 2 && z < H - 3) continue; const a = f(i, j), b = f(i + 1, j), c = f(i + 1, j + 1), d = f(i, j + 1); B.idx.push(a, d, b, b, d, c); }
@@ -129,17 +131,18 @@
   }
 
   // ---------- once for each board the game builds ----------
-  const done = new WeakSet(), SEATS = {/*SEATS*/};
+  const done = new WeakSet(), SEATS = {'Bostra': [130.5, 9.5, 4.7], 'Gadara': [57.5, 7.5, 3.5], 'Arbela': [82.5, 9.5, 3.0], 'Pella': [39.5, 13.5, 3.4], 'Ajlun': [75.5, 21.5, 3.9], 'Gerasa': [111.5, 27.5, 4.7], 'Umm el-Jimal': [134.5, 30.5, 4.0], 'Succoth': [39.5, 31.5, 3.4], 'Rabbath Ammon': [87.5, 36.5, 4.2], 'Heshbon': [78.5, 44.5, 3.2], 'Nebo': [46.5, 51.5, 3.3], 'Madaba': [95.5, 62.5, 3.8], 'Ataroth': [61.5, 64.5, 3.3], 'Dhiban': [70.5, 79.6, 5.4], 'Arnon Gorge': [90.5, 93.5, 3.3], 'Mephaat': [110.5, 78.5, 3.4], 'Areopolis': [71.5, 101.5, 3.4], 'Karak': [54.5, 114.5, 5.0], 'Lejjun': [99.5, 109.5, 4.0], 'Zoar': [37.5, 123.5, 3.4], 'Tannur': [95.5, 132.5, 3.4], 'Bozrah': [70.5, 137.5, 3.5], 'Feynan': [31.5, 141.5, 3.6], 'Shobak': [67.5, 147.5, 4.0], 'Petra': [45.5, 153.5, 5.2], 'Maan': [97.5, 160.5, 3.2], 'Humayma': [60.5, 167.5, 3.4], 'Rum': [85.5, 179.5, 3.2], 'Ezion-Geber': [18.4, 187.4, 4.2], 'Kharana': [116.5, 48.5, 3.6], 'Azraq': [154.5, 47.5, 4.4], 'Bayir': [138.5, 128.5, 3.2], 'Jafr': [124.5, 152.5, 3.2]};
   function shape() {
     if (!here() || !land.on) return; const v = window.__v3 && window.__v3(); if (!v || !v.tiles.length || done.has(v.tiles)) return; done.add(v.tiles);
     const root = v.tiles[0].mesh.parent, M = MAPS[ID], G = new Uint8Array(W * H), run = atob(M.g), cells = v.tiles.map(() => new Set()); for (let k = 0, n = 0; k < run.length; k += 2) { const c = run.charCodeAt(k), e = n + run.charCodeAt(k + 1); G.fill(c, n, e); if (c && c < 255) for (let j = n; j < e; j++) cells[c - 1].add(j); n = e; }
-    for (const o of root.children) if (o.isMesh && o.userData.p === -1 && Array.isArray(o.material)) o.visible = false; // the game's flat earth under the lands, and its flat neighbours
+    land.own = G;
+    for (const o of root.children) if (o.isMesh && o.userData.p === -1 && Array.isArray(o.material) || o.material === v.tiles[0].dyn.material) o.visible = false; // the game's flat earth under the lands, and its flat neighbours
     if (!uN.value) uN.value = tex(land.normal, false);
     const map = v.tiles[0].topM.map; if (map && map.image !== land.ground) { map.dispose(); map.image = land.ground; map.anisotropy = 8; map.needsUpdate = true; }
     root.add(around(G, map));
     v.tiles.forEach((t, i) => {
       drape(t, i, cells[i]); grain(t.topM); t.topM.roughness = .96;
-      if (t.deco) t.deco.visible = false;
+      if (t.deco && t.deco.geometry) t.deco.geometry.setDrawRange(0, 0); // the game's block boulders and herds; it turns 'visible' back on by itself
       const p = M.p[i]; t.top = high(p.lx + .5, p.ly + .5); t.key = '';
       for (const o of t.inst || []) seat(o, p); t.iy = undefined;
     });
@@ -147,7 +150,7 @@
     if (typeof V3 !== 'undefined' && V3.sync) V3.sync();
     window.dispatchEvent(new Event('jor-land'));
   }
-  const ZERO = new T.Matrix4().makeScale(0, 0, 0);
+  const WHITE = new T.Color(1, 1, 1), ZERO = new T.Matrix4().makeScale(0, 0, 0);
   function seat(o, p) { // what the game scattered: trees stay where trees would, the rest goes
     const tree = o.key.startsWith('tree-'), s = tilt(o.x, o.z), near = Math.hypot(o.x - p.lx - .5, o.z - p.ly - .5), S = SEATS[p.n], by = S ? Math.hypot(o.x - S[0], o.z - S[1]) - S[2] : 9;
     if (!tree || s > .85 || near < 2.6 || by < .3 || high(o.x, o.z) < .15) { o.gone = true; o.mesh.setMatrixAt(o.j, ZERO); o.mesh.instanceMatrix.needsUpdate = true; return; }
@@ -156,7 +159,7 @@
 
   // ---------- the models ----------
   const M = MODELS3D, KEY = f => `${ID}-m-${f}`, wide = {}, at = HERE + 'models/';
-  const TOWNS = {/*TOWNS*/};
+  const TOWNS = { castle: ['castle1', 1.45], 'castle~2': ['castle2', 1.45], house: ['hut1', .8], 'house~2': ['hut2', .84], town: ['town', 1.75], village: ['village', 1.45], farm: ['farm', 1.45], mine: ['mine', 1.2], stall: ['stall', .66], sign: ['milestone', .5], mill: ['stall', .66], shrine: ['village', 1.2] };
   const TYPE = { 5120: Int8Array, 5121: Uint8Array, 5122: Int16Array, 5123: Uint16Array, 5125: Uint32Array, 5126: Float32Array }, PARTS = { SCALAR: 1, VEC2: 2, VEC3: 3 };
     const readModel = async buf => {
       const v = new DataView(buf), jl = v.getUint32(12, true), j = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 20, jl))), bin = 28 + jl, node = j.nodes.find(n => n.mesh !== undefined), pr = j.meshes[node.mesh].primitives[0], sc = node.scale || [1, 1, 1], mv = node.translation || [0, 0, 0];
@@ -172,17 +175,46 @@
   for (const k in TOWNS) { const p = k.split('~')[0]; (pieces[p] || (pieces[p] = [])).push(KEY(TOWNS[k][0])); wide[KEY(TOWNS[k][0]) + '*'] = TOWNS[k][1]; }
   M.versions = (id, piece) => id === ID ? (pieces[piece] || []).filter(k => M.geo[k]) : own.versions(id, piece);
   M.get = (key, s) => key.startsWith(ID + '-m-') ? M.done[ID] && M.geo[key] ? { g: M.geo[key], k: wide[key + '*'] * s / wide[key] } : null : own.get(key, s);
-  // what stands where: [model, x, z, size, turn] in cells, on the ground shape() made
-  const PLACE = [/*PLACE*/];
-  M.need = id => { if (id !== ID) return own.need(id); return asked || (asked = Promise.all([readLand(), ...[...new Set([...PLACE.map(p => p[0]), ...Object.values(TOWNS).map(t => t[0])])].map(f => load(f).catch(e => console.warn('Moab: no model', f, e.message)))]).catch(e => console.warn('Moab: the land could not be read', e)).then(() => { M.done[ID] = true; if (M.onReady) M.onReady(ID); })); };
-  const stuff = {}, skin = k => stuff[k] || (stuff[k] = new T.MeshStandardMaterial({ map: M.pic[k], roughness: .88, metalness: 0, color: new T.Color(1.06, 1.05, 1.04), envMapIntensity: 1.1 }));
+  // what stands where: [model, x, z, width, turn, land, lift] in cells, on the ground shape() made
+  const PLACE = [
+    ['bostra', 130.5, 9.5, 10.0, 0, 'Bostra'], ['gadara', 57.5, 7.5, 7.4, 0, 'Gadara'], ['arbela', 82.5, 9.5, 6.4, 0, 'Arbela'], ['pella', 39.5, 13.5, 7.2, 0, 'Pella'],
+    ['ajlun', 75.5, 21.5, 8.3, 0, 'Ajlun'], ['gerasa', 111.5, 27.5, 10.0, 0, 'Gerasa'], ['ummeljimal', 134.5, 30.5, 8.5, 0, 'Umm el-Jimal'], ['succoth', 39.5, 31.5, 7.2, 0, 'Succoth'],
+    ['ammon', 87.5, 36.5, 8.9, 0, 'Rabbath Ammon'], ['heshbon', 78.5, 44.5, 6.8, 0, 'Heshbon'], ['nebo', 46.5, 51.5, 7.0, 0, 'Nebo'], ['madaba', 95.5, 62.5, 8.1, 0, 'Madaba'],
+    ['ataroth', 61.5, 64.5, 7.0, 0, 'Ataroth'], ['dhiban', 70.5, 79.6, 11.4, 0, 'Dhiban'], ['arnon', 90.5, 93.5, 7.4, -.95, 'Arnon Gorge'], ['mephaat', 110.5, 78.5, 7.2, 0, 'Mephaat'],
+    ['areopolis', 71.5, 101.5, 7.2, 0, 'Areopolis'], ['karak', 54.5, 114.5, 10.6, 0, 'Karak'], ['lejjun', 99.5, 109.5, 8.5, 0, 'Lejjun'], ['zoar', 37.5, 123.5, 7.2, 0, 'Zoar'],
+    ['tannur', 95.5, 132.5, 7.2, 0, 'Tannur'], ['bozrah', 70.5, 137.5, 7.4, 0, 'Bozrah'], ['feynan', 31.5, 141.5, 7.6, 0, 'Feynan'], ['shobak', 67.5, 147.5, 8.5, 0, 'Shobak'],
+    ['petra', 45.5, 153.5, 11.0, 0, 'Petra'], ['maan', 97.5, 160.5, 6.8, 0, 'Maan'], ['humayma', 60.5, 167.5, 7.2, 0, 'Humayma'], ['rum', 85.5, 179.5, 6.8, 0, 'Rum'],
+    ['eziongeber', 18.4, 187.4, 8.6, 0, 'Ezion-Geber', -.12], ['kharana', 116.5, 48.5, 7.6, 0, 'Kharana'], ['azraq', 154.5, 47.5, 9.3, 0, 'Azraq'], ['bayir', 138.5, 128.5, 6.8, 0, 'Bayir'],
+    ['jafr', 124.5, 152.5, 6.8, 0, 'Jafr'],
+  ];
+  M.need = id => { if (id !== ID) return own.need(id); return asked || (asked = Promise.all([readLand(), ...[...new Set([...PLACE.map(p => p[0]), ...SMALL, ...Object.values(TOWNS).map(t => t[0])])].map(f => load(f).catch(e => console.warn('Moab: no model', f, e.message)))]).catch(e => console.warn('Moab: the land could not be read', e)).then(() => { M.done[ID] = true; if (M.onReady) M.onReady(ID); })); };
+  const SMALL = ['house3', 'farm', 'village', 'tent1', 'palmtree', 'acaciatree', 'scrubs', 'milestone', 'caravan'];
+  // the painted picture of each model, with the rim of its own floor melting into the ground it stands on
+  const stuff = {}, uG = { value: null }, skin = k => { if (stuff[k]) return stuff[k]; const b = M.geo[k].boundingBox, m = stuff[k] = new T.MeshStandardMaterial({ map: M.pic[k], roughness: .88, metalness: 0, color: new T.Color(1.06, 1.05, 1.04), envMapIntensity: 1.1 });
+    const size = new T.Vector4((b.max.x + b.min.x) / 2, (b.max.z + b.min.z) / 2, 2 / (b.max.x - b.min.x), 2 / (b.max.z - b.min.z));
+    m.onBeforeCompile = sh => { sh.uniforms.uG = uG; sh.uniforms.uSz = { value: size };
+      sh.vertexShader = 'uniform vec4 uSz; varying vec3 vRim; varying vec2 vGr;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>\n vRim = vec3((position.xz - uSz.xy) * uSz.zw, position.y); { vec4 q = vec4(transformed, 1.0);\n#ifdef USE_INSTANCING\n q = instanceMatrix * q;\n#endif\n q = modelMatrix * q; vGr = vec2(q.x / ${W}.0, q.z / ${H}.0); } if (normal.y < .5) vRim.y += .2;`);
+      sh.fragmentShader = 'uniform sampler2D uG; varying vec3 vRim; varying vec2 vGr;\n' + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+        { float r = length(vRim.xy), w = smoothstep(.50, .86, r) * (1.0 - smoothstep(.022, .045, vRim.z)); diffuseColor.rgb = mix(diffuseColor.rgb, texture2D(uG, vGr).rgb * .86, w); }`.replace(/diffuseColor.rgb = mix[^;]*;/, c => k === KEY('eziongeber') ? 'diffuseColor.a *= 1.0 - smoothstep(.72, 1.02, r) * step(vRim.z, .05);' : c)); };
+    m.customProgramCacheKey = () => 'jor-skin' + (k === KEY('eziongeber')); if (k === KEY('eziongeber')) m.transparent = true; return m; };
+  const owner = (x, z) => land.own ? land.own[Math.floor(z) * W + Math.floor(x)] : 0;
+  const dressed = new WeakSet();
   function settle() { // after the ground is laid
-    const v = window.__v3(); if (!here() || !v.tiles.length || !v.tiles[0].mesh.geometry.userData.jor) return; const names = MAPD.p.map(p => p.n);
-    for (const [f, x, z, k, turn, name, dy] of PLACE) { const key = KEY(f); if (!M.geo[key]) continue; const t = v.tiles[names.indexOf(name)]; if (!t) continue; const m = new T.Mesh(M.geo[key], skin(key)); m.position.set(x, high(x, z) + (dy || 0), z); m.rotation.y = turn || 0; m.scale.setScalar(k); m.castShadow = m.receiveShadow = true; m.raycast = () => {}; m.userData.sight = f; t.mesh.add(m); }
+    const v = window.__v3(); if (!here() || !v.tiles.length || !v.tiles[0].mesh.geometry.userData.jor) return; if (dressed.has(v.tiles)) return; dressed.add(v.tiles); const names = MAPD.p.map(p => p.n), root = v.tiles[0].mesh.parent; uG.value = v.tiles[0].topM.map;
+    for (const [f, x, z, k, turn, name, dy] of PLACE) { const key = KEY(f), t = v.tiles[names.indexOf(name)]; if (!M.geo[key] || !t) continue; const m = new T.Mesh(M.geo[key], skin(key)); m.position.set(x, high(x, z) + .02 + (dy || 0), z); m.rotation.y = turn || 0; m.scale.setScalar(k / wide[key]); m.castShadow = m.receiveShadow = true; m.raycast = () => {}; m.userData.sight = f; t.mesh.add(m); }
+    const like = {}; for (const t of v.tiles) for (const o of t.inst) if (o.key.startsWith('tree-') && !like[o.key]) like[o.key] = o;
+    for (const f in land.things.things) { const L = land.things.things[f], g = f.startsWith('tree-') ? like[f] : null, key = g ? f : KEY(f); if (!L.length || !(g || M.geo[key])) continue; if (g) { g.mesh.geometry.computeBoundingBox(); const b = g.mesh.geometry.boundingBox; wide[key] = b.max.x - b.min.x; }
+      const m = new T.InstancedMesh(g ? g.mesh.geometry : M.geo[key], g ? g.mesh.material : skin(key), L.length); if (g && g.mesh.instanceColor) for (let j = 0; j < L.length; j++) { g.mesh.getColorAt((j * 7) % g.mesh.count, WHITE); m.setColorAt(j, WHITE); } if (g) m.customDepthMaterial = g.mesh.customDepthMaterial; m.castShadow = m.receiveShadow = true; m.raycast = () => {}; m.frustumCulled = false; m.userData.p = -1; root.add(m);
+      L.forEach(([x, z, k, ry], j) => { const t = v.tiles[owner(x, z) - 1]; if (t) t.inst.push({ key, x, z, y: high(x, z) - .02, k: k / wide[key], ry, mesh: m, j }); }); }
+    for (const t of v.tiles) t.iy = undefined; if (typeof V3 !== 'undefined' && V3.sync) V3.sync();
+  }
+  function bare(gb) { // the game puts a block ziggurat by each capital: none stood in this land
+    const B = gb && Object.getPrototypeOf(gb); if (!B || B.jor || !B.add) return; B.jor = true; const add = B.add, no = ['#c9ad7d', '#bb9e6e', '#a8875a'];
+    B.add = function (g, x, y, z, sx, sy, sz, col, ...r) { if (here() && no.includes(col)) return; return add.call(this, g, x, y, z, sx, sy, sz, col, ...r); };
   }
   const base = { at: SIGHTS.at, meta: SIGHTS.meta, build: SIGHTS.build };
   SIGHTS.at = (map, name, biome) => map === ID ? ['jor:land'] : base.at(map, name, biome);
   SIGHTS.meta = key => key === 'jor:land' ? { r: .5, h: .2 } : base.meta(key);
-  SIGHTS.build = (key, api, ...a) => { if (api.map !== ID) return base.build(key, api, ...a); if (M.done[ID]) { queueMicrotask(shape); queueMicrotask(settle); } };
+  SIGHTS.build = (key, api, ...a) => { if (api.map !== ID) return base.build(key, api, ...a); bare(api.gb); if (M.done[ID]) { queueMicrotask(shape); queueMicrotask(settle); } };
   window.JORDAN = { high, tilt, land, shape }; // for build/look.mjs and the tests
 })();

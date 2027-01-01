@@ -575,7 +575,7 @@ def mephaat():
         m.box(0, 0, zt - .001, v + .016, v + .016, .010, 'dressed', k=.2); m.box(0, 0, zt + .008, v, v, .086, 'limebig', k=.3); [m.lathe(p * v / 2, q * v / 2, zt + .008, [(.011, 0), (.0085, .008), (.0085, .074), (.0125, .085)], 8, 'dressed', k=.2) for p in (-1, 1) for q in (-1, 1)]
         for i in range(4):
             with m.at(0, 0, 0, i * pi / 2): o = [(p, -v / 2 - .0015, q) for p, q in rarch(.034 if i == 0 else .026, .038 if i == 0 else .030, 7, zt + (.0115 if i == 0 else .026))]; o = [(p[0], p[1], p[2] + (zt if p[2] < zt else 0)) for p in o]; m.face(o[::-1], DARK, k=.1)
-        m.box(0, 0, zt + .093, v + .030, v + .030, .014, 'dressed', k=.2); m.box(0, 0, zt + .106, v + .008, v + .008, .010, 'limebig', k=.2); m.dome(0, 0, zt + .115, v * .47, v * .40, 'limewash', 16, 5, bulge=0, k=.3)
+        m.box(0, 0, zt + .093, v + .030, v + .030, .014, 'dressed', k=.2); m.box(0, 0, zt + .106, v + .008, v + .008, .010, 'limebig', k=.2); [m.box(q * v * .32, p * v * .32, zt + .1155, v * .30, v * .30, .016, 'limebig', k=.2) for q, p in ((-1, 1), (1, 1), (1, -1))]  # the broken top, as it stands today
     person(m, .50, .105, g(.50, .105), 3, turn=.1, hold='staff'); person(m, .43, .09, g(.43, .09), 1, turn=.5)
     # the patterned floor under its shelter
     fx, fy, ft = .515, -.285, -.10

@@ -353,6 +353,13 @@ def caravan():
     for i in range(4): a = X[i] - .078 * k; b = X[i + 1] + .156 * k; m.tube([(a, 0, .108 * k), ((a + b) / 2, 0, .104 * k), (b, 0, .158 * k)], .0019, '#d9c49a', 3)
     return m, 1024
 
+def hut1():
+    """a stone farmhouse in few pieces, for the many that gather round the towns"""
+    m = small('hut1', 40); hut(m, .035, .03, 0, .145, .125, .140, 0, 'limesmall', 1, door=-1, rich=False); hut(m, -.088, .04, 0, .105, .105, .078, 0, 'dressed', 2, door=1, wins=0, rich=False); return m, 256
+def hut2():
+    """a plastered house with an upper room and a striped shade, in few pieces"""
+    m = small('hut2', 40); hut(m, 0, .01, 0, .185, .140, .092, 0, 'limewash', 3, door=-1, rich=False)
+    hut(m, .042, .032, .078, .088, .080, .066, 0, 'limewash', 4, door=-.6, wins=0, rich=False); f = lambda u, v: (-.085 + .078 * u, -.05 + .1 * v, .128 - .008 * sin(pi * u) + .01 * v); m.mesh(f, 2, 1, 'madder', uv=(.8, .9)); return m, 256
 def house1():
     """a limestone farmstead: a two-storey house, a low byre with an outside stair, a walled yard with a tree and jars"""
     m = small('house1', 40); hut(m, .035, .045, 0, .145, .115, .150, 0, 'limesmall', 1, floors=2, door=-1, foot='limefield')
