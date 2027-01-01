@@ -59,7 +59,7 @@ def topview(name, n=220, span=1.25):
     pic = np.asarray(Image.open(io.BytesIO(body[v['byteOffset']:v['byteOffset'] + v['byteLength']])).convert('RGB')); c = uv[f].mean(1); col = pic[np.clip((c[:, 1] * pic.shape[0]).astype(int), 0, pic.shape[0] - 1), np.clip((c[:, 0] * pic.shape[1]).astype(int), 0, pic.shape[1] - 1)]
     img = np.zeros((n, n, 3), 'u1'); m = np.zeros((n, n), 'u1'); P2 = np.round((p[:, [0, 2]] / span * .5 + .5) * n * 16).astype('i4'); low = p[f][..., 1].max(1)
     for t in np.argsort(low):
-        if low[t] > .16: break                                           # the ground of the model, not what leans out over it
+        if low[t] > .09: break                                           # the ground of the model, not what leans out over it
         cv2.fillConvexPoly(img, P2[f[t]], col[t].tolist(), cv2.LINE_8, 4); cv2.fillConvexPoly(m, P2[f[t]], 1, cv2.LINE_8, 4)
     m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((5, 5), 'u1')); return img.astype('f4'), m, span
 def edge(k):
@@ -166,7 +166,7 @@ def paint(hs, kinds, green):
     col /= np.maximum(tot, .01)[..., None]
     # dry washes: pale threads of sand and a little green that wander between the hills of the open country
     for q, (f1, k1) in enumerate(((.055, 2), (.11, 4))):
-        v = np.abs(fbm(x * f1 + N2 * .03, z * f1 + N2 * .03, k1, 4, .45)); w_ = ss(-.12, .22, fbm(x * .035, z * .035, 5 - q, 3)) * (rose + gold * .8 + dry * .7) * ss(.5, .2, steep) * ss(.5, .1, h); col = mix(col, hexes('#8f6a45')[0], ss(.03, .018, v) * w_ * .28); col = mix(col, ramp(.5 + N2 * .6, '#e2b98a', '#f0d3a8', '#f8e3c0'), ss(.017, .006, v + .004 * N3) * w_ * .62)
+        v = np.abs(fbm(x * f1 + N2 * .03, z * f1 + N2 * .03, k1, 4, .45)); w_ = ss(-.12, .22, fbm(x * .035, z * .035, 5 - q, 3)) * (rose + gold * .8 + dry * .7) * ss(.5, .2, steep) * ss(.5, .1, h); col = mix(col, hexes('#8f6a45')[0], ss(.05, .03, v) * w_ * .2); col = mix(col, ramp(.5 + N2 * .6, '#e2b98a', '#f0d3a8', '#f8e3c0'), ss(.036, .008, v + .006 * N3) * w_ * .42)
     sz = lambda n_: of(n_)                                              # red earth and vines of Bostra; the salt pan; rust on the cones
     f, _ = quilt(x, z, 1.0, 7, ('#8c3f2b', '#a34d33', '#7e4a30', '#6f7a3a', '#96562f', '#587036'), '#3b2c2b', 5.); col = mix(col, f, sz('Bostra') * ss(.0, .25, N1 + .18) * ss(.9, .3, steep) * .9)
     for cx, cz, R, top in CONES:
@@ -178,7 +178,7 @@ def paint(hs, kinds, green):
     # every model's own edge colour runs out into the ground around it
     for land, seats in S.items():
         for name, (cx, cz, r, *_) in seats.items():
-            img, m, span = topview(name); R_ = r * span + 1.6; ix_ = np.ix_(np.abs(z[:, 0] - cz) < R_, np.abs(x[0] - cx) < R_); n_ = img.shape[0]; out_, at_ = nd.distance_transform_edt(m == 0, return_indices=True); full = cv2.GaussianBlur(img[at_[0], at_[1]], (0, 0), 2.2)
+            img, m, span = topview(name); R_ = r * span + 1.6; ix_ = np.ix_(np.abs(z[:, 0] - cz) < R_, np.abs(x[0] - cx) < R_); n_ = img.shape[0]; out_, at_ = nd.distance_transform_edt(m == 0, return_indices=True); full = cv2.GaussianBlur(img[at_[0], at_[1]], (0, 0), 3.5); rim_ = np.median(img[(m > 0) & (nd.distance_transform_edt(m) < 7)], 0); full = rim_ + (full - rim_) * np.clip(1.25 - np.abs(full - rim_).max(-1, keepdims=True) / 60, .15, .8)   # a dyer's cloth on the edge must not stain the field
             u = ((x[ix_] - cx) / r / span * .5 + .5) * n_ - .5; v = ((z[ix_] - cz) / r / span * .5 + .5) * n_ - .5; take = lambda a: cv2.remap(a.astype('f4'), u.astype('f4'), v.astype('f4'), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
             d = take(out_) * 2 * span * r / n_ + np.maximum(0, np.maximum(np.abs(x[ix_] - cx), np.abs(z[ix_] - cz)) - r * span); k_ = ss(1.5, .1, d + N2[ix_] * .9 + N1[ix_] * .5); col[ix_] = mix(col[ix_], take(full) * (1 + .1 * N3[ix_] + .1 * N2[ix_])[..., None], k_ * .94); planted[ix_] = planted[ix_] * (1 - k_)
     basin = {'Euphrates': [reach(n_, F) for n_ in L['reaches']]}; flow_ = []
@@ -212,7 +212,7 @@ def paint(hs, kinds, green):
     wet = np.minimum.reduce([far([l], 1) - L['width'][n_] for n_, l in water.items()] + [reach(n_, 1) for n_ in L['reaches']]); way = far(roads, 1); dabs = []
     for _ in range(150000):
         X, Z = r.random() * W, r.random() * H; i, j = int(Z), int(X)
-        if not 0 < G[i, j] < 255 or wet[i, j] < .5 or way[i, j] < .6 or any(np.hypot((X - b[0]) / b[2], (Z - b[1]) / b[3]) < 1.35 for b in L['bays']): continue
+        if not 0 < G[i, j] < 255 or wet[i, j] < .5 or way[i, j] < .6 or any(np.hypot(max(0, X - b[0]) / b[2], (Z - b[1]) / b[3]) < 1.35 for b in L['bays']): continue
         q = {a: b[i, j] for a, b in kindat.items()}; want = .03 * (q['rose'] + q['gold']) + .09 * q['gold'] * (.2 < q['st'] < 1.1) + .05 * q['barley'] + .03 * q['dry'] + .42 * q['coast'] + .035 * q['lava'] + .05 * q['oasis'] + .3 * q['pl']
         if r.random() > want * clear[i, j]: continue
         lush = max(q['pl'], q['coast']); dabs.append((Z, X, (.1 + .17 * r.random()) * (.75 + .5 * lush), lush, r.random()))

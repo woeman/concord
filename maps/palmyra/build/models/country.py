@@ -742,12 +742,12 @@ def cyrrhus():
         r = inbox(X, Y, -.14, -.295, .22, .10, 0, .07); Z = Z * (1 - r) + .070 * r; r = inbox(X, Y, .66, -.295, .20, .10, 0, .07); Z = Z * (1 - r) + .070 * r; w = .020 * turb(X, Y, 5, 15); d, t = toline(X, Y, run); return np.minimum(Z, LV - .026 + .15 * ss(.055, .150, d + w))
     L = Land('cyrrhus', height, 1.0, .84, 15, .10, 16000, after, bite=.2, fade=.74, soft=.8).add(m, 2150)
     def paint(p):
-        p.lay('grass', k=.24); p.lay('#93a866', .35 + .3 * p.n(3, 9)); p.lay('leaf', ss(.05, .4, p.n(2.6, 4)) * .55, .22); p.lay('dry', ss(.05, .4, p.n(3.4, 14) + p.Z * .8 - .1) * .65, .24); p.lay('rockpale', ss(.55, 1.0, p.S + .35 * p.n(7, 3)) * .8, .4); p.lay('#d9c9a0', (1 - ss(LV - .004, LV + .016, p.Z + .01 * p.n(12, 2))) * .9); p.lay('#4f7a36', np.exp(-((p.Z - LV - .028) / .012) ** 2) * .5)
+        p.lay('grass', k=.24); p.lay('#739a3c', .35 + .3 * p.n(3, 9)); p.lay('leaf', ss(.05, .4, p.n(2.6, 4)) * .55, .22); p.lay('dry', ss(.05, .4, p.n(3.4, 14) + p.Z * .8 - .1) * .65, .24); p.lay('rockpale', ss(.55, 1.0, p.S + .35 * p.n(7, 3)) * .8, .4); p.lay('#b5ab74', (1 - ss(LV - .004, LV + .016, p.Z + .01 * p.n(12, 2))) * .9); p.lay('#4f7a36', np.exp(-((p.Z - LV - .028) / .012) ** 2) * .5)
         p.lay('paving', p.near([(-1, -.33), (-.5, -.27), (-.2, -.295), (.7, -.295), (1, -.25)], .040, .012, .006) * .9, .2); p.lay('packed', p.near(curve([(-.5, -.27), (-.52, -.12), (-.46, -.02)]), .030, .03, .01) * .8); p.lay('sandfloor', p.spot(*T, .11, .10, .15, .05) * 1.0)
         p.rows(inbox(p.X, p.Y, -.62, -.50, .34, .18, .22, .03), 'earth', 'greenfield', .22, .05, .3); p.rows(inbox(p.X, p.Y, .70, -.52, .30, .18, -.3, .03), 'earth', 'vine', -.3, .05, .3)
-    L.paint(paint, '#8fa163', 1.35)
+    L.paint(paint, '#7d9c4a', 1.35)
     hw = lambda b: .075 + .055 * float(ss(-.62, -.36, b) * (1 - ss(.36, .56, b)))
-    def tint(p): d, t = toline(p.X, p.Y, run); p.lay('#5aa382', ss(.70, .84, p.t) * .75); p.lay('#8fa163', ss(.90, 1.0, p.t + .05 * p.n(7, 5)) * .8); p.lay('#d6e6bd', ss(.050, .072, d + .012 * p.n(9, 8)) * ss(.66, .8, p.t) * .85); p.lay('#e6f7ea', (1 - ss(.03, .07, d)) * ss(.55, .92, .5 + .5 * np.sin(d * 230 + 6 * p.n(4, 6) + t * 20)) * ss(-.05, .4, p.n(6, 16)) * .5); p.lay('#f2fbf2', np.exp(-((p.Y + .24) / .02) ** 2) * ss(.0, .3, p.n(20, 3)) * .5)
+    def tint(p): d, t = toline(p.X, p.Y, run); p.lay('#5aa382', ss(.70, .84, p.t) * .75); p.lay('#7d9c4a', ss(.90, 1.0, p.t + .05 * p.n(7, 5)) * .8); p.lay('#a9c48a', ss(.050, .072, d + .012 * p.n(9, 8)) * ss(.66, .8, p.t) * .85); p.lay('#e6f7ea', (1 - ss(.03, .07, d)) * ss(.55, .92, .5 + .5 * np.sin(d * 230 + 6 * p.n(4, 6) + t * 20)) * ss(-.05, .4, p.n(6, 16)) * .5); p.lay('#f2fbf2', np.exp(-((p.Y + .24) / .02) ** 2) * ss(.0, .3, p.n(20, 3)) * .5)
     L.water(m, [(a - hw(b), b) for a, b in run[1:-1]] + [(a + hw(b), b) for a, b in run[1:-1]][::-1], lambda x, y: .004 + (LV - .004) * L.fall(x, y), '#2f6f55', '#58a07c', '#cfe6c0', .03, fn=tint)
     bridge(m, .255, -.295, LV, .78, .115, [(-.205, .115, .070), (0, .205, .128), (.205, .115, .070)], .145, .032)
     # theatre: seats in the hill, stage building in front with open doors
