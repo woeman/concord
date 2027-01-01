@@ -41,8 +41,6 @@
     const pic = async f => { const r = await fetch(HERE + 'land/' + f); if (!r.ok) throw new Error(f + ' ' + r.status); const u = URL.createObjectURL(await r.blob()), i = new Image(); i.src = u; await i.decode(); URL.revokeObjectURL(u); return i; };
     const [things, bin, ground, normal, round] = await Promise.all([fetch(HERE + 'land/things.json').then(r => r.json()), fetch(HERE + 'land/land.bin').then(r => { if (!r.ok) throw new Error('land.bin'); return r.arrayBuffer(); }), pic('ground.webp'), pic('normal.webp'), pic('round.webp')]);
     const [w, h, qw, qh, x0, y0] = new Int32Array(bin, 0, 6); Object.assign(land, { w, h, a: new Uint16Array(bin, 24, w * h), qw, qh, x0, y0, q: new Uint16Array(bin.slice(24 + w * h * 2)), ground, normal, round, things, on: true });
-    // the harbour is dug out to just above the sea, so that the ships lie in the gulf and the town stands at its edge
-    for (const [x, z, r, y] of [[18.4, 187.2, 4.3, .14]]) for (let j = Math.max(0, Math.floor((z - r) * 2)); j < Math.min(h, (z + r) * 2); j++) for (let i = Math.max(0, Math.floor((x - r) * 2)); i < (x + r) * 2; i++) { const d = Math.hypot(i / 2 - x, j / 2 - z) / r, t = Math.min(1, Math.max(0, (1 - d) * 4)), k = j * w + i, H0 = land.a[k] / 4000 - 2; if (H0 > y) land.a[k] = Math.round((H0 + (y - H0) * t * t * (3 - 2 * t) + 2) * 4000); }
   }
   const mixAt = (a, w, h, u, v) => { u = Math.max(0, Math.min(w - 1.001, u)); v = Math.max(0, Math.min(h - 1.001, v)); const i = u | 0, j = v | 0, p = u - i, q = v - j, k = j * w + i; return (a[k] * (1 - p) * (1 - q) + a[k + 1] * p * (1 - q) + a[k + w] * (1 - p) * q + a[k + w + 1] * p * q) / 4000 - 2; };
   const high = (x, z) => x >= 0 && z >= 0 && x <= W && z <= H ? mixAt(land.a, land.w, land.h, x * 2, z * 2) : mixAt(land.q, land.qw, land.qh, (x - land.x0) / 2, (z - land.y0) / 2);
@@ -98,11 +96,11 @@
     if (m.userData.jor) return; m.userData.jor = true; const was = m.onBeforeCompile, key = m.customProgramCacheKey;
     m.onBeforeCompile = function (sh, r) { was.call(this, sh, r); if (!sh.fragmentShader.includes('vDetW')) return; sh.uniforms.uJorN = uN; sh.uniforms.uJorR = BOARDFX.U.uNoise;
       // a picture laid from above smears down a cliff, so the steep parts are drawn from the side: beds lying level, joints running down
-      sh.fragmentShader = 'uniform sampler2D uJorN, uJorR; vec3 jorN; float jorS, jorB;\n' + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
-        { jorN = normalize(texture2D(uJorN, vDetW.xz / vec2(${W}.0, ${H}.0)).xyz * 2.0 - 1.0); vec3 gn = normalize(cross(dFdx(vDetW), dFdy(vDetW))); jorS = smoothstep(.86, .60, abs(gn.y)) * step(.16, vDetW.y);
-          vec2 a = abs(gn.xz) + .001; float u = dot(vDetW.zx, a / (a.x + a.y)), y = vDetW.y + (texture2D(uJorR, vDetW.xz * .05).b - .5) * .35;
-          float bed = texture2D(uJorR, vec2(u * .035, y * .95)).b, thin = texture2D(uJorR, vec2(u * .11 + .3, y * 2.7)).b, joint = texture2D(uJorR, vec2(u * .55, y * .10)).b, grit = texture2D(uJorR, vec2(u, y) * 1.3).b;
-          jorB = (bed - .5) * 1.5 + (thin - .5) * 1.1 - smoothstep(.44, .34, joint) * .55 + (grit - .5) * .5;
+      sh.fragmentShader = 'uniform sampler2D uJorN, uJorR; vec3 jorN; float jorS, jorB; float jorBeds(float u, float y) { float bed = texture2D(uJorR, vec2(u * .035, y * .95)).b, thin = texture2D(uJorR, vec2(u * .11 + .3, y * 2.7)).b, joint = texture2D(uJorR, vec2(u * .55, y * .10)).b, grit = texture2D(uJorR, vec2(u, y) * 1.3).b; return (bed - .5) * 1.5 + (thin - .5) * 1.1 - smoothstep(.44, .34, joint) * .55 + (grit - .5) * .5; }\n' + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+        { jorN = normalize(texture2D(uJorN, vDetW.xz / vec2(${W}.0, ${H}.0)).xyz * 2.0 - 1.0); vec3 gn = normalize((vec4(normalize(vNormal), 0.0) * viewMatrix).xyz); jorS = smoothstep(.86, .60, abs(gn.y)) * step(.16, vDetW.y);
+          // once from the east and once from the south, so that the two drawings melt together round a corner
+          vec2 a = gn.xz * gn.xz; float e = smoothstep(.25, .75, a.x / (a.x + a.y + 1e-4)), y = vDetW.y + (texture2D(uJorR, vDetW.xz * .05).b - .5) * .35;
+          jorB = mix(jorBeds(vDetW.x, y), jorBeds(vDetW.z, y), e);
           diffuseColor.rgb *= 1.0 + jorS * clamp(jorB, -.62, .42); }`).replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         { normal = normalize((viewMatrix * vec4(jorN, 0.0)).xyz); vec2 d = vec2(dFdx(jorB), dFdy(jorB)) * jorS; normal = normalize(normal - vec3(d * .9, 0.0)); }`); };
     m.customProgramCacheKey = function () { return 'jor-' + key.call(this); }; m.needsUpdate = true;
@@ -114,7 +112,7 @@
     // near the lands: the board's own paint. It also lies a little under their edges, so that the joins read as fine dark lines
     const mineAt = (x, z) => { const v = x >= 0 && z >= 0 && x < W && z < H ? G[z * W + x] : 255; return v > 0 && v < 255 ? v : 0; }, same = (x, z) => { const v = mineAt(x, z); if (!v) return false; for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) if (mineAt(x + b, z + a) !== v) return false; return true; };
     const ids = new Map(), at = (x, z) => { const k = z * 2 * 1000 + x * 2; if (!ids.has(k)) { let n = 0; for (const [a, b] of [[.1, .1], [-.1, .1], [.1, -.1], [-.1, -.1]]) if (mineAt(Math.floor(x + a), Math.floor(z + b))) n++; let y = high(x, z); if (n === 4) { for (let a = -2; a < 3; a++) for (let b = -2; b < 3; b++) y = Math.min(y, high(x + a * .26, z + b * .26)); y -= .08; } else if (n) y -= .05; ids.set(k, A.put(x, z, y, x, -z)); } return ids.get(k); };
-    for (let z = 0; z < H; z++) for (let x = 0; x < W; x++) { if (same(x, z)) continue; const fine = mineAt(x, z) || tilt(x + .5, z + .5, 1) > .22 || mineAt(x + 1, z) || mineAt(x - 1, z) || mineAt(x, z + 1) || mineAt(x, z - 1), s = fine ? .5 : 1; for (let j = 0; j < 1; j += s) for (let i = 0; i < 1; i += s) { const a = at(x + i, z + j), b = at(x + i + s, z + j), c = at(x + i + s, z + j + s), d = at(x + i, z + j + s); A.idx.push(a, d, b, b, d, c); } }
+    for (let z = 0; z < H; z++) for (let x = 0; x < W; x++) { if (same(x, z)) continue; const fine = mineAt(x, z) || Math.abs(high(x + .5, z + .5)) < .5 || tilt(x + .5, z + .5, 1) > .22 || mineAt(x + 1, z) || mineAt(x - 1, z) || mineAt(x, z + 1) || mineAt(x, z - 1), s = fine ? .5 : 1; for (let j = 0; j < 1; j += s) for (let i = 0; i < 1; i += s) { const a = at(x + i, z + j), b = at(x + i + s, z + j), c = at(x + i + s, z + j + s), d = at(x + i, z + j + s); A.idx.push(a, d, b, b, d, c); } }
     const far = new Map(), f = (i, j) => { const k = j * qw + i; if (!far.has(k)) { const x = x0 + i * 2, z = y0 + j * 2, over = x > 0 && x < W && z > 0 && z < H; far.set(k, B.put(x, z, land.q[k] / 4000 - 2 - (over ? .5 : 0), i / (qw - 1), j / (qh - 1))); } return far.get(k); };
     for (let j = 0; j < qh - 1; j++) for (let i = 0; i < qw - 1; i++) { const x = x0 + i * 2, z = y0 + j * 2; if (x >= 2 && x < W - 3 && z >= 2 && z < H - 3) continue; const a = f(i, j), b = f(i + 1, j), c = f(i + 1, j + 1), d = f(i, j + 1); B.idx.push(a, d, b, b, d, c); }
     const fog = new T.Color('#c9b3b0').convertSRGBToLinear(), group = new T.Group(); group.userData.p = -1;
@@ -184,7 +182,7 @@
     ['areopolis', 71.5, 101.5, 7.2, 0, 'Areopolis'], ['karak', 54.5, 114.5, 10.6, 0, 'Karak'], ['lejjun', 99.5, 109.5, 8.5, 0, 'Lejjun'], ['zoar', 37.5, 123.5, 7.2, 0, 'Zoar'],
     ['tannur', 95.5, 132.5, 7.2, 0, 'Tannur'], ['bozrah', 70.5, 137.5, 7.4, 0, 'Bozrah'], ['feynan', 31.5, 141.5, 7.6, 0, 'Feynan'], ['shobak', 67.5, 147.5, 8.5, 0, 'Shobak'],
     ['petra', 45.5, 153.5, 11.0, 0, 'Petra'], ['maan', 97.5, 160.5, 6.8, 0, 'Maan'], ['humayma', 60.5, 167.5, 7.2, 0, 'Humayma'], ['rum', 85.5, 179.5, 6.8, 0, 'Rum'],
-    ['eziongeber', 18.4, 187.4, 8.6, 0, 'Ezion-Geber', -.12], ['kharana', 116.5, 48.5, 7.6, 0, 'Kharana'], ['azraq', 154.5, 47.5, 9.3, 0, 'Azraq'], ['bayir', 138.5, 128.5, 6.8, 0, 'Bayir'],
+    ['eziongeber', 18.4, 187.4, 8.6, 0, 'Ezion-Geber', .14], ['kharana', 116.5, 48.5, 7.6, 0, 'Kharana'], ['azraq', 154.5, 47.5, 9.3, 0, 'Azraq'], ['bayir', 138.5, 128.5, 6.8, 0, 'Bayir'],
     ['jafr', 124.5, 152.5, 6.8, 0, 'Jafr'],
   ];
   M.need = id => { if (id !== ID) return own.need(id); return asked || (asked = Promise.all([readLand(), ...[...new Set([...PLACE.map(p => p[0]), ...SMALL, ...Object.values(TOWNS).map(t => t[0])])].map(f => load(f).catch(e => console.warn('Moab: no model', f, e.message)))]).catch(e => console.warn('Moab: the land could not be read', e)).then(() => { M.done[ID] = true; if (M.onReady) M.onReady(ID); })); };

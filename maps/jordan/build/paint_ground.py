@@ -28,7 +28,7 @@ def paint(x0, y0, x1, y1, R, fine):
     S = lambda a, b, v: smooth(a, b, v).astype('f4'); mix = lambda c, e, k: c + (np.asarray(e, 'f4') - c) * k[..., None]
     Z = up(Z0, 3); u = up(d['u']); t = up(d['t']); red0 = up(d['red']); gorge = up(d['gorge']); head = up(d['head']); A = np.log2(up(np.maximum(1, nd.gaussian_filter(d['A'], .6)))); outs = up(d['outs']); seam = up(d['sea'].astype('f4'))
     if fine: # drawn again at full size, so that no bank shows the grid
-        sea_ = DEAD(X, Y) | GULF(X, Y); outs = (nd.distance_transform_edt(~sea_) / R).astype('f4'); seam = np.clip(nd.distance_transform_edt(sea_) / R * 4, 0, 1).astype('f4')
+        sea_ = up(d['shore']) < 0 if 'shore' in d else DEAD(X, Y) | GULF(X, Y); outs = (nd.distance_transform_edt(~sea_) / R).astype('f4'); seam = np.clip(nd.distance_transform_edt(sea_) / R * 4, 0, 1).astype('f4')
     L_ = d['lines'].astype('f4'); riv = np.full((h, w), 1e3, 'f4')
     for wd in np.unique(L_[:, 2]):
         m = np.ones((h, w), bool); p = L_[L_[:, 2] == wd][:, :2]; ii = ((p - [x0, y0]) * R).astype(int); ok = (ii[:, 0] >= 0) & (ii[:, 1] >= 0) & (ii[:, 0] < w) & (ii[:, 1] < h); m[ii[ok][:, 1], ii[ok][:, 0]] = 0; q = nd.gaussian_filter(nd.distance_transform_edt(m).astype('f4') / R, R * .12) / wd; riv = np.minimum(riv, q)
