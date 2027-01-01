@@ -5,6 +5,17 @@
   const q = new URLSearchParams(location.search), here = new URL('../', location.href), root = new URL('../', here);
   const game = q.get('game'), session = (q.get('s') || '').replace(/[^\w-]/g, ''), pass = new URLSearchParams();
   const own = f => new URL(f, here).href;
+  // Concord owns access to its seven normal campaign encounters. The standalone
+  // Agora policy stays on standalone pages and on non-campaign links.
+  const campaignModes = ['saga','saga2','saga3','saga4','saga5','saga6','marib'];
+  const campaignMaps = ['irq','tig','sau','irn','bab','ahw','yem'];
+  let campaignAccess = null;
+  if(game==='agora' && session && !q.has('letters') && !q.has('watch')){
+    try{
+      const current=JSON.parse(localStorage.getItem(`concord.${session}`)), n=current?.n;
+      if(current?.id===session && !current.watch && Number.isInteger(n) && current.map===campaignMaps[n-1] && current.mode===campaignModes[n-1] && current.mode===q.get('mode') && Array.isArray(current.games) && current.games.length>=2 && new Set(current.games).size===current.games.length && current.games.includes('agora') && current.games.every(g=>['vassalia','agora','yew'].includes(g)) && (n!==7 || current.games.length===2 && current.games.includes('vassalia'))) campaignAccess={n,mode:current.mode};
+    }catch{}
+  }
   // scripts Concord adds to a Vassalia map of its own, and where they go
   const MAPS = { irn: ['iran'], sau: ['saudi'], tig: ['tigris', 'sights', 'houses'], ahw: ['marshes', 'other-you'], bab: ['babylon'], yem: ['yemen'] }; // the folder, then any scripts it has besides map.js and look.js
   const GAMES = {
@@ -44,7 +55,7 @@
       // origins/newcomers: Concord's own finished champions, ready before Agora counts who is playable (origins/finished.js lists them)
       // origins/again: Concord's new bodies for five of Agora's own champions
       // traits/list: the team's traits always in sight, and fewer buttons
-      return { url: 'Agora/bestiary/modes/agora.html', put: [['../js/ui-style.js', ['origins/newcomers.mjs', ...ships ? [] : ['epic/install.mjs'], 'origins/fair.mjs', 'origins/again.mjs', ...deep ? ['origins/ten/page.mjs'] : [], 'traits/list.mjs', ...ships ? [] : ['look/arrival-cue.mjs'], ...ships ? ['ten/letters/harbour.mjs'] : ['look/living-battlefields.mjs']]]], early: ['link/first.js', 'link/agora.js', 'link/sages.js', 'link/watch.js', 'origins/again.js'], courts: true, swap: { ...(!ships ? { '../js/board.js': 'look/battle-board.mjs', '../js/fight-stats.js': 'look/battle-hud.mjs', '../js/winged-flight.js': 'duels/winged-flight.mjs', '../js/footwork.js': 'duels/footwork.mjs' } : {}), '../js/music.js': 'link/score-agora.mjs', '../js/creature-voices.js': 'sounds/voices.js', '../js/rank-forms.js': 'origins/forms.js', ...deep && { '../js/data.js': 'origins/ten/data.js', '../js/sim.js': 'origins/ten/battle.js', './js/agora/traits.js': 'origins/ten/traits.js', '../js/synergies.js': 'origins/ten/synergies.js', './js/agora/layers.js': 'origins/ten/layers.js' }, './js/agora/rules.js': ships ? 'ten/letters/rules.js' : 'link/autofill-rules.mjs' } };
+      return { url: 'Agora/bestiary/modes/agora.html', put: [['../js/ui-style.js', ['origins/newcomers.mjs', ...ships ? [] : ['epic/install.mjs'], 'origins/fair.mjs', 'origins/again.mjs', ...deep ? ['origins/ten/page.mjs'] : [], 'traits/list.mjs', ...ships ? [] : ['look/arrival-cue.mjs'], ...ships ? ['ten/letters/harbour.mjs'] : ['look/living-battlefields.mjs']]]], early: [...(campaignAccess ? [] : ['link/first.js']), 'link/agora.js', 'link/sages.js', 'link/watch.js', 'origins/again.js'], courts: true, swap: { ...(campaignAccess ? { './js/saga-progress.js':'link/campaign-saga.mjs' } : {}), ...(!ships ? { '../js/board.js': 'look/battle-board.mjs', '../js/fight-stats.js': 'look/battle-hud.mjs', '../js/winged-flight.js': 'duels/winged-flight.mjs', '../js/footwork.js': 'duels/footwork.mjs' } : {}), '../js/music.js': 'link/score-agora.mjs', '../js/creature-voices.js': 'sounds/voices.js', '../js/rank-forms.js': 'origins/forms.js', ...deep && { '../js/data.js': 'origins/ten/data.js', '../js/sim.js': 'origins/ten/battle.js', './js/agora/traits.js': 'origins/ten/traits.js', '../js/synergies.js': 'origins/ten/synergies.js', './js/agora/layers.js': 'origins/ten/layers.js' }, './js/agora/rules.js': ships ? 'ten/letters/rules.js' : 'link/autofill-rules.mjs' } };
     },
     yew: () => {
       const swap = { [new URL('yew/sound/music.js', root).pathname]: 'link/score-yew.mjs' }; // Vassalia's music in every window
@@ -72,12 +83,7 @@
   const tell = how => { window.CONCORD_DOOR = how; }; // heard by the cover over this window (shell/cover.js)
   const say = t => { tell('failed'); document.getElementById('note').textContent = t; };
   if (!GAMES[game]) return say('There is no such game.');
-  if (game === 'agora' && q.get('mode') === 'marib') {
-    // Match fresh or existing Concord Marib session. The title's existing campaign gate is still authoritative.
-    let current;
-    try { current = JSON.parse(localStorage.getItem(`concord.${session}`)); } catch { /* unavailable */ }
-    if (current?.map !== 'yem' || current.n !== 7 || current.mode !== 'marib' || !current.games?.includes('agora')) return say('Open the Marib encounter from Concord.');
-  }
+  if (game === 'agora' && q.get('mode') === 'marib' && !campaignAccess) return say('Open the Marib encounter from Concord.');
   if (game !== 'vassalia' && rest()) return tell('rest'); // Vassalia keeps its last page itself
   const g = GAMES[game](), tag = f => `<script${f.endsWith('.mjs') ? ' type="module"' : ''} src="${own(f)}"><\/script>`;
   // The native page and static court map are independent requests. Begin
@@ -88,6 +94,14 @@
     const r = await fetch(new URL(g.url, root)); if (!r.ok) throw Error(r.status);
     html = await r.text();
   } catch { return say('The game could not be reached. Check your connection and open this window again.'); }
+
+  if(campaignAccess){
+    // The native standalone access script belongs to its own page, not the
+    // public Concord campaign. Replace it only inside a validated linked embed.
+    const standalone = /<script\b[^>]*\bsrc=["'](?:\.\.\/){2}js\/saga-lock\.js(?:\?[^"']*)?["'][^>]*>\s*<\/script>/ig;
+    if([...html.matchAll(standalone)].length!==1) return say('The Agora campaign entry has changed. Return to the map and try again.');
+    html=html.replace(standalone,'');
+  }
 
   // a module of the game's that Concord hands out its own copy of, through the page's import map
   if (g.swap) {
@@ -122,7 +136,7 @@
     });
   } catch (e) { console.warn('Concord: Agora opens in its own rooms.', e); }
 
-  const early = `<script>window.CONCORD=${JSON.stringify({ game, session, resume, play, iraqOrigins, lands, marib: yemen, performanceOptions: {light:q.get('perf')==='light',diagnostic:q.get('perfdiag')==='1'}, base: here.href })};<\/script>` + ['link/early.js', 'look/places.js', 'look/look.js', 'link/bus.js', 'link/ready.js', 'link/score.js', ...(q.get('perfdiag')==='1'||q.get('perf')==='light'?['link/perf.js']:[]), 'link/calm.js', 'link/links.js', 'link/cast.js', 'link/slip.js', 'link/receipts.js', 'link/words.js', 'link/clear.js', 'link/guests.js', 'link/meet.js', 'link/flood.js', 'link/views.js', 'link/camera.js', ...g.early || []].map(tag).join('');
+  const early = `<script>window.CONCORD=${JSON.stringify({ game, session, resume, play, iraqOrigins, lands, marib: yemen, campaignAccess, performanceOptions: {light:q.get('perf')==='light',diagnostic:q.get('perfdiag')==='1'}, base: here.href })};<\/script>` + ['link/early.js', 'look/places.js', 'look/look.js', 'link/bus.js', 'link/ready.js', 'link/score.js', ...(q.get('perfdiag')==='1'||q.get('perf')==='light'?['link/perf.js']:[]), 'link/calm.js', 'link/links.js', 'link/cast.js', 'link/slip.js', 'link/receipts.js', 'link/words.js', 'link/clear.js', 'link/guests.js', 'link/meet.js', 'link/flood.js', 'link/views.js', 'link/camera.js', ...g.early || []].map(tag).join('');
   html = html.replace(/<head[^>]*>/i, m => m + early);
 
   // Games are built one at a time, in every window of the browser: two at once fight over the machine. link/ready.js passes the

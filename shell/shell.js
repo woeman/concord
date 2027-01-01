@@ -17,6 +17,7 @@ import { ahead } from './ahead.js';
 import { LOOKS } from '../guide/words.js';
 import '../link/cast.js';
 import { makeUrCabinet } from './ur-cabinet.mjs';
+import { campaignSaves, saveCampaign } from './campaign-saves.mjs';
 
 const $ = id => document.getElementById(id), esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const get = (k, or = null) => { try { return JSON.parse(localStorage.getItem(k)) ?? or; } catch { return or; } }, put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* closed */ } };
@@ -26,15 +27,11 @@ const ORDER = Object.keys(GAMES), calm = matchMedia('(prefers-reduced-motion: re
 // ================================================================ the map
 const pick = get('concord.pick', { games: ['vassalia', 'agora'], n: 1 });
 const cabinet = makeUrCabinet({pick,start:()=> $('set').click()});
-const open = () => ['localStorage', 'sessionStorage'].some(s => { try { return window[s].getItem('agora-saga-open') === '1'; } catch { return false; } });
-const won = () => get('agora-saga', {})?.won || [];
-// What stops a place being played, in a few words, or '' if nothing does. Agora decides what is open there; this only asks.
-const FIRST = 'Win the place before it first.';
+const campaigns = campaignSaves({places: PLACES, storage: () => localStorage, back: $('back'), resume: id => sit(id)});
+// All seven built Concord encounters are open. These checks keep only the supported seat/map combinations.
 function shut(p, games = pick.games) {
   // The optional third seat needs a real Marib battlefield; it must never silently fall back to the Ishtar Gate.
   if (p.games && (games.length !== p.games.length || p.games.some(g => !games.includes(g)))) return 'Marib is ready for Vassalia and Agora only. A Marib field for Yew is not built yet.';
-  if (games.includes('agora') && p.n > 1 && !open()) return 'This place opens from inside Agora.';
-  if (games.includes('agora') && p.n > 1 && !won().includes(p.n - 1)) return FIRST;
   if (games.includes('vassalia') && !MADE.has(p.map)) return `The map of ${p.land} is still being drawn.`;
   return '';
 }
@@ -87,8 +84,8 @@ function drawTitle() {
     b.setAttribute('aria-pressed', q.n === pick.n); b.setAttribute('aria-label', `${q.place}, ${q.land}${no ? '. ' + no : ''}`); b.querySelector('span').textContent = q.place;
   }
   $('where').innerHTML = `<b>${esc(p.place)}</b><i>${esc(p.land)}</i><span>${esc(p.line)}</span>`; $('title').style.setProperty('--accent', LOOKS[p.n].accent);
-  $('set').disabled = few || !!why; $('why').textContent = few ? 'Choose at least two.' : why;
-  const s = get('concord.last'), old = s && get('concord.' + s); $('back').hidden = !old || old.done; if (old) $('back').textContent = `Go back to ${PLACES[old.n - 1].place}`;
+  $('set').disabled = few || !!why; $('why').textContent = few ? 'Choose at least two.' : why || (p.games ? 'Marib uses Vassalia and Agora.' : '');
+  campaigns.draw(pick.n);
   cabinet.show(); put('concord.pick', pick);
 }
 const tallPage = () => innerWidth <= 760;
@@ -99,7 +96,7 @@ function fit() { // the place stands in the part of the page with no words on it
 const place = fit;
 let firstOfferReady=false;
 $('rivers').onclick = e => { const g = e.target.closest('button')?.dataset.g; if (!g) return; cabinet.clear(); pick.games = ORDER.filter(x => x === g ? !pick.games.includes(x) : pick.games.includes(x)); drawTitle(); if(firstOfferReady||!$('firstStepsOffer').hidden)firstSteps.offer(); };
-$('marks').onclick = e => { const n = +e.target.closest('button')?.dataset.n; if (n) { cabinet.clear(); pick.n = n; drawTitle(); if(firstOfferReady||!$('firstStepsOffer').hidden)firstSteps.offer(); } };
+$('marks').onclick = e => { const n = +e.target.closest('button')?.dataset.n; if (n) { cabinet.clear(); pick.n = n; const seats = PLACES[n-1].games; if (seats) pick.games = [...seats]; drawTitle(); if(firstOfferReady||!$('firstStepsOffer').hidden)firstSteps.offer(); } };
 installTitleWater($('title'));
 addEventListener('pointermove', e => {
   if (!$('title').hidden && !calm && e.pointerType !== 'touch') { lampAt(e.clientX, e.clientY); relief.aim(e.clientX, e.clientY); }
@@ -115,22 +112,18 @@ $('set').onclick = () => { const p = PLACES[pick.n - 1]; warm(p.n); goals.prepar
 const firstSteps = makeFirstSteps({pick,story:()=>guide.opening(()=>{place();drawTitle()}),begin:()=>{const p=PLACES[pick.n-1];warm(p.n);ahead(p,[...pick.games],{ur3d:tryUr3d,bounded:light});begin(true)},face,refit:()=>seat(),focused:()=>front});
 addEventListener('concord-firststeps-revisit',()=>{if(S)firstSteps.revisit(S);else firstSteps.offer()});
 const castFor = p => p.cast ? { cast: window.CONCORD.pickCast() } : {}; // who you meet in both games
+let beginning = false;
 function begin(quick = false) {
-  const p = PLACES[pick.n - 1]; if (p.games && shut(p)) return drawTitle(); const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
-  put('concord.' + id, { id, n: p.n, games: pick.games, ...cabinet.take(), ...castFor(p), map: p.map, house: p.house, head: p.head, battle: p.battle || 'ishtar', mode: p.mode, made: Date.now() });
-  put('concord.last', id); tidy(id);
-  let told; scenes = new Promise(ok => { told = ok; }); sit(id).then(async () => { if (S?.id !== id) return; if (quick) firstSteps.launch(S); else { await aims(); if (S?.id === id) firstSteps.arrival(S); } }).then(told, told); // the games come up behind the scenes, and wait for them to end
+  const p = PLACES[pick.n - 1]; if (beginning || pick.games.length < 2 || shut(p)) return drawTitle();
+  beginning = true;
+  const saved = saveCampaign(() => localStorage, { n: p.n, games: [...pick.games], ...cabinet.take(), ...castFor(p), map: p.map, house: p.house, head: p.head, battle: p.battle || 'ishtar', mode: p.mode });
+  if (!saved) { beginning = false; drawTitle(); $('why').textContent = 'Could not save a new campaign. Your saved campaigns have not been deleted.'; return; }
+  const id = saved.id;
+  let told; scenes = new Promise(ok => { told = ok; }); sit(id).then(async () => { if (S?.id !== id) return; if (quick) firstSteps.launch(S); else { await aims(); if (S?.id === id) firstSteps.arrival(S); } }).then(told, told).finally(() => { beginning = false; });
 }
-$('back').onclick = () => sit(get('concord.last'));
 if (new URLSearchParams(location.search).get('watch')) { // the table plays itself
   const id = 'watch' + Date.now().toString(36), p = PLACES[0]; put('concord.' + id, { id, n: 1, watch: true, flat: new URLSearchParams(location.search).has('flat'), games: ['vassalia', 'agora'], ...castFor(p), map: p.map, house: p.house, head: p.head, mode: p.free, made: Date.now() }); addEventListener('load', () => setTimeout(() => sit(id), 2600));
 }
-// Keep the last four sessions. Only keys that begin with this page's own word are ever removed.
-function tidy(keep) {
-  const all = Object.keys(localStorage).map(k => /^concord\.([a-z0-9]{9,})$/.exec(k)?.[1]).filter(Boolean).map(id => get('concord.' + id)).filter(s => s?.made).sort((a, b) => b.made - a.made);
-  for (const s of all.slice(4)) if (s.id !== keep) for (const k of Object.keys(localStorage)) if (k === 'concord.' + s.id || k.startsWith(`concord.${s.id}.`)) localStorage.removeItem(k);
-}
-
 // ================================================================ the table
 let S = null, view = get('concord.view', 'beside'), front = null, C = null, off = null, windows = {};
 // Narrow touch screens use full-size game seats, not a shrunken desktop table.
@@ -168,7 +161,7 @@ const tryUr3d = new URLSearchParams(location.search).get('ur3d') === '1';
 const src = g => { const q = new URLSearchParams({ game: g, s: S.id }); if (light) q.set('perf','light'); if (diagnostic) q.set('perfdiag','1'); if (g === 'vassalia') q.set('map', S.map); if (g === 'agora') { q.set('mode', S.mode); if (tryUr3d && S.n === 1 && S.mode === 'saga' && !S.flat) q.set('ur3d', '1'); if (S.watch) q.set('tut', '0'); if (S.flat) q.set('flat', '1'); } if (g === 'yew') q.set('battle', S.battle || 'ishtar'); return 'play/?' + q; };
 const load = f => new Promise((ok, no) => { const s = document.createElement('script'); s.src = f; s.onload = ok; s.onerror = no; document.head.append(s); });
 async function sit(id) {
-  S = get('concord.' + id); if (!S) return drawTitle(); guide.sit(S);
+  S = get('concord.' + id); if (!S) return drawTitle(); if (!S.watch) put('concord.last', id); guide.sit(S);
   window.CONCORD = C = { game: 'table', session: id };
   await load('link/bus.js'); await load('link/links.js'); await load('link/cast.js'); await load('link/slip.js'); await load('link/asks.js');
   window.dispatchEvent(new CustomEvent('concord-sit', { detail: S }));
@@ -270,7 +263,6 @@ function ending() {
   // the same water, with only the lamps of the games you won still burning
   $('ending').innerHTML = `<div class="plate"><p class="ending-outcome" role="status">${outcome}</p><h2 id="endH">${name}</h2><p>${text}${carried ? ' ' + carried : ''}</p>${guide.first() ? `<p>${guide.first()}</p>` : ''}${told.length ? `<p class="told">${told.map(esc).join(' ')}</p>` : ''}
     <ul>${S.games.map(g => `<li><b>${GAMES[g].name}</b><span><strong class="ending-result" data-won="${!!st[g].over.won}">${st[g].over.won ? "Victory" : "Defeat"}</strong><br>${esc(row[g](st[g]))}</span></li>`).join('')}</ul>${met.length ? `<ul class="met">${met.map(r => `<li><b style="--c:${r.col}"><img src="${C.crestOf(r.id)}" alt="">${esc(r.name)}</b><span>${esc(r.text)}</span></li>`).join('')}</ul>` : ''}<details><summary>What is true here</summary><p>${words.truth}</p></details>
-    ${next && way === FIRST ? `<p class="told">${esc(next.place)} is next. Win at court here and the way opens.</p>` : ''}
     ${next?.games && !way ? '<p class="told">Marib continues with Vassalia and Agora. Its Yew battlefield is not built yet.</p>' : ''}
     <div class="row">${next && !way ? `<button class="big" data-end="next">On to ${esc(next.place)}</button><button class="quiet" data-end="map">Back to the map</button>` : '<button class="big" data-end="map">Set out again</button>'}<button class="quiet" data-end="look">Look at the table</button></div></div>`;
   $('ending').prepend($('relief')); $('ending').hidden = false; relief.light(Object.fromEntries(ORDER.map(g => [g, wins.includes(g)]))); relief.go(S.n); fit(); relief.start(); $('ending').querySelector('button').focus();
@@ -278,6 +270,6 @@ function ending() {
 $('ending').onclick = e => { const k = e.target.closest('button')?.dataset.end; if (!k) return; $('ending').hidden = true; relief.stop(); $('title').prepend($('relief')); if (k === 'next') { pick.n = S.n + 1; pick.games = [...(PLACES[S.n]?.games || S.games)]; } if (k !== 'look') $('home').click(); if (k === 'next') $('set').click(); };
 
 place(); drawTitle(); relief.start();
-addEventListener('storage', e => { if (/^agora-saga/.test(e.key || '') && !$('title').hidden) drawTitle(); });
+addEventListener('storage', e => { if (/^concord\.(?:last|[a-z0-9]{9,})$/.test(e.key || '') && !$('title').hidden) drawTitle(); });
 const asked = location.hash.slice(1); if (/^[a-z0-9]{9,}$/.test(asked) && get('concord.' + asked)) sit(asked);
 else if (guide.fresh() && !get('concord.last') && !new URLSearchParams(location.search).get('watch')) {firstOfferReady=true;firstSteps.offer();}
