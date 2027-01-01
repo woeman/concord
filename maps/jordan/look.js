@@ -31,6 +31,9 @@
   if (typeof MAPALIVE !== 'undefined' && MAPALIVE) MAPALIVE.DAY[ID] = {
     sun: [-.87, .31, .33], sunCol: '#ffbd86', sunK: 2.6, haze: ['#9c8ab4', '#f4b184', .32], mist: ['#dcbcc0', .08], shade: [.84, .87, 1.28], glow: [1.07, .98, .91], hor: '#e8b494', dim: .95,
   };
+  // storks go north up the Jordan valley, vultures wheel over Dana, swifts over Petra; cooking smoke and evening lamps in the villages
+  if (typeof MAPALIVE !== 'undefined' && MAPALIVE && MAPALIVE.LIFE) MAPALIVE.LIFE[ID] = { smoke: [22, 2.0, .8, '#eadccb', '#94838a'], fires: 90, birds: [
+    { way: 'line', n: 15, at: 'Zoar', to: 'Succoth', off: [3, -46], up: 7.5, size: .62, body: '#f8f4ea', tip: '#1b191b' }, { way: 'wheel', n: 5, at: 'Feynan', r: 6, up: 7.5, size: .82, body: '#6b4d33', tip: '#1d1511' }, { way: 'swarm', n: 30, at: 'Petra', r: 5, up: 8, size: .22, body: '#3a3130', tip: '#211c1d' }] };
 
   const W = 184, H = 194, land = { on: false };
   if (typeof MODELS3D === 'undefined' || !MODELS3D.need || typeof SIGHTS === 'undefined' || typeof document === 'undefined' || !document.currentScript || !window.THREE) return;
@@ -204,7 +207,24 @@
     for (const f in land.things.things) { const L = land.things.things[f], g = f.startsWith('tree-') ? like[f] : null, key = g ? f : KEY(f); if (!L.length || !(g || M.geo[key])) continue; if (g) { g.mesh.geometry.computeBoundingBox(); const b = g.mesh.geometry.boundingBox; wide[key] = b.max.x - b.min.x; }
       const m = new T.InstancedMesh(g ? g.mesh.geometry : M.geo[key], g ? g.mesh.material : skin(key), L.length); if (g && g.mesh.instanceColor) for (let j = 0; j < L.length; j++) { g.mesh.getColorAt((j * 7) % g.mesh.count, WHITE); m.setColorAt(j, WHITE); } if (g) m.customDepthMaterial = g.mesh.customDepthMaterial; m.castShadow = m.receiveShadow = true; m.raycast = () => {}; m.frustumCulled = false; m.userData.p = -1; root.add(m);
       L.forEach(([x, z, k, ry], j) => { const t = v.tiles[owner(x, z) - 1]; if (t) t.inst.push({ key, x, z, y: high(x, z) - .02, k: k / wide[key], ry, mesh: m, j }); }); }
+    caravans(v, root);
     for (const t of v.tiles) t.iy = undefined; if (typeof V3 !== 'undefined' && V3.sync) V3.sync();
+  }
+  // ---------- the King's Highway: strings of camels going both ways, bending with the road and climbing with the hills ----------
+  function caravans(v, root) {
+    const key = KEY('caravan'), R = land.things.road; if (!M.geo[key] || !R || R.length < 9) return;
+    const N = 12, LONG = 3.1, k = LONG / wide[key], still = typeof reduce !== 'undefined' && reduce, at = [0]; for (let i = 1; i < R.length; i++) at.push(at[i - 1] + Math.hypot(R[i][0] - R[i - 1][0], R[i][1] - R[i - 1][1]));
+    const len = at[at.length - 1], spot = s => { s = Math.max(0, Math.min(len - .01, s)); let a = 0, b = at.length - 1; while (b - a > 1) { const c = (a + b) >> 1; if (at[c] <= s) a = c; else b = c; } const f = (s - at[a]) / (at[b] - at[a] || 1); return [R[a][0] + (R[b][0] - R[a][0]) * f, R[a][1] + (R[b][1] - R[a][1]) * f]; };
+    const S = Object.values(SEATS), room = (x, z) => Math.min(1, Math.max(0, Math.min(...S.map(([a, b, r]) => Math.hypot(x - a, z - b) - r * .86)) / .9)), lift = (x, z) => { const t = v.tiles[owner(x, z) - 1]; return t ? t.mesh.position.y : 0; };
+    const bend = new T.InstancedBufferAttribute(new Float32Array(N * 3), 3), bow = m => { const was = m.onBeforeCompile, name = m.customProgramCacheKey(); m.onBeforeCompile = (sh, r) => { was && was.call(m, sh, r); sh.vertexShader = 'attribute vec3 bend;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n transformed.z += bend.x * transformed.x * transformed.x; transformed.y += (bend.y + bend.z * transformed.x) * transformed.x;'); }; m.customProgramCacheKey = () => 'jor-bow' + String(name).slice(0, 9); return m; };
+    const g = M.geo[key].clone(), skinB = new T.MeshStandardMaterial({ map: M.pic[key], roughness: .88, metalness: 0 }); g.setAttribute('bend', bend); const m = new T.InstancedMesh(g, bow(skinB), N);
+    const c = document.createElement('canvas'); c.width = 64; c.height = 16; const x2 = c.getContext('2d'); x2.filter = 'blur(2px)'; x2.fillStyle = '#000'; for (let i = 0; i < 5; i++) { x2.beginPath(); x2.ellipse(8 + i * 11, 8, 5, 3, 0, 0, 7); x2.fill(); }
+    const pg = new T.PlaneGeometry(1, .2, 12, 1).rotateX(-Math.PI / 2); pg.setAttribute('bend', bend); const sh = new T.InstancedMesh(pg, bow(new T.MeshBasicMaterial({ map: new T.CanvasTexture(c), color: '#2a1626', transparent: true, opacity: .5, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 })), N);
+    const w = wide[key]; for (const o of [m, sh]) { o.frustumCulled = false; o.raycast = () => {}; o.userData.p = -1; root.add(o); } m.receiveShadow = true; sh.renderOrder = 1; const M4 = new T.Matrix4(), Q = new T.Quaternion(), UP = new T.Vector3(0, 1, 0), P0 = new T.Vector3(), SC = new T.Vector3();
+    const go = time => { for (let i = 0; i < N; i++) { const way = i % 2 ? -1 : 1, s0 = (i * len / N + 4 + time * .20 * way) % len, s = s0 < 0 ? s0 + len : s0, D = LONG * .42, [ax, az] = spot(s - D * way), [x, z] = spot(s), [bx, bz] = spot(s + D * way), a = Math.atan2(az - bz, bx - ax), ca = Math.cos(a), sa = Math.sin(a), px = x + sa * .11, pz = z + ca * .11; // each keeps to its own side
+        const mx = (ax + bx) / 2, mz = (az + bz) / 2, side = (mx - x) * sa + (mz - z) * ca, half = Math.hypot(bx - ax, bz - az) / 2 || 1, y0 = high(x, z), ya = high(ax, az), yb = high(bx, bz), edge = Math.min(1, Math.min(s, len - s) / 2), size = Math.max(.001, Math.min(room(x, z), room(ax, az), room(bx, bz)) * edge), K = k * size;
+        bend.setXYZ(i, side / half / half * K, (yb - ya) / 2 / half, ((ya + yb) / 2 - y0) / half / half * K); Q.setFromAxisAngle(UP, a); P0.set(px, y0 + .015 + lift(x, z) + Math.abs(Math.sin(time * 3 + i)) * .008, pz); m.setMatrixAt(i, M4.compose(P0, Q, SC.setScalar(K))); P0.x += .07; P0.z += .03; P0.y += .01; sh.setMatrixAt(i, M4.compose(P0, Q, SC.setScalar(K))); } m.instanceMatrix.needsUpdate = sh.instanceMatrix.needsUpdate = bend.needsUpdate = true; };
+    sh.geometry.scale(w, 1, w); go(0); if (!still) { let last = 0; m.onBeforeRender = () => { const t = performance.now(); if (t - last > 15) { last = t; go(t / 1000); } }; }
   }
   function bare(gb) { // the game puts a block ziggurat by each capital: none stood in this land
     const B = gb && Object.getPrototypeOf(gb); if (!B || B.jor || !B.add) return; B.jor = true; const add = B.add, no = ['#c9ad7d', '#bb9e6e', '#a8875a'];
