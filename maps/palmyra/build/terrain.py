@@ -131,9 +131,9 @@ def paint(hs, kinds, green):
     n = .5 + .42 * N1 + .25 * N2
     col = np.zeros((*x.shape, 3), 'f4'); tot = np.zeros_like(x)
     def lay(w, c): nonlocal col, tot; col += c * w[..., None]; tot += w
-    band = np.mod(h * 3.1 + N1 * .5 + N2 * .15, 1); strata = ss(.08, .2, band) * (1 - ss(.5, .62, band))
+    band = np.mod(h * 2.6 + N1 * .5 + N2 * .05, 1); strata = ss(.08, .2, band) * (1 - ss(.5, .62, band))
     c = ramp(n, '#a9613f', '#c98058', '#dea273', '#efc393'); c = mix(c, ramp(strata, '#a2533a', '#e3a878'), ss(.45, 1.1, steep) * .8); rip = np.sin((z * .8 + x * .34 + N1 * 3.2) * 7.5 + N2 * 2); c *= (1 + .035 * rip * ss(.5, .2, steep))[..., None]; lay(rose, c)
-    c = ramp(n, '#a96b3a', '#c98c4f', '#dfae6c', '#edc98d'); c = mix(c, ramp(strata, '#8e5430', '#eec78b'), ss(.3, .95, steep) * .85); lay(gold, c)
+    c = ramp(n, '#a96b3a', '#c98c4f', '#dfae6c', '#edc98d'); c = mix(c, ramp(strata, '#8e5430', '#eec78b'), ss(.35, 1.1, steep) * .55); lay(gold, c)
     f, fe = quilt(x, z, 1.5, 3, ('#d2b35b', '#c6a04a', '#e2c777', '#a98f4b', '#b98a52', '#8f9a4c', '#dcbd66', '#a7783f'), '#8a7a45'); c = mix(ramp(n, '#a88d4c', '#bfa35a', '#d6bd76', '#ddc98d'), f, ss(-.12, .1, N1 + .22 - steep * .5) * ss(1.1, .4, steep) * .92); c = mix(c, ramp(strata, '#8c7147', '#d9c08a'), ss(.5, 1.2, steep) * .6); lay(barley, c)
     c = ramp(n, '#b27a52', '#c8966a', '#dcb287', '#e6c69d'); c = mix(c, ramp(strata, '#8c5a42', '#e7c197'), ss(.4, 1.0, steep) * .85); lay(dry, c)
     c = ramp(n + .1 * N2, '#4b6b36', '#66843f', '#86994d', '#a9ab62'); f, _ = quilt(x, z, 1.1, 5, ('#7f9a4a', '#a3a650', '#5f8440', '#c2ae60', '#8b9f4c', '#b98d59'), '#4c6336', 4.2); c = mix(c, f, ss(0, .2, N1 + .05) * ss(.8, .25, steep) * .85); c = mix(c, ramp(strata, '#7d7352', '#cdbf96'), ss(.75, 1.5, steep) * .75); lay(coast, c)
@@ -157,6 +157,9 @@ def paint(hs, kinds, green):
             for q in range(70, len(line) - 40, 47):
                 (ax, az), (bx, bz) = line[q], line[q + 2]; o = np.hypot(bx - ax, bz - az); tx, tz = (bx - ax) / o, (bz - az) / o; off = .3 * (1 if q % 2 else -1); ax -= tz * off; az += tx * off; m = (np.abs(x[0] - ax) < 3), (np.abs(z[:, 0] - az) < 3); k_ = np.ix_(m[1], m[0]); u = (x[k_] - ax) * tx + (z[k_] - az) * tz; v = -(x[k_] - ax) * tz + (z[k_] - az) * tx
                 r_ = np.hypot(u / (.95 + .5 * (q % 3)), v / .25) + N2[k_] * .4; col[k_] = mix(mix(col[k_], ramp(.5 + N2[k_], '#a99468', '#d9c79a'), ss(1.05, .85, r_) * .95), hexes('#5d7c3c')[0], ss(.6, .4, r_) * .9)
+    for cx, cz, rx, rz, to in L['bays']:                                 # the two harbours: open water from the model's own quay out to the shore
+        r = np.hypot((x - cx) / rx, (z - cz) / rz); r = np.where(x < cx, np.minimum(r, np.abs(z - cz) / (rz * (.8 + .1 * np.sin(x)))), r) + N1 * .1 + N2 * .07; r = np.where(x < to, r + (to - x) * .5, r)
+        col = mix(col, ramp(.5 + N2 * .5, '#cfae7c', '#ead2a0', '#f6e7c0'), ss(1.3, 1.1, r)); col = mix(col, ramp(np.clip(r * .9 + N2 * .2, 0, 1), '#1c5a94', '#2474ac', '#3c9dbb', '#8fd0c2'), ss(1.08, .98, r)); planted = np.where(r < 1.35, 0, planted)
     for i, l in enumerate(roads):
         d = far([l], F) + N2 * .1; col = mix(col, hexes('#8a5a38')[0], ss(.66, .36, d) * .34); col = mix(col, ramp(.5 + N3, '#d9b98a', '#f2dcb0'), ss(.42, .26, d) * .86); col = mix(col, hexes('#a67a50')[0], ss(.06, .02, np.abs(d - .15)) * .45)
     d = far(siege, F) + N2 * .05; col = mix(col, hexes('#e2ae7c')[0], ss(.62, .36, d) * .8); col = mix(col, hexes('#5d3426')[0], ss(.2, .1, d) * .8)
