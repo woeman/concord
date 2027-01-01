@@ -1,6 +1,7 @@
 import * as native from '../../Agora/bestiary/js/winged-flight.js?concord-duel-native';
 import {Vector3} from 'three';
 import {matched,roamerPose,pose,family} from './dispatch.mjs';
+import {crowdFlight} from './crowd-contact.mjs';
 export * from '../../Agora/bestiary/js/winged-flight.js?concord-duel-native';
 export function meetGround(f,delay){
   if(!matched(f))return native.meetGround(f,delay);
@@ -15,6 +16,7 @@ export function fly(board,f,dt){
   native.fly(board,f,dt);
   const mode=family(board);
   if(f.air&&(mode==='free'||mode==='semi'||f.cid==='peri'))roamerPose(board,f,dt);
+  if(!mode)crowdFlight(board,f,dt);
 }
 export function airPoint(f,out=new Vector3(),height=.48){
   if(matched(f)&&f.concordDuel.family==='free'&&f.concordDuel.profile.air&&!f.air){

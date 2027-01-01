@@ -169,3 +169,5 @@ if (typeof document !== 'undefined' && window.CONCORD && document.getElementById
   import(new URL('../js/data.js', document.baseURI)).then(D => install(D, document.getElementById('shop')))
     .catch(e => console.warn('Concord: shop trait readout unavailable', e));
 }
+
+import "./odds.mjs";

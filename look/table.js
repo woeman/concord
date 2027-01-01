@@ -3,7 +3,7 @@
 import { stones, on } from './pick.js';
 const table = document.getElementById('table'), rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)).join(',');
 let n = 0;
-const button = Object.assign(document.createElement('button'), { id: 'lookBtn', type: 'button', title: 'Change the stone', innerHTML: '<svg viewBox="0 0 26 18" aria-hidden="true"><path d="M1 17V8h3V5h3V2h4v3h3v3h3V5h3V2h2v3h2v3h1v9z"/></svg>' });
+const button = Object.assign(document.createElement('button'), { id: 'lookBtn', type: 'button', title: 'Change the stone', innerHTML: '<svg viewBox="0 0 26 18" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round"><path d="M2 5.5 13 1.5l11 4L13 10z" fill="currentColor" fill-opacity=".10" stroke-width="1.1"/><path d="M2 5.5v4L13 14l11-4.5v-4M2.5 11.1v2.1L13 17l10.5-3.8v-2.1M13 10v7" stroke-width="1" fill="none"/><path d="m7.5 5.5 5.5-2 5.5 2L13 8zM5.2 8.2l4.2 1.6m8.3 1.9 3.3-1.3" stroke-width=".65" fill="none"/></g></svg>' });
 const box = Object.assign(document.createElement('div'), { id: 'lookBox', hidden: true }), row = document.createElement('div'); box.append(row); table.append(box);
 button.setAttribute('aria-label', 'Change the stone the frames are cut from'); button.setAttribute('aria-expanded', 'false');
 function dress() {

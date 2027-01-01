@@ -19,6 +19,112 @@
   #concordLandDetail[hidden]{display:none}
   @media(max-width:860px){#concordLandHud{margin-left:auto}#concordLandHud button{height:34px;min-width:42px}.hud{overflow-y:hidden}}
   @media(pointer:coarse){#concordLandHud button{min-width:44px;min-height:44px}}
+
+  /* Compact Concord-only map HUD. Resource counts are read, not pressed;
+     leave all menu/standing/effect targets at least 44 CSS px on touch. */
+  @media(max-width:860px){
+    html[data-campaign][data-look]{--top:88px}
+    html[data-campaign][data-look] .topbar{
+      padding:0 6px;align-content:center;gap:0 6px;
+      height:var(--top);min-height:var(--top)
+    }
+    html[data-campaign][data-look] .topbar::before{
+      inset:0 0 -10px;background-size:160px 14px,100% calc(100% - 10px),300px
+    }
+    html[data-campaign][data-look] .topbar #menuBtn{min-width:44px;min-height:44px}
+    html[data-campaign][data-look] .topbar .brand{gap:4px}
+    html[data-campaign][data-look] .topbar #crestSlot :is(svg,img){width:32px;height:35px}
+    html[data-campaign][data-look] .topbar .status{gap:4px;margin-left:0}
+    html[data-campaign][data-look] .topbar #turn{padding:2px 5px;gap:4px;font-size:13px}
+    html[data-campaign][data-look] .topbar #round{font-size:14px}
+    html[data-campaign][data-look] .topbar #hud{min-width:0;gap:2px;align-items:center}
+    html[data-campaign][data-look] #hud .res{padding:1px 5px 1px 4px;column-gap:4px}
+    html[data-campaign][data-look] #hud .res .ic{width:18px;height:18px}
+    html[data-campaign][data-look] #hud .res b{font-size:17px}
+    html[data-campaign][data-look] #hud .sep{margin:0 1px;height:18px}
+    html[data-campaign][data-look] #concordLandHud{gap:2px}
+    html[data-campaign][data-look] #concordLandHud button{padding:0 3px;min-height:44px;height:44px;min-width:44px}
+    html[data-campaign][data-look] #concordLandHud .land-ranks :is(svg,img){width:23px;height:26px}
+    html[data-campaign][data-look] #concordLandHud .land-ranks b{font-size:11px}
+    html[data-campaign][data-look] #concordLandHud .land-ranks small{font-size:9px}
+    html[data-campaign][data-look] .turnctl{top:calc(var(--top) + 12px);padding-block:1px;gap:5px}
+    html[data-campaign][data-look] .turnctl .hintbtn{min-height:44px}
+    html[data-campaign][data-look] :is(.endturn,.endturn:disabled){height:54px;min-height:54px;width:clamp(124px,28vw,205px);min-width:0;padding:1px 20px;font-size:15px;letter-spacing:.04em;border-width:5px}
+    html[data-campaign][data-look] .turnctl .die{width:30px;height:30px}
+    html[data-campaign][data-look] .turnctl #diceTotal{font-size:23px}
+    html[data-campaign][data-look] .scenery .ledge{height:66px;background-size:540px 66px}
+    /* The sheet is a compact header plus a two-column facts/action body.
+       Keep native buttons and disabled/cost reasons; only exceptional
+       longer factual or attack/march lists scroll, independently. */
+    html[data-campaign] #card[data-concord-compact]:not([hidden]){
+      display:flex;flex-flow:column nowrap;overflow:hidden;
+      border-width:8px;padding:7px;max-height:min(56vh,calc(100dvh - var(--top) - 146px));
+      gap:6px;bottom:62px
+    }
+    html[data-campaign] #card[data-concord-compact] .ch{
+      flex:none;min-height:56px;margin:-7px -7px 0;padding:5px 9px 7px;
+      gap:9px;align-items:center
+    }
+    html[data-campaign] #card[data-concord-compact] .ch::after{height:4px;background-size:auto 4px}
+    html[data-campaign] #card[data-concord-compact] .ch .plate{min-width:38px;height:38px;font-size:16px}
+    html[data-campaign] #card[data-concord-compact] .ch h2{font-size:22px;line-height:1.08}
+    html[data-campaign] #card[data-concord-compact] .ch .mut{font-size:12px;line-height:1.25}
+    html[data-campaign] #card[data-concord-compact] .ch .x{min-width:44px;min-height:44px}
+    html[data-campaign] #card[data-concord-compact] .chpaint img{object-position:center 47%}
+    #card[data-concord-compact] .concordCardBody{
+      display:grid;grid-template-columns:minmax(0,47fr) minmax(0,53fr);
+      gap:8px;min-height:0;overflow:hidden;align-items:start
+    }
+    #card[data-concord-compact] .concordCardFacts{
+      min-width:0;min-height:0;max-height:100%;overflow:auto;scrollbar-width:thin
+    }
+    #card[data-concord-compact] .facts{margin:1px 0 4px;gap:3px 9px;align-items:center}
+    #card[data-concord-compact] .facts dt{font-size:11px;line-height:1.2;padding:0}
+    #card[data-concord-compact] .facts dd{font-size:14px;line-height:1.25;min-width:0}
+    #card[data-concord-compact] .facts .tok{min-width:24px;height:24px}
+    #card[data-concord-compact] .tags{margin:4px 0;gap:3px}
+    #card[data-concord-compact] .tags span{font-size:12px;padding:3px 6px}
+    #card[data-concord-compact] .concordCardFacts .warn{margin:4px 0}
+    #card[data-concord-compact] .concordCardFacts .concord-tide-fact{margin:2px 0 4px}
+    #card[data-concord-compact] .acts{
+      display:flex;flex-direction:column;gap:4px;margin:0;min-height:0;max-height:100%;overflow:hidden
+    }
+    #card[data-concord-compact] .concordPrimary{
+      display:grid;gap:4px;flex:none;min-width:0;align-content:start
+    }
+    #card[data-concord-compact] .concordPrimary:empty,
+    #card[data-concord-compact] .concordSecondary:empty{display:none}
+    #card[data-concord-compact] .concordPrimary .btns{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(136px,100%),1fr));gap:4px}
+    #card[data-concord-compact] .concordPrimary button{
+      min-height:44px;min-width:0;font-size:14px;padding:3px 7px;line-height:1.15;
+      white-space:normal;flex-wrap:wrap;justify-content:center;gap:3px
+    }
+    #card[data-concord-compact] .concordPrimary p{margin:0;font-size:12px;line-height:1.3}
+    #card[data-concord-compact] .concordSecondary{min-height:0;overflow:auto;scrollbar-width:thin}
+    #card[data-concord-compact] .concordSecondary h3{font-size:14px;margin:4px 0}
+    #card[data-concord-compact] .concordSecondary .row{padding:3px 0;font-size:13px}
+    #card[data-concord-compact] .concordSecondary .row button{min-height:44px}
+    #card[data-concord-compact] .concordSecondary .row .btns{display:flex;flex-wrap:wrap;gap:3px}
+    #card[data-concord-compact] .concordSecondary .row .btns > button{flex:0 0 auto;min-width:44px}
+  }
+  @media(min-width:620px) and (max-width:860px){
+    html[data-campaign][data-look]{--top:44px}
+    html[data-campaign][data-look] .topbar{flex-wrap:nowrap;gap:0 6px}
+    html[data-campaign][data-look] .topbar .status{order:3}
+    html[data-campaign][data-look] .topbar #hud{order:4;flex:1 1 0;justify-content:flex-start}
+  }
+  @media(max-width:519px){
+    html[data-campaign][data-look] .topbar .status{margin-left:auto}
+    html[data-campaign][data-look] #hud .res{padding-inline:3px}
+    html[data-campaign][data-look] :is(.endturn,.endturn:disabled){width:clamp(124px,39vw,184px);font-size:13px;padding-inline:9px}
+    #card[data-concord-compact] .concordCardBody{
+      display:flex;flex-direction:column;align-items:stretch;gap:5px;overflow:auto;scrollbar-width:thin
+    }
+    #card[data-concord-compact] .acts{display:contents}
+    #card[data-concord-compact] .concordPrimary{order:-2;position:sticky;top:0;z-index:1;background:var(--c0,#171513);padding-bottom:3px}
+    #card[data-concord-compact] .concordCardFacts{order:-1;overflow:visible;max-height:none}
+    #card[data-concord-compact] .concordSecondary{overflow:visible;max-height:none}
+  }
   `;document.head.append(style);
   const hud=document.createElement('div');hud.id='concordLandHud';hud.setAttribute('aria-label','House standings and Agora effects');
   const detail=document.createElement('div');detail.id='concordLandDetail';detail.hidden=true;detail.setAttribute('role','status');
@@ -50,4 +156,41 @@
   const native=renderHud;renderHud=function(...a){const r=native.apply(this,a);update();return r};
   addEventListener('resize',update);addEventListener('concord-receipt-recorded',update);
   setTimeout(update,0);
+  // Compact only the actual native card DOM; do not clone controls or
+  // recompute any eligibility, costs or action handlers. Tide annotations
+  // still find the same .facts element and counsel still sees the same buttons.
+  const narrow=matchMedia('(max-width:860px)');
+  function compactCard(){
+    const card=document.getElementById('card');if(!card)return;
+    const body=card.querySelector(':scope > .concordCardBody');
+    if(!narrow.matches||card.hidden){
+      if(body){
+        const facts=body.querySelector('.concordCardFacts'),acts=body.querySelector('.acts');
+        for(const group of acts?.querySelectorAll(':scope > :is(.concordPrimary,.concordSecondary)')||[])
+          group.replaceWith(...group.childNodes);
+        body.replaceWith(...(facts?.childNodes||[]),...(acts?[acts]:[]));
+      }
+      delete card.dataset.concordCompact;return;
+    }
+    if(body)return;
+    const header=card.querySelector(':scope > .ch'),acts=card.querySelector(':scope > .acts');
+    if(!header||!acts)return;
+    const frame=document.createElement('div'),facts=document.createElement('div');
+    frame.className='concordCardBody';facts.className='concordCardFacts';
+    for(const node of [...card.childNodes])if(node!==header&&node!==acts)facts.append(node);
+    const primary=document.createElement('div'),secondary=document.createElement('div');
+    primary.className='concordPrimary';secondary.className='concordSecondary';
+    let later=false;
+    for(const node of [...acts.childNodes]){
+      if(node.nodeType===1&&node.matches('h3'))later=true;
+      (later?secondary:primary).append(node);
+    }
+    acts.append(primary,secondary);frame.append(facts,acts);card.append(frame);
+    card.dataset.concordCompact='true';
+  }
+  const nativeCard=renderCard;
+  renderCard=function(...a){const r=nativeCard.apply(this,a);compactCard();return r};
+  narrow.addEventListener('change',compactCard);
+  setTimeout(compactCard,0);
+
 })();

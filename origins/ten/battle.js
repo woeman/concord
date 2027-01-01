@@ -105,3 +105,34 @@ function fight(...a) {
 const best = (u, pools) => pools.filter(p => p.n > 0 && p.of.includes(u)).sort((a, b) => b.share - a.share)[0];
 function ready(u, pools) { u.revive = Math.max(u.ownRise || 0, best(u, pools)?.share || 0); }
 export function runBattle(a, b, seed) { const B = createBattle(a, b, seed); while (!B.over) B.step(.05); return B; }
+
+// Planning preview: Concord's battle opens with its current classes, not Agora's old class bonuses.
+// Keep own.previewFormation's private negative IDs and local RNG. Do not create/step a real battle.
+export function previewFormation(specs, field = true) {
+  if (!field) return own.previewFormation(specs, false);
+  const kept = Object.keys(CLASSES).filter(k => TRAITS[k]).map(k => [TRAITS[k], TRAITS[k].th]);
+  let B;
+  for (const [t] of kept) t.th = NEVER;
+  try { B = own.previewFormation(specs, true); } finally { for (const [t, th] of kept) t.th = th; }
+  const all = B.units, n = own.traitCounts(all), rise = [], by = new Map(all.map(u => [u.uid, u]));
+  const notAnOpeningEffect = () => { throw Error('Planning preview must not run a combat effect'); };
+  const C = classes(B, {tierOf: own.tierOf, by, mend: notAnOpeningEffect, hit: notAnOpeningEffect});
+  C.open('A', all, n, rise);
+  // Deterministic own-side opening origins/pairs, in the same order as fight().
+  // Any enemy-specific, event-driven or in-fight effects remain outside this forecast.
+  const israel = n.israel ? own.tierOf('israel', n.israel) : 0;
+  if (israel) for (const u of all.filter(u => u.d.realm === 'israel')) {
+    const shield = Math.round(u.maxhp * O.israel.v[israel]); u.shield += shield; u.shielded = (u.shielded || 0) + shield;
+  }
+  const persians = n.persians ? own.tierOf('persians', n.persians) : 0;
+  if (persians) rise.push({of: all.filter(u => u.d.realm === 'persians'), n: O.persians.v[persians], share: O.persians.back[persians]});
+  if (rise.length) for (const u of all) { u.ownRise = u.revive; ready(u, rise); }
+  for (const p of pairsLit(n)) {
+    const both = all.filter(u => p.of.includes(u.d.realm));
+    if (p.id === 'epic') for (const u of both) u.dmgMul *= 1 + p.v;
+    if (p.id === 'incense') for (const u of both) u.mana = Math.max(u.mana, Math.round(u.maxMana * p.v));
+    if (p.id === 'return') for (const u of both) u.asMul *= 1 + p.v;
+    if (p.id === 'stone') for (const u of both) u.arm += p.v;
+  }
+  return B;
+}

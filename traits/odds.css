@@ -1,0 +1,33 @@
+/* Compact native cost odds. The stock ledger uses the existing Treasury button.
+   No pointer target is added over a buy or fight control. */
+#concordShopOdds[hidden]{display:none!important}
+#concordShopOdds{box-sizing:border-box;display:grid;grid-template-rows:auto 1fr;gap:0;padding:1px 3px;border:1px solid #af9873;background:#091322e8;color:#efe1be;font:600 11px/1.05 var(--ui,Georgia,serif);text-align:center;pointer-events:none}
+#concordShopOdds .odds-head{font-size:clamp(8px,1.4dvh,12px);white-space:nowrap;letter-spacing:0}
+#concordShopOdds .odds-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1px;align-items:center}
+#concordShopOdds .odds-cell{white-space:nowrap;display:grid;min-width:0;color:#f3e7cf;font-variant-numeric:tabular-nums;box-shadow:inset 0 1px var(--odds-ink);padding-top:1px}
+#concordShopOdds .odds-cell small{font-size:8px;color:var(--odds-ink);line-height:1}
+#concordShopOdds .odds-cell strong{font-size:clamp(9px,1.5dvh,12px);line-height:1}
+#concordShopOdds [data-tier="1"]{--odds-ink:#c1c7cc}#concordShopOdds [data-tier="2"]{--odds-ink:#8dd9a0}#concordShopOdds [data-tier="3"]{--odds-ink:#90b8f6}#concordShopOdds [data-tier="4"]{--odds-ink:#c9a5e8}#concordShopOdds [data-tier="5"]{--odds-ink:#efd48a}
+html[data-nocturne] body.court:has(#arena3d.planning) #game[data-concord-odds] #concordShopOdds{position:absolute;z-index:2;margin:0}
+@media(aspect-ratio>=1){
+ html[data-nocturne] body.court:has(#arena3d.planning) #game[data-concord-odds] #concordShopOdds{right:var(--gap);width:var(--wing);top:.3%;height:39px}
+ html[data-nocturne] body.court:has(#arena3d.planning) #game[data-concord-odds] #shop{top:calc(.3% + 40px);height:calc(78% - 40px)}
+}
+@media(max-height:550px) and (orientation:landscape){
+ html[data-nocturne] body.court:has(#arena3d.planning) #game[data-concord-odds] #shop{height:calc(73% - 40px)}
+}
+@media(aspect-ratio<1){
+ html[data-nocturne] body.court:has(#arena3d.planning) #game[data-concord-odds] #concordShopOdds{left:1%;width:98%;bottom:calc(var(--dock) - var(--reserve) - var(--row) - 25px);height:22px;grid-template:1fr / auto 1fr;align-items:center;gap:5px}
+ html[data-nocturne] body.court:has(#arena3d.planning) #concordShopOdds .odds-cell{display:flex;gap:2px;align-items:center;justify-content:center}
+ html[data-nocturne] body.court:has(#arena3d.planning) #game[data-concord-odds] #shop{height:calc(var(--dock) - var(--pad) - var(--reserve) - var(--row) - 26px)}
+}
+#box .concord-stock-ledger{margin:9px 0;border:1px solid #bda9817a;border-radius:4px;background:#121c29;color:#f0e2c6;padding:7px 10px}
+#box .concord-stock-detail summary{font:700 14px/1.2 var(--ui,Georgia,serif);cursor:pointer;min-height:44px;align-content:center;padding:4px;color:#ffdf96}
+#box .stock-note,#box .stock-warning{font:500 12px/1.35 var(--ui,Georgia,serif);margin:5px 0 8px;color:#dacbae}
+#box .stock-warning{color:#ffe1a4}
+#box .stock-group{display:grid;gap:2px;margin:7px 0 11px}
+#box .stock-group>b{color:#e6c88a;font-size:12px;border-bottom:1px solid #c8b38945;padding-bottom:4px}
+#box .stock-row{display:flex;justify-content:space-between;gap:6px;font:500 12px/1.3 var(--ui,Georgia,serif);padding:2px 0}
+#box .stock-row strong{white-space:nowrap;color:#dfddbc;font-variant-numeric:tabular-nums}#box .stock-row[data-scarce="true"] strong{color:#ffba91}
+
+#box .concord-offer-stock{margin:6px 0;text-align:center;font:600 13px/1.35 var(--ui,Georgia,serif);color:#e5d6b1}#box .concord-offer-stock[data-scarce=true]{color:#ffc79a}

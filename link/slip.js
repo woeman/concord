@@ -8,7 +8,9 @@
     bundle: '<path d="M5 11c-2 4 0 9 7 9s9-5 7-9c-3-3-11-3-14 0zM9 9l-2-4 5 2 5-2-2 4M8 14c3 2 5 2 8 0"/>',
     map: '<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/>',
     laurel: '<path d="M12 20C5 18 4 11 6 5M12 20c7-2 8-9 6-15M6 9L3 8M6 13l-3 1M8 16l-3 2M18 9l3-1M18 13l3 1M16 16l3 2"/>',
-    lamp: '<path d="M3 12h11l4-2 3 1-4 5-4 2H8L5 16ZM5 13h10M9 18v2H6m7-2v2h3M18 8c-1-2 0-4 2-6 0 2 2 3 1 5-.5 1-1.5 1.5-3 1Z"/>',
+    // Weathered bronze oil lamp: shallow hammered bowl, loop handle,
+    // long wick spout and three faint incised bands. Same reward symbol.
+    lamp: '<g stroke-linejoin="round" stroke-linecap="round"><path d="M3.8 11.2C2 10.5 1.7 8.8 3 8c1.6-1 3.1.4 3.7 2.5M4.2 11.5c3.3-2.1 7.6-2.3 11.3-.5l4.6-1.3 1.6 1.2-4.8 5.1c-2 1.4-4.1 2.1-6.8 2.1-3.3 0-5.4-1.8-7.2-4.7z" fill="currentColor" fill-opacity=".10" stroke-width="1.15"/><path d="M4 12.5h12.8l3.8-1.6M5.6 14.6c3.2 1.3 7.2 1.3 10.3 0M7.2 16.3c2.1.6 4.6.6 6.5 0M9 18v1.5l-3 .8h9l-2.4-.8V18" stroke-width=".8" fill="none"/><path d="M19.1 8.6c-1.8-.6-2-2.3-.7-3.7.7-.7 1.2-1.2 1.5-2.6 1.7 1.5 2.7 3.8 1.6 5.3-.5.8-1.4 1-2.4 1Z" fill="currentColor" fill-opacity=".22" stroke-width=".95"/><path d="M19.7 7.7c-.5-.8 0-1.7.5-2.2" stroke-width=".65" fill="none"/></g>',
     wave: '<path d="M2 8c4-4 6-4 10 0s7 3 10-1M2 13c3-2 5-3 9 0s8 4 11 0M3 18c3-3 6-3 9 0s6 3 9 0M5 5l2-1m10 6 2-1M9 21h5"/>',
     boat: '<path d="M3 15h18l-3 5H6zM12 15V3M12 4c5 2 7 5 7 9h-7M12 6c-4 2-6 4-6 7h6"/>',
     chair: '<path d="M5 21V3l3-1 2 2v8h8l1-3h2v12M5 15h16M9 15v6m8-6v6M5 6h5M5 9h5M16 12h3M4 21h6m6 0h6"/>',

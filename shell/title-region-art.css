@@ -1,0 +1,29 @@
+/* Region photographs retain their fixed terrain and landmarks. Only feathered
+   cloud and open-water plates drift a few source pixels. No parallax on the
+   buildings, reeds, banks or dam; no new canvases, WebGL, timers or filters. */
+#titleRegionArt{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;opacity:0;transition:opacity .45s ease-out;background:#111b1c}
+#titleRegionArt.presented{opacity:1}
+#titleRegionArt .region-frame{position:absolute;left:64%;top:50%;transform:translate(-64%,-50%);width:max(100vw,177.68vh);aspect-ratio:1672/941;max-width:none}
+#titleRegionArt .region-frame img{width:100%;height:100%;position:absolute;inset:0;display:block;object-fit:fill}
+#titleRegionArt :is(.region-sky,.region-water){position:absolute;inset:0;mask-repeat:no-repeat;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;-webkit-mask-size:100% 100%;overflow:hidden}
+#titleRegionArt[data-region=qurna] .region-sky{mask-image:url(title-regions/qurna-sky.svg);-webkit-mask-image:url(title-regions/qurna-sky.svg)}
+#titleRegionArt[data-region=qurna] .region-water{mask-image:url(title-regions/qurna-water.svg);-webkit-mask-image:url(title-regions/qurna-water.svg)}
+#titleRegionArt[data-region=marib] .region-sky{mask-image:url(title-regions/marib-sky.svg);-webkit-mask-image:url(title-regions/marib-sky.svg)}
+#titleRegionArt[data-region=marib] .region-water{mask-image:url(title-regions/marib-water.svg);-webkit-mask-image:url(title-regions/marib-water.svg)}
+#titleRegionArt .region-sky .region-moving{animation:region-clouds 38s ease-in-out infinite alternate;will-change:transform}
+#titleRegionArt .region-water .region-moving{animation:region-current 7s ease-in-out infinite alternate;will-change:transform}
+@keyframes region-clouds{from{transform:scale(1.012) translateX(-.27%)}to{transform:scale(1.012) translateX(.27%)}}
+@keyframes region-current{0%{transform:scale(1.009) translate(-.09%,.04%)}48%{transform:scale(1.009) translate(.06%,-.04%)}100%{transform:scale(1.009) translate(.1%,.06%)}}
+body[data-title-region=qurna] #ending{background:#0b1113 url(title-regions/qurna.webp) 64% 50%/cover}
+body[data-title-region=marib] #ending{background:#0b161a url(title-regions/marib.webp) 64% 50%/cover}
+body[data-title-region=qurna] #ending #relief{opacity:0}
+@media(max-width:760px){
+ #titleRegionArt{height:64vh;bottom:auto;mask-image:linear-gradient(#000 72%,#0000);-webkit-mask-image:linear-gradient(#000 72%,#0000)}
+ #titleRegionArt .region-frame{top:0;transform:translateX(-64%);width:max(100vw,113.71vh)}
+}
+@media(prefers-reduced-motion:reduce){#titleRegionArt{transition:none}#titleRegionArt .region-moving{animation:none;will-change:auto}}
+
+/* After the fade, hide the paused native frame and the obsolete Marib
+   engraved still, including behind the narrow-screen artwork fade. */
+body #title[data-region-settled]{background:#0c1214}
+#title[data-region-settled] #relief{visibility:hidden}

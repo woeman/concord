@@ -36,3 +36,16 @@ const R = makeAutoFill(withPeoples(A), { // Agora's rules, the ten peoples' gold
   bought: on => { joins = on; },
 });
 export const {newGame, restore, buy, buyXP, answer, place, toBench, sell, startFight, finishFight} = R;
+
+// The planning-only preview has private negative unit IDs and no battle step.
+// Match the temporary kin alias that battle.js already uses before native layers,
+// but put the original data reference back before the inspector presents it.
+import {on as forecastOrigins, kin as forecastKin} from '../origins/ten/lands.js';
+export function applyLayers(G, B, side, p, specs) {
+  if (!forecastOrigins || side !== 'A' || typeof B?.step === 'function' || !B?.units?.length || !B.units.every(u => u.side === 'A' && Number.isInteger(u.uid) && u.uid < 0))
+    return A.applyLayers(G, B, side, p, specs);
+  const aliases = B.units.filter(u => forecastKin.has(u.d.realm)).map(u => [u, u.d]);
+  for (const [u, d] of aliases) u.d = {...d, realm: 'mesopotamia'};
+  try { return A.applyLayers(G, B, side, p, specs); }
+  finally { for (const [u, d] of aliases) u.d = d; }
+}

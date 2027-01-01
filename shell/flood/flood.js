@@ -183,7 +183,38 @@ export function makeFlood(canvas, { lit = {}, calm = false, order = ['vassalia',
   function strike(big) {
     const a = st.turn * R1 + Math.PI + (big ? 0 : (Math.random() - .5) * 1.15), r = big ? 95 : 120 + Math.random() * 160, e = [cam.eye[0] + Math.sin(a) * (RING + r), 0, cam.eye[2] + Math.cos(a) * (RING + r)]; Object.assign(flash, { x: [e[0], 95, e[2]], k: 1, start: now, big, at: now + (big ? 13 : 8) + Math.random() * 9 }); const pts = [];
     const run = (p, q, k, deep) => { let line = [p, q]; for (let s = Math.hypot(...p.map((v, i) => v - q[i])) * .13; s > .6; s *= .52) line = line.flatMap((v, i) => i ? [line[i - 1].map((c, j) => (c + v[j]) / 2 + (Math.random() - .5) * s * 1.7), v] : [v]); for (const v of line) pts.push([...v, -k], [...v, k]); pts.push([...line.at(-1), 1e-6], [...line.at(-1), 1e-6]); if (deep) for (let i = 0; i < 4; i++) { const v = line[Math.floor(line.length * (.15 + Math.random() * .6))]; pts.push([...v, 1e-6], [...v, 1e-6]); run(v, [v[0] + (Math.random() - .5) * 60, v[1] * (.25 + Math.random() * .4), v[2] + (Math.random() - .5) * 40], k * .4, 0); } };
-    if (!big) { run([e[0] + (Math.random() - .5) * 50, 120, e[2]], e, 1, 1); boltN = Math.min(4096, pts.length); gl.bindBuffer(gl.ARRAY_BUFFER, boltBuf); gl.bufferSubData(gl.ARRAY_BUFFER, 0, new Float32Array(pts.slice(0, 4096).flat())); } else boltN = 0;
+    if (!big) {
+      if (onTitle()) {
+        // A distant stepped leader and irregular abortive branches. Start/end padding
+        // degenerates the strip between strands, preventing a triangular web.
+        const fractal = (p, q, jag) => {
+          let line = [p,q];
+          for (let level=0;level<5;level++) {
+            const amp=jag*2**(-level*.72);
+            line=line.flatMap((v,i)=>i?[[...v].map((c,j)=>(line[i-1][j]+c)*.5+(Math.random()-.5)*amp*(j===1?.28:1)),v]:[v]);
+          }
+          return line;
+        };
+        const strand = (line,power,taper) => {
+          const start=[...line[0],1e-6],end=[...line.at(-1),1e-6];
+          pts.push(start,start);
+          const n=line.length-1;
+          line.forEach((v,i)=>{
+            const strength=power*(.88+.12*Math.sin(i*1.7))*lerp(1,taper,(i/n)**1.4);
+            pts.push([...v,-strength],[...v,strength]);
+          });
+          pts.push(end,end);
+        };
+        const trunk=fractal([e[0]+(Math.random()-.5)*64,105,e[2]+(Math.random()-.5)*22],[e[0],2,e[2]],23);
+        strand(trunk,.90,.38);
+        for(let j=0;j<5;j++){
+          const ix=4+j*5+Math.floor(Math.random()*3), at=trunk[ix];
+          const sign=j%2===0?1:-1, end=[at[0]+sign*(13+Math.random()*28),at[1]*(.3+Math.random()*.42),at[2]+(Math.random()-.5)*26];
+          const fork=fractal(at,end,12);strand(fork,.33+Math.random()*.10,.06);
+          if(j<3){const f=fork[12];strand(fractal(f,[f[0]+sign*(8+Math.random()*12),f[1]*.56,f[2]+9],6),.14,.035);}
+        }
+      } else run([e[0] + (Math.random() - .5) * 50, 120, e[2]], e, 1, 1);
+      boltN = Math.min(4096, pts.length); gl.bindBuffer(gl.ARRAY_BUFFER, boltBuf); gl.bufferSubData(gl.ARRAY_BUFFER, 0, new Float32Array(pts.slice(0, 4096).flat())); } else boltN = 0;
   }
   const shine = t => t < 0 ? 0 : t < .09 ? t / .09 : t < .26 ? 1 - (t - .09) * 3.2 : t < .36 ? .456 + (t - .26) * 3.4 : .8 * Math.exp(-(t - .36) * 3.4);
 
@@ -202,9 +233,9 @@ export function makeFlood(canvas, { lit = {}, calm = false, order = ['vassalia',
   function common(q, flip = 1) {
     const u = q.u, o = cam.o, set3 = (k, v) => u[k] && gl.uniform3fv(u[k], v), a = cam.a + Math.PI + o.from, kd = [Math.sin(a) * .93, .36, Math.cos(a) * .93]; gl.useProgram(q.p);
     if (u.VP) gl.uniformMatrix4fv(u.VP, false, cam.VP); if (u.IV) gl.uniformMatrix4fv(u.IV, false, cam.IV); set3('eye', cam.eye); if (u.T) gl.uniform1f(u.T, now); if (u.flip) gl.uniform1f(u.flip, flip); if (u.px) gl.uniform2f(u.px, 2 / w, 2 / h);
-    set3('cTop', o.top); set3('cLow', o.low); set3('cGlow', o.glow); set3('cSea', o.sea); set3('cFog', o.fog); set3('cKey', o.key); set3('keyDir', kd); const f = now - (flash.start ?? -99); if (u.bolt) gl.uniform4f(u.bolt, ...flash.x, still ? 0 : shine(f) * (flash.big ? 1.35 : 1));
+    set3('cTop', o.top); set3('cLow', o.low); set3('cGlow', o.glow); set3('cSea', o.sea); set3('cFog', o.fog); set3('cKey', o.key); set3('keyDir', kd); const f = now - (flash.start ?? -99); if (u.bolt) gl.uniform4f(u.bolt, ...flash.x, still ? 0 : shine(f) * (flash.big ? 1.35 : 1) * (onTitle() ? .76 : 1));
     set3('lamp', lamp); if (u.lampOn) gl.uniform1f(u.lampOn, st.open * lerp(1, .74, st.near) * (still || onTitle() ? 1 : .94 + .035 * Math.sin(now * 7.3) + .03 * Math.sin(now * 11.7 + 1))); if (u.haze) gl.uniform1f(u.haze, o.haze); if (u.wind) gl.uniform1f(u.wind, o.wind);
-    if (u.bowls) gl.uniform4fv(u.bowls, cam.bw.flatMap((p, i) => [p[0], swell(p) + .75, p[2], glow[order[i]] * (.93 + .07 * Math.sin(now * 8 + i * 2))]));
+    if (u.bowls) gl.uniform4fv(u.bowls, cam.bw.flatMap((p, i) => [p[0], swell(p) + (onTitle() ? .38 : .75), p[2], glow[order[i]] * (onTitle() ? .62+.045*Math.sin(now*6.7+i*2)+.035*Math.sin(now*13.1+i) : .93 + .07 * Math.sin(now * 8 + i * 2))]));
     if (u.titleLook) gl.uniform1f(u.titleLook, onTitle() ? 1 : 0);
     if (u.grain) gl.uniform1i(u.grain, 0); return u;
   }
@@ -227,7 +258,18 @@ export function makeFlood(canvas, { lit = {}, calm = false, order = ['vassalia',
   function bowls(flip) { const q = ready('bowl'); if (!q) return; const u = common(q, flip); gl.disable(gl.CULL_FACE); gl.bindVertexArray(bowl.v); cam.bw.forEach((p, i) => { gl.uniform4f(u.at, p[0], swell(p) + .04, p[2], [.6, 2.4, 4.4][i] + cam.a + Math.sin(now * .13 + i) * .5); gl.uniform1f(u.lit, glow[order[i]]); gl.drawElements(gl.TRIANGLES, bowl.n, gl.UNSIGNED_SHORT, 0); }); gl.enable(gl.CULL_FACE); }
   function fires(flip) {
     const q = ready('fire'); if (!q) return; const u = common(q, flip), one = (p, sx, sy, kind, seed, amt) => { gl.uniform4f(u.at, ...p, seed); gl.uniform3f(u.size, sx, sy, kind); gl.uniform1f(u.amt, amt); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }; gl.bindVertexArray(none);
-    cam.bw.forEach((p, i) => { const k = glow[order[i]]; if (k < .02) return; const y = swell(p); one([p[0], y + .62, p[2]], 1.5, 1.5, 0, 0, k * .8); one([p[0], y + .60, p[2]], .62, .62 * (.5 + .5 * k), 1, i + 1.3, k); });
+    cam.bw.forEach((p, i) => {
+      const k=glow[order[i]]; if(k<.02)return; const y=swell(p);
+      if(onTitle()){
+        const windF=1+.07*Math.sin(now*4.1+i)+.045*Math.sin(now*11.7+i*3);
+        // A low oil flame stays seated on the clay lip, no enormous glow sprite.
+        one([p[0],y+.34,p[2]],.62,.57,0,0,k*.13);
+        one([p[0],y+.36,p[2]],.27,.27*windF,1,i+1.3,k*.65);
+      }else{
+        one([p[0], y + .62, p[2]], 1.5, 1.5, 0, 0, k * .8);
+        one([p[0], y + .60, p[2]], .62, .62 * (.5 + .5 * k), 1, i + 1.3, k);
+      }
+    });
     one(lamp, 3.4, 3.4, 0, 0, st.open * .9); if (!onTitle()) one([lamp[0], lamp[1] + .1, lamp[2]], .52, .60, 1, 7.7, st.open);
   }
   function draw() {

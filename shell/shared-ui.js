@@ -56,3 +56,47 @@ addEventListener('concord-sit', () => { queueMicrotask(place); open(false); want
 $('views').addEventListener('click', () => queueMicrotask(syncSettings));
 $('home').addEventListener('click', () => open(false));
 place();
+
+// In the unfolded one-row ribbon, retain the full original reward line
+// on demand. Existing slips still announce every receipt immediately.
+// No automatic map resize: a reader explicitly opens/closes this detail.
+const news=$('news'),table=$('table'),newsDetail=document.createElement('aside');
+newsDetail.id='compactNewsDetail';newsDetail.hidden=true;newsDetail.setAttribute('aria-label','Latest shared notice');
+newsDetail.innerHTML='<span class="compactNewsArt" aria-hidden="true"></span><p></p><button type="button" aria-label="Close latest shared notice">×</button>';
+$('frames').before(newsDetail);
+const newsMedia=matchMedia('(min-width:760px) and (max-width:1099px) and (hover:none) and (pointer:coarse)');
+function mergedNews(){
+ const nav=$('gameSwitch'),standing=$('concordBalance');
+ return newsMedia.matches&&!table.hidden&&nav&&!nav.hidden&&standing&&!standing.hidden&&
+   nav.querySelector('[data-game=vassalia]')&&nav.querySelector('[data-game=agora]')&&
+   !nav.querySelector('[data-game=yew]')&&!$('firstSteps')?.matches('[data-active=true]');
+}
+function newsOpen(yes,focus=false){
+ const b=news.querySelector('.compactNewsButton');yes=!!(yes&&mergedNews()&&b);
+ const changed=newsDetail.hidden===yes;newsDetail.hidden=!yes;
+ b?.setAttribute('aria-expanded',String(yes));
+ if(focus)b?.focus();
+ if(changed)queueMicrotask(()=>dispatchEvent(new Event('resize')));
+}
+function decorateNews(){
+ const text=news.querySelector(':scope > span'),gain=news.querySelector(':scope > b'),icon=news.querySelector(':scope > svg'),old=news.querySelector('.compactNewsButton');
+ if(!text){newsOpen(false);return}
+ if(old)return;
+ const full=[text.textContent,gain?.textContent].filter(Boolean).join(' · ');
+ const b=document.createElement('button');b.type='button';b.className='compactNewsButton';
+ b.title=full;b.setAttribute('aria-label','Read latest shared notice: '+full);b.setAttribute('aria-controls',newsDetail.id);b.setAttribute('aria-expanded',String(!newsDetail.hidden));
+ if(icon)b.append(icon.cloneNode(true));else b.textContent='Notice';
+ b.onclick=()=>newsOpen(newsDetail.hidden);
+ newsDetail.querySelector('.compactNewsArt').replaceChildren(...(icon?[icon.cloneNode(true)]:[]));
+ newsDetail.querySelector('p').textContent=full;
+ news.append(b);
+}
+new MutationObserver(decorateNews).observe(news,{childList:true});
+newsDetail.querySelector('button').onclick=()=>newsOpen(false,true);
+addEventListener('resize',()=>{if(!mergedNews())newsOpen(false)});
+newsMedia.addEventListener('change',()=>{if(!mergedNews())newsOpen(false)});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!newsDetail.hidden){e.preventDefault();newsOpen(false,true)}});
+$('home').addEventListener('click',()=>newsOpen(false));
+table.addEventListener('click',e=>{if(e.target.closest('#gameSwitch'))newsOpen(false)});
+addEventListener('concord-sit',()=>newsOpen(false));
+decorateNews();

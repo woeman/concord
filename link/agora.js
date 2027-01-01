@@ -3,6 +3,9 @@
 // for that one property is handed the match, then takes itself away. No file of the game is changed.
 (() => {
   const C = window.CONCORD; if (!C?.session) return;
+  // Keep the native Armoury's explicit forge action in view in a linked match.
+  const armourySheet = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: new URL('look/armoury-fold.css', C.base).href });
+  armourySheet.dataset.uiStyle = ''; document.head.append(armourySheet);
   let G = null, R = null, D = null, L = null, was = null, landReceived = [];
   const up = s => s.replace(/^./, c => c.toUpperCase()), me = () => G.players[0], mark = () => (G.concord ||= { seen: {} });
   const own = (o, k, v) => Object.defineProperty(o, k, { value: v, writable: true, enumerable: true, configurable: true });
@@ -127,7 +130,7 @@
   function stand() {
     if (!playing()) return;
     const foe = G.players.filter(p => p !== me() && p.hp > 0).sort((a, b) => b.hp - a.hp)[0];
-    C.stand({ round: R ? R.label(G) : '', stage: stage(), hp: Math.max(0, me().hp), full: G.startHp, left: G.players.filter(p => p.hp > 0).length, of: G.players.length, rank: 1 + G.players.filter(p => p !== me() && p.hp > 0 && p.hp >= me().hp).length, counsel: me().counsel.slice(), low: mark().low = Math.min(mark().low ?? G.startHp, Math.max(0, me().hp)), foe: foe && { name: foe.power ? C.CAST[foe.power].the : foe.short || foe.name, hp: foe.hp }, rivals: G.players.filter(p => p.power).map(p => ({ id: p.power, land: !!p.land, hp: Math.max(0, p.hp), out: p.out || 0 })), over: G.over ? { won: !!G.over.won, place: G.over.place } : null });
+    C.stand({ round: R ? R.label(G) : '', stage: stage(), hp: Math.max(0, me().hp), full: G.startHp, left: G.players.filter(p => p.hp > 0).length, of: G.players.length, rank: 1 + G.players.filter(p => p !== me() && p.hp > 0 && p.hp >= me().hp).length, counsel: me().counsel.slice(), low: mark().low = Math.min(mark().low ?? G.startHp, Math.max(0, me().hp)), foe: foe && { name: foe.power ? C.CAST[foe.power].the : foe.short || foe.name, hp: foe.hp }, rivals: G.players.filter(p => p.power).map(p => ({ id: p.power, land: !!p.land, hp: Math.max(0, p.hp), out: p.out || 0 })), over: G.over ? { won: !!G.over.won, place: G.over.place } : null, bridge: { read: G.concord?.seen?.got?.vassalia || 0, last: G.concord?.aidReceipt || null } });
   }
   // Whoever you open from the seats is told in two lines: whether they hold land too, and that nobody at this table met in life.
   addEventListener('DOMContentLoaded', () => {
@@ -147,14 +150,42 @@
     const st = stage(), v = C.standing('vassalia'), turn = C.meet.turnFor(st, v.of); if (!turn || v.round >= turn || (mark().met || 0) >= st) return null;
     return { stage: st, turn, now: v.round };
   }
+  // Surface the existing checkpoint during planning, without adding a gate, forcing focus, or changing a saved match.
+  // Keep the native Fight button and its click route: the player may still plan, open the existing plate, or waive it.
+  const labels = new WeakMap();
+  function handoffCue() {
+    const b = document.querySelector('#shopbar [data-a="fight"]'); if (!b) return;
+    const h = !b.disabled && playing() && !G.pending.length && !G.fight ? held() : null;
+    const old = labels.get(b);
+    if (!h || (!old && !/^(Fight|Next)/.test(b.textContent.trim()))) {
+      if (old) {
+        b.textContent = old.text; if (old.title == null) b.removeAttribute('title'); else b.setAttribute('title', old.title);
+        if (old.aria == null) b.removeAttribute('aria-label'); else b.setAttribute('aria-label', old.aria);
+        delete b.dataset.concordHandoff; labels.delete(b);
+      }
+      return;
+    }
+    if (!old) labels.set(b, { text: b.textContent, title: b.getAttribute('title'), aria: b.getAttribute('aria-label') });
+    const text = 'Vassalia first', why = `${text}. Vassalia is on turn ${h.now}; reach turn ${h.turn} together. Open the tide choice to go there or fight now.`;
+    if (b.textContent !== text) b.textContent = text;
+    if (b.title !== why) b.title = why;
+    if (b.getAttribute('aria-label') !== why) b.setAttribute('aria-label', why);
+    b.dataset.concordHandoff = 'waiting';
+  }
+  // The shop bar is rebuilt by native purchases, rolls and Undo. Refresh after its render, and when the land catches up.
+  addEventListener('DOMContentLoaded', () => {
+    const bar = document.getElementById('shopbar');
+    if (bar) new MutationObserver(handoffCue).observe(bar, { childList: true });
+    handoffCue();
+  });
   const past = () => { mark().met = stage(); };
-  const plate = h => C.meet.show('The tide is in', `Vassalia is on turn ${h.now}. You go on together from turn ${h.turn}.`, 'Fight now', () => { past(); document.querySelector('#shopbar [data-a="fight"]')?.click(); });
+  const plate = h => C.meet.show('Meet at the tide', `Vassalia is on turn ${h.now}. Reach turn ${h.turn} to begin this chapter together, or fight now.`, 'Fight now', () => { past(); document.querySelector('#shopbar [data-a="fight"]')?.click(); });
   addEventListener('click', e => {
     if (!e.target.closest?.('#shopbar [data-a="fight"]') || !playing() || G.pending.length || G.fight) return;
     const h = held(); if (!h) return past();
     e.preventDefault(); e.stopImmediatePropagation(); plate(h);
   }, true);
-  setInterval(() => { if (!C.meet?.shown()) return; const h = held(); if (h) return plate(h); C.meet.hide(); if (playing() && !G.over && !G.fight) { const v = C.standing('vassalia'); C.slip(v?.sealed || v?.over ? 'The land has finished its turns' : 'Vassalia has caught up', 'Fight when you are ready', 'wave'); } }, 500);
+  setInterval(() => { handoffCue(); if (!C.meet?.shown()) return; const h = held(); if (h) return plate(h); C.meet.hide(); if (playing() && !G.over && !G.fight) { const v = C.standing('vassalia'); C.slip(v?.sealed || v?.over ? 'The land has finished its turns' : 'Vassalia has caught up', 'Fight when you are ready', 'wave'); } }, 500);
   C.held = held;
 
   C.kinds = k => L && playing() ? L.kindCount(me().board, k) : 0; // how many of a kind stand on your board, for the philosophers' cards (link/sages.js)

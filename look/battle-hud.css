@@ -93,3 +93,51 @@ html[data-battle-hud] .deed.deed li small,html[data-battle-hud] .deed.deed li em
  html[data-battle-hud] #concordBattleHud#concordBattleHud ol{grid-template-rows:repeat(4,28px)}
  html[data-battle-hud] #concordBattleHud#concordBattleHud .bh-board{width:min(100%,110px)}
 }
+
+/* Mirrored actual rival identity, not a generic damage-only widget. */
+#concordBattleHud .bh-identity{display:flex;align-items:center;gap:5px;padding:4px 5px 2px;color:#efd8b2;min-height:34px}
+#concordBattleHud .bh-identity img,#concordBattleHud .bh-wild-seal{width:26px;height:29px;object-fit:contain;display:grid;place-items:center;color:#bda77b;flex:none}
+#concordBattleHud .bh-identity div{min-width:0;display:grid;gap:1px}
+#concordBattleHud .bh-identity b{font:600 12px/1.1 var(--ui,sans-serif);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#concordBattleHud .bh-identity small{font:600 10px/1 var(--ui,sans-serif);color:#ceaa98}
+#concordBattleHud .bh-scholar{display:grid;grid-template-columns:25px 1fr;align-items:center;gap:4px;padding:2px 0;border-top:1px solid #a58a5c42}
+#concordBattleHud .bh-scholar :is(img,i){display:grid;place-items:center;width:25px;height:25px;object-fit:cover;border-radius:3px;background:#302b22;font-style:normal}
+#concordBattleHud .bh-scholar div{display:grid;gap:1px;min-width:0;font:500 11px/1.1 var(--ui,sans-serif)}
+#concordBattleHud .bh-scholar b{color:#efe0bf;font-weight:700}
+#concordBattleHud .bh-scholar small{font:500 10.5px/1.1 var(--ui,sans-serif)}
+#concordBattleHud .bh-reserves{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px}
+#concordBattleHud .bh-reserve{position:relative;aspect-ratio:1/1;max-height:39px;overflow:hidden;display:grid;place-items:center;border:1px solid #a48c64;border-radius:50%;background:#191b1a;color:#b5a886}
+#concordBattleHud .bh-reserve :is(.painting,.mount){position:absolute;inset:0;width:100%;height:100%;overflow:hidden}
+#concordBattleHud .bh-reserve img{width:100%;height:100%;object-fit:cover}
+#concordBattleHud .bh-reserve b{position:absolute;bottom:0;color:#ffdb84;text-shadow:0 1px 2px #000;font-size:10px}
+#concordBattleHud .bh-reserve.empty{opacity:.48}
+#concordBattleHud .bh-gear{display:flex;flex-wrap:wrap;gap:2px}
+#concordBattleHud .bh-gear>span{display:grid;place-items:center;width:22px;height:22px}
+#concordBattleHud .bh-gear .relic-art{width:20px;height:20px}
+#concordBattleHud .bh-none{margin:1px 0;font:500 11px/1.15 var(--ui,sans-serif);color:#c7bda5}
+@media (any-pointer:coarse) and (min-width:680px) and (max-width:1100px) and (aspect-ratio>=1) and (min-height:520px){
+ #concordBattleHud{width:clamp(136px,20vw,172px);max-height:calc(100dvh - 63px);top:5px;right:4px}
+ html[data-battle-hud] #concordBattleHud#concordBattleHud ol{grid-template-rows:repeat(4,24px);gap:1px}
+ #concordBattleHud ol li{grid-template-columns:21px minmax(0,1fr);grid-template-rows:13px 4px;gap:1px 2px}
+ #concordBattleHud ol li b{font-size:10px}
+ #concordBattleHud .bh-portrait{width:21px;height:21px}
+ html[data-battle-hud] #concordBattleHud#concordBattleHud section{padding:2px 4px}
+ #concordBattleHud .bh-identity{min-height:30px}
+ #concordBattleHud .bh-reserve{max-height:36px}
+}
+/* Actual damage is still counted by the simulator and shown in the right
+   rail. Floating numeric hits clutter the champion and HP/power bars. */
+html[data-battle-hud] #arena3d.on #ov3 .num:not(.cast){visibility:hidden!important}
+
+@media (any-pointer:coarse) and (min-width:680px) and (max-width:1100px) and (aspect-ratio>=1) and (min-height:520px){
+ /* Keep the actual rival bench, counsel, kit and opening formation on the
+    same right strip; extra traits may expand rather than displace all four. */
+ html[data-battle-hud] #concordBattleHud#concordBattleHud .bh-traits li{height:16px;min-height:0;padding:1px 2px;line-height:1.05}
+ html[data-battle-hud] #concordBattleHud#concordBattleHud .bh-traits li span{font-size:10.5px;line-height:1.05}
+ html[data-battle-hud] #concordBattleHud#concordBattleHud details summary{min-height:22px;height:22px;font:600 10px/1 var(--ui,sans-serif)}
+ html[data-battle-hud] #concordBattleHud#concordBattleHud .bh-board{width:min(100%,76px)}
+ #concordBattleHud .bh-reserves{grid-template-columns:repeat(3,24px);justify-content:center;gap:2px}
+ #concordBattleHud .bh-reserve{max-height:24px}
+ #concordBattleHud .bh-identity{padding-block:2px}
+ #concordBattleHud .bh-teams{padding-block:2px}
+}

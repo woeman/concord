@@ -15,24 +15,22 @@ const match = () => window.CONCORD?.match?.(), me = () => match()?.players[0], f
 
 // The drawers are informational: the original council invitations and the
 // land reward machinery remain the only ways to gain a boon.
-let scholarOpen=false;
+const HEADS=new Set('heraclitus diogenes marcus epictetus plato laozi socrates aristotle hobbes nietzsche descartes smith keynes confucius epicurus avicenna alfarabi alghazali'.split(' '));
 function scholarRibbon(title) {
   const G=match(),p=me(),C=window.CONCORD;if(!title||!G||!p||!L)return;
   const sages=G.on?.scholarly ? (p.counsel||[]).map(id=>L.COUNSEL_BY[id]).filter(Boolean) : [];
   const land=C.landEffects?.();
   let el=box.querySelector('.concord-scholar');
   if(!sages.length&&!land){el?.remove();return}
-  if(!el){el=document.createElement('details');el.className='concord-scholar';el.open=scholarOpen;
-    el.addEventListener('toggle',()=>{scholarOpen=el.open});title.after(el);}
-  const pic=c=>new URL('../Agora/art/h/'+(c.head||c.id)+'.webp',C.base).href;
-  const faces=sages.map(c=>`<img src="${esc(pic(c))}" alt="" loading="lazy">`).join('');
+  if(!el){el=document.createElement('section');el.className='concord-scholar';el.setAttribute('aria-label','Council and land');title.after(el);}
+  const face=c=>HEADS.has(c.head||c.id)?'<img src="'+esc(new URL('../Agora/art/h/'+(c.head||c.id)+'.webp',C.base).href)+'" alt="" loading="lazy">':'<i aria-hidden="true">'+esc(c.name.slice(0,2))+'</i>';
   const rows=sages.map(c=>{
-    const fit=!!c.fit?.(p.board),gift=(fit?c.greater:c.gift)||c.gift||[];
-    return `<div class="scholar-row"><img src="${esc(pic(c))}" alt="" loading="lazy"><div><b>${esc(c.name)}</b><span>${esc(gift.join(' '))}</span>${fit&&c.big?`<small>${esc(c.big)}</small>`:''}</div></div>`;
+    const fit=!!c.fit?.(p.board,R.ctxOf(G,p)),gift=(fit?c.greater:c.gift)||c.gift||[];
+    return `<div class="scholar-row" data-sage="${esc(c.id)}" title="${esc(fit?c.big:c.base)}">${face(c)}<div><b>${esc(c.name)}</b><span>${esc(gift.join(' '))}</span></div></div>`;
   }).join('');
   const receipts=land?.received||[];
-  const aid=land?`<div class="scholar-land"><b>Vassalia aid</b>${land.crown?'<span>Crown at last deal: 1 free look</span>':''}${land.freeLooks>0?`<span>Free looks left: ${land.freeLooks} (total)</span>`:''}${receipts.map(x=>`<small data-receipt-target="${esc(x.art||'all')}">${esc(x.from)}: ${esc(x.received)}</small>`).join('')}${!land.crown&&!land.freeLooks&&!receipts.length?'<small>No ongoing aid shown</small>':''}</div>`:'';
-  const html=`<summary data-receipt-target="all"><span class="scholar-faces">${faces}</span><b>${sages.length?'Council '+sages.length:'Council'}${land?' · Land':''}</b><span aria-hidden="true">›</span></summary><div class="scholar-contents">${rows}${aid}</div>`;
+  const aid=land?`<div class="scholar-land" data-receipt-target="all"><b>Vassalia aid</b>${land.crown?'<span>Crown: 1 free look</span>':''}${land.freeLooks>0?`<span>Free looks: ${land.freeLooks}</span>`:''}${receipts.map(x=>`<small data-receipt-target="${esc(x.art||'all')}">${esc(x.from)}: ${esc(x.received)}</small>`).join('')}${!land.crown&&!land.freeLooks&&!receipts.length?'<small>No ongoing aid</small>':''}</div>`:'';
+  const html=`<div class="scholar-contents">${rows}${aid}</div>`;
   if(el.dataset.said!==html){el.dataset.said=html;el.innerHTML=html;}
 }
 function dressCapacity(){
@@ -45,21 +43,60 @@ function dressCapacity(){
   el.setAttribute('aria-label','Level '+p.lvl+', '+cap+' places used'+(experience?', '+experience:''));
   el.innerHTML=`<b>Lv ${p.lvl} · ${cap}</b>${experience?`<small>${experience}</small>`:''}`;
 }
-// The native #game is deliberately hidden during combat. Keep a separate,
-// read-only snapshot of the actual reserves instead of re-opening the shop.
+// The native #game and its actionable formation UI hide during combat.
+// Preserve the *same* left ribbon slots and true standing in read-only form.
+// Never invoke shop, scout, simulation, or rule actions to draw a battle HUD.
 const battleBench=Object.assign(document.createElement('section'),{id:'concordBattleBench'});
 battleBench.setAttribute('aria-label','Reserves, read only');document.body.append(battleBench);
-let benchKey='';
+const battleStanding=Object.assign(document.createElement('section'),{id:'concordBattleStanding'});
+battleStanding.setAttribute('aria-label','Standings, read only');document.body.append(battleStanding);
+const battleArm=Object.assign(document.createElement('section'),{id:'concordBattleArm'});
+battleArm.setAttribute('aria-label','Armoury, read only');document.body.append(battleArm);
+const snapshot=(source,del=[])=>{
+  const node=source.cloneNode(true);
+  for(const e of node.querySelectorAll('[id]'))e.removeAttribute('id');
+  for(const e of node.querySelectorAll('button,[tabindex],[role=button]')){
+    e.removeAttribute('tabindex');e.removeAttribute('role');
+    if(e.tagName==='BUTTON'){const span=document.createElement('span');span.className=e.className;for(const a of e.attributes)if(/^data-|^aria-|^title$/.test(a.name))span.setAttribute(a.name,a.value);span.innerHTML=e.innerHTML;e.replaceWith(span)}
+  }
+  for(const e of node.querySelectorAll(del.join(',')||'[data-no-such-element]'))e.remove();
+  return node.innerHTML;
+};
+let benchKey='',standingKey='',armKey='';
 function battleReserves(){
-  if(!fighting()||!D||!F||!R||!me()){battleBench.hidden=true;return}
-  battleBench.hidden=false;
-  const units=me().bench||[],key=units.map(u=>u.cid+':'+u.star+':'+u.uid).join('|');
-  if(key===benchKey&&battleBench.children.length)return;
-  benchKey=key;
-  battleBench.innerHTML='<h3>Reserves</h3><div class="battle-reserve-grid">'+Array.from({length:R.BENCH||9},(_,i)=>{
-    const u=units[i],d=u&&D.byId[u.cid];
-    return d?`<div class="battle-reserve" aria-label="${esc(d.name+' '+u.star+' stars')}" title="${esc(d.name)}">${F.championFace({d,star:u.star})}<b>${'★'.repeat(u.star||1)}</b></div>`:'<div class="battle-reserve empty" aria-label="Empty reserve"></div>';
-  }).join('')+'</div>';
+  const G=match(),p=me(),source=$('bench'),lobby=$('lobby'),tray=$('tray');
+  if(!fighting()||!D||!F||!R||!p||!source||!lobby){battleBench.hidden=battleStanding.hidden=battleArm.hidden=true;return}
+  battleBench.hidden=battleStanding.hidden=battleArm.hidden=false;
+  const units=p.bench||[],key=units.map(u=>u.cid+':'+u.star+':'+u.uid).join('|')+':'+source.innerHTML;
+  // The native bench's sockets and actual rank portraits, not invented
+  // empty circles. Preserve existing details, strip actionable semantics.
+  if(key!==benchKey||!battleBench.children.length){
+    benchKey=key;
+    battleBench.innerHTML='<div class="battle-reserve-grid">'+snapshot(source)+'</div>';
+  }
+  const peers=G.players.slice().sort((a,b)=>b.hp-a.hp||a.id-b.id);
+  const k=peers.map(x=>x.id+':'+x.hp+':'+x.power).join('|')+':'+G.fight?.opp+':'+lobby.innerHTML;
+  if(k!==standingKey||!battleStanding.children.length){
+    standingKey=k;
+    const copy=document.createElement('div');copy.innerHTML=snapshot(lobby);
+    for(const el of copy.querySelectorAll('[data-pid]')){
+      const q=G.players.find(x=>String(x.id)===el.dataset.pid);if(!q)continue;
+      const rank=peers.indexOf(q)+1;
+      el.classList.toggle('foe',G.fight?.opp===q.id);
+      el.classList.toggle('me',q.id===p.id);el.dataset.place=rank;
+      el.querySelector('.n').textContent=Math.max(0,q.hp);
+      const crest=q.power&&window.CONCORD?.crestOf?.(q.power);
+      if(crest){const face=el.querySelector('.sentinel');if(face){face.replaceChildren(Object.assign(document.createElement('img'),{src:crest,alt:''}));face.classList.add('concord-battle-crest')}}
+      el.setAttribute('aria-label',(q.id===p.id?'You':q.name)+', rank '+rank+', '+Math.max(0,q.hp)+' health'+(G.fight?.opp===q.id?', current rival':''));
+    }
+    battleStanding.dataset.place=peers.indexOf(p)+1;
+    battleStanding.replaceChildren(...copy.children);
+  }
+  const held=p.tray||[],keyArm=held.join('|')+':'+tray?.innerHTML;
+  if(keyArm!==armKey||!battleArm.children.length){
+    armKey=keyArm;
+    battleArm.innerHTML='<span>Armoury'+(held.length?' '+held.length:'')+'</span>';
+  }
 }
 new MutationObserver(battleReserves).observe(page,{attributes:true,attributeFilter:['data-battle-hud']});
 const fightArena=$('arena3d');if(fightArena)new MutationObserver(battleReserves).observe(fightArena,{attributes:true,attributeFilter:['class']});
@@ -213,6 +250,40 @@ each(tools, () => {
   tools.insertAdjacentHTML('beforeend', `<button class="btn" type="button" data-more aria-haspopup="menu" aria-expanded="${!more.hidden}" aria-label="More" title="More">${DOTS}</button>`);
 });
 new MutationObserver(dressCapacity).observe($('stats'),{childList:true});
+// Recap is a small, native-linked control next to the round. If a narrow
+// layout has no safe space there, retain the original button rather than hide it.
+const recapProxy=Object.assign(document.createElement('button'),{id:'concordRecap',type:'button',textContent:'Recap',hidden:true});
+recapProxy.title='Last battle recap';recapProxy.setAttribute('aria-label','Last battle recap');document.body.append(recapProxy);
+recapProxy.onclick=()=>{const b=tools.querySelector('[data-report]');if(b&&!b.disabled)b.click()};
+let recapFrame=0;
+function placeRecap(){
+  recapFrame=0;
+  const real=tools.querySelector('[data-report]'),round=document.querySelector('.top #strip .round'),game=$('game');
+  const active=real&&round&&!game.hidden&&!game.classList.contains('lesson')&&!game.classList.contains('choosing')&&!!document.querySelector('#arena3d.planning')&&!document.body.classList.contains('bare-court');
+  const rr=round?.getBoundingClientRect(),tr=box.getBoundingClientRect();
+  // At wide sizes the engraved round frame begins just after the left
+  // ribbon; there is a real 44px target between those two features.
+  const w=46,h=44,x=rr?rr.left-w-3:0,y=rr?Math.max(0,rr.top+(rr.height-h)/2):0;
+  const fits=active&&innerWidth>=680&&innerWidth>=innerHeight&&x>=tr.right+3&&y+h<innerHeight&&rr.width>0;
+  recapProxy.hidden=!fits;page.toggleAttribute('data-concord-recap',!!fits);
+  if(fits){recapProxy.style.left=x+'px';recapProxy.style.top=y+'px';}
+}
+const queueRecap=()=>{if(!recapFrame)recapFrame=requestAnimationFrame(placeRecap)};
+new MutationObserver(queueRecap).observe(tools,{childList:true,subtree:true});
+new MutationObserver(queueRecap).observe($('strip'),{childList:true,subtree:true});
+new MutationObserver(queueRecap).observe($('arena3d'),{attributes:true,attributeFilter:['class']});
+new MutationObserver(queueRecap).observe(document.body,{attributes:true,attributeFilter:['class']});
+addEventListener('resize',queueRecap);queueRecap();
+function layerRain(){
+  const w=$('sagaWater'),a=$('arena3d'),cv=$('gl3');
+  if(!w||!a||!cv)return;
+  const native=a.classList.contains('planning')||a.classList.contains('on');
+  if(native&&w.parentElement!==a)cv.after(w);
+  else if(!native&&w.parentElement!==document.body)document.body.append(w);
+}
+new MutationObserver(layerRain).observe(document.body,{childList:true});
+new MutationObserver(layerRain).observe($('arena3d'),{attributes:true,attributeFilter:['class']});
+layerRain();
 const bar = $('shopbar');
 each(bar, () => {
   const x = bar.querySelector('[data-a=xp]'), r = bar.querySelector('[data-a=roll]'), l = bar.querySelector('[data-a=lock]'); if (!l || l.dataset.said) return; l.dataset.said = 1;

@@ -5,6 +5,10 @@ import {byId, TRAITS} from '../../Agora/bestiary/js/data.js';
 import {COLS, ROWS, tierOf} from '../../Agora/bestiary/js/sim.js';
 import {portrait} from '../../Agora/bestiary/modes/js/portraits.js';
 import {crest} from '../../Agora/bestiary/modes/js/agora/traits.js';
+import {COUNSEL_BY} from '../../Agora/bestiary/modes/js/agora/layers.js';
+import {ctxOf} from '../../Agora/bestiary/modes/js/agora/rules.js';
+import {itemName} from '../../Agora/bestiary/js/items.js';
+import {icon as itemIcon} from '../../Agora/bestiary/modes/js/agora/equipment.js';
 export * from '../../Agora/bestiary/js/fight-stats.js?own';
 
 const page=document.documentElement,C=window.CONCORD;
@@ -48,6 +52,32 @@ function formation(B){
   }
   return '<div class="bh-board" role="img" aria-label="Opposing opening formation, '+units.length+' champions" style="--cols:'+COLS+'">'+cells.join('')+'</div>';
 }
+// Everything here is either the *actual* opening army or information
+// the native scout already lists for this keeper. In particular, do not
+// disclose the bot's unspent inventory/shop: only visible equipped gear.
+const HEADS=new Set('heraclitus diogenes marcus epictetus plato laozi socrates aristotle hobbes nietzsche descartes smith keynes confucius epicurus avicenna alfarabi alghazali'.split(' '));
+function opponentRibbon(G,B,p,crestSrc,foe){
+  const army=original(B).filter(u=>u.side==='B'),src=new Set(army.map(u=>u.src).filter(x=>x!=null));
+  const rank=p?G.players.slice().sort((a,b)=>b.hp-a.hp||a.id-b.id).indexOf(p)+1:null;
+  const title=p?p.short||p.name:/^wild( creatures)?$/i.test(foe)?'Wild creatures':foe;
+  const heading='<div class="bh-identity"'+(p?' data-opponent="'+esc(p.id)+'"':'')+'>'+(crestSrc?'<img src="'+esc(crestSrc)+'" alt="">':'<span class="bh-wild-seal" aria-hidden="true">◇</span>')+'<div><b>'+esc(title)+'</b><small>'+(p?'#'+rank+' · '+Math.max(0,p.hp)+' HP':army.length+' creatures')+'</small></div></div>';
+  if(!p)return {heading,council:'',reserves:'',gear:''};
+  // In the live simulator each fighter keeps its original roster uid in
+  // src. This is the same reserve definition used by native scout.
+  const roster=p.bot?p.roster:p.board, mapped=src.size===army.length;
+  const reserves=p.bot?(mapped?roster.filter(u=>!src.has(u.uid)):null):p.bench;
+  const counsel=G.on?.scholarly?(p.counsel||[]).map(id=>COUNSEL_BY[id]).filter(Boolean):[];
+  const cards=counsel.map(c=>{
+    const good=!!c.fit?.(army,ctxOf(G,p)),gift=(good?c.greater:c.gift)||c.gift||[];
+    const k=c.head||c.id,face=HEADS.has(k)?'<img src="'+esc(new URL('../Agora/art/h/'+k+'.webp',C.base).href)+'" alt="">':'<i>'+esc(c.name.slice(0,2))+'</i>';
+    return '<div class="bh-scholar" data-sage="'+esc(c.id)+'" title="'+esc(good?c.big:c.base)+'">'+face+'<div><b>'+esc(c.name)+'</b><small>'+esc(gift.join(' '))+'</small></div></div>';
+  }).join('');
+  const reserveGrid=reserves?'<div class="bh-reserves" aria-label="'+reserves.length+' rival reserves">'+Array.from({length:Math.max(0,Math.min(9,Math.max(3,Math.ceil(reserves.length/3)*3)))},(_,i)=>{const u=reserves[i];return u?'<span class="bh-reserve" title="'+esc(byId[u.cid]?.name||u.cid)+' · '+u.star+' stars" data-uid="'+esc(u.uid)+'">'+art(u)+'<b>'+('★'.repeat(u.star||1))+'</b></span>':'<span class="bh-reserve empty" aria-label="Empty">◇</span>'}).join('')+'</div>':'<p class="bh-none">Unavailable</p>';
+  const visibleUnits=[...army.map(u=>roster?.find(x=>x.uid===u.src)||u),...(reserves||[])];
+  const gear=visibleUnits.flatMap(u=>(u.items||[]).map(it=>({it,name:byId[u.cid]?.name||u.cid})));
+  const itemList=gear.length?'<div class="bh-gear">'+gear.slice(0,12).map(x=>'<span title="'+esc(x.name+' · '+itemName(x.it))+'" aria-label="'+esc(itemName(x.it))+'">'+itemIcon(x.it)+'</span>').join('')+(gear.length>12?'<small>+'+(gear.length-12)+'</small>':'')+'</div>':'<p class="bh-none">None equipped</p>';
+  return {heading,council:'<section class="bh-council" aria-label="Rival council">'+(cards||'<p class="bh-none">No advisers</p>')+'</section>',reserves:'<section class="bh-rival-reserves"><h3>Reserves'+(reserves?' · '+reserves.length:'')+'</h3>'+reserveGrid+(reserves?.length>9?'<small>+'+(reserves.length-9)+' more</small>':'')+'</section>',gear:'<section class="bh-armoury"><h3>Armoury · equipped</h3>'+itemList+'</section>'};
+}
 export function startMeter(B,options={}){
   // Preserve native flat-view and lesson behaviour verbatim. The new rail
   // only participates in the linked live 3D arena.
@@ -61,14 +91,15 @@ export function startMeter(B,options={}){
   const foe=opponent?.short||options.foe||'Wild';
   const panel=document.createElement('aside');panel.id='concordBattleHud';panel.setAttribute('aria-label','Battle comparison');
   const traits=traitRows(B),crestSrc=opponent?.power&&C.crestOf?.(opponent.power);
+  const rival=opponentRibbon(G,B,opponent,crestSrc,foe);
   panel.innerHTML='<button type="button" class="bh-open" aria-expanded="false" aria-controls="bh-content">Battle stats</button>'+
-    '<div id="bh-content"><header><strong>Battle</strong><select aria-label="Battle statistic">'+Object.entries(labels).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('')+'</select></header>'+
+    '<div id="bh-content">'+rival.heading+'<header><strong>Battle</strong><select aria-label="Battle statistic">'+Object.entries(labels).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('')+'</select></header>'+
     '<div class="bh-teams"><span>You <b></b></span><span>'+ (crestSrc?'<img src="'+esc(crestSrc)+'" alt="">':'') +esc(foe)+' <b></b></span></div>'+
     '<div class="bh-numbers" aria-label="Top four champions per side"><ol aria-label="Your top four"></ol><ol aria-label="Opposing top four"></ol></div>'+
-    '<section class="bh-traits" aria-label="Opposing traits"><h3>'+ (opponent?'Rival traits':'Wild traits')+'</h3>'+
-    (traits.length?'<ul>'+traits.slice(0,6).map(traitHtml).join('')+'</ul>':'<p>None active</p>')+
-    (traits.length>6?'<details><summary>+'+(traits.length-6)+' traits</summary><ul>'+traits.slice(6).map(traitHtml).join('')+'</ul></details>':'')+
-    '</section><section class="bh-formation"><h3>Opening formation</h3>'+formation(B)+'</section></div>';
+    '<section class="bh-traits" aria-label="Opposing traits"><h3>'+ (opponent?'Traits':'Wild traits')+'</h3>'+
+    (traits.length?'<ul>'+traits.slice(0,4).map(traitHtml).join('')+'</ul>':'<p>None active</p>')+
+    (traits.length>4?'<details><summary>+'+(traits.length-4)+' traits</summary><ul>'+traits.slice(4).map(traitHtml).join('')+'</ul></details>':'')+
+    '</section>'+rival.council+'<section class="bh-formation"><h3>Opening formation</h3>'+formation(B)+'</section>'+rival.gear+rival.reserves+'</div>';
   const lists=panel.querySelectorAll('ol'), totals=panel.querySelectorAll('.bh-teams b'), select=panel.querySelector('select'), open=panel.querySelector('.bh-open');
   const nodes=new Map();let current='dealt';
   function entry(u){

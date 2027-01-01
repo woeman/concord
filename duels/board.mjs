@@ -2,13 +2,15 @@ import {Board as NativeBoard} from '../../Agora/bestiary/js/board.js?concord-due
 import {byId} from '../../Agora/bestiary/js/data.js';
 import {moveOf} from '../../Agora/bestiary/js/formation.js';
 import {prepare,state,cue,contactSample,contactLock,family,restoreUpperContact} from './dispatch.mjs';
+import {beginCrowd,beforeCrowdEvents,afterCrowdEvents,withNativeWait,finishCrowd} from './crowd-contact.mjs';
+import {wingReach} from './free/wing-reach.mjs';
 export * from '../../Agora/bestiary/js/board.js?concord-duel-native';
 const grounded=f=>!!byId[f.cid]&&moveOf(byId[f.cid])!=='flier'&&!f.air;
 export class Board extends NativeBoard {
   frame(){
-    restoreUpperContact(this);prepare(this,grounded);
+    restoreUpperContact(this);prepare(this,grounded);beginCrowd(this,!family(this));
     const paint=this.paintFrame;
-    this.paintFrame=(...args)=>{contactLock(this);return paint.apply(this,args);};
+    this.paintFrame=(...args)=>{contactLock(this);finishCrowd(this,wingReach);return paint.apply(this,args);};
     try{const out=super.frame();if(this.duelTrace){const frame=contactSample(this);if(frame)this.duelTrace(frame);}return out;}
     finally{this.paintFrame=paint;}
   }
@@ -30,15 +32,17 @@ export class Board extends NativeBoard {
       if(mode==='semi'&&(s.roamer.cid==='peri'||s.roamer.air))return deliver(list);
       if((mode==='ground'||mode==='special')&&s.roamer.cid==='peri')return deliver(list);
     }
-    return deliver(super.awaitFliers(list));
+    return deliver(withNativeWait(this,()=>super.awaitFliers(list)));
   }
   events(list){
     const current=state(this);if(current)current.nativeContact=null;
     // Use only events actually delivered by the native renderer. A native
     // delayed hit must not get a duplicate or stale-lunge cue before delivery.
     const frame={delivered:list};(this._concordEventFrames??=[]).push(frame);
+    const crowd=family(this)?[]:beforeCrowdEvents(this,list,grounded);
     let out;try{out=super.events(list);}finally{this._concordEventFrames.pop();}
     list=frame.delivered;
+    afterCrowdEvents(this,list,crowd);
     for(let i=0;i<list.length;i++){
       const e=list[i];if(e.t!=='atk'||e.ranged||e.ruby||e.clash)continue;
       // The simulation already states whether the actual blow landed. Huma's

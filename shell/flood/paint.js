@@ -13,9 +13,13 @@ vec4 g4(vec2 p){return texture(grain,p);}
 const SKY = `
 vec3 sky(vec3 d,float fine){
   float y=max(d.y,0.)+.15;vec2 p=eye.xz+d.xz*(330./y);float r=length(p),a=.62*log(r*.004+.25)-T*mix(.010,.007,titleLook);
-  mat2 R=mat2(cos(a),-sin(a),sin(a),cos(a));vec2 q=R*p*.00021;
-  float n=g4(q+vec2(T*.0009,0.)).r;vec2 wr=vec2(n,g4(q*1.3+.37).r)*.16;float m=g4(q*2.3+wr+vec2(.3,T*.0018)).r,k=fine>.5?g4(q*6.1+wr*1.7-vec2(T*.003,0.)).r:.5;
-  vec2 s=normalize(R*vec2(-.6,.8))*.020;float c=n*.50+m*.33+k*.17,u=g4(q+s+vec2(T*.0009,0.)).r*.50+g4(q*2.3+wr+s*2.3+vec2(.3,T*.0018)).r*.33+k*.17;
+  mat2 R=mat2(cos(a),-sin(a),sin(a),cos(a));vec2 q=R*p*.00021;q*=mix(vec2(1.),vec2(.72,1.18),titleLook);
+  // Higher clouds drift slowly; the lower, ragged deck moves faster across them.
+  vec2 upper=vec2(T*.0009,0.)+titleLook*vec2(T*.0015,-T*.00065);
+  vec2 lower=vec2(.3,T*.0018)+titleLook*vec2(T*.0062,-T*.0023);
+  vec2 wisps=vec2(T*.003,0.)+titleLook*vec2(T*.007,-T*.004);
+  float n=g4(q+upper).r;vec2 wr=vec2(n,g4(q*1.3+.37).r)*.16;float m=g4(q*2.3+wr+lower).r,k=fine>.5?g4(q*6.1+wr*1.7-wisps).r:.5;
+  vec2 s=normalize(R*vec2(-.6,.8))*.020;float c=n*.50+m*.33+k*.17,u=g4(q+s+upper).r*.50+g4(q*2.3+wr+s*2.3+lower).r*.33+k*.17;
   float thick=smoothstep(.30,.72,c),edge=clamp((c-u)*4.2+.30,0.,1.9);
   float low=exp(-max(d.y,0.)*9.),mid=exp(-max(d.y,0.)*3.);
   float side=.25+.75*pow(max(0.,dot(normalize(d.xz+1e-4),keyDir.xz)),2.);
@@ -26,7 +30,10 @@ vec3 sky(vec3 d,float fine){
   col*=mix(1.,1.-bank*.42,titleLook);
   col+=cLow*titleLook*mid*(1.-side)*(.08+.08*edge)*(1.-smoothstep(.28,.62,c));
   float b=max(0.,dot(d,normalize(bolt.xyz-eye)));
-  col+=vec3(.62,.74,1.)*bolt.w*(pow(b,9.)*.75+pow(b,70.)*1.0+.035)*(.12+1.3*edge)*mix(1.,.4,thick);
+  // A flash lights the cloud mass from within, not a uniform blue screen flash.
+  vec3 sheet=vec3(.62,.74,1.)*bolt.w*(pow(b,9.)*.75+pow(b,70.)*1.0+.035)*(.12+1.3*edge)*mix(1.,.4,thick);
+  vec3 within=vec3(.72,.81,.96)*bolt.w*(pow(b,7.)*.36+pow(b,30.)*.64)*(.28+edge*.76)*mix(.35,1.,thick);
+  col+=mix(sheet,within,titleLook);
   return col;}
 `;
 // Haze between here and there, lit by whatever burns inside it.
@@ -154,7 +161,7 @@ void main(){
   vec3 L=lamp-W;float d2=dot(L,L);L/=sqrt(d2);body+=cSea*FIRE*lampOn*7./(1.+d2*.035)*(.35+.65*max(0.,dot(n,L)))*(.6+up);
   vec3 col=mix(body,rf,F);
   vec3 h=normalize(L+v);float s=max(0.,dot(nf,h));col+=FIRE*lampOn*(pow(s,mix(260.,205.,titleLook))*mix(26.,19.,titleLook)+pow(s,42.)*mix(1.5,1.05,titleLook))/(1.+d2*.012);
-  for(int i=0;i<3;i++){vec3 B=bowls[i].xyz-W;float q=dot(B,B);B/=sqrt(q);float z=max(0.,dot(nf,normalize(B+v)));col+=FIRE*bowls[i].w*((pow(z,300.)*7.+pow(z,50.)*.5)/(1.+q*.05)+cSea*1.6/(1.+q*.5));}
+  for(int i=0;i<3;i++){vec3 B=bowls[i].xyz-W;float q=dot(B,B);B/=sqrt(q);float z=max(0.,dot(nf,normalize(B+v)));col+=FIRE*bowls[i].w*((pow(z,300.)*mix(7.,4.2,titleLook)+pow(z,50.)*mix(.5,.17,titleLook))/(1.+q*.05)+cSea*mix(1.6,.75,titleLook)/(1.+q*.5));}
   float bs=max(0.,dot(nf,normalize(normalize(bolt.xyz-W)+v)));col+=vec3(.7,.8,1.)*bolt.w*pow(bs,60.)*.6;
   // foam: torn from the crests by the wind, and wherever the sea meets something
   float g1=g4(p0*.052+vec2(T*.010,T*.006)).g,g2=g4(p0*.19-vec2(T*.02,0.)).b,g3=g4(p0*vec2(.5,.45)).r;float fo=smoothstep(.30,.62,cr*wind*.62+(g1-.5)*.40)*smoothstep(.45,.95,g1*.45+g3*.35+g4(p0*1.3).r*.35)*(.35+.65*far);
@@ -194,24 +201,67 @@ export const palmFS = HEAD + AIR + `in vec3 W,N;in vec2 uv;in float tr;out vec4 
 // Clay bowls with a wick in them, afloat. One for each game.
 export const bowlVS = HEAD + WAVES + `
 layout(location=0) in vec3 a;layout(location=1) in vec3 b;uniform vec4 at;out vec3 W,N,P;void main(){float c=cos(at.w),s=sin(at.w);P=a;vec3 q=a,n;float cr;vec3 o_=swell(at.xz,n,cr);n=normalize(vec3(n.x,1.6,n.z));vec3 r=normalize(cross(n,vec3(0.,0.,1.)));vec3 f=cross(r,n);q=vec3(q.x*c-q.z*s,q.y,q.x*s+q.z*c);vec3 m=vec3(b.x*c-b.z*s,b.y,b.x*s+b.z*c);
+  // Shallow saucer, fitting a hand rather than a person. Imperfect thrown clay rim.
+  float rim=smoothstep(.10,.30,P.y)*sin(atan(P.z,P.x)*5.+.7)*.019;
+  q*=mix(vec3(1.),vec3(.76,.68,.76),titleLook);
+  q.y+=titleLook*rim;
+  m=normalize(m*mix(vec3(1.),vec3(.68,.76,.68),titleLook));
   W=at.xyz+r*q.x+n*q.y+f*q.z;N=r*m.x+n*m.y+f*m.z;gl_Position=VP*vec4(W.x,W.y*flip,W.z,1.);}`;
 export const bowlFS = HEAD + SKY + AIR + `in vec3 W,N,P;out vec4 o;uniform float lit;void main(){if(flip<0.&&W.y<-.1)discard;vec3 n=normalize(N),v=eye-W;float t=length(v);v/=t;float g=g4(P.xz*.35+P.y*.3).r,rr=length(P.xz);vec3 c=mix(vec3(.17,.085,.048),vec3(.36,.19,.105),g);c*=1.-.45*smoothstep(.03,.0,abs(P.y-.20))-.35*smoothstep(.02,.0,abs(P.y-.28));
   vec3 col=c*(cTop*1.2+cLow*.8+cFog*.3)+c*cKey*.4*max(0.,dot(n,keyDir))+c*vec3(.66,.78,1.)*bolt.w;vec3 F=vec3(0.,.52,0.)-P;float d2=dot(F,F);bool in_=dot(n.xz,P.xz)<0.;if(in_||P.y>.30)col+=c*FIRE*lit*2.2/(.12+d2);col+=c*FIRE*lit*.16*(P.y>.2?1.:.35);
-  vec3 L=lamp-W;float q=dot(L,L);L/=sqrt(q);col+=c*FIRE*lampOn*4.5*max(0.,dot(n,L))/(1.+q*.04);float f=pow(1.-max(0.,dot(n,v)),4.);col+=sky(reflect(-v,n),0.)*f*.5;o=vec4(air(col,W,t),1.);}`;
+  vec3 L=lamp-W;float q=dot(L,L);L/=sqrt(q);col+=c*FIRE*lampOn*4.5*max(0.,dot(n,L))/(1.+q*.04);float f=pow(1.-max(0.,dot(n,v)),4.);col+=sky(reflect(-v,n),0.)*f*.5;
+  if(titleLook>.5){
+    // Waterlogged terracotta, irregular kiln flecks, wheel toolmarks, an oil-darkened basin.
+    float pits=g4(P.xz*2.7+P.y*vec2(1.9,-2.1)).a, speck=g4(P.xz*8.7+P.y*vec2(11.,-7.)).r;
+    float wheel=.5+.5*sin(P.y*102.+pits*5.);
+    vec3 clay=mix(vec3(.075,.038,.021),vec3(.24,.126,.072),g*.60+pits*.40);
+    clay*=mix(.69,1.08,speck)*mix(.86,1.,wheel);
+    float basin=float(in_)*(1.-smoothstep(.08,.21,P.y)), wet=(1.-smoothstep(-.02,.13,P.y));
+    clay=mix(clay,vec3(.026,.017,.011),max(basin*.79,wet*.45));
+    // Close, low warm light spills over the inner rim; a dark wet body catches sky.
+    vec3 warm=vec3(1.,.49,.16);vec3 toWick=vec3(0.,.34,0.)-P;float a=dot(toWick,toWick);
+    float wickLit=float(in_||P.y>.27)*max(.15,dot(normalize(toWick),n));
+    col=clay*(cTop*1.35+cLow*.90+cFog*.40)+clay*cKey*.50*max(0.,dot(n,keyDir));
+    col+=clay*warm*lit*wickLit*1.45/(.11+a);
+    float sheen=pow(max(0.,dot(n,normalize(v+normalize(toWick)))),mix(22.,62.,basin));
+    col+=warm*lit*sheen*(.026+basin*.12)+sky(reflect(-v,n),0.)*f*mix(.09,.30,max(basin,wet));
+    col+=clay*warm*lampOn*3.8*max(0.,dot(n,L))/(1.+q*.04)+clay*vec3(.70,.79,.92)*bolt.w*.65;
+  }
+  o=vec4(air(col,W,t),1.);}`;
 // Flames and their glow, rain, lightning: light alone, added to what is there.
 export const fireVS = HEAD + `uniform vec4 at;uniform vec3 size;out vec2 q;void main(){q=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;vec3 p=vec3(at.x,at.y,at.z);vec3 f=normalize(eye-p),r=normalize(cross(vec3(0.,1.,0.),f)),u=cross(f,r);p+=r*q.x*size.x+u*q.y*size.y+f*.3;gl_Position=VP*vec4(p.x,p.y*flip,p.z,1.);}`;
 export const fireFS = HEAD + `in vec2 q;out vec4 o;uniform vec4 at;uniform vec3 size;uniform float amt;void main(){float r=length(q);vec3 c;
   if(size.z>.5){vec2 p=q;p.y+=.55;p.x+=(g4(vec2(at.w*.37+q.y*.035-T*.11,at.w)).r-.5)*.85*max(0.,p.y)+.10*wind*max(0.,p.y)*p.y;float w=.30*pow(max(0.,1.-p.y/1.42),.75)*smoothstep(-.22,.12,p.y);
     float k=smoothstep(1.,.15,abs(p.x)/max(w,.001))*step(p.y,1.42)*step(-.22,p.y);c=mix(vec3(2.6,.62,.10),vec3(5.2,3.1,1.25),k*k)*k*(1.-.45*smoothstep(.5,1.4,p.y));c*=1.-.6*smoothstep(.10,-.12,p.y);}
-  else c=FIRE*(exp(-r*r*7.)*.34+exp(-r*r*46.)*.9)*smoothstep(1.,.6,r);o=vec4(c*amt,0.);}`;
+  else c=FIRE*(exp(-r*r*7.)*.34+exp(-r*r*46.)*.9)*smoothstep(1.,.6,r);
+  if(titleLook>.5&&size.z>.5){
+    // An oil wick in wind: uneven tapered tongue, bright core, faint blue base;
+    // the soft tip fluctuates rather than tracing a cartoon orange outline.
+    float h=(q.y+.83)/1.62;
+    float wav=g4(vec2(at.w*.23+q.y*.071-T*.18,at.w+T*.024)).r-.5;
+    float wobble=(sin(T*9.7+at.w*13.)*.055+wav*.38)*h*h;
+    float bend=wind*.16*h*h+wobble;
+    float width=.35*pow(max(0.,1.-h),.65)*smoothstep(-.06,.14,h);
+    float body=exp(-pow((q.x-bend)/max(.025,width),2.)*2.3);
+    float top=1.-smoothstep(.79,.99,h+wav*.10);
+    float foot=smoothstep(-.02,.08,h),core=exp(-pow((q.x-bend*.74)/max(.012,width*.52),2.)*2.0);
+    vec3 amber=vec3(1.62,.52,.11),white_=vec3(4.3,2.6,1.25);
+    c=(amber*body+white_*core*.74)*top*foot*(1.-smoothstep(1.,1.12,h));
+    c+=vec3(.20,.28,.58)*body*(1.-smoothstep(.05,.18,h))*foot*.35;
+  }
+  o=vec4(c*amt,0.);}`;
 export const rainVS = HEAD + `
 layout(location=0) in vec4 b;uniform vec4 fall;out float k,x;void main(){ // fall: how it is blown, how fast it drops, and how long each streak is
   vec3 B=vec3(34.,20.,34.);vec3 v=vec3(fall.x*.80,-fall.y,fall.x*.60);vec3 p=mod(b.xyz*B+v*T*(.8+.4*b.w)-eye+B*.5,B)-B*.5+eye;float e=float(gl_VertexID>>1),s=float(gl_VertexID&1)-.5;
   p.xz+=fall.z*vec2(sin(T*1.3+b.w*40.),cos(T*1.1+b.w*30.));vec3 q=p+normalize(v)*fall.w*(e-.5)*(.6+.8*b.w);float t=length(p-eye);vec3 d=normalize(cross(v,p-eye));float w=max(.0085+.012*fall.z*2.,t*px.y*.55);q+=d*s*w*(fall.w<.15?2.6:1.);
   x=s*2.;vec3 L=lamp-p;float a=(.010+.05*length(cFog))+.42*lampOn/(1.+dot(L,L)*.05)*.55+bolt.w*.10;k=a*smoothstep(1.2,4.,t)*smoothstep(19.,9.,t)*clamp(.012/w*1.6,.25,1.)*step(.12,p.y);gl_Position=VP*vec4(q,1.);}`;
 export const rainFS = HEAD + `in float k,x;uniform vec3 tint;out vec4 o;void main(){o=vec4(mix(tint,FIRE*1.4,mix(.35,.22,titleLook))*k*(1.-x*x)*mix(1.,.84,titleLook),0.);}`;
-export const boltVS = HEAD + `layout(location=0) in vec4 a;out float s,k;void main(){s=a.w>0.?1.:-1.;k=abs(a.w);vec4 p=VP*vec4(a.xyz,1.);p.x+=s*px.x*p.w*(1.2+2.6*k);gl_Position=p;}`;
-export const boltFS = HEAD + `in float s,k;out vec4 o;void main(){float a=1.-abs(s);o=vec4(vec3(.72,.82,1.)*(pow(a,2.)*7.+a)*bolt.w*k,0.);}`;
+export const boltVS = HEAD + `layout(location=0) in vec4 a;out float s,k;void main(){s=a.w>0.?1.:-1.;k=abs(a.w);vec4 p=VP*vec4(a.xyz,1.);p.x+=s*px.x*p.w*mix(1.2+2.6*k,.45+1.10*k,titleLook);gl_Position=p;}`;
+export const boltFS = HEAD + `in float s,k;out vec4 o;void main(){float a=1.-abs(s);vec3 old=vec3(.72,.82,1.)*(pow(a,2.)*7.+a)*bolt.w*k;
+  // Thin warm-white ionised channel inside a softer blue edge. Distant strands
+  // fade with altitude and cloud opacity, not a neon tube with a hard end.
+  vec3 core=mix(vec3(.45,.61,.84),vec3(.91,.94,1.),pow(a,3.))*(pow(a,5.)*3.2+a*.45)*bolt.w*pow(k,.82);
+  o=vec4(mix(old,core,titleLook),0.);}`;
 // ---------------------------------------------------------------- the lens
 const QUAD = `#version 300 es
 precision highp float;out vec2 uv;void main(){vec2 q=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);uv=q*.5+.5;gl_Position=vec4(q,0.,1.);}`;

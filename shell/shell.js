@@ -2,6 +2,7 @@
 import { GAMES, PLACES, MADE } from './places.js';
 import { installTitleWater } from './title-water.mjs';
 import { makeFlood } from './flood/flood.js';
+import { makeTitleRegionArt } from './title-region-art.mjs';
 import { chart, where, SIGNS, LAMP } from './chart.js';
 import { ENDINGS } from './endings.js';
 import { makeGuide, FALCON } from '../guide/guide.js';
@@ -38,23 +39,27 @@ function shut(p, games = pick.games) {
 const root = $('title').style, lampAt = (x, y) => { root.setProperty('--lx', Math.round(x) + 'px'); root.setProperty('--ly', Math.round(y) + 'px'); }; // the carved letters and frames catch the same lamp as the stone
 const storm = makeFlood($('relief'), { calm, places: PLACES.slice(0, 6), first: Math.min(pick.n, 6), onlamp: lampAt, lit: Object.fromEntries(ORDER.map(g => [g, pick.games.includes(g)])) }) || flatPicture();
 let sceneN = Math.min(pick.n, 7), stormOn = false, pendingLit = Object.fromEntries(ORDER.map(g => [g, pick.games.includes(g)]));
-// Marib has an engraved still rather than borrowing an unrelated six-place model. Keep the original storm untouched.
+// The Qurna and Marib landscapes share the same title/ending, not the launcher.
+// When the regional image has decoded and faded in, pause the covered renderer.
+const regionArt = makeTitleRegionArt($('title'), n => { if (sceneN === n) relief.stop(); });
+const pictured = () => sceneN === 7 || regionArt.ready(sceneN);
 const relief = {
   ...storm,
-  start() { if (sceneN !== 7 && !stormOn) { storm.start(); stormOn = true; storm.light(pendingLit); } },
+  start() { if (!pictured() && !stormOn) { storm.start(); stormOn = true; storm.light(pendingLit); } },
   light(o) { pendingLit = o; if (stormOn) storm.light(o); },
   stop() { if (stormOn) storm.stop(); stormOn = false; },
   go(n) {
     const was = sceneN; sceneN = n;
     document.body.classList.toggle('marib', n === 7);
-    if (n === 7) { this.stop(); return; }
-    if (was === 7) storm.size(); storm.go(n); if (was === 7 && (!$('title').hidden || !$('ending').hidden)) this.start();
+    regionArt.select(n);
+    if (pictured()) { this.stop(); return; }
+    if (was >= 6) storm.size(); storm.go(n); if (!stormOn && (!$('title').hidden || !$('ending').hidden)) this.start();
   },
-  close(p) { if (sceneN !== 7) storm.close(p); },
-  size() { if (sceneN !== 7) storm.size(); },
-  fit(r) { if (sceneN !== 7) storm.fit(r); },
-  aim(x, y) { if (sceneN === 7) lampAt(x, y); else storm.aim(x, y); },
-  spot(at) { return sceneN === 7 ? [innerWidth * (typeof at === 'string' ? .55 + .13 * ORDER.indexOf(at) : .68), innerHeight * .74] : storm.spot(at); },
+  close(p) { if (!pictured()) storm.close(p); },
+  size() { if (!pictured()) storm.size(); },
+  fit(r) { if (!pictured()) storm.fit(r); },
+  aim(x, y) { if (pictured()) lampAt(x, y); else storm.aim(x, y); },
+  spot(at) { return pictured() ? [innerWidth * (typeof at === 'string' ? .55 + .13 * ORDER.indexOf(at) : .68), innerHeight * .74] : storm.spot(at); },
 };
 // A browser that can't draw the scene is shown a photograph of it, and everything else still works.
 function flatPicture() { document.body.classList.add('flat'); const no = () => {}, mid = () => [innerWidth * .68, innerHeight * .6]; return { fit: no, size: no, go: no, light: no, aim: lampAt, close: no, start: no, stop: no, spot: at => typeof at === 'string' ? [innerWidth * (.55 + .13 * ORDER.indexOf(at)), innerHeight * .74] : mid() }; }

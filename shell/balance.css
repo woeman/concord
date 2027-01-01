@@ -107,3 +107,136 @@
     white-space:normal;overflow-wrap:anywhere;font-size:13px
   }
 }
+
+/* Unfolded touch seats: the three shared groups occupy a single 44px
+   engraved ribbon (plus a fine 4px tide groove) instead of two rows. Keep the real controls in the DOM
+   and retain the larger layout for three-game, tutorial, and desktop seats. */
+@media (min-width:760px) and (max-width:1099px) and (hover:none) and (pointer:coarse){
+  #table:has(#gameSwitch:not([hidden])):has(#gameSwitch button[data-game=vassalia]):has(#gameSwitch button[data-game=agora]):not(:has(#gameSwitch button[data-game=yew])):has(#concordBalance:not([hidden])):not(:has(#firstSteps[data-active=true])){
+    grid-template-columns:minmax(244px,36fr) minmax(132px,21fr) minmax(270px,43fr);
+    grid-template-rows:auto minmax(0,1fr);
+  }
+  #table:has(#gameSwitch:not([hidden])):has(#gameSwitch button[data-game=vassalia]):has(#gameSwitch button[data-game=agora]):not(:has(#gameSwitch button[data-game=yew])):has(#concordBalance:not([hidden])):not(:has(#firstSteps[data-active=true]))>#strip{
+    grid-column:1;grid-row:1;min-height:48px;align-self:start;
+    grid-template-columns:44px minmax(0,1fr) minmax(44px,auto) minmax(54px,auto) minmax(44px,auto);
+    gap:2px;padding:0 2px;
+  }
+  #table:has(#gameSwitch:not([hidden])):has(#gameSwitch button[data-game=vassalia]):has(#gameSwitch button[data-game=agora]):not(:has(#gameSwitch button[data-game=yew])):has(#concordBalance:not([hidden])):not(:has(#firstSteps[data-active=true]))>#strip #news{
+    font-size:12px;gap:3px;
+  }
+  #table:has(#gameSwitch:not([hidden])):has(#gameSwitch button[data-game=vassalia]):has(#gameSwitch button[data-game=agora]):not(:has(#gameSwitch button[data-game=yew])):has(#concordBalance:not([hidden])):not(:has(#firstSteps[data-active=true]))>#strip :is(#guideBtn,#sharedControlBtn){
+    font:600 13px/1 var(--text);padding-inline:3px;letter-spacing:0
+  }
+  #table:has(#gameSwitch:not([hidden])):has(#gameSwitch button[data-game=vassalia]):has(#gameSwitch button[data-game=agora]):not(:has(#gameSwitch button[data-game=yew])):has(#concordBalance:not([hidden])):not(:has(#firstSteps[data-active=true]))>#strip #lookBtn{
+    padding-inline:2px;min-width:54px;gap:3px
+  }
+  #table:has(#gameSwitch:not([hidden])):has(#gameSwitch button[data-game=vassalia]):has(#gameSwitch button[data-game=agora]):not(:has(#gameSwitch button[data-game=yew])):has(#concordBalance:not([hidden])):not(:has(#firstSteps[data-active=true]))>#strip #lookBtn .theme-label{font-size:13px}
+  #table:has(#gameSwitch:not([hidden])):has(#gameSwitch button[data-game=vassalia]):has(#gameSwitch button[data-game=agora]):not(:has(#gameSwitch button[data-game=yew])):has(#concordBalance:not([hidden])):not(:has(#firstSteps[data-active=true]))>#gameSwitch{
+    grid-column:2;grid-row:1;align-self:start;min-height:44px;gap:2px;padding:0 2px
+  }
+  #table:has(#gameSwitch:not([hidden])):has(#gameSwitch button[data-game=vassalia]):has(#gameSwitch button[data-game=agora]):not(:has(#gameSwitch button[data-game=yew])):has(#concordBalance:not([hidden])):not(:has(#firstSteps[data-active=true]))>#gameSwitch button{font-size:14px}
+  #table:has(#gameSwitch:not([hidden])):has(#gameSwitch button[data-game=vassalia]):has(#gameSwitch button[data-game=agora]):not(:has(#gameSwitch button[data-game=yew])):has(#concordBalance:not([hidden])):not(:has(#firstSteps[data-active=true]))>#concordBalance{
+    grid-column:3;grid-row:1;align-self:start;min-height:44px;
+    padding:0 2px 0 0;gap:2px;grid-template-columns:minmax(70px,1fr) minmax(66px,.8fr) minmax(112px,1.4fr)
+  }
+  #table:has(#gameSwitch:not([hidden])):has(#gameSwitch button[data-game=vassalia]):has(#gameSwitch button[data-game=agora]):not(:has(#gameSwitch button[data-game=yew])):has(#concordBalance:not([hidden])):not(:has(#firstSteps[data-active=true]))>#concordBalance button{font-size:12px;gap:3px;padding-inline:3px}
+  #table:has(#gameSwitch:not([hidden])):has(#gameSwitch button[data-game=vassalia]):has(#gameSwitch button[data-game=agora]):not(:has(#gameSwitch button[data-game=yew])):has(#concordBalance:not([hidden])):not(:has(#firstSteps[data-active=true]))>#concordBalance button svg{width:16px;height:16px}
+  #table:has(#gameSwitch:not([hidden])):has(#gameSwitch button[data-game=vassalia]):has(#gameSwitch button[data-game=agora]):not(:has(#gameSwitch button[data-game=yew])):has(#concordBalance:not([hidden])):not(:has(#firstSteps[data-active=true]))>#concordBalance strong{font-size:14px}
+  #table:has(#gameSwitch:not([hidden])):has(#gameSwitch button[data-game=vassalia]):has(#gameSwitch button[data-game=agora]):not(:has(#gameSwitch button[data-game=yew])):has(#concordBalance:not([hidden])):not(:has(#firstSteps[data-active=true]))>#concordBalance [data-side=land] svg,
+  #table:has(#gameSwitch:not([hidden])):has(#gameSwitch button[data-game=vassalia]):has(#gameSwitch button[data-game=agora]):not(:has(#gameSwitch button[data-game=yew])):has(#concordBalance:not([hidden])):not(:has(#firstSteps[data-active=true]))>#concordBalance [data-side=seal] svg,
+  #table:has(#gameSwitch:not([hidden])):has(#gameSwitch button[data-game=vassalia]):has(#gameSwitch button[data-game=agora]):not(:has(#gameSwitch button[data-game=yew])):has(#concordBalance:not([hidden])):not(:has(#firstSteps[data-active=true]))>#concordBalance [data-side=court] svg{display:none}
+  #table:has(#gameSwitch:not([hidden])):has(#gameSwitch button[data-game=vassalia]):has(#gameSwitch button[data-game=agora]):not(:has(#gameSwitch button[data-game=yew])):has(#concordBalance:not([hidden])):not(:has(#firstSteps[data-active=true]))>#concordBalance [data-side=court]{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:auto auto;align-content:center}
+  #table:has(#gameSwitch:not([hidden])):has(#gameSwitch button[data-game=vassalia]):has(#gameSwitch button[data-game=agora]):not(:has(#gameSwitch button[data-game=yew])):has(#concordBalance:not([hidden])):not(:has(#firstSteps[data-active=true]))>#concordBalance [data-side=court] .courtThreat{font-size:11px}
+  #table:has(#gameSwitch:not([hidden])):has(#gameSwitch button[data-game=vassalia]):has(#gameSwitch button[data-game=agora]):not(:has(#gameSwitch button[data-game=yew])):has(#concordBalance:not([hidden])):not(:has(#firstSteps[data-active=true]))>#frames{grid-column:1/-1;grid-row:2;min-height:0}
+
+  #table:has(#gameSwitch:not([hidden])):has(#gameSwitch button[data-game=vassalia]):has(#gameSwitch button[data-game=agora]):not(:has(#gameSwitch button[data-game=yew])):has(#concordBalance:not([hidden])):not(:has(#firstSteps[data-active=true]))>#strip{z-index:3}
+  #table:has(#gameSwitch:not([hidden])):has(#gameSwitch button[data-game=vassalia]):has(#gameSwitch button[data-game=agora]):not(:has(#gameSwitch button[data-game=yew])):has(#concordBalance:not([hidden])):not(:has(#firstSteps[data-active=true]))>#strip #tideline{left:24px;right:auto;width:calc(100vw - 48px);height:3px;bottom:0}
+  #table:has(#gameSwitch:not([hidden])):has(#gameSwitch button[data-game=vassalia]):has(#gameSwitch button[data-game=agora]):not(:has(#gameSwitch button[data-game=yew])):has(#concordBalance:not([hidden])):not(:has(#firstSteps[data-active=true]))>#concordBalance [data-side=court] span{display:inline;grid-row:1/3;grid-column:1;align-self:center}
+}
+/* The boats are fine engraved metal inlays, with no neon fill or glow. */
+#tideline{left:24px;right:24px}
+@media(min-width:900px){#tideline{left:160px}}
+#tideline b{width:22px;height:16px}
+#tideline .land{color:#d8b47e;fill:none}
+#tideline .court{color:#9ac4d4;fill:none}
+#tideline .court{margin-left:-20px}
+#tideline .water{background:linear-gradient(90deg,#335565,#708e98);box-shadow:none}
+#tideline .mark{height:8px;width:1px}
+#tideline .mark.in{background:#afcbd1}
+
+/* Retain the two relief glyphs even in the compact Fold ribbon. Labels
+   remain present; the smaller outer phone still uses text-only standings. */
+@media(min-width:760px) and (max-width:1099px) and (hover:none) and (pointer:coarse){
+  #table:has(#gameSwitch:not([hidden])):has(#gameSwitch button[data-game=vassalia]):has(#gameSwitch button[data-game=agora]):not(:has(#gameSwitch button[data-game=yew])):has(#concordBalance:not([hidden])):not(:has(#firstSteps[data-active=true]))>#concordBalance [data-side=land] svg,
+  #table:has(#gameSwitch:not([hidden])):has(#gameSwitch button[data-game=vassalia]):has(#gameSwitch button[data-game=agora]):not(:has(#gameSwitch button[data-game=yew])):has(#concordBalance:not([hidden])):not(:has(#firstSteps[data-active=true]))>#concordBalance [data-side=court] svg{display:block;width:14px;height:14px}
+  #table:has(#gameSwitch:not([hidden])):has(#gameSwitch button[data-game=vassalia]):has(#gameSwitch button[data-game=agora]):not(:has(#gameSwitch button[data-game=yew])):has(#concordBalance:not([hidden])):not(:has(#firstSteps[data-active=true]))>#concordBalance [data-side=land]{gap:2px;padding-inline:2px}
+  #table:has(#gameSwitch:not([hidden])):has(#gameSwitch button[data-game=vassalia]):has(#gameSwitch button[data-game=agora]):not(:has(#gameSwitch button[data-game=yew])):has(#concordBalance:not([hidden])):not(:has(#firstSteps[data-active=true]))>#concordBalance [data-side=court]{grid-template-columns:auto auto minmax(0,1fr) auto;column-gap:3px}
+  #table:has(#gameSwitch:not([hidden])):has(#gameSwitch button[data-game=vassalia]):has(#gameSwitch button[data-game=agora]):not(:has(#gameSwitch button[data-game=yew])):has(#concordBalance:not([hidden])):not(:has(#firstSteps[data-active=true]))>#concordBalance [data-side=court] svg{grid-column:1;grid-row:1/3}
+  #table:has(#gameSwitch:not([hidden])):has(#gameSwitch button[data-game=vassalia]):has(#gameSwitch button[data-game=agora]):not(:has(#gameSwitch button[data-game=yew])):has(#concordBalance:not([hidden])):not(:has(#firstSteps[data-active=true]))>#concordBalance [data-side=court] span{grid-row:1/3;grid-column:2}
+  #table:has(#gameSwitch:not([hidden])):has(#gameSwitch button[data-game=vassalia]):has(#gameSwitch button[data-game=agora]):not(:has(#gameSwitch button[data-game=yew])):has(#concordBalance:not([hidden])):not(:has(#firstSteps[data-active=true]))>#concordBalance [data-side=court] strong{grid-column:3;grid-row:1}
+  #table:has(#gameSwitch:not([hidden])):has(#gameSwitch button[data-game=vassalia]):has(#gameSwitch button[data-game=agora]):not(:has(#gameSwitch button[data-game=yew])):has(#concordBalance:not([hidden])):not(:has(#firstSteps[data-active=true]))>#concordBalance [data-side=court] .courtThreat{grid-column:3;grid-row:2}
+  #table:has(#gameSwitch:not([hidden])):has(#gameSwitch button[data-game=vassalia]):has(#gameSwitch button[data-game=agora]):not(:has(#gameSwitch button[data-game=yew])):has(#concordBalance:not([hidden])):not(:has(#firstSteps[data-active=true]))>#concordBalance [data-side=court] i{grid-column:4;grid-row:1/3}
+}
+
+/* Full shared reward line stays available via a real 44px notice button.
+   Its explicit reader opens a short row; default stays compact. */
+#news .compactNewsButton,#compactNewsDetail{display:none!important}
+@media(min-width:760px) and (max-width:1099px) and (hover:none) and (pointer:coarse){
+  #table:has(#gameSwitch:not([hidden])):has(#gameSwitch button[data-game=vassalia]):has(#gameSwitch button[data-game=agora]):not(:has(#gameSwitch button[data-game=yew])):has(#concordBalance:not([hidden])):not(:has(#firstSteps[data-active=true]))>#strip #news:has(.compactNewsButton){justify-content:center;overflow:visible;min-width:44px}
+  #table:has(#gameSwitch:not([hidden])):has(#gameSwitch button[data-game=vassalia]):has(#gameSwitch button[data-game=agora]):not(:has(#gameSwitch button[data-game=yew])):has(#concordBalance:not([hidden])):not(:has(#firstSteps[data-active=true]))>#strip #news:has(.compactNewsButton)>:is(svg,span,b){
+    position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;
+    clip-path:inset(50%);white-space:nowrap
+  }
+  #table:has(#gameSwitch:not([hidden])):has(#gameSwitch button[data-game=vassalia]):has(#gameSwitch button[data-game=agora]):not(:has(#gameSwitch button[data-game=yew])):has(#concordBalance:not([hidden])):not(:has(#firstSteps[data-active=true]))>#strip #news .compactNewsButton{
+    display:grid!important;place-items:center;width:44px;height:44px;min-width:44px;
+    color:var(--l-letter,var(--pale));background:#0002;border:1px solid var(--l-worn,#746654);border-radius:3px
+  }
+  #table:has(#gameSwitch:not([hidden])):has(#gameSwitch button[data-game=vassalia]):has(#gameSwitch button[data-game=agora]):not(:has(#gameSwitch button[data-game=yew])):has(#concordBalance:not([hidden])):not(:has(#firstSteps[data-active=true]))>#strip #news .compactNewsButton svg{width:22px;height:22px}
+  #table:has(#gameSwitch:not([hidden])):has(#gameSwitch button[data-game=vassalia]):has(#gameSwitch button[data-game=agora]):not(:has(#gameSwitch button[data-game=yew])):has(#concordBalance:not([hidden])):not(:has(#firstSteps[data-active=true])):has(>#compactNewsDetail:not([hidden])){grid-template-rows:auto auto minmax(0,1fr)}
+  #table:has(#gameSwitch:not([hidden])):has(#gameSwitch button[data-game=vassalia]):has(#gameSwitch button[data-game=agora]):not(:has(#gameSwitch button[data-game=yew])):has(#concordBalance:not([hidden])):not(:has(#firstSteps[data-active=true]))>#compactNewsDetail:not([hidden]){
+    display:flex!important;grid-column:1/-1;grid-row:2;align-items:center;gap:8px;
+    min-height:44px;padding:0 6px 0 12px;color:#e6d8bb;background:#26231f;
+    border-bottom:1px solid #826b44;z-index:2
+  }
+  #table:has(#gameSwitch:not([hidden])):has(#gameSwitch button[data-game=vassalia]):has(#gameSwitch button[data-game=agora]):not(:has(#gameSwitch button[data-game=yew])):has(#concordBalance:not([hidden])):not(:has(#firstSteps[data-active=true]))>#compactNewsDetail p{flex:1;min-width:0;margin:0;font:500 14px/1.2 var(--text,serif)}
+  #table:has(#gameSwitch:not([hidden])):has(#gameSwitch button[data-game=vassalia]):has(#gameSwitch button[data-game=agora]):not(:has(#gameSwitch button[data-game=yew])):has(#concordBalance:not([hidden])):not(:has(#firstSteps[data-active=true]))>#compactNewsDetail .compactNewsArt svg{display:block;width:23px;height:23px;stroke:#d4ae72;fill:none;stroke-width:1.2}
+  #table:has(#gameSwitch:not([hidden])):has(#gameSwitch button[data-game=vassalia]):has(#gameSwitch button[data-game=agora]):not(:has(#gameSwitch button[data-game=yew])):has(#concordBalance:not([hidden])):not(:has(#firstSteps[data-active=true]))>#compactNewsDetail button{min-width:44px;min-height:44px;color:inherit;font-size:22px}
+  #table:has(#gameSwitch:not([hidden])):has(#gameSwitch button[data-game=vassalia]):has(#gameSwitch button[data-game=agora]):not(:has(#gameSwitch button[data-game=yew])):has(#concordBalance:not([hidden])):not(:has(#firstSteps[data-active=true])):has(>#compactNewsDetail:not([hidden]))>#frames{grid-row:3}
+}
+
+/* The centre seal now reads both present standings, not a projected combined
+   score. Two engraved inlays in fixed Land/Court order; check or cross only
+   when that game has formally finished. No permanent extra row. */
+#concordBalance [data-side=seal]{display:grid;grid-template-rows:14px auto;grid-template-columns:1fr;align-content:center;justify-items:center;gap:1px!important;padding:2px!important;line-height:1}
+#concordBalance [data-side=seal] strong{white-space:normal;text-align:center;font-size:clamp(11px,1.8vw,14px);line-height:1.02;font-weight:700}
+#concordBalance [data-side=seal] .jointSeals{display:flex;gap:3px;align-items:center;min-width:0}
+#concordBalance [data-side=seal] .jointSeals i{width:16px;height:13px;display:grid;place-content:center;box-sizing:border-box;color:#ddc99f;border:1px solid #8d7959;border-radius:2px;box-shadow:inset 0 0 0 1px #1b180e66;background:#242623;font:700 10px/1 system-ui,sans-serif}
+#concordBalance .jointSeals i:is([data-state=ahead],[data-state=won]){background:#274451;color:#e1f1f2;border-color:#9fc1ca}
+#concordBalance .jointSeals i:is([data-state=behind],[data-state=lost]){background:#4b3126;color:#f6c898;border-color:#c18f6c}
+#concordBalance .jointSeals i[data-state=pending]{color:#918a7b;border-color:#6f6753}
+#concordBalance .jointSeals i:is([data-state=won],[data-state=lost]){border-radius:50%;box-shadow:inset 0 0 0 1px currentColor}
+#concordBalance [data-side=seal][data-phase=final]{border-width:2px}
+/* Opened only by the reader. This engraved, bounded ledger sits below the
+   standing strip and never permanently steals vertical space from the board. */
+#concordBalance>.balanceDetail{position:absolute;top:calc(100% + 3px);right:0;z-index:12;width:min(440px,calc(100vw - 12px));max-height:min(50dvh,350px);overflow:auto;box-sizing:border-box;margin:0 3px 0 0;padding:0;background:linear-gradient(155deg,#263339,#151c20 48%,#211b16);box-shadow:inset 0 0 0 2px #121615,inset 0 0 0 3px #a98b5555,0 12px 30px #0009;border:1px solid #ab9366;border-radius:3px;color:#efdfbd}
+#concordBalance>.balanceDetail header{padding:1px 5px 1px 11px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:linear-gradient(180deg,#292923,#151a1c);border-bottom:1px solid #9a815961;z-index:1}
+#concordBalance>.balanceDetail header>b{font:700 18px/1.1 var(--text,serif);letter-spacing:.02em}
+#concordBalance>.balanceDetail .balanceClose{width:44px;height:44px;min-width:44px;padding:0;font:500 25px/1 Georgia,serif!important;color:#e8d6b0}
+#concordBalance>.balanceDetail .balanceBody{padding:7px 10px 10px;font:500 14px/1.25 var(--text,serif);overflow-wrap:anywhere}
+#concordBalance>.balanceDetail p{margin:0}
+#concordBalance>.balanceDetail .balanceLine{font-size:15px;line-height:1.28}
+#concordBalance>.balanceDetail .nextTide{margin:8px 0 0;padding:6px 8px;background:#2b3737;border-left:2px solid #bca272;display:flex;flex-wrap:wrap;gap:4px 8px;font-size:13px;align-items:center;color:#d6e3df}
+#concordBalance>.balanceDetail .nextTide b{color:#f1d18f}
+#concordBalance>.balanceDetail .recordTitle{font:700 13px/1.2 var(--text,serif);color:#d6b982;margin:10px 0 4px;letter-spacing:.035em;text-transform:none}
+#concordBalance>.balanceDetail .crossReceipts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:5px}
+#concordBalance>.balanceDetail .crossReceipt{min-width:0;padding:6px;border:1px solid #75664399;background:#10191e99}
+#concordBalance>.balanceDetail .crossReceipt:nth-child(1){border-top-color:#9dbcc5}
+#concordBalance>.balanceDetail .crossReceipt:nth-child(2){border-top-color:#b99a6f}
+#concordBalance>.balanceDetail .crossReceipt h3{font:700 14px/1.15 var(--text,serif);margin:0 0 5px;color:#e9d7b3}
+#concordBalance>.balanceDetail .crossReceipt p+p{margin-top:5px;padding-top:4px;border-top:1px solid #75664355}
+#concordBalance>.balanceDetail .crossCause,#concordBalance>.balanceDetail .crossGain{display:block;font-size:13px;font-weight:500;line-height:1.2}
+#concordBalance>.balanceDetail .crossGain{color:#cdded8;font-weight:700;margin-top:2px}
+#concordBalance>.balanceDetail .crossEmpty,#concordBalance>.balanceDetail .crossUnread{display:block;font-size:12px;color:#bfb9a9;margin-top:4px;line-height:1.25}
+#concordBalance>.balanceDetail .crossUnread{border:1px dashed #98794d;padding:3px;color:#ebc991}
+@media(max-width:430px){#concordBalance [data-side=seal] strong{font-size:11px!important}#concordBalance [data-side=seal] .jointSeals i{width:14px}}
+@media(min-width:760px) and (max-width:1099px) and (hover:none) and (pointer:coarse){#concordBalance [data-side=seal] strong{font-size:12px!important}}

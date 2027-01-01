@@ -20,7 +20,7 @@
       notes: [MEET, ['#concordCouncil', 'left', { must: 1, small: 1 }], ['#toast', 'bottom', { must: 1 }], ['#race', 'top'], ['#herald', 'top', { stack: 1, small: 1 }], SLIP, ['#advise', 'left bottom'], VIEW],
     },
     agora: {
-      keep: '#shop .card,#shopbar button,#bench .slot,#tools .btn,#tray,#tray .it,#tray .quick-items,#inspect,.logbox,#traits,#lobby,#floor .cap,#stats span,#strip .chipx,.top .btn,.top .back,.top .brand,#sky,#socrates,.hud3,.btn3,#readout,#concordBattleHud,#concordBattleBench,#battleCamera',
+      keep: '#shop .card,#shopbar button,#bench .slot,#tools .btn,#tray,#tray .it,#tray .quick-items,#inspect,.logbox,#traits,#lobby,#floor .cap,#stats span,#strip .chipx,.top .btn,.top .back,.top .brand,#sky,#socrates,.hud3,.btn3,#readout,#concordBattleHud,#concordBattleBench,#concordBattleStanding,#concordBattleArm,#concordPlanCamera,#concordRecap,#battleCamera',
       // planning: your creatures stand on the near half of the board, so the far half is the open ground
       notes: [['#council', 'top', { own: 1 }], ['#sel', 'top', { own: 1 }], MEET, ['.at-tip', 'top'], ['#banner', 'top'], ['#toast', 'top'], ['.deed.ours', () => fighting() ? 'left bottom' : 'left top', { small: 1 }], SLIP, ['.deed.theirs', 'left top', { small: 1 }], VIEW],
       soft: () => fighting() ? null : [0, innerHeight * .44, innerWidth, innerHeight * .56],
