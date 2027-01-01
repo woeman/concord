@@ -162,7 +162,7 @@ Image.fromarray(col.astype('u1')).save(f'{OUT}/ground.webp', quality=88, method=
 X0, X1, Z0, Z1 = -90, 230, -75, 305; k = 5; zz3, xx3 = np.mgrid[0:(Z1 - Z0) * k, 0:(X1 - X0) * k].astype('f'); X, Z = (xx3 + .5) / k + X0, (zz3 + .5) / k + Z0
 cb, FB = paint(X, Z, False); g = FB['g']; EB = FB['E']; inside = (X >= 0) & (Z >= 0) & (X < W) & (Z < H); lon = X / A[2] + A[0]
 wet = np.where(inside, g == 0, (EB <= .3) & (lon < 35.3 + .75 * step(33.0, 33.25, A[1] - Z / A[3]))); wet = nd.binary_opening(wet, iterations=3) | (wet & inside); wet = nd.gaussian_filter(wet.astype('f'), 3.2) + (noise(X, Z, 1.4, 62) - .5) * .25 > .5  # no square corners along the shore
- lab, n = nd.label(wet); big = np.bincount(lab.ravel()) > 900; big[0] = False; wet = big[lab]
+lab, n = nd.label(wet); big = np.bincount(lab.ravel()) > 900; big[0] = False; wet = big[lab]
 sh = nd.distance_transform_edt(~wet) / k; west = X < 92 - (Z - 30) * .2; cb = cb * .93 + lin('#c6b596') * .07
 def mx(c, a): cb[:] = cb * (1 - a.clip(0, 1)[..., None]) + lin(c) * a.clip(0, 1)[..., None]
 mx('#efe0ba', step(1.3, .4, sh) * west * .85); mx('#f4f0e8', step(1.7, .4, sh) * (~west) * (Z > 120) * .9)
