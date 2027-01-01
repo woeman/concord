@@ -43,10 +43,15 @@ w, n_, kx, kz = old['scale'] if len(old['scale']) == 4 else (None,) * 4
 west, north = old['scale'][0], old['scale'][1]; fx = old['scale'][2]; fz = old['scale'][3]
 cell = lambda lon, lat: ((lon - west) * fx, (north - lat) * fz)
 LABEL = json.load(open(f'{here}/labels.json')) if os.path.exists(f'{here}/labels.json') else {}
+SEAT = json.load(open(f'{here}/seats.json'))
 P = []
 for k, p in enumerate(old['provinces']):
     m = B == k + 1; d = nd.distance_transform_edt(m); x, z = LABEL.get(p['n']) or moved(p['lx'], p['ly']); x, z = int(round(x)), int(round(z))
-    if not m[z, x] or d[z, x] < 5: z, x = np.unravel_index(d.argmax(), d.shape)
+    # as near the wished place as the border allows, and clear of every sight (the nameplate hangs to the south, so sights below need more room)
+    zz_, xx_ = np.mgrid[0:H, 0:W]; cost = np.hypot(xx_ - x, zz_ - z) + 1e4 * ~m + 30 * np.clip(5.2 - d, 0, 9)
+    for sx_, sz_, sr, *_ in SEAT[p['n']].values():
+        need = sr + 4.4; u, v = xx_ + .5 - sx_, zz_ + .5 - sz_; away = np.hypot(u, v * np.where(v < 0, .86, 1)); cost += 22 * np.clip(need - away, 0, 99)
+    z, x = np.unravel_index(cost.argmin(), cost.shape)
     P.append({'n': p['n'], 'lx': int(x), 'ly': int(z), 'cells': int(m.sum()), 'room': round(float(d[z, x]), 1)})
 adj = [set() for _ in P]
 for a, b in ((B[:, :-1], B[:, 1:]), (B[:-1], B[1:])):
