@@ -156,7 +156,9 @@ def paint(X, Z, board):
     return col.clip(0, 255), dict(rain=rain, slope=slope, field=field, town=town, E=E, g=g)
 
 k = 8 if FAST else 18; zz2, xx2 = np.mgrid[0:H * k, 0:W * k].astype('f'); col, F = paint((xx2 + .5) / k, (zz2 + .5) / k, True); del xx2, zz2
-Image.fromarray(col.astype('u1')).save(f'{OUT}/ground.webp', quality=88, method=5); print('ground', col.shape, os.path.getsize(f'{OUT}/ground.webp') // 1024, 'KB')
+def rich(c):  # the game's sun is strong: pale stone painted at full strength burns out, so the paint is laid deeper and a little purer than it should look
+    v = (np.clip(c[..., :3], 0, 255) / 255) ** 1.5 * .96; g = v.mean(-1, keepdims=True); return np.clip(g + (v - g) * .84, 0, 1) * 255
+Image.fromarray(rich(col).astype('u1')).save(f'{OUT}/ground.webp', quality=88, method=5); print('ground', col.shape, os.path.getsize(f'{OUT}/ground.webp') // 1024, 'KB')
 
 # ---------- the country around ----------
 X0, X1, Z0, Z1 = -90, 230, -75, 305; k = 5; zz3, xx3 = np.mgrid[0:(Z1 - Z0) * k, 0:(X1 - X0) * k].astype('f'); X, Z = (xx3 + .5) / k + X0, (zz3 + .5) / k + Z0
@@ -167,7 +169,7 @@ sh = nd.distance_transform_edt(~wet) / k; west = X < 92 - (Z - 30) * .2; cb = cb
 def mx(c, a): cb[:] = cb * (1 - a.clip(0, 1)[..., None]) + lin(c) * a.clip(0, 1)[..., None]
 mx('#efe0ba', step(1.3, .4, sh) * west * .85); mx('#f4f0e8', step(1.7, .4, sh) * (~west) * (Z > 120) * .9)
 alpha = step(-.12, .12, sh - nd.distance_transform_edt(wet) / k); near_board = inside & (g > 0) & (g < 255)
-Image.fromarray(np.dstack([cb, alpha * 255]).clip(0, 255).astype('u1')).save(f'{OUT}/beyond.webp', quality=82, method=5)
+Image.fromarray(np.dstack([rich(cb), alpha * 255]).clip(0, 255).astype('u1')).save(f'{OUT}/beyond.webp', quality=82, method=5)
 # heights: flat beside the board, real mountains further off; 2.5 cells to a step
 q = np.mgrid[0:int((Z1 - Z0) / 2.5) + 1, 0:int((X1 - X0) / 2.5) + 1].astype('f') * 2.5; XB, ZB = q[1] + X0, q[0] + Z0; e = dem(XB, ZB); inb = nd.zoom(near_board[::5, ::5].astype('f'), 1, order=0); db = nd.distance_transform_edt(~near_board[::5, ::5]); dd = nd.map_coordinates(db, [(ZB - Z0).clip(0, db.shape[0] - 1), (XB - X0).clip(0, db.shape[1] - 1)], order=1); ds = nd.map_coordinates(nd.distance_transform_edt(~wet[::5, ::5]), [(ZB - Z0).clip(0, db.shape[0] - 1), (XB - X0).clip(0, db.shape[1] - 1)], order=1)
 lo = nd.gaussian_filter(nd.minimum_filter(e, 9), 4); hb = clamp(e - lo, 0, 1800) * .0062 + clamp(e - nd.gaussian_filter(e, 1.5), -80, 200) * .006; hb = hb.clip(0) * step(1.5, 14, dd) * step(1.2, 5, ds); np.round(hb * 20).clip(0, 255).astype('u1').tofile(f'{OUT}/beyond.bin'); print('beyond', hb.shape, hb.max(), os.path.getsize(f'{OUT}/beyond.webp') // 1024, 'KB')

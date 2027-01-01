@@ -10,7 +10,7 @@ def megiddo():
     G = (.30, -.545)  # the gate stands in the wall on the side you see it from
     skip = [i for i in range(22) if math.hypot((W[i][0] + W[(i + 1) % 22][0]) / 2 - G[0], (W[i][1] + W[(i + 1) % 22][1]) / 2 - G[1]) < .17]
     wall(m, W, T, .10, .05, towers=[i for i in range(0, 22, 3) if i not in skip and (i - 1) not in skip], tw=.115, gap=skip)
-    gate6(m, G[0], G[1] + .10, T, .34, .25, .13, .18)
+    gate6(m, G[0], G[1] + .10, T, .34, .25, .13, .18, drop=.15)
     # the ramp up to the gate
     with m.at(G[0] + .03, G[1] - .07, 0, .18): R = [(-.075, .0, T), (.085, .0, T), (.12, -.38, .0), (-.03, -.40, .0)]; m.face([R[3], R[2], R[1], R[0]], 'pave', k=.25); m.face([R[0], (R[0][0] - .07, 0, .0), R[3]], 'terrace', k=.3); m.face([R[1], R[2], (R[1][0] + .07, 0, .0)], 'terrace', k=.3)
     # the grain pit: round, stone lined, two stairs winding down opposite sides
@@ -37,13 +37,14 @@ def megiddo():
             with m.at(0, 0, 0, -s * pi / 2): [m.box(-.085 + .02 + i * .021, .066, T - .26, .022, .036, .26 - (s * 7 + i) * .0088, 'honeysmall', k=.12) for i in range(7)]
         for q in range(4): m.box(*[(0, -.10), (.10, 0), (0, .10), (-.10, 0)][q], T, .22 if q % 2 == 0 else .024, .024 if q % 2 == 0 else .18, .03, 'honeysmall', k=.15)
     # where the hill is cut open: the tunnel running to the spring in its cave
-    with m.at(-.60, -.535, 0, -.42):
-        m.slab([(-.27, 0), (.25, 0), (.20, .17), (.05, .215), (-.16, .19)], [rarch(.135, .055, 9, .012, .10), rarch(.17, .035, 9, .012, -.11)], .16, 'limecrag', k=.35, back='darkrock', jamb='limecrag')
+    m.hill(-.615, -.60, .30, .245, 'tell', 5, seg=18, rows=5, rough=.25, z=-.01)
+    with m.at(-.68, -.735, 0, -.42, .98):
+        m.slab([(-.27, 0), (.25, 0), (.215, .15), (.11, .235), (-.05, .245), (-.19, .17)], [rarch(.135, .055, 9, .012, .10), rarch(.17, .035, 9, .012, -.11)], .07, 'limecrag', k=.35, back='darkrock', jamb='limecrag')
         m.box(.10, .06, .0, .13, .17, .014, 'honeysmall', k=.2); m.box(-.11, .03, 0, .165, .23, .016, 'pool', k=.25); [m.box(.10, -.01 - i * .022, 0, .10, .022, .012 - i * .003, 'honeysmall', k=.15) for i in range(3)]
         m.prism([(-.26, -.07), (-.10, -.16), (.0, -.10), (.0, .02), (-.24, .02)], -.005, .014, 'pool', 'pool', k=.3); rocks(m, -.24, -.06, 0, .07, 5, 'limecrag', 2); rocks(m, .0, -.14, 0, .05, 4, 'limecrag', 6); person(m, .09, -.02, .012, 0, .062, 0, 'jar'); person(m, .17, -.07, .004, 2, .062, 2, 'jar'); reeds(m, -.15, -.15, 0, .08, 10, 3, .05); m.bush(.27, -.01, 0, .05, 'oak', 3)
     # the town between
-    keep = [(px, py, .27), (.17, -.02, .145), (-.50, .03, .155), (G[0], G[1] + .12, .23)]
-    packed(m, [(-.74, -.10), (-.62, -.34), (-.34, -.50), (-.28, -.2), (-.02, -.16), (-.02, .2), (-.38, .22), (-.42, .42), (-.66, .26)], T, .115, .014, 5, (.07, .11), turn=.06, keep=keep); packed(m, [(.32, -.33), (.52, -.40), (.72, -.16), (.72, .02), (.30, .02)], T, .115, .014, 9, (.07, .11), turn=.12, keep=keep)
+    solid = [quad(px, py, .46, .34), quad(G[0] - .02, G[1] + .12, .40, .34, .18), quad(.36, .25, .46, .47), quad(-.16, .36, .44, .26), quad(-.50, .03, .25, .25, .2)]; keep = [(.17, -.02, .12), (.56, .07, .03)]
+    packed(m, inset(W, .035), T, .085, .010, 5, (.055, .095), turn=.06, keep=keep, solid=solid, lanes=.45, most=70)
     for i, (x, y) in enumerate(((-.9, .12), (-.84, .36), (-.5, .74), (.05, .84), (.62, .66), (.98, .2), (.96, -.16), (.74, -.58), (-.16, -.80))): (almond if i % 3 == 0 else olive)(m, x, y, .0, .17, i)
     for i in range(9): person(m, [.30, .33, .27, .05, .0, .40, .34, .42, .1][i], [-.72, -.80, -.62, -.18, -.14, -.28, -.9, .06, .09][i], [T * .55, T * .33, T * .86, T, T, T, .03, T, T][i], i, .06, i * 1.3, 'jar' if i % 4 == 1 else None)
-    return m, 1536
+    return m, 2048

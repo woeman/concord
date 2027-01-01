@@ -70,7 +70,7 @@ def table():
 def surfaces(out):
     for k, f in table().items():
         p = os.path.join(out, k + '.png')
-        if not os.path.exists(p): f().save(p)
+        if not os.path.exists(p): (f() if k in ('almond', 'bronze') else f().point([round(255 * (i / 255) ** 1.22 * .98) for i in range(256)] * 3)).save(p)  # laid deeper than it should look: the game's sun is strong
 if __name__ == '__main__':
     o = sys.argv[1]; os.makedirs(o, exist_ok=True); surfaces(o); ks = list(table()); W = Image.new('RGB', (10 * 180, (len(ks) + 9) // 10 * 196)); d = ImageDraw.Draw(W)
     for i, k in enumerate(ks): W.paste(Image.open(f'{o}/{k}.png').resize((176, 176)), (i % 10 * 180, i // 10 * 196)); d.text((i % 10 * 180 + 4, i // 10 * 196 + 180), k, fill='white')

@@ -5,7 +5,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '../
 from kit import *
 
 _box = Model.box
-def _uneven(s, x, y, z, w, d, h, *a, **k): s.boxes = getattr(s, 'boxes', 0) + 1; return _box(s, x, y, z, w, d, h + .0004 * (s.boxes % 6), *a, **k)  # no two tops at one height: faces that share a plane bake black
+def _uneven(s, x, y, z, w, d, h, *a, **k): s.boxes = getattr(s, 'boxes', 0) + 1; return _box(s, x, y, z, w, d, h + .003 * (s.boxes * .618 % 1), *a, **k)  # no two tops at one height: faces that share a plane bake black
 Model.box = _uneven
 DARK = '#33241c'
 CLOTHES = ['#9b3b32', '#ece2cc', '#3f6186', '#c08a3e', '#7c8a52', '#e6d3ae', '#6c3a5a']
@@ -69,24 +69,24 @@ def crown(m, x, y, z, w, d, mat, step=.07, h=.03, t=.02, turn=0):
             with m.at(0, 0, 0, i * pi / 2): merlons(m, -a / 2, a / 2, -b / 2 + t / 2, 0, max(2, round(a / step)), step * .58, h, t, mat)
 def tower(m, x, y, z, w, d, h, foot='field', wall='mudwash', turn=0, k=.3, cap=True, split=.42):
     """a square tower: stone below, plastered brick above, battlements"""
-    with m.at(x, y, z, turn): m.box(0, 0, 0, w, d, h * split, foot, k=k, taper=.97); m.box(0, 0, h * split - .002, w * .95, d * .95, h * (1 - split), wall, 'roof', k=k, taper=.97); m.box(0, 0, h * .93, w * 1.0, d * 1.0, h * .04, 'timber', k=.2); cap and crown(m, 0, 0, h * .998, w * .94, d * .94, wall, min(.075, w / 2.4))
-def wall(m, pts, z, h, t=.05, foot='field', body='mudwash', closed=True, towers=(), tw=.13, td=None, th=1.45, step=.075, gap=()):
+    with m.at(x, y, z, turn): m.box(0, 0, 0, w, d, h * split, foot, k=k, taper=.97); m.box(0, 0, h * split - .002, w * .95, d * .95, h * (1 - split), wall, 'roof', k=k, taper=.97); m.box(0, 0, h * .93, w * 1.0, d * 1.0, h * .04, 'timber', k=.2); cap and crown(m, 0, 0, h * .998, w * .94, d * .94, wall, min(.05, w / 3), min(.024, w * .2), .016)
+def wall(m, pts, z, h, t=.05, foot='field', body='mudwash', closed=True, towers=(), tw=.13, td=None, th=1.45, step=.055, gap=()):
     """a town wall along a plan: stone below and plastered brick above, a walk along the top, battlements on the outer side. towers: which corners carry one. gap: which sides are left open"""
     P = pts if area(pts) > 0 else pts[::-1]; n = len(P); S = range(n if closed else n - 1)
     for i in S:
         if i in gap: continue
         (a, b), (c, d) = P[i], P[(i + 1) % n]; L = math.hypot(c - a, d - b)
-        with m.at((a + c) / 2, (b + d) / 2, z, math.atan2(d - b, c - a)): m.box(0, 0, -.02, L + t * .7, t, h * .45 + .02, foot, k=.3); m.box(0, 0, h * .45 - .002, L + t * .6, t * .92, h * .55, body, 'roof', k=.3); merlons(m, -L / 2, L / 2, -t / 2 + .012, h * .998, max(1, round(L / step)), step * .58, .03, .018, body)
+        with m.at((a + c) / 2, (b + d) / 2, z, math.atan2(d - b, c - a)): m.box(0, 0, -.02, L + t * .7, t, h * .45 + .02, foot, k=.3); m.box(0, 0, h * .45 - .002, L + t * .6, t * .92, h * .55, body, 'roof', k=.3); merlons(m, -L / 2, L / 2, -t / 2 + .012, h * .998, max(1, round(L / step)), step * .58, .022, .016, body)
     for i in towers: a, b = P[i]; c, d = P[(i + 1) % n]; e, f = P[i - 1]; tower(m, a, b, z - .02, tw, td or tw, h * th, foot, body, math.atan2(d - f, c - e))
 def rarch(w, spring, n=9, base=0, x=0): r = w / 2; return [(x - r, base)] + [(x - r * cos(pi * i / n), spring + r * sin(pi * i / n)) for i in range(n + 1)] + [(x + r, base)]
-def gate6(m, x, y, z, w, d, h, turn=0, mat='honey', wallm='mudwash'):
+def gate6(m, x, y, z, w, d, h, turn=0, mat='honey', wallm='mudwash', drop=.02):
     """a six-chambered gate: three rooms on each side of a paved passage, two towers in front. Open to the sky, so the plan can be read from above"""
     with m.at(x, y, z, turn):
         p = w * .24; m.box(0, 0, 0, w * .98, d, .012, 'pave', k=.2); side = (w - p) / 2
         for s in (-1, 1):
             cx = s * (p / 2 + side / 2); m.box(s * (w / 2 - .022), 0, 0, .044, d, h * .8, mat, k=.25)
             for i in range(4): yy = -d / 2 + .022 + (d - .044) * i / 3; m.box(cx, yy, 0, side, .044, h * .8, mat, 'roof', k=.25)
-            tower(m, s * (p / 2 + side * .52), -d / 2 - .05, 0, side * 1.02, .14, h * 1.25, mat, wallm, 0, .25)
+            tower(m, s * (p / 2 + side * .52), -d / 2 - .05, 0, side * 1.02, .14, h * 1.25, mat, wallm, 0, .25); m.box(s * (p / 2 + side * .52), -d / 2 - .05, -drop, side * 1.08, .15, drop + .004, 'field', k=.25, taper=.95)
         m.box(0, -d / 2 - .03, h * .70, p * 1.1, .09, h * .3, wallm, 'roof', k=.25); merlons(m, -p / 2, p / 2, -d / 2 - .065, h * .998, 3, p * .2, .03, .018, wallm)
         with m.at(0, -d / 2 - .052, 0): m.slab(rect(-p / 2, 0, p / 2, h * .72), [rarch(p * .74, h * .4)], .05, mat, k=.25)
         for s in (-1, 1): m.box(s * p * .30, -d / 2 + .035, .01, p * .05, p * .44, h * .55, 'timber', k=.15, turn=s * .3)
@@ -140,14 +140,14 @@ def fourroom(m, x, y, z, w, d, h, wash='mudwash', turn=0, seed=0, pillars='honey
             m.box(s * (w / 2 - rw / 2), -b / 2 - (.03 if s > 0 else -.0), h * .84, rw + .03, (d - b) * (.99 if s < 0 else .8), .016, 'roof', k=.3)
         for s in (-1, 1): m.box(s * (w * .5 + .04) / 2, -d / 2 + .012, 0, w / 2 - .04, .024, h * .9, 'field', wash, k=.25)
         m.lathe(w * .02, -d * .12, .009, [(.026, 0), (.022, .02), (.012, .03), (.009, .024), (0, .022)], 9, 'clay', k=.1); jar(m, -.05, d * .1, .01, .05); jar(m, -.02, d * .12, .01, .045); m.box(.05, -d * .02, .01, .03, .018, .012, 'basalt', k=.1)
-def packed(m, plan, z, size=.15, gap=.018, seed=0, h=(.10, .16), washes=('mudwash', 'mudpale', 'mudwarm', 'lime', 'mudwash'), turn=0, keep=(), lanes=.35, foot='field', most=99):
-    """houses fitted close together inside a plan, in crooked rows with lanes between. keep: circles (x, y, r) to leave free. Gives back how many"""
+def packed(m, plan, z, size=.15, gap=.018, seed=0, h=(.10, .16), washes=('mudwash', 'mudpale', 'mudwarm', 'lime', 'mudwash'), turn=0, keep=(), lanes=.35, foot='field', most=99, solid=()):
+    """houses fitted close together inside a plan, in crooked rows with lanes between. keep: circles (x, y, r) and solid: plans, to leave free. Gives back how many"""
     xs = [p[0] for p in plan]; ys = [p[1] for p in plan]; R = max(max(xs) - min(xs), max(ys) - min(ys)) * .75; cx, cy = (max(xs) + min(xs)) / 2, (max(ys) + min(ys)) / 2; n = 0; c, s = cos(turn), sin(turn); v = -R; row = 0
     while v < R:
-        dp = size * (.85 + .3 * rnd(row, seed)); u = -R + rnd(row, seed + 1) * size
+        dp = size * (.85 + .3 * rnd(row, seed)); u = -R + rnd(row, seed + 1) * size; tries = 0
         while u < R:
-            w = size * (.8 + .6 * rnd(int(u * 97), row + seed)); uu, vv = u + w / 2, v + dp / 2 + (rnd(int(u * 31), seed) - .5) * .02; x, y = cx + uu * c - vv * s, cy + uu * s + vv * c; u += w + gap * (3.2 if rnd(int(u * 53), seed + 3) < lanes * .5 else 1)
-            if n >= most or not all(inside(plan, *p) for p in quad(x, y, w * .96, dp * .96, turn)) or any(math.hypot(x - a, y - b) < r + max(w, dp) * .55 for a, b, r in keep): continue
+            w = size * (.8 + .6 * rnd(int(u * 97), row + seed)); uu, vv = u + w / 2, v + dp / 2 + (rnd(int(u * 31), seed) - .5) * .02; x, y = cx + uu * c - vv * s, cy + uu * s + vv * c; was = u; u += w + gap * (3.2 if rnd(int(u * 53), seed + 3) < lanes * .5 else 1)
+            if n >= most or not all(inside(plan, *p) for p in quad(x, y, w * .96, dp * .96, turn)) or any(math.hypot(x - a, y - b) < r + max(w, dp) * .55 for a, b, r in keep) or any(inside(q, *p) for q in solid for p in quad(x, y, w * 1.05, dp * 1.05, turn) + [(x, y)]): u = was + size * .17; continue
             house(m, x, y, z, w, dp, h[0] + (h[1] - h[0]) * rnd(n, seed + 5), washes[int(rnd(n, seed + 6) * len(washes))], turn + (rnd(n, seed + 7) - .5) * .05, seed * 50 + n, foot); n += 1
         v += dp + gap * (3.4 if rnd(row, seed + 9) < lanes else 1); row += 1
     return n

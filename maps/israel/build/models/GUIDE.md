@@ -1,0 +1,13 @@
+# How to build a model for this map
+
+Each model is a docstring function with no arguments in a `set_*.py` file, returning `(m, picture_size)`. `set_hero.py` `megiddo` is the standard to match: dense, made of real parts, and right about the place. Read it, and all of `parts.py`, before starting. `../../BRIEF.md` and `../../SOURCES.md` hold the history and the look.
+
+- Make and look: `bash /tmp/mk.sh name1,name2` (about 40 s each). Baked files go to /home/user/glb, pictures to /home/user/look/<name>.png (the game's view: from above, looking away from you) and <name>-near.png. OPEN BOTH PICTURES EVERY TIME. Copy into the game with `bash /tmp/slim.sh name1,name2 1024`. See it in the game: `cd /tmp && TAG=... WAIT=1200 node shot.mjs /tmp/<your own prefix> "name:x,z,dist,0,.8"`, where x, z and radius come from `../seats.json`; dist about 3.2 times the radius plus 3. The page runs on a server already up at port 8100. Do not stop it.
+- Axes: x right, y away from the viewer, z up. The camera looks from -y and above, about 45 degrees down: open yards, roofs and fronts facing -y are what people see. Build the footprint within about 1 unit of the middle; only the longest side matters, since each model is scaled to its seat.
+- Everything stands on an `apron` or a `tell` that runs out to just below z = 0 at an irregular rim. No square or round plates, no bare discs, nothing floating, nothing sunk.
+- Budget: most 5,000 to 10,000 triangles, never over 14,000 unless told. Picture size 1024 (1536 only for a big town).
+- Palette: honey limestone, pale plaster, warm mudbrick, silver olive green, pink almond, red earth; cloth in red, blue, ochre, linen. Light and dark must differ enough to read from far off: mix surfaces. Surfaces are in `paint.py`; `m.box(..., side, top)` takes two. Colours like '#9b3b32' also work.
+- Traps: faces that face backwards vanish (use `both` for thin sheets); surfaces sharing a plane bake black; `m.at(x, y, z, turn, scale)` nests. A black or missing patch is a fault to find, not to leave.
+- Every place needs its own outline and one clear idea that could not be mistaken for its neighbour. Scale: people about .06 to .09 tall where the model is a town, larger (.12 to .2) where the sight is a small scene such as a press or a flock.
+- History with respect: no god, prophet, holy figure, altar, shrine or temple as the subject, no flags or modern things, nobody being hurt.
+- Judge your own pictures hard: would it pass as a made-by-hand miniature in a finished strategy game? Blobs, plain boxes, empty ground, unreadable shapes and giant props fail. Make at least two rounds on every model.
