@@ -85,7 +85,7 @@ def gate6(m, x, y, z, w, d, h, turn=0, mat='honey', wallm='mudwash', drop=.02):
         p = w * .24; m.box(0, 0, 0, w * .98, d, .012, 'pave', k=.2); side = (w - p) / 2
         for s in (-1, 1):
             cx = s * (p / 2 + side / 2); m.box(s * (w / 2 - .022), 0, 0, .044, d, h * .8, mat, k=.25)
-            for i in range(4): yy = -d / 2 + .022 + (d - .044) * i / 3; m.box(cx, yy, 0, side, .044, h * .8, mat, 'roof', k=.25)
+            for i in range(4): yy = -d / 2 + .022 + (d - .044) * i / 3; m.box(cx - s * .004, yy * .985, 0, side - .012, .044, h * .8 - .004, mat, 'roof', k=.25)
             tower(m, s * (p / 2 + side * .52), -d / 2 - .05, 0, side * 1.02, .14, h * 1.25, mat, wallm, 0, .25); m.box(s * (p / 2 + side * .52), -d / 2 - .05, -drop, side * 1.08, .15, drop + .004, 'field', k=.25, taper=.95)
         m.box(0, -d / 2 - .03, h * .70, p * 1.1, .09, h * .3, wallm, 'roof', k=.25); merlons(m, -p / 2, p / 2, -d / 2 - .065, h * .998, 3, p * .2, .03, .018, wallm)
         with m.at(0, -d / 2 - .052, 0): m.slab(rect(-p / 2, 0, p / 2, h * .72), [rarch(p * .74, h * .4)], .05, mat, k=.25)
@@ -138,7 +138,7 @@ def fourroom(m, x, y, z, w, d, h, wash='mudwash', turn=0, seed=0, pillars='honey
             m.box(s * (w / 2 - .012), -b / 2, 0, .024, d - b, h, 'field', wash, k=.25); rw = w * .27
             for i in range(3): m.box(s * (w / 2 - rw), -d / 2 + .04 + (d - b - .06) * i / 2, .008, .022, .022, h * .84, pillars, k=.15)
             m.box(s * (w / 2 - rw / 2), -b / 2 - (.03 if s > 0 else -.0), h * .84, rw + .03, (d - b) * (.99 if s < 0 else .8), .016, 'roof', k=.3)
-        for s in (-1, 1): m.box(s * (w * .5 + .04) / 2, -d / 2 + .012, 0, w / 2 - .04, .024, h * .9, 'field', wash, k=.25)
+        for s in (-1, 1): m.box(s * (w * .5 + .036) / 2, -d / 2 + .016, 0, w / 2 - .046, .024, h * .9, 'field', wash, k=.25)
         m.lathe(w * .02, -d * .12, .009, [(.026, 0), (.022, .02), (.012, .03), (.009, .024), (0, .022)], 9, 'clay', k=.1); jar(m, -.05, d * .1, .01, .05); jar(m, -.02, d * .12, .01, .045); m.box(.05, -d * .02, .01, .03, .018, .012, 'basalt', k=.1)
 def packed(m, plan, z, size=.15, gap=.018, seed=0, h=(.10, .16), washes=('mudwash', 'mudpale', 'mudwarm', 'lime', 'mudwash'), turn=0, keep=(), lanes=.35, foot='field', most=99, solid=()):
     """houses fitted close together inside a plan, in crooked rows with lanes between. keep: circles (x, y, r) and solid: plans, to leave free. Gives back how many"""

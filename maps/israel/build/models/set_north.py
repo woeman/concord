@@ -316,6 +316,7 @@ def acco():
     k = town(m, inset(W, .034), T, .105, .010, 6, (.075, .125), ('lime', 'mudpale', 'lime', 'mudwash', 'rose', 'lime'), .04, [(-.28, -.16, .03), (.38, .20, .04)], .3, 'honey', 36, solid); print('acco houses', k)
     for i, (x, y) in enumerate(((-.28, -.16), (.38, .20))): palm2(m, x, y, T, .23, i + 2, 9)
     for i, (x, y) in enumerate(((.88, .36), (-.80, .46))): scrub(m, x, y, T - .01, .04, i)
+    m.v = [(-x, y, z) for x, y, z in m.v]; m.f = [f[::-1] for f in m.f]; m.uv = [u[::-1] for u in m.uv]  # the other way round: the sea is to the west
     return m, 1024
 
 # ---------- 5 ----------

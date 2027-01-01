@@ -13,7 +13,7 @@
 
   // ---------- the light: clear air after rain, the sun well up in the east, a blue sky in the shade; by the last round it is low in the west ----------
   if (typeof MAPLIGHT !== 'undefined' && MAPLIGHT) MAPLIGHT.LOOKS[ID] = {
-    sun: [0.72, 0.58, 0.36], sunCol: '#fff0d6', sunK: 2.55, sky: ['#4f92d6', '#dbe8ee', '#8a7a58'], skyK: 0.74,
+    sun: [0.72, 0.58, 0.36], sunCol: '#fff0d6', sunK: 2.35, sky: ['#4f92d6', '#dbe8ee', '#8a7a58'], skyK: 0.74,
     haze: ['#b4cfe0', '#e9ece4', 0.10], mist: ['#eaf3f4', 0.03], shade: [0.90, 0.97, 1.15], glow: [1.03, 1.01, 0.965],
     water: ['#06304e', '#10688c', '#5fc8c4'], foam: 0.42, shine: ['#2f86c0', '#e3ecea', 0.30],
     land: [[0.93, 0.95, 0.90], [1.03, 1.01, 0.97], 0.40, 0.7], sat: 1.0, bank: ['#b99a6a', '#4a3826'], leaf: '#dfe0a0', wind: ['#f4ead0', '#e9c9cf', '#dfe0b8'], trees: ['palm', 'broad', 'oak', 'olive', 'cypress', 'scrub'],
@@ -34,7 +34,7 @@
     "Upper Galilee": [["oakhamlet",89.12,23.12,3.3,0]],
     "Hazor": [["hazor",106.62,25.62,4.9,0],["dan",107.62,14.88,3.1,0]],
     "Plain of Acco": [["acco",75.38,36.38,4.3,0]],
-    "Lower Galilee": [["kinneret",100.38,42.38,3.5,0]],
+    "Lower Galilee": [["kinneret",101,42.38,3.5,0.75]],
     "Carmel": [["caves",69.12,54.12,3.4,0],["winepress",79.38,47.38,2.3,0]],
     "Megiddo": [["megiddo",79.62,62.62,6,0]],
     "Jezreel": [["threshing",86.12,54.88,3.1,0]],
@@ -81,7 +81,7 @@
     const M = MODELS3D, was = { need: M.need, versions: M.versions, get: M.get }, KEY = f => `${ID}-m-${f}`; let asked = null;
     M.versions = (id, piece) => id === ID ? (TOWN[piece] || []).map(t => KEY(t[0])).filter(k => M.geo[k]) : was.versions(id, piece);
     M.get = (key, s) => { if (!key.startsWith(ID + '-m-')) return was.get(key, s); const f = key.slice(ID.length + 3), t = Object.values(TOWN).flat().find(q => q[0] === f); return M.geo[key] && t ? { g: M.geo[key], k: t[1] * s / wide[f] } : null; };
-    M.need = id => id !== ID ? was.need(id) : asked || (asked = Promise.all([loadLand().catch(e => console.warn('Israel: the plain ground is used instead', e)), ...[...new Set([...Object.values(SEATS).flat().map(s => s[0]), ...Object.values(TOWN).flat().map(t => t[0]), 'trader', 'hamlet1', 'hamlet2'])].map(f => load(f).then(() => { if (Object.values(TOWN).flat().some(t => t[0] === f)) { M.geo[KEY(f)] = geo[f]; M.pic[KEY(f)] = pic[f]; } }, () => M.failed.push(KEY(f))))])
+    M.need = id => id !== ID ? was.need(id) : asked || (asked = Promise.all([loadLand().catch(e => console.warn('Israel: the plain ground is used instead', e)), ...[...new Set([...Object.values(SEATS).flat().map(s => s[0]), ...Object.values(TOWN).flat().map(t => t[0]), 'trader'])].map(f => load(f).then(() => { if (Object.values(TOWN).flat().some(t => t[0] === f)) { M.geo[KEY(f)] = geo[f]; M.pic[KEY(f)] = pic[f]; } }, () => M.failed.push(KEY(f))))])
       .then(() => { M.done[ID] = true; if (M.onReady) M.onReady(ID); }));
   }
 
@@ -110,7 +110,7 @@
     return LOOK3D.shapes[key] = g;
   }
   function planting(root, tiles) {
-    for (const k in LEAF) { const list = land.plants[k] || []; if (!list.length || typeof MAPLIGHT === 'undefined' || !MAPLIGHT) continue;
+    for (const k in LEAF) { const list = (land.plants[k] || []).filter(([x, z]) => !(Math.abs(x - 74) < 3.9 && Math.abs(z - 124.3) < 1.5) && !Object.values(SEATS).flat().some(([, a, b, r]) => Math.hypot(x - a, z - b) < r * 1.12 || Math.abs(x - a) < r * 0.85 && z > b && z < b + r * 1.75)); // nothing grows over the one name, or in front of a sight if (!list.length || typeof MAPLIGHT === 'undefined' || !MAPLIGHT) continue;
       const m = new T.InstancedMesh(plantShape(k), new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, metalness: 0, side: T.DoubleSide }), list.length), tint = new T.Color(), size = LEAF[k][2]; m.userData = { p: -1, key: 'tree-' + ID + k, ps: list.map(q => q[3]), plant: k };
       list.forEach(([x, z, s, i], j) => { const t = tiles[i], o = { mesh: m, j, p: i, key: m.userData.key, x, y: t.top + rise(x, z) - 0.03, z, k: s * size, ry: rnd(j, 2) * 6.28 }; (t.inst ||= []).push(o); m.setMatrixAt(j, new T.Matrix4().compose(new T.Vector3(x, o.y + t.mesh.position.y, z), new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 1, 0), o.ry), new T.Vector3(o.k, o.k, o.k))); const f = 0.86 + rnd(j, 7) * 0.26; m.setColorAt(j, tint.setRGB(f * (0.97 + rnd(j, 8) * 0.06), f, f * (0.94 + rnd(j, 9) * 0.1))); });
       m.castShadow = m.receiveShadow = true; m.frustumCulled = false; m.raycast = () => {}; root.add(m); }
@@ -141,7 +141,7 @@
   function paint(cv) {
     const M = MAPS[ID], big = cv.width >= M.W * 10; if (big) { cv.width = M.W * 18; cv.height = M.H * 18; } land.drawn = cv; const g = cv.getContext('2d'), k = cv.width / M.W; g.imageSmoothingQuality = 'high'; g.drawImage(land.ground, 0, 0, cv.width, cv.height);
     // a name on the map and nothing more
-    g.save(); g.translate(82.6 * k, 129.55 * k); g.textAlign = 'center'; g.font = `600 ${0.98 * k}px Cinzel, Georgia, serif`; g.lineJoin = 'round'; g.lineWidth = 0.34 * k; g.strokeStyle = 'rgba(250,240,214,.85)'; g.strokeText('JERUSALEM', 0, 0); g.fillStyle = '#3c1226'; g.fillText('JERUSALEM', 0, 0); g.restore();
+    g.save(); g.translate(74 * k, 124.6 * k); g.textAlign = 'center'; g.font = `600 ${0.84 * k}px Cinzel, Georgia, serif`; g.lineJoin = 'round'; g.lineWidth = 0.34 * k; g.strokeStyle = 'rgba(250,240,214,.85)'; g.strokeText('JERUSALEM', 0, 0); g.fillStyle = '#3c1226'; g.fillText('JERUSALEM', 0, 0); g.restore();
   }
   const Canvas = T.CanvasTexture; T.CanvasTexture = function (cv, ...rest) { if (here() && land.ready && cv && cv.width >= MAPD.W * 4 && cv.width / MAPD.W === cv.height / MAPD.H) try { paint(cv); } catch (e) { console.warn('Israel ground', e); } return new Canvas(cv, ...rest); }; T.CanvasTexture.prototype = Canvas.prototype;
 
@@ -170,4 +170,40 @@
       if (m.isMesh && m.material && m.material.uniforms && m.material.uniforms.uDist) { const root = this; queueMicrotask(() => { try { dress(root); } catch (e) { console.warn('Israel board', e); } }); if (land.ready) try { shallows(m.material); add.call(this, beyond()); add.call(this, seaRoads(m.position.y + 0.09)); } catch (e) { console.warn('Israel sea', e); } }
     } return add.apply(this, o);
   };
+})();
+
+// On phones: restore the original mobile dock layout overridden by the ornate desktop skin.
+(() => {
+  if(typeof document==='undefined')return;
+  const style=document.createElement('style');
+  style.textContent=`
+  @media (max-width:860px){
+    html[data-campaign=isr] .turnctl{bottom:auto!important}
+    html[data-campaign=isr] .inspector,html[data-campaign=isr] body.dock-lift .inspector{top:auto!important;bottom:62px;max-height:min(46vh,calc(100vh - var(--top) - 160px))}
+    html[data-campaign=isr] .rail{padding:4px;overflow:visible;background:var(--w-wall) 0 0/64px 128px repeat}
+    html[data-campaign=isr] .rail::after,html[data-campaign=isr] .turnctl::after{display:none}
+    html[data-campaign=isr] #stabs{flex-direction:row;justify-content:center;gap:14px;padding:0}
+    html[data-campaign=isr] #stabs button,html[data-campaign=isr] #stabs button:hover,html[data-campaign=isr] #stabs button[aria-selected=true]{flex:none;width:54px;min-height:52px;padding:6px 0 2px;background-size:54px 52px}
+    html[data-campaign=isr] .mapctl{bottom:74px!important}
+    html[data-campaign=isr] body.inspecting .mapctl,html[data-campaign=isr] body.drawer-open .mapctl{display:none}
+    html[data-campaign=isr] .drawer{top:calc(var(--top) + 84px);bottom:62px}
+  }
+  @media (max-width:520px){
+    html[data-campaign=isr] .topbar{gap:4px 6px;justify-content:space-between;align-content:center;padding:4px 6px}
+    html[data-campaign=isr] .brand h1,html[data-campaign=isr] .brand #houseName,html[data-campaign=isr] .brandemb{display:none}
+    html[data-campaign=isr] .brand{flex:0 0 auto}
+    html[data-campaign=isr] .hud{order:5;flex-basis:100%;min-width:0;justify-content:center}
+    html[data-campaign=isr] .hud .res{padding:1px 5px;column-gap:3px}
+    html[data-campaign=isr] .status{margin-left:0;gap:4px;font-size:12px}
+    html[data-campaign=isr] .turnctl{left:4px;right:4px;width:auto;top:calc(var(--top) + 17px);gap:3px;justify-content:center;padding:3px;min-height:0}
+    html[data-campaign=isr] .turnctl .endturn,html[data-campaign=isr] .turnctl .endturn:disabled{min-width:112px;min-height:44px;padding:0 13px;font-size:13px}
+    html[data-campaign=isr] .turnctl .die{width:26px;height:26px;padding:4px}
+    html[data-campaign=isr] .turnctl .hintbtn{font-size:13px;padding:3px 5px!important}
+    html[data-campaign=isr] .mapctl{left:4px;right:4px;max-width:calc(100vw - 8px);width:auto;justify-content:center;gap:3px;transform:none}
+    html[data-campaign=isr] .mapctl select{display:block;width:110px;max-width:30vw}
+    html[data-campaign=isr] .mapctl button.icon{width:30px}
+    html[data-campaign=isr] .drawer{padding-top:14px}
+    html[data-campaign=isr] .inspector{max-height:46vh}
+  }`;
+  document.head.append(style);
 })();

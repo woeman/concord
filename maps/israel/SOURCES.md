@@ -120,3 +120,23 @@ Gadara lies just beyond the map, across the Jordan, so Philodemus and Meleager a
 |---|---|---|
 | Earthquake | Beth Shean in AD 749: [Beit She’an](https://en.wikipedia.org/wiki/Beit_She'an). Tel Afek in 363: [Antipatris](https://en.wikipedia.org/wiki/Antipatris) | On record for those two. Not checked for the other lands |
 | Ships for oil and wine, late rain, bandits | Invented scenes | Not checked |
+
+## Story moments (tales.js)
+
+| Moment | Source | Status |
+|---|---|---|
+| Tin from Far Away | Hazor and Mari, as above | On record |
+| The Narrow Pass | [World History Encyclopedia](https://worldhistory.org/article/1101/thutmose-iii-at-the-battle-of-megiddo/): the officers’ advice, the three roads | On record as Egypt tells it |
+| Even an Ant Bites | Letter EA 252, as above | On record |
+| The Years Without Rain | Pollen, 1250 to 1100 BC: [Tel Aviv University](https://english.tau.ac.il/node/1346) | On record; that it caused the collapse is the authors’ view |
+| Bees in the City | About 30 hives found, 100 to 200 estimated, most like today’s Anatolian bee: [Bloch and others, 2010](https://pmc.ncbi.nlm.nih.gov/articles/PMC2895135). “Gentle” and the wax for bronze are not checked | On record |
+| Two Months of Picking Olives | Gezer calendar, as above. Its first line is usually read as gathering, often taken as olives | Reading debated |
+| Four Letters on a Handle | Jar stamps, as above. The link to preparing for Assyria is a common view | On record, purpose debated |
+| The Reaper’s Cloak | Yavne-Yam ostracon, as above. The year is rounded | On record |
+| Watching for the Fires | Lachish letter 4, as above | On record |
+| The Minister’s Man | Zenon papyri, as above. The places he visits in the game are chosen for play | On record, places not checked |
+| A Boat of Ten Woods | [Sea of Galilee Boat](https://en.wikipedia.org/wiki/Sea_of_Galilee_Boat): ten woods, long repaired, found in a drought | On record |
+| Three Hundred Silver Coins | Babatha’s papers, as above | On record |
+| The Street of Columns Falls | Beth Shean in AD 749, as above. The coins and the morning are scene-setting | On record, details not checked |
+
+The choices, their effects and every line of advice, rumour, treaty and decree are invented.

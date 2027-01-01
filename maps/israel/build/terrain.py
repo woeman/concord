@@ -89,11 +89,14 @@ for i, p in enumerate(P):
     for s, x, z, R, _ in seats[p['n']]: r = np.hypot(xx - x, zz - z) / R; h = high.get(s, 0); k = step(.96, 1.5, r); y = np.where(me & (r < 1.5), y * k + h * (1 - k) * fall ** .5, y)
 for w, L in RIV + WADI: d = near(L, xx, zz, 4); y *= step(w * .7, w * .7 + 1.7, d)
 for L in ROAD: d = near(L, xx, zz, 3); y *= .25 + .75 * step(.25, 1.3, d)
-for nx, nz, a, c in ((82.6, 129.2, 4.2, .9),): k = step(1.0, 1.7, np.hypot((xx - nx) / a, (zz - nz) / c)); y *= k  # level ground for the one name written on the land
+for nx, nz, a, c in ((74, 124.3, 3.6, .9),): k = step(1.0, 1.7, np.hypot((xx - nx) / a, (zz - nz) / c)); y *= k  # level ground for the one name written on the land
+for L in seats.values():  # nothing in front of a sight may stand between it and the viewer
+    for s, x, z, R, _ in L: d = zz - z; side = step(R * 1.5, R * .9, np.abs(xx - x)); cap = high.get(s, 0) + .25 + .34 * (np.hypot(xx - x, zz - z) - R).clip(0); m = (d > 0) & (d < R + 9); y = np.where(m, y * (1 - side) + np.minimum(y, cap) * side, y)
 y = nd.gaussian_filter(y, .45); y[(g4 == 0) | (g4 == 255)] = 0; y = y.clip(0, 10)
 rel2 = np.round(y[::2, ::2] * 24).clip(0, 255).astype('u1'); rel2[(edge[::2, ::2] < .55)] = 0; rel2.tofile(f'{OUT}/relief.bin'); print('relief', rel2.shape, rel2.max() / 24, 'squares', int((rel2[:-1, :-1] > 0).sum()))
 
 # ---------- paint ----------
+TURF = {'almonds', 'figs', 'flock', 'sheepfold', 'aphek', 'besor', 'dan', 'jericho', 'samaria', 'oakhamlet', 'terraces'}  # sights whose own ground is grass
 def paint(X, Z, board):
     """colour for every point, and the climate fields the plants use"""
     k = 1 / (X[0, 1] - X[0, 0]); g = land_masks(X, Z); E = dem(X, Z); lon, lat = X / A[2] + A[0], A[1] - Z / A[3]; n1, n2, n3 = noise(X, Z, 6, 1), noise(X, Z, 1.3, 2), noise(X, Z, .22, 3, 3)
@@ -121,7 +124,11 @@ def paint(X, Z, board):
         pad = np.ones(X.shape, 'f')
         for n, L in seats.items():
             for s, x, z, R, _ in L: pad = np.minimum(pad, step(.78, 1.16, (np.hypot(X - x, Z - z) + wob * .55) / R))
-        worn = np.maximum(1 - pad, (1 - town) * .8); mix('#d2b98a', worn * (.30 + .5 * n2)); mix('#b58f62', worn * step(.52, .7, noise(X, Z, .7, 91)) * .4)  # earth trodden bare round a town
+        worn = np.maximum(1 - pad, (1 - town) * .8); green = np.zeros(X.shape, 'f')
+        for L in seats.values():
+            for s, x, z, R, _ in L:
+                if s in TURF: green = np.maximum(green, step(1.34, .9, (np.hypot(X - x, Z - z) + wob * .7) / R))
+        worn = worn * (1 - green); mix('#93a95c', green * .85); mix('#aebb70', green * step(.5, .7, n2) * .5); mix('#d2b98a', worn * (.30 + .5 * n2)); mix('#b58f62', worn * step(.52, .7, noise(X, Z, .7, 91)) * .4)  # earth trodden bare round a town
         name = lambda *n: np.isin(g, [ID[q] + 1 for q in n])
         # fields: long strips in blocks that follow the lie of each valley
         ang = {'Megiddo': .55, 'Jezreel': .62, 'Beth Shean': .2, 'Plain of Acco': .1, 'Hazor': .08, 'Sharon': -.2, 'Yarkon': -.25, 'Joppa': -.35, 'Sorek': -.5, 'Ashkelon': -.6, 'Besor': -.8, 'Arad': .15, 'Jordan Valley': .05, 'Jericho': .0, 'Lachish': -.3, 'Beersheba': -.1, 'Dothan': .3, 'Lower Galilee': -.2, 'Dor': -.1, 'Gezer': -.4}
@@ -156,9 +163,13 @@ def paint(X, Z, board):
     return col.clip(0, 255), dict(rain=rain, slope=slope, field=field, town=town, E=E, g=g)
 
 k = 8 if FAST else 18; zz2, xx2 = np.mgrid[0:H * k, 0:W * k].astype('f'); col, F = paint((xx2 + .5) / k, (zz2 + .5) / k, True); del xx2, zz2
-def rich(c):  # the game's sun is strong: pale stone painted at full strength burns out, so the paint is laid deeper and a little purer than it should look
-    v = (np.clip(c[..., :3], 0, 255) / 255) ** 1.5 * .96; g = v.mean(-1, keepdims=True); return np.clip(g + (v - g) * .84, 0, 1) * 255
-Image.fromarray(rich(col).astype('u1')).save(f'{OUT}/ground.webp', quality=88, method=5); print('ground', col.shape, os.path.getsize(f'{OUT}/ground.webp') // 1024, 'KB')
+def rich(c, grain=False):  # the game's sun is strong: pale stone painted at full strength burns out, so the paint is laid deeper, with the brightest held back most
+    v = (np.clip(c[..., :3], 0, 255) / 255) ** 1.42
+    if grain:  # tufts and grit for close looks: finer than the fields and softer than noise
+        q = np.random.default_rng(5); h, w = v.shape[:2]; f = nd.gaussian_filter(q.standard_normal((h, w)).astype('f'), .55); f /= f.std(); b = nd.gaussian_filter(q.standard_normal((h, w)).astype('f'), 1.3); b /= b.std(); v = v * (1 + .085 * f + .075 * b)[..., None]
+        fleck = (nd.gaussian_filter(q.standard_normal((h, w)).astype('f'), .8) * 2.4 > 1.75)[..., None]; v = v * (1 - .16 * fleck * (np.roll(fleck, 2, 0) == 0)) + .07 * np.roll(fleck, -1, 0)
+    v = v.clip(0); v = .66 * np.tanh(v / .66); g = v.mean(-1, keepdims=True); v = np.clip(g + (v - g) * .94, 0, 1); w = np.clip(1 - (v.max(-1, keepdims=True) - v.min(-1, keepdims=True)) / .22, 0, 1); return np.clip(v * (1 + w * np.array([.10, 0, -.20])) * np.array([1.03, 1, .96]), 0, 1) * 255  # bare stone is honey, never grey
+Image.fromarray(rich(col, True).astype('u1')).save(f'{OUT}/ground.webp', quality=88, method=5); print('ground', col.shape, os.path.getsize(f'{OUT}/ground.webp') // 1024, 'KB')
 
 # ---------- the country around ----------
 X0, X1, Z0, Z1 = -90, 230, -75, 305; k = 5; zz3, xx3 = np.mgrid[0:(Z1 - Z0) * k, 0:(X1 - X0) * k].astype('f'); X, Z = (xx3 + .5) / k + X0, (zz3 + .5) / k + Z0
