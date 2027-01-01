@@ -74,7 +74,7 @@ U = 4; zz, xx = np.mgrid[0:H * U + 1, 0:W * U + 1].astype('f') / U
 E = dem(xx, zz); lo = nd.gaussian_filter(nd.minimum_filter(E, int(13 * U)), 6 * U); rel = clamp(E - lo, 0, 2000)
 fine = E - nd.gaussian_filter(E, 1.2 * U); sl = np.hypot(*np.gradient(nd.gaussian_filter(E, 2))) * U / 1450  # real slope
 rough = noise(xx, zz, 2.1, 5) - .5; ridge = 1 - 2 * np.abs(noise(xx, zz, 3.2, 8, 5) - .5) * 2
-y = rel * .0046 + fine * .0075; y += y.clip(0) ** .7 * (rough * .9 + (ridge - .5) * .5); y = np.where(y > 2.6, 2.6 + (y - 2.6) * .55, y)
+y = rel * .0046 + fine * .0075; y += y.clip(0) ** .7 * (rough * 1.0 + (ridge - .5) * .8); y = np.where(y > 2.6, 2.6 + (y - 2.6) * .55, y)
 g4 = np.zeros((H * U + 1, W * U + 1), 'u1'); g4[:-1, :-1] = np.kron(G, np.ones((U, U), 'u1'))
 edge = np.zeros(g4.shape, 'f')
 for i in range(len(P)): m = g4 == i + 1; z0, z1, x0, x1 = [f(a) for a in np.nonzero(m) for f in (min, max)]; s = np.s_[max(0, z0 - 2):z1 + 3, max(0, x0 - 2):x1 + 3]; q = np.pad(m[s], 1); edge[s] = np.maximum(edge[s], nd.distance_transform_edt(q)[1:-1, 1:-1] / U * m[s])
@@ -89,7 +89,8 @@ for i, p in enumerate(P):
     for s, x, z, R, _ in seats[p['n']]: r = np.hypot(xx - x, zz - z) / R; h = high.get(s, 0); k = step(.96, 1.5, r); y = np.where(me & (r < 1.5), y * k + h * (1 - k) * fall ** .5, y)
 for w, L in RIV + WADI: d = near(L, xx, zz, 4); y *= step(w * .7, w * .7 + 1.7, d)
 for L in ROAD: d = near(L, xx, zz, 3); y *= .25 + .75 * step(.25, 1.3, d)
-y = nd.gaussian_filter(y, .6); y[(g4 == 0) | (g4 == 255)] = 0; y = y.clip(0, 10)
+for nx, nz, a, c in ((82.6, 129.2, 4.2, .9),): k = step(1.0, 1.7, np.hypot((xx - nx) / a, (zz - nz) / c)); y *= k  # level ground for the one name written on the land
+y = nd.gaussian_filter(y, .45); y[(g4 == 0) | (g4 == 255)] = 0; y = y.clip(0, 10)
 rel2 = np.round(y[::2, ::2] * 24).clip(0, 255).astype('u1'); rel2[(edge[::2, ::2] < .55)] = 0; rel2.tofile(f'{OUT}/relief.bin'); print('relief', rel2.shape, rel2.max() / 24, 'squares', int((rel2[:-1, :-1] > 0).sum()))
 
 # ---------- paint ----------
@@ -102,10 +103,11 @@ def paint(X, Z, board):
     crest = 35.22 + (32.6 - lat) * -.0; shadow = step(.02, .2, lon - crest) * step(33.0, 32.3, lat + .2) * step(700, 100, E); rain = clamp(.5 + (lat - 31.62) * .62 + E * .00022) * (1 - .78 * shadow); rain = clamp(rain + (n1 - .5) * .26 - step(35.75, 36.3, lon) * .7)
     col = np.zeros(X.shape + (3,), 'f')
     def mix(c, a): nonlocal col; a = np.clip(a, 0, 1)[..., None]; col = col * (1 - a) + (lin(c) if isinstance(c, str) else c) * a
-    col[:] = lin('#d5b283'); mix('#e2c698', n2 * .8); mix('#b98d5f', step(.55, .8, n1) * .5)             # dry loess
-    mix('#c3b06f', step(.10, .30, rain)); mix('#a6ab62', step(.24, .44, rain)); mix('#86a050', step(.40, .62, rain)); mix('#6c9146', step(.58, .85, rain) * .85)  # grass comes in with the rain
-    mix('#aebc62', step(.55, .85, n2) * step(.3, .5, rain) * .6); mix('#587c3c', step(.52, .75, noise(X, Z, 2.6, 12)) * step(.4, .7, rain) * .5)
-    chalk = np.exp(-(((lon - 35.36 - (31.6 - lat) * .05) / .085) ** 2)) * step(32.0, 31.85, lat) * step(31.0, 31.2, lat); mix('#efe4cb', chalk * (.62 + .5 * n2)); mix('#d9bd94', chalk * step(.5, .7, n1) * .45)
+    col[:] = lin('#cda177'); mix('#dfbb8e', n2 * .8); mix('#b07a50', step(.5, .78, n1) * .55)             # dry loess
+    mix('#c9ab74', step(.10, .32, rain)); mix('#b9b874', step(.30, .48, rain)); mix('#9fae63', step(.42, .62, rain)); mix('#87a056', step(.58, .85, rain) * .8)  # grass comes in with the rain
+    mix('#c6cd84', step(.5, .8, n2) * step(.3, .5, rain) * .6); mix('#748f4c', step(.56, .8, noise(X, Z, 2.6, 12)) * step(.4, .7, rain) * .45)
+    stone = step(.50, .68, noise(X, Z, .9, 13, 5) + (n1 - .5) * .5) * step(.28, .45, rain); mix('#e4d8b6', stone * step(.42, .58, n3) * .62); mix('#a9613f', step(.57, .74, noise(X, Z, 1.5, 14)) * step(.3, .5, rain) * .34)  # pale stone breaking through, red earth in the pockets
+    chalk = np.exp(-(((lon - 35.36 - (31.6 - lat) * .05) / .085) ** 2)) * step(32.0, 31.85, lat) * step(31.0, 31.2, lat); mix('#dfcfac', chalk * (.62 + .5 * n2)); mix('#c9a67c', chalk * step(.45, .7, n1) * .55); mix('#f2e8d0', chalk * step(.6, .75, noise(X, Z, .7, 15)) * .5)
     desert = step(31.15, 30.95, lat) ; mix('#cfa06c', desert * .55); mix('#ead2a4', desert * step(.5, .72, n2) * .55); mix('#a5765a', desert * step(.56, .74, n1) * .5)  # sand, and dark flint plains
     cra = np.exp(-(((X - 84) / 6.5) ** 2 + ((Z - 187) / 3.0) ** 2) ** 1.5); mix('#b5614a', cra * .55); mix('#d99a4e', cra * step(.45, .6, n2) * .6); mix('#7d5668', cra * step(.6, .7, n2) * .5)  # coloured sands of the craters
     # bare rock on steep ground, and red earth between
@@ -114,23 +116,26 @@ def paint(X, Z, board):
     town = np.ones(X.shape, 'f'); field = np.zeros(X.shape, 'f')
     if board:
         H4 = nd.map_coordinates(y, [Z * U, X * U], order=1); hs = nd.gaussian_filter(H4, .12 * k); px, pz = np.gradient(hs, 1 / k)[::-1]; sb = np.hypot(px, pz)
-        for p in P: town = np.minimum(town, step(2.0, 3.4, np.hypot(X - p['lx'] - .5, Z - p['ly'] - .5)))
+        wob = (noise(X, Z, 1.6, 90) - .5) * 2.6
+        for p in P: town = np.minimum(town, step(1.5, 3.1, np.hypot(X - p['lx'] - .5, Z - p['ly'] - .5) + wob))
         pad = np.ones(X.shape, 'f')
         for n, L in seats.items():
-            for s, x, z, R, _ in L: pad = np.minimum(pad, step(.88, 1.18, np.hypot(X - x, Z - z) / R))
+            for s, x, z, R, _ in L: pad = np.minimum(pad, step(.78, 1.16, (np.hypot(X - x, Z - z) + wob * .55) / R))
+        worn = np.maximum(1 - pad, (1 - town) * .8); mix('#d2b98a', worn * (.30 + .5 * n2)); mix('#b58f62', worn * step(.52, .7, noise(X, Z, .7, 91)) * .4)  # earth trodden bare round a town
         name = lambda *n: np.isin(g, [ID[q] + 1 for q in n])
         # fields: long strips in blocks that follow the lie of each valley
         ang = {'Megiddo': .55, 'Jezreel': .62, 'Beth Shean': .2, 'Plain of Acco': .1, 'Hazor': .08, 'Sharon': -.2, 'Yarkon': -.25, 'Joppa': -.35, 'Sorek': -.5, 'Ashkelon': -.6, 'Besor': -.8, 'Arad': .15, 'Jordan Valley': .05, 'Jericho': .0, 'Lachish': -.3, 'Beersheba': -.1, 'Dothan': .3, 'Lower Galilee': -.2, 'Dor': -.1, 'Gezer': -.4}
-        C = {'wet': ['#79a544', '#9cbf55', '#5f8f3b', '#8b3f26', '#a5522f', '#d9c24e', '#b6cc6a', '#6d3120', '#88b24d', '#c9c36a'], 'dry': ['#c9a862', '#a9ad5e', '#b57f4d', '#dcc187', '#93a556', '#a8673f'], 'flax': ['#7f95c9', '#79a544', '#9cbf55', '#8b3f26', '#93a6d8', '#b6cc6a']}
+        C = {'wet': ['#79a544', '#9cbf55', '#5f8f3b', '#8a4a32', '#a0613f', '#d3bf5c', '#b6cc6a', '#74402c', '#88b24d', '#c9c36a'], 'dry': ['#c9a862', '#a9ad5e', '#b57f4d', '#dcc187', '#93a556', '#a06a48'], 'flax': ['#7f95c9', '#79a544', '#9cbf55', '#8b3f26', '#93a6d8', '#b6cc6a']}
         for n, a in ang.items():
             m = name(n); z0, z1, x0, x1 = [f(q) for q in np.nonzero(m) for f in (min, max)]; s = np.s_[z0:z1 + 1, x0:x1 + 1]; x, z = X[s] + (n1[s] - .5) * 1.6, Z[s] + (n1[s] - .5) * 1.2; ca, sa = math.cos(a), math.sin(a); u, v = x * ca + z * sa, -x * sa + z * ca
             B = np.floor(v / 2.7).astype(int); q = np.random.default_rng(ID[n] + 7).random((4000,)); uu = u / (.62 + .5 * q[(B * 7) % 997]) + q[(B * 13) % 997] * 9; I = np.floor(uu).astype(int); pick = q[(I * 31 + B * 57) % 3989]; fu, fv = np.abs(uu - I - .5) * 2, np.abs(v / 2.7 - B - .5) * 2
             c = C['dry'] if n in ('Besor', 'Arad', 'Beersheba', 'Jericho') else C['flax'] if n == 'Beth Shean' else C['wet']; cc = np.array([lin(q) for q in c])[(pick * len(c)).astype(int)]; cc = cc * (.93 + .14 * (np.sin(v * 21) > 0)[..., None] * (pick[..., None] > .45) + .1 * (n3[s][..., None] - .5))
-            a2 = m[s] * town[s] * pad[s] * (1 - step(.09, .2, sb[s])) * step(.30, .44, noise(x, z, 5, 40 + ID[n], 2)) * step(.3, .9, nd.map_coordinates(edge, [Z[s] * U, X[s] * U], order=1)) * .93; field[s] = np.maximum(field[s], a2); col[s] = col[s] * (1 - a2[..., None]) + cc * a2[..., None]
+            a2 = m[s] * town[s] * pad[s] * (1 - step(.17, .34, sb[s])) * step(.24, .36, noise(x, z, 5, 40 + ID[n], 2)) * step(.3, .9, nd.map_coordinates(edge, [Z[s] * U, X[s] * U], order=1)) * .93; field[s] = np.maximum(field[s], a2); col[s] = col[s] * (1 - a2[..., None]) + cc * a2[..., None]
             e = np.maximum(step(.84, .97, fu), step(.93, .985, fv)) * a2 * .55; col[s] = col[s] * (1 - e[..., None]) + lin('#d8cf9c') * e[..., None]
         # terraces: dry-stone walls along the slope, a line of light and a line of shade, red earth held behind
         hill = name('Upper Galilee', 'Lower Galilee', 'Carmel', 'Gilboa', 'Dothan', 'Samaria', 'Tirzah', 'Ephraim', 'Benjamin', 'Judah', 'Shephelah', 'Gezer', 'Lachish', 'Hazor', 'Sorek') * step(.16, .34, sb) * step(.34, .5, noise(X, Z, 3.4, 30, 2)) * town * pad
         t = (hs * 5.2 + (n2 - .5) * .35) % 1; mix('#9a5335', hill * step(.3, .45, t) * (1 - step(.5, .62, t)) * .42); mix('#7d9a48', hill * step(.55, .7, t) * .5); mix('#efe3c2', hill * (1 - step(.06, .13, np.abs(t - .09))) * .92); mix('#4d4a2c', hill * (1 - step(.05, .12, np.abs(t - .24))) * .62)
+        n5 = noise(X, Z, .5, 97, 4); face = step(.42, .9, sb) * pad; mix('#cdbb92', face * step(.3, .6, n5) * .55); mix('#8d7650', face * step(.55, .75, 1 - n5) * .45); lap = hs - nd.gaussian_filter(hs, .5 * k); mix('#efe2bf', step(.02, .09, lap) * town * .45); mix('#6f6a40', step(.02, .09, -lap) * town * .32)
         # rock ledges and gullies of the white desert
         white = name('Judean Desert', 'En Gedi'); t = (hs * 3.1 + (n2 - .5) * .5) % 1; mix('#c9a67c', white * (1 - step(.1, .24, np.abs(t - .3))) * step(.1, .5, sb) * .55); mix('#fbf4e2', white * (1 - step(.08, .2, np.abs(t - .62))) * .6)
         zin = name('Zin', 'Negev', 'Arad') * step(.15, .5, sb); t = (hs * 3.4 + (n2 - .5) * .4) % 1; mix('#a9744c', zin * (1 - step(.1, .26, np.abs(t - .3))) * .6); mix('#f0d8aa', zin * (1 - step(.08, .2, np.abs(t - .66))) * .6)
@@ -138,13 +143,13 @@ def paint(X, Z, board):
         sea = nd.distance_transform_edt(~((g == 0) & (X < 88 - (Z - 30) * .2))) / k; dune = step(5.5, 1.5, sea) * name('Sharon', 'Yarkon', 'Joppa', 'Sorek', 'Ashkelon', 'Besor') * pad; rip = np.sin(X * 5.2 + Z * 2.4 + n1 * 16); mix('#ecd8a6', dune * .8); mix('#fff0c8', dune * (rip > .3) * .3); mix('#c3a46e', dune * (rip < -.5) * .32); mix('#f3e6c2', step(1.0, .35, sea) * .85)
         salt = nd.distance_transform_edt(~((g == 0) & (Z > 125))) / k; mix('#f6f2ea', step(2.1 + (n2 - .5) * 2.4, .5, salt) * .92); mix('#9fd0c6', step(.7, .2, salt) * .4)
         lake = nd.distance_transform_edt(~((g == 0) & (Z < 60) & (X > 92))) / k; mix('#4f5048', step(.9, .3, lake) * .6); mix('#6fa346', step(2.6, .9, lake) * (1 - step(.9, .3, lake)) * .5)
-        oasis = np.exp(-(((X - 101.4) / 5.5) ** 2 + ((Z - 116.6) / 4.6) ** 2)) + 1.1 * np.exp(-(((X - 88.4) / 3.3) ** 2 + ((Z - 152.6) / 2.8) ** 2)); mix('#5d8f3c', step(.3, .75, oasis + (n2 - .5) * .5) * .88)
+        oasis = np.exp(-(((X - 101.4) / 5.5) ** 2 + ((Z - 116.6) / 4.6) ** 2)) + 1.1 * np.exp(-(((X - 88.4) / 3.3) ** 2 + ((Z - 152.6) / 2.8) ** 2)); ok = step(.3, .95, oasis + (noise(X, Z, 1.1, 94, 5) - .5) * 1.5); mix('#7c9650', ok * .7); mix('#56783a', ok * step(.45, .62, noise(X, Z, .55, 95)) * .6); mix('#b79a68', ok * step(.58, .7, noise(X, Z, .8, 96)) * .6)
         # wild flowers: scarlet in the south and the Sharon, mustard yellow in the north
-        fl = step(.55, .68, noise(X, Z, 2.3, 50, 3)) * (n3 > .5) * town * pad * (1 - field); mix('#d3331f', fl * name('Besor', 'Beersheba', 'Sharon', 'Ashkelon', 'Lachish', 'Sorek') * .85); mix('#e8cf3e', fl * name('Megiddo', 'Lower Galilee', 'Jezreel', 'Hazor', 'Upper Galilee', 'Plain of Acco') * .7); mix('#b58ad0', fl * name('Gilboa', 'Samaria', 'Tirzah') * .55)
+        fl = step(.46, .78, noise(X, Z, 2.3, 50, 3)) * step(.55, .66, noise(X, Z, .16, 51, 2)) * town * pad * (1 - field * .8); mix('#d3331f', fl * name('Besor', 'Beersheba', 'Sharon', 'Ashkelon', 'Lachish', 'Sorek') * .8); mix('#e8cf3e', fl * name('Megiddo', 'Lower Galilee', 'Jezreel', 'Hazor', 'Upper Galilee', 'Plain of Acco') * .7); mix('#b58ad0', fl * name('Gilboa', 'Samaria', 'Tirzah') * .55)
     # dry beds, rivers, roads
-    for w, L in WADI: d = near(L, X, Z) + (n2 - .5) * .5; mix('#8fa05a', step(w * 2.4, w * 1.3, d) * .5); mix('#efdfba', step(w * 1.2, w * .7, d) * .9); mix('#cdb286', step(w * .5, w * .2, d) * .55)
+    for w, L in WADI: d = near(L, X, Z) + (n2 - .5) * .5; d = d + (noise(X, Z, .8, 92) - .5) * .7; mix('#b9a468', step(w * 2.6, w * 1.1, d) * .35 * step(.45, .6, n3)); mix('#efdfba', step(w * 1.1, w * .5, d) * .75); mix('#c9ab7c', step(w * .35, w * .1, np.abs(d - .1)) * .5)
     for L in ROAD if board else []: d = near(L, X, Z) + (n3 - .5) * .1; on = np.ones(X.shape); mix('#8b6b44', step(.50, .34, d) * .45); mix('#ecd9ae', step(.36, .25, d) * .92); mix('#b99a6c', (1 - step(.03, .08, np.abs(d - .13))) * .6)
-    for w, L in RIV: d = near(L, X, Z); mix('#4f7f35', step(w * 3.4 + .5, w * 1.5, d + (n2 - .5) * .8) * .85); mix('#d8cb98', step(w * 1.5, w * 1.2, d) * .8); mix('#1f6f80', step(w * 1.15, w * .9, d)); mix('#4fb0ae', step(w * .85, w * .3, d) * .6)
+    for w, L in RIV: d = near(L, X, Z); w = w * .62; mix('#66883f', step(w * 3 + .9, w * 1.2, d + (noise(X, Z, .5, 93) - .5) * 1.3) * .75); mix('#3f6330', step(w + .5, w * .9, d + (n3 - .5) * .8) * .45); mix('#3d8790', step(w * 1.06, w * .82, d)); mix('#79bdb4', step(w * .7, w * .1, d) * .45)
     # light and grain: hollows darker and cooler, crests paler
     hh = (nd.map_coordinates(y, [Z * U, X * U], order=1) * 300 if board else sm(E, .1)); ao = hh - sm(hh, .7); col *= (1 + np.clip(ao / 260, -.22, .16))[..., None]; fx = E - sm(E, .5); col *= (1 + np.clip(fx / 170, -.15, .12))[..., None]; col *= (.90 + .2 * n3)[..., None]; col *= (.95 + .1 * n2)[..., None]
     grey = col.mean(-1, keepdims=True); col = grey + (col - grey) * 1.06
@@ -156,7 +161,8 @@ Image.fromarray(col.astype('u1')).save(f'{OUT}/ground.webp', quality=88, method=
 # ---------- the country around ----------
 X0, X1, Z0, Z1 = -90, 230, -75, 305; k = 5; zz3, xx3 = np.mgrid[0:(Z1 - Z0) * k, 0:(X1 - X0) * k].astype('f'); X, Z = (xx3 + .5) / k + X0, (zz3 + .5) / k + Z0
 cb, FB = paint(X, Z, False); g = FB['g']; EB = FB['E']; inside = (X >= 0) & (Z >= 0) & (X < W) & (Z < H); lon = X / A[2] + A[0]
-wet = np.where(inside, g == 0, (EB <= .3) & (lon < 35.3)); wet = nd.binary_opening(wet, iterations=3) | (wet & inside); lab, n = nd.label(wet); big = np.bincount(lab.ravel()) > 900; big[0] = False; wet = big[lab]
+wet = np.where(inside, g == 0, (EB <= .3) & (lon < 35.3 + .75 * step(33.0, 33.25, A[1] - Z / A[3]))); wet = nd.binary_opening(wet, iterations=3) | (wet & inside); wet = nd.gaussian_filter(wet.astype('f'), 3.2) + (noise(X, Z, 1.4, 62) - .5) * .25 > .5  # no square corners along the shore
+ lab, n = nd.label(wet); big = np.bincount(lab.ravel()) > 900; big[0] = False; wet = big[lab]
 sh = nd.distance_transform_edt(~wet) / k; west = X < 92 - (Z - 30) * .2; cb = cb * .93 + lin('#c6b596') * .07
 def mx(c, a): cb[:] = cb * (1 - a.clip(0, 1)[..., None]) + lin(c) * a.clip(0, 1)[..., None]
 mx('#efe0ba', step(1.3, .4, sh) * west * .85); mx('#f4f0e8', step(1.7, .4, sh) * (~west) * (Z > 120) * .9)
