@@ -14,6 +14,7 @@ Megiddo's tunnel is a sight only. There is no law-code rule and no tunnel rule. 
 
 1. `build/seats.py`, then `node build/join-seats.mjs`: where landmarks stand.
 2. `python build/terrain.py <height tiles>`: about 6 minutes. Heights are Terrain Tiles (Mapzen, hosted on AWS Open Data), mostly SRTM. Needs a credit line when this goes live.
+   Then `python build/finish.py` once.
 3. `python build/models/make.py <out> [names] --look <folder>`, then `maps/iran/build/models/slim.py`. `build/models/GUIDE.md` has the rules. `besor` and `copper` also need the free CC0 animals in the project's meshy-models folder.
 4. `python build/footing.py <out>`: does each landmark stand on its own land? The harbours reach over water on purpose.
 
