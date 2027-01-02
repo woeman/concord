@@ -15,7 +15,7 @@ import { forPair,scorePanel } from './score-view.mjs';
 import { makeHandoff } from './handoff.js?v=councilfocus2&concordScore=1';
 import { telling, rivals } from './telling.js';
 import { makeCover, warm } from './cover/cover.js';
-import { ahead } from './ahead.js';
+import { ahead } from './ahead.js?v=pace10';
 import { LOOKS } from '../guide/words.js';
 import '../link/cast.js';
 import { makeUrCabinet } from './ur-cabinet.mjs';

@@ -120,7 +120,7 @@
     mark().wet = { ps, r: S.round };
     log(-1, `The water rose over ${names(ps)}.`); C.slip(`${names(ps)} ${ps.length > 1 ? 'are' : 'is'} under water`, `Pay${ps.length > 1 ? '' : 's'} nothing for a round`, 'wave');
     if (V3.on && V3.ring) for (const p of ps) V3.ring(p, C.tideLook?.ringColour() || '#c6b797', 4, 2.4);
-    waves();
+    C.tideLook?.rise?.(); waves(); // visual-only rise after the true wet state
   }
   function ebb() {
     const w = mark().wet; if (!w || S.round <= w.r) return;
