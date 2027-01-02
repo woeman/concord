@@ -1,5 +1,6 @@
 // Concord's optional, non-blocking "First steps". The player still makes every move.
 // Only this module's presentation state is held in memory; no save, economy or match rules are changed.
+import { PLACES } from './places.js';
 const $=id=>document.getElementById(id);
 const ART={
   land:'<path d="M2 17l5-10 6 3 5-6 4 13zM2 19h20M9 14h6M12 11v6"/>',
@@ -11,6 +12,8 @@ const ART={
   gain:'<path d="M12 2l9 5v10l-9 5-9-5V7zM7 12l3 3 7-7"/>'
 };
 const art=k=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+ART[k]+'</svg>';
+// Optional linked lessons apply to every built campaign, not standalone or watch mode.
+export const linkedLessons=s=>!!s&&!s.watch&&PLACES.some(p=>p.n===s.n)&&s.games?.includes('agora')&&s.games.includes('vassalia');
 const seq=['land','caravan','court','move','trait','fight','gain','return','welcome'];
 ART.return=ART.caravan;ART.welcome=ART.gain;
 export function makeFirstSteps({pick,story,begin,face,refit,focused}){
@@ -20,7 +23,7 @@ export function makeFirstSteps({pick,story,begin,face,refit,focused}){
   const row=document.createElement('aside');row.id='firstSteps';row.hidden=true;row.setAttribute('aria-label','Optional first steps');
   row.innerHTML='<div class="stepsGlyph"></div><p role="status" aria-live="polite"></p><button type="button" class="stepNext"></button><button type="button" class="stepSkip" aria-label="Stop first steps">×</button>';
   $('frames').before(row);
-  let step=null,sid=null,base=null,timer=null,last='',ahead=false,seen=null,targets=[],styleDocs=new WeakSet(),arrivalSeen=new Set(),arrivalGame=null,withLessons=false,arrivalRound=0,landOff=null,readyAt=0,readyGame=null;
+  let step=null,sid=null,base=null,timer=null,last='',ahead=false,seen=null,targets=[],styleDocs=new WeakSet(),arrivalSeen=new Set(),arrivalGame=null,withLessons=false,landOff=null,readyAt=0,readyGame=null;
   const C=()=>window.CONCORD?.game==='table'?window.CONCORD:null;
   const seat=g=>document.querySelector('.seat[data-g="'+g+'"]');
   const child=g=>{try{return seat(g)?.querySelector('iframe')?.contentWindow}catch{return null}};
@@ -37,7 +40,7 @@ export function makeFirstSteps({pick,story,begin,face,refit,focused}){
   // It is presentation state for a newly created table only, not a saved campaign flag.
   function arrival(s,lessons=false){
     if(!s||s.watch||!s.games.some(g=>g==='vassalia'||g==='agora'))return;
-    end();sid=s.id;base=sources();ahead=false;withLessons=lessons;arrivalRound=s.n;step='arrival';offer.hidden=true;render();timer=setInterval(tick,450);
+    end();sid=s.id;base=sources();ahead=false;withLessons=lessons;step='arrival';offer.hidden=true;render();timer=setInterval(tick,450);
   }
   function drawArrival(){
     const g=focused?.(),d=doc(g),se=seat(g),ready=!!d&&!!se&&!se.hidden&&!se.inert&&!se.querySelector('.veil:not(.out)')&&!document.querySelector('#cover:not(.out),#goals:not(.out)')&&!!child(g)?.CONCORD?.dressed;
@@ -59,8 +62,7 @@ export function makeFirstSteps({pick,story,begin,face,refit,focused}){
     if(!isLand&&child(g)?.CONCORD?.arrivalCue?.used?.())return dismissArrival();
     row.dataset.arrival=g;
     const cue=!isLand?child(g)?.CONCORD?.arrivalCue?.info():null;
-    const ur=arrivalRound===1;
-    const copy=isLand?(ur?'Grow your realm; finish with the most points. Tap free Hint to ask your council.':'Grow your realm; finish with the most points. Tap free Hint for a move.'):
+    const copy=isLand?'Grow your realm; finish with the most points. Tap free Hint to ask your council.':
       cue?.text || 'Be the last keeper standing. Buy a champion; matching traits strengthen your team.';
     const key=g+'|'+copy;
     if(last!==key){
@@ -93,7 +95,7 @@ export function makeFirstSteps({pick,story,begin,face,refit,focused}){
   const active=()=>step&&sid===C()?.session;
   function enter(s){step=s;seen=pieces();last='';render()}
   function launch(s){
-    if(!s||s.n!==1||!s.games.includes('agora')||!s.games.includes('vassalia')||s.watch)return;
+    if(!linkedLessons(s))return;
     face('vassalia');arrival(s,true);
   }
   function tick(){
@@ -146,10 +148,10 @@ btn=courtOpen?'Later':'Agora';to=courtOpen?'next':'agora';q=['agora',['[data-a=b
     const i=seq.indexOf(step);if(i<seq.length-1){const n=seq[i+1];if(n==='caravan'&&!letter('vassalia','settled')){face('agora');enter('court')}else enter(n)}
   });
   offer.onclick=e=>{if(e.target.closest('[data-story]')){offer.hidden=true;story();return}if(e.target.closest('[data-start]')){offer.hidden=true;begin()}};
-  function showOffer(){offer.hidden=!(pick.n===1&&pick.games.includes('agora')&&pick.games.includes('vassalia'))}
+  function showOffer(){offer.hidden=!linkedLessons(pick)}
   return {offer:showOffer,hideOffer:()=>{offer.hidden=true},launch,arrival,end,heard(m){
     if(active()&&m.from==='agora'&&m.what?.slip&&/^A caravan from /i.test(m.what.say||'')&&letter('vassalia','settled')){ahead=String(m.what.gain||'Reward received').replace(/[.!?]+$/,'').slice(0,44);if(step==='fight'||step==='gain')enter('gain')}
     const guest=letter('agora','guest');if(active()&&step==='return'&&m.from==='vassalia'&&m.what?.slip&&guest?.name&&String(m.what.say||'').toLowerCase().includes(String(guest.name).toLowerCase()))enter('welcome');
 
-  },revisit(s){if(s.n===1&&s.games.includes('vassalia')&&s.games.includes('agora'))launch(s);else arrival(s)}};
+  },revisit(s){if(linkedLessons(s))launch(s);else arrival(s)}};
 }
