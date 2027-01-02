@@ -1,5 +1,6 @@
 // How everything in the flood is painted: the shaders for the sky, the sea, the stone and what the wind moves.
 // All light is worked out in plain linear light and turned into screen colour once, at the end (LENS).
+import { REL, COLOUR, LIGHT, leafVS as leafV, leafFS as leafF } from './east.js';
 const HEAD = `#version 300 es
 precision highp float;precision highp sampler3D;
 uniform mat4 VP;uniform vec3 eye;uniform float T,flip,titleLook;uniform vec2 px;
@@ -55,7 +56,7 @@ layout(location=0) in vec3 aP;layout(location=1) in vec4 aN;uniform mat4 M;unifo
 out vec3 P,W,N;out float ao;
 void main(){P=aP*32767.*S;N=aN.xyz;ao=aN.w;vec4 w=M*vec4(P,1.);W=w.xyz;W.y=(W.y-sink)*flip;gl_Position=VP*vec4(W.x,W.y,W.z,1.);W.y*=flip;}`;
 export const stoneFS = kind => HEAD + `#define KIND ${kind}
-in vec3 P,W,N;in float ao;out vec4 o;uniform mat4 M;uniform vec3 lampL;uniform sampler3D field;uniform vec3 f0,f1;uniform sampler2D beasts;uniform float near;
+in vec3 P,W,N;in float ao;out vec4 o;uniform mat4 M;uniform vec3 lampL;uniform sampler3D field;uniform vec3 f0,f1;uniform sampler2D beasts;uniform float near;uniform vec4 camp[3];
 ` + SKY + AIR + `
 vec2 wall(vec3 p,vec3 n){vec3 a=abs(n);return a.y>.72?p.xz:a.x>a.z?p.zy:p.xy;}
 float soft=0.; // how much of the wall one dot of the screen covers: far courses melt together instead of shimmering
@@ -75,7 +76,7 @@ float rel(vec3 p,vec3 n){vec2 u=wall(p,n);float id;vec4 fine_=g4(u*.9);vec4 g=ve
 #elif KIND==4
   float b=brick(u,vec2(.44,.145),id);return b*.045*(.5+.7*id)+.05*g.y+.02*g.w+pores*.009;
 #elif KIND==5
-  float s=abs(n.y)>.5?p.x*.7+p.z:p.y;float t=g4(vec2(s*.9,p.x*.05+p.z*.05)).r;return .09*abs(sin(s*9.+2.*g.y))+.10*t+.05*g.y;
+  float s=abs(n.y)>.5?p.x*.7+p.z:p.y;float t=g4(vec2(s*.9,p.x*.05+p.z*.05)).r;return .09*abs(sin(s*9.+2.*g.y))+.10*t+.05*g.y;${REL}
 #else
   vec2 q=u*.22;q.x+=mod(floor(q.y*2.),2.)*.5;vec2 f=vec2(fract(q.x)-.5,fract(q.y*2.)-.2);return .9*smoothstep(.62,.1,length(f))+.6*g.x;
 #endif
@@ -87,7 +88,7 @@ void main(){
   if(flip<0.&&W.y<-.15)discard;
   vec3 n=normalize(N+vec3(0.,1e-4,0.)),t1=normalize(abs(n.y)<.9?cross(vec3(0,1,0),n):vec3(1,0,0)),t2=cross(n,t1);float dist=length(W-eye);soft=dist*px.y*.31;float e=max(.035,dist*.0011);
   float r0=rel(P,n);vec3 nb=normalize(n-(t1*(rel(P+t1*e,n)-r0)+t2*(rel(P+t2*e,n)-r0))/e*${kind === 6 ? '1.' : '.85'});
-  vec2 u=wall(P,n);vec4 detail_=g4(u*.4);float big=g4(u*.021).r,mid=g4(u*.083+.4).r,sm=detail_.r,id=0.;vec3 c;float gloss=.12,snow=0.,glaze=0.;
+  vec2 u=wall(P,n);vec4 detail_=g4(u*.4);float big=g4(u*.021).r,mid=g4(u*.083+.4).r,sm=detail_.r,id=0.,win=0.;vec3 c;float gloss=.12,snow=0.,glaze=0.;
 #if KIND==0
   float b=brick(u,vec2(.62,.19),id);c=mix(vec3(.33,.215,.13),vec3(.52,.37,.235),mid)*(.72+.45*id);c=mix(c,vec3(.44,.36,.27),smoothstep(.5,.85,big));c*=mix(.42,1.,b);
   vec2 h=mod(u+vec2(0.,.6),vec2(3.9,2.35))-vec2(1.95,1.17);if(abs(n.y)<.4&&P.y<6.)c*=1.-.93*smoothstep(.23,.17,max(abs(h.x)*1.5,abs(h.y)*.72)); // its weep holes
@@ -111,13 +112,13 @@ void main(){
     if(abs(n.y)<.5){vec2 q=vec2(mod(u.x,1.06)-.53,yy);float r=length(q),an=atan(q.y,q.x),pet=smoothstep(.40+.055*cos(an*8.),.35+.055*cos(an*8.),r);c=mix(c,vec3(.70,.66,.55),pet*zone);c=mix(c,vec3(.70,.42,.10),smoothstep(.13,.09,r)*zone);c=mix(c,vec3(.72,.44,.12),smoothstep(.10,.05,abs(abs(yy)-.72)));}
     c*=mix(.38,1.,b);c=mix(c,vec3(.42,.30,.19)*(.6+.5*id)*mix(.5,1.,b),lost);glaze*=1.-lost;gloss=mix(.2,.85,glaze);}
 #elif KIND==5
-  float land_=smoothstep(1.1,.7,P.y);c=mix(vec3(.30,.225,.105),vec3(.60,.49,.27),mid*.6+.4*sm);c*=.65+.5*smoothstep(-.02,.12,rel(P,n)-.1);c=mix(c,vec3(.17,.17,.07)*(.6+.8*sm),land_*.85);
+  float land_=smoothstep(1.1,.7,P.y);c=mix(vec3(.30,.225,.105),vec3(.60,.49,.27),mid*.6+.4*sm);c*=.65+.5*smoothstep(-.02,.12,rel(P,n)-.1);c=mix(c,vec3(.17,.17,.07)*(.6+.8*sm),land_*.85);${COLOUR}
 #else
   c=vec3(.016,.022,.026);gloss=.55;
 #endif
   // wet from the waves below and the rain above; weed where the water has stood
   float line=1.5+1.6*mid+.4*sin(T*.8+W.x*.2);float wet=smoothstep(line+.9,line-.5,W.y);
-#if KIND<6
+#if KIND!=6
   c=mix(c,vec3(.055,.075,.035)*(.5+sm),smoothstep(2.2,.2,W.y+1.6*(sm-.5))*.72*(1.-.6*glaze));
 #endif
   // Rather than smooth plastic stone, restrained patchy mineral albedo and pooling.
@@ -134,7 +135,7 @@ void main(){
   vec3 L=lamp-W;float d2=dot(L,L);L/=sqrt(d2);float nl=max(0.,dot(nw,L)),fall=lampOn/(1.+d2*.030);float sh=nl>0.?shade(P+n*.5,lampL):0.;vec3 hv=normalize(L+v);
   float sp=pow(max(0.,dot(nw,hv)),mix(12.,90.,gloss))*gloss*gloss;col+=FIRE*fall*sh*(c*nl*5.2+sp*nl*mix(.5,2.2,glaze))*(.35+.65*ao);
   for(int i=0;i<3;i++){vec3 B=bowls[i].xyz-W;float q=dot(B,B);col+=c*FIRE*bowls[i].w*max(0.,dot(nw,B/sqrt(q)))/(1.+q*.05)*1.2*ao;}
-  // the sky on wet stone
+${LIGHT}  // the sky on wet stone
   float fr=pow(1.-max(0.,dot(nw,v)),4.);col+=sky(reflect(-v,nw),0.)*fr*gloss*.55*ao;
   o=vec4(air(col,W,dist),1.);}`;
 // ---------------------------------------------------------------- the sea
@@ -224,6 +225,7 @@ export const palmFS = HEAD + AIR + `in vec3 W,N;in vec2 uv;in float tr;out vec4 
   else{float s=abs(uv.y-.5)*2.,k=fract(uv.x*30.-s*2.6);if(s>.05&&k>mix(.74,.30,s))discard;c=mix(vec3(.050,.085,.030),vec3(.19,.20,.07),k*.6+uv.x*.4);}
   vec3 v=eye-W;float t=length(v);v/=t;vec3 n=normalize(N);if(dot(n,v)<0.)n=-n;vec3 L=lamp-W;float d2=dot(L,L);L/=sqrt(d2);float th=max(0.,dot(n,L))+.5*max(0.,-dot(n,L));
   vec3 col=c*(cTop*.8+cLow*.35+cFog*.15)*(.55+.45*n.y)+c*cKey*.5*max(0.,dot(n,keyDir)*.6+.5)+c*FIRE*lampOn*5.*th/(1.+d2*.035)+c*vec3(.66,.78,1.)*bolt.w*.5;o=vec4(air(col,W,t),1.);}`;
+export const leafVS = leafV(HEAD, GUST), leafFS = leafF(HEAD, AIR);
 // Clay bowls with a wick in them, afloat. One for each game.
 export const bowlVS = HEAD + WAVES + `
 layout(location=0) in vec3 a;layout(location=1) in vec3 b;uniform vec4 at;out vec3 W,N,P;void main(){float c=cos(at.w),s=sin(at.w);P=a;vec3 q=a,n;float cr;vec3 o_=swell(at.xz,n,cr);n=normalize(vec3(n.x,1.6,n.z));vec3 r=normalize(cross(n,vec3(0.,0.,1.)));vec3 f=cross(r,n);q=vec3(q.x*c-q.z*s,q.y,q.x*s+q.z*c);vec3 m=vec3(b.x*c-b.z*s,b.y,b.x*s+b.z*c);

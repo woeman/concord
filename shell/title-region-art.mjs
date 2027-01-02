@@ -17,6 +17,13 @@ export function makeTitleRegionArt(title,onPresented=()=>{}){
     delete title.dataset.regionArt;delete title.dataset.regionSettled;delete document.body.dataset.titleRegion;
     visible=0;settled=0;
   }
+  // Leaving a photograph for a carved place: it thins away over the storm, which is already sailing beneath it.
+  function leave(){
+    if(stage.hidden||!visible||matchMedia('(prefers-reduced-motion: reduce)').matches){forget();return;}
+    visible=0;settled=0;delete title.dataset.regionArt;delete title.dataset.regionSettled;delete document.body.dataset.titleRegion;
+    const own=serial;stage.style.transition='opacity 1.1s ease-in-out';stage.style.opacity='1';void stage.offsetWidth;stage.style.opacity='0';
+    setTimeout(()=>{if(own===serial)forget();},1150);
+  }
   function load(n){
     if(decoded.has(n))return decoded.get(n);
     const image=new Image();
@@ -29,7 +36,7 @@ export function makeTitleRegionArt(title,onPresented=()=>{}){
     selected=n;const own=++serial;
     // Keep the previous region visible while the next file decodes. Do not
     // expose the fallback engraving between two decoded landscapes.
-    if(!REGIONS[n]){forget();return;}
+    if(!REGIONS[n]){leave();return;}
     const hadImage=!stage.hidden&&!!stage.firstChild;
     if(!hadImage)forget();
     Promise.all([load(n),styled]).then(([base,hasStyle])=>{
