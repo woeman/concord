@@ -11,7 +11,7 @@ async function grains() { // one tall picture of eight squares, turned into eigh
   const im = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(Error('no grain')); i.src = new URL('shared/grain.webp', HERE).href; }), n = im.width, k = im.height / n, c = Object.assign(document.createElement('canvas'), { width: n, height: im.height }), x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0);
   const t = new T.DataArrayTexture(new Uint8Array(x.getImageData(0, 0, n, n * k).data.buffer), n, n, k); Object.assign(t, { format: T.RGBAFormat, wrapS: T.RepeatWrapping, wrapT: T.RepeatWrapping, minFilter: T.LinearMipmapLinearFilter, magFilter: T.LinearFilter, generateMipmaps: true, anisotropy: 4, needsUpdate: true }); c.width = 0; return t;
 }
-const MADE = '?v=3'; // raise it with every new bake: the paint and the world it is laid on must come from the same one
+const MADE = '?v=4'; // raise it with every new bake: the paint and the world it is laid on must come from the same one
 export async function fetchRound(name, { lite = false } = {}) {
   const get = async () => { const r = await fetch(new URL(`${name}/world.bin${MADE}`, HERE)); if (!r.ok) throw Error(`${name} world ${r.status}`); return new Response((r.body || new Blob([await r.arrayBuffer()]).stream()).pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); };
   const [data, leaves, grain] = await Promise.all([get(), picture('shared/leaves.webp', { colorSpace: T.SRGBColorSpace, anisotropy: 4 }), grains()]), n = new DataView(data).getUint32(0, true), head = JSON.parse(new TextDecoder().decode(new Uint8Array(data, 4, n)));
