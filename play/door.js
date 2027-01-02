@@ -18,7 +18,7 @@
     }catch{}
   }
   // scripts Concord adds to a Vassalia map of its own, and where they go
-  const MAPS = { irn: ['iran'], sau: ['saudi'], tig: ['tigris', 'sights', 'houses'], ahw: ['marshes', 'other-you'], bab: ['babylon'], yem: ['yemen'], jor: ['jordan', 'dress'], syr: ['palmyra'], isr: ['israel', 'dress', 'tales'] }; // the folder, then any scripts it has besides map.js and look.js
+  const MAPS = { irn: ['iran'], sau: ['saudi'], tig: ['tigris', 'sights', 'houses'], ahw: ['marshes', 'other-you'], bab: ['babylon'], yem: ['yemen'], jor: ['jordan', 'dress'], syr: ['palmyra'], isr: ['israel', 'dress', 'tales', 'beyond'] }; // the folder, then any scripts it has besides map.js and look.js
   const GAMES = {
     vassalia: () => {
       const council = true; // each campaign's Hint button opens the Hint Council (council/NOTES.md). false puts Vassalia's own hint back

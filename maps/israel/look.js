@@ -13,7 +13,7 @@
 
   // ---------- the light: clear air after rain, the sun well up in the east, a blue sky in the shade; by the last round it is low in the west ----------
   if (typeof MAPLIGHT !== 'undefined' && MAPLIGHT) MAPLIGHT.LOOKS[ID] = {
-    sun: [0.72, 0.58, 0.36], sunCol: '#fff0d6', sunK: 2.35, sky: ['#4f92d6', '#dbe8ee', '#8a7a58'], skyK: 0.74,
+    sun: [0.72, 0.58, 0.36], sunCol: '#fff0d6', sunK: 2.35, cloud: 0.05, sky: ['#4f92d6', '#dbe8ee', '#8a7a58'], skyK: 0.74,
     haze: ['#b4cfe0', '#e9ece4', 0.10], mist: ['#eaf3f4', 0.03], shade: [0.90, 0.97, 1.15], glow: [1.03, 1.01, 0.965],
     water: ['#06304e', '#10688c', '#5fc8c4'], foam: 0.42, shine: ['#2f86c0', '#e3ecea', 0.30],
     land: [[0.93, 0.95, 0.90], [1.03, 1.01, 0.97], 0.40, 0.7], sat: 1.0, bank: ['#b99a6a', '#4a3826'], leaf: '#dfe0a0', wind: ['#f4ead0', '#e9c9cf', '#dfe0b8'], trees: ['palm', 'broad', 'oak', 'olive', 'cypress', 'scrub'],
