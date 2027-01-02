@@ -1,0 +1,199 @@
+/* Responsive presentation for linked Agora. Existing Bronze Atelier colors,
+   real controls, board and shop data stay; no moved canvas or synthetic UI. */
+#concordTraitDrawer {display:none}
+/* Compact touch-first landscape: the actual planning reserve geometry stays
+   stable through the first-frame post-battle recap, not just idle rounds. */
+/* Do not bind physical layout to a volatile pointer-capability flag. A
+   narrow desktop seat, trackpad-connected Fold, or emulated touch device
+   still has the same physical space. The native 3x3 rail must remain usable
+   after input switches or the Round 2 recap, not depend on pointer media. */
+@media (min-width:680px) and (max-width:1100px) and (aspect-ratio>=1) and (min-height:480px){
+ html[data-concord-foldux][data-traits][data-nocturne] body.court{
+  --cc-rail:clamp(142px,20vw,172px);--cc-gap:4px;--cc-bottom:6px;--cc-bench:var(--cc-rail);
+  --cc-arm:44px;--cc-tools:0px;--cc-standing:44px;
+  --cc-arm-bottom:calc(var(--cc-bottom) + var(--cc-bench) + var(--cc-gap));
+  --cc-tools-bottom:calc(var(--cc-arm-bottom) + var(--cc-arm) + var(--cc-gap));
+  --cc-standing-bottom:calc(var(--cc-tools-bottom) + var(--cc-tools) + var(--cc-gap));
+  --cc-traits-bottom:calc(var(--cc-standing-bottom) + var(--cc-standing) + var(--cc-gap));
+ }
+ /* Leave the actual native tools row whenever fallback Undo/Recap or read
+    creature is the available action. The original command nodes stay. */
+ html[data-concord-foldux][data-traits][data-nocturne] body.court:has(#arena3d.planning):is(:has(#game #tools [data-report]:not([hidden])):not(:has(#concordRecap:not([hidden]))),:not(:has(#concordPlanCamera:not([hidden]):not([data-folded]))),:has(#inspect[aria-pressed=true])){--cc-tools:44px}
+ html[data-concord-foldux][data-traits][data-nocturne] body.court:has(#arena3d.planning) #game:not(.lesson) #bench#bench{
+  width:var(--cc-rail)!important;height:var(--cc-bench)!important;left:var(--cc-gap)!important;top:auto!important;bottom:var(--cc-bottom)!important;
+  grid-template:repeat(3,minmax(46px,1fr))/repeat(3,minmax(46px,1fr))!important;gap:2px!important;
+ }
+ html[data-concord-foldux][data-traits][data-nocturne] body.court:has(#arena3d.planning) #game:not(.lesson) #bench#bench .slot{
+  min-width:46px!important;min-height:46px!important;max-width:none!important;max-height:none!important;width:100%!important;height:100%!important;
+ }
+ html[data-concord-foldux][data-traits][data-nocturne] body.court:has(#arena3d.planning):has(#game:not(.lesson)){
+  #game #tray#tray:has(.arm-toggle){left:var(--cc-gap)!important;width:var(--cc-rail)!important;top:auto!important;bottom:var(--cc-arm-bottom)!important;height:44px!important;min-height:44px!important;padding:0!important;box-sizing:border-box}
+  #game #tray#tray>.arm-toggle{position:relative;height:100%;width:100%;min-height:44px;font-size:12px;gap:5px}
+  #game #tools#tools{left:var(--cc-gap)!important;width:var(--cc-rail)!important;top:auto!important;bottom:var(--cc-tools-bottom)!important;height:var(--cc-tools)!important;display:flex;gap:3px;overflow:hidden}
+  #game #tools#tools:has(>button:not([disabled])){overflow:visible}
+  #game #tools#tools .btn{height:100%;flex:1 1 0;min-width:44px;min-height:44px}
+  #game #lobby#lobby{left:var(--cc-gap)!important;width:var(--cc-rail)!important;top:auto!important;bottom:var(--cc-standing-bottom)!important;height:var(--cc-standing)!important;grid-template-rows:26% 74%}
+  #game:has(#lobby .pl:nth-child(5)) #lobby#lobby{grid-template-rows:20% 40% 40%}
+  #game #inspect[aria-pressed=true]{left:var(--cc-gap);width:var(--cc-rail);top:auto;bottom:var(--cc-tools-bottom);height:44px;min-height:44px}
+ }
+ html[data-concord-foldux][data-traits][data-nocturne] body.court:has(#arena3d.planning):has(#game:not(.lesson)) #traits#traits,
+ html[data-concord-foldux][data-battle-hud][data-traits][data-nocturne] body.court:has(#arena3d.on) #traits#traits{
+  left:var(--cc-gap)!important;width:var(--cc-rail)!important;top:5px!important;bottom:auto!important;height:max-content!important;min-height:0!important;max-height:calc(100dvh - var(--cc-traits-bottom) - 5px)!important;--row:26px;
+ }
+ html[data-concord-foldux][data-traits][data-nocturne] body.court:has(#arena3d:is(.planning,.on)) #traits#traits#traits .bond[data-step]{flex-basis:26px;min-height:24px;grid-template-columns:22px 15px minmax(0,1fr)}
+ html[data-concord-foldux][data-traits][data-nocturne] body.court #traits#traits#traits .bond[data-step] :is(.trait-art,.sigil){width:22px;height:22px}
+ html[data-concord-foldux][data-traits][data-nocturne] body.court #traits#traits#traits .bond[data-step] b{font-size:11.5px}
+ html[data-concord-foldux][data-traits][data-nocturne] body.court #traits#traits#traits .bond[data-step] small{font-size:10.5px}
+ html[data-concord-foldux][data-battle-hud][data-traits][data-nocturne] body.court:has(#arena3d.on) #concordBattleBench{left:var(--cc-gap)!important;bottom:var(--cc-bottom)!important;width:var(--cc-rail)!important}
+ html[data-concord-foldux][data-battle-hud][data-traits][data-nocturne] body.court:has(#arena3d.on) #concordBattleArm{left:var(--cc-gap)!important;bottom:var(--cc-arm-bottom)!important;width:var(--cc-rail)!important;height:var(--cc-arm)!important}
+ html[data-concord-foldux][data-battle-hud][data-traits][data-nocturne] body.court:has(#arena3d.on) #concordBattleStanding{left:var(--cc-gap)!important;bottom:var(--cc-standing-bottom)!important;width:var(--cc-rail)!important;height:var(--cc-standing)!important}
+}
+/* Narrow outer phone: reserve gallery is the unused upper courtyard, not the
+   deployment tiles. The native camera palette measures the actual bench and
+   avoids the gallery automatically; no camera code or projected rays change.
+   Five genuine 44+px slots, then four. The old horizontal row loses no unit. */
+@media (max-width:549px) and (orientation:portrait) and (min-width:350px){
+ html[data-concord-foldux][data-traits] body.court:has(#arena3d.planning) #game:not(.lesson):not(.choosing) #bench#bench{
+  --fx-slot:clamp(46px,calc((100vw - 146px)/5 - 2.4px),48px);
+  position:absolute!important;left:auto!important;right:5px!important;top:calc(var(--nav,37px) + var(--row,37px) + 54px)!important;bottom:auto!important;
+  width:calc(5*var(--fx-slot) + 12px)!important;height:calc(2*var(--fx-slot) + 3px)!important;
+  grid-template:repeat(2,var(--fx-slot))/repeat(5,var(--fx-slot))!important;gap:3px!important;
+ }
+ html[data-concord-foldux][data-traits] body.court:has(#arena3d.planning) #game:not(.lesson):not(.choosing) #bench#bench .slot{
+  min-width:46px!important;min-height:46px!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;
+ }
+ /* The bottom row is now clear for normal 44px action buttons. Keep the
+    shop/odds dock anchored as before and gain height into the reclaimed strip. */
+ html[data-concord-foldux][data-traits] body.court:has(#arena3d.planning) #game:not(.lesson):not(.choosing) #shopbar#shopbar{height:max(44px,var(--row,44px))!important;grid-template-columns:minmax(44px,.9fr) 44px minmax(64px,1.15fr) minmax(56px,1fr) minmax(78px,1.4fr)!important}
+ html[data-concord-foldux][data-traits] body.court:has(#arena3d.planning) #game:not(.lesson):not(.choosing) #shopbar button{min-height:44px!important;min-width:44px!important}
+ html[data-concord-foldux][data-traits] body.court:has(#arena3d.planning) #game:not(.lesson):not(.choosing) #tools#tools{height:44px!important}
+ html[data-concord-foldux][data-traits] body.court:has(#arena3d.planning) #game:not(.lesson):not(.choosing) #tools#tools button{min-height:44px!important}
+}
+/* One disclosure of the existing scrollable trait ribbon. Default compact
+   view still shows the actual summary, scholar and first live traits; further
+   rows scroll and the same More/Less control expands/collapses it. */
+@media (max-width:549px) and (orientation:portrait) and (min-width:350px){
+ html[data-concord-foldux][data-traits] body.court{
+  --fx-trait-top:calc(max(env(safe-area-inset-top),min(5.4dvh,58px)) + min(5.5dvh,48px) + 54px);
+  --fx-trait-height:clamp(70px,calc(48dvh - 2px - var(--fx-trait-top) - 45px),198px);
+ }
+ html[data-concord-foldux][data-traits] body.court:has(#arena3d.on){--fx-trait-top:70px}
+ html[data-concord-foldux][data-traits] body.court:not(.bare-court):is(:has(#arena3d.planning):has(#game:not(.lesson):not(.choosing):not([hidden])),:has(#arena3d.on)):not(:has(#modal.show,#rankStage[open],#game.lesson,#game.choosing,#game .logbox[open])) #concordTraitDrawer{
+  display:flex;justify-content:space-between;align-items:center;box-sizing:border-box;position:fixed;z-index:17;left:5px;top:var(--fx-trait-top);width:128px;height:44px;min-height:44px;
+  background:linear-gradient(145deg,#243640e8,#14212be8);color:#f0dfc1;border:1px solid #b18d60;border-radius:3px;box-shadow:inset 0 1px #e1c0902c,0 2px 5px #0006;
+  font:650 13px/1 var(--ui,"Alegreya Sans",sans-serif);padding:0 9px;cursor:pointer;touch-action:manipulation;
+ }
+ #concordTraitDrawer svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+ #concordTraitDrawer[aria-expanded=true] svg{transform:rotate(180deg)}
+ #concordTraitDrawer:focus-visible{outline:2px solid #f1d3a5;outline-offset:-2px}
+ html[data-concord-foldux][data-traits] body.court:has(#arena3d:is(.on,.planning)) #traits#traits#traits{
+  top:calc(var(--fx-trait-top) + 45px)!important;left:5px!important;width:128px!important;height:auto!important;bottom:auto!important;max-height:var(--fx-trait-height)!important;
+  overflow:hidden auto!important;overscroll-behavior:contain!important;scrollbar-width:thin!important;
+ }
+ html[data-concord-foldux][data-traits][data-concord-traits-expanded] body.court:has(#arena3d.planning) #traits#traits#traits{max-height:calc(100dvh - var(--fx-trait-top) - 45px - min(25dvh,220px) - 18px)!important}
+ html[data-concord-foldux][data-traits][data-concord-traits-expanded] body.court:has(#arena3d.on) #traits#traits#traits{max-height:calc(100dvh - var(--fx-trait-top) - 45px - 258px)!important}
+ /* Do not constrain the real native first-arrival cue while the parent guide
+    highlights live traits: its marks stay visible and scroll as before. */
+ html[data-concord-foldux][data-traits] body.court:has(#arena3d.planning) #traits#traits#traits:is(:has(.concord-arrival-target,.concord-first-target),.concord-first-target){top:var(--fx-trait-top)!important;max-height:calc(100dvh - var(--fx-trait-top) - min(25dvh,220px) - 18px)!important;scrollbar-width:thin!important}
+ html[data-concord-foldux][data-traits] body.court:has(#traits :is(.concord-arrival-target,.concord-first-target),#traits.concord-first-target) #concordTraitDrawer{visibility:hidden!important}
+}
+
+/* Four-by-three on particularly narrow outer portrait widths, all genuine
+   46px reserve cells without colliding with the 128px trait column. */
+@media (max-width:379px) and (min-width:350px) and (orientation:portrait){
+ html[data-concord-foldux][data-traits] body.court:has(#arena3d.planning) #game:not(.lesson):not(.choosing) #bench#bench{--fx-slot:46px;width:calc(4*var(--fx-slot) + 9px)!important;height:calc(3*var(--fx-slot) + 6px)!important;grid-template:repeat(3,var(--fx-slot))/repeat(4,var(--fx-slot))!important}
+}
+/* The native item strip used to appear on top of the relocated reserve
+   gallery. Dock it in the newly freed strip immediately above the shop's
+   action row, below tile centres, with the actual item and All items nodes. */
+@media (max-width:549px) and (min-width:350px) and (orientation:portrait){
+ html[data-concord-foldux][data-traits][data-nocturne] body.court:has(#arena3d.planning) #game:not(.lesson):not(.choosing) #tray#tray:has(.arm-toggle){container-type:normal!important;overflow:visible!important}
+ html[data-concord-foldux][data-traits][data-nocturne] body.court:has(#arena3d.planning) #game:not(.lesson):not(.choosing) #tray#tray .quick-items{
+  position:fixed!important;inset:auto 5px calc(var(--dock) - var(--reserve) - var(--row) - 3px + max(44px,var(--row)) + 3px) auto!important;
+  transform:none!important;box-sizing:border-box;min-height:46px!important;height:46px!important;width:max-content!important;max-width:calc(100vw - 10px)!important;
+  flex-wrap:nowrap!important;overflow:auto hidden!important;overscroll-behavior:contain;touch-action:pan-x;scrollbar-width:thin;
+  padding:0 4px!important;gap:4px!important;background:var(--at-solid,linear-gradient(#243340,#14212a))!important;border:1px solid #ac8d63!important;border-radius:3px!important;box-shadow:0 2px 6px #0008!important;
+ }
+ html[data-concord-foldux][data-traits][data-nocturne] body.court:has(#arena3d.planning) #game:not(.lesson):not(.choosing) #tray#tray .quick-items .it{width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;flex:none!important}
+ html[data-concord-foldux][data-traits][data-nocturne] body.court:has(#arena3d.planning) #game:not(.lesson):not(.choosing) #tray#tray .quick-items .all-items{min-width:44px;min-height:44px;flex:none}
+}
+/* Keep the available portraits prominent: an emptied offer is a quiet
+   translucent socket, not a large black block hiding the painted courtyard. */
+@media (max-width:1100px){
+ html[data-concord-foldux][data-look]:not([data-day])[data-nocturne] body.court:has(#arena3d.planning) #game #shop .card.empty{background:linear-gradient(155deg,#18262fb0,#14212b72)!important;box-shadow:inset 0 0 0 1px #aa895c77!important}
+ html[data-concord-foldux][data-look]:not([data-day])[data-nocturne] body.court:has(#arena3d.planning) #game #shop .card.empty::after{background:none!important;border:1px solid #aa895c70!important;box-shadow:none!important}
+}
+@media (max-width:549px) and (min-width:350px) and (orientation:portrait){
+ /* The native Back/Undo and Rivals buttons retain their icons and handlers;
+    suppress only old ornate pseudo-frames to match the actual bronze dock. */
+ html[data-concord-foldux][data-look]:not([data-day])[data-nocturne] body.court:has(#arena3d.planning) #game #tools#tools .btn::before,
+ html[data-concord-foldux][data-look]:not([data-day])[data-nocturne] body.court:has(#arena3d.planning) #game #tools#tools .btn::after{background:none!important;border-image:none!important;box-shadow:none!important;filter:none!important}
+}
+/* Nominal true cost odds remain the native data, but tiny tier numerals are
+   harder to read on a Fold. Same strip bounds, visibly larger tabular text. */
+@media (max-width:1100px){
+ html[data-concord-foldux] #concordShopOdds .odds-head{font-size:10px!important}
+ html[data-concord-foldux] #concordShopOdds .odds-cell small{font-size:9px!important}
+ html[data-concord-foldux] #concordShopOdds .odds-cell strong{font-size:11px!important}
+}
+@media (max-width:549px) and (min-width:350px) and (orientation:portrait){
+ html[data-concord-foldux] #concordShopOdds .odds-head{font-size:11px!important}
+ html[data-concord-foldux] #concordShopOdds .odds-cell small{font-size:10px!important}
+ html[data-concord-foldux] #concordShopOdds .odds-cell strong{font-size:12px!important}
+}
+/* The real shared Concord shell is shorter than a direct court viewport.
+   At 390×556 its bottom item strip masked four home-rank centres. When the
+   narrow camera is folded, the clear gallery just below five-by-two reserves
+   has a free 192px lane beside its launcher. Use that instead of the board.
+   An intentionally expanded camera retains its original bottom item dock. */
+@media (min-width:380px) and (max-width:549px) and (orientation:portrait) and (max-height:600px){
+ html[data-concord-foldux][data-traits][data-nocturne] body.court:has(#arena3d.planning):has(#concordPlanCamera[data-folded]) #game:not(.lesson):not(.choosing) #tray#tray .quick-items{
+  inset:calc(var(--nav,37px) + var(--row,37px) + 54px + 2*clamp(46px,calc((100vw - 146px)/5 - 2.4px),48px) + 7px) 60px auto auto!important;
+  max-width:calc(100vw - 198px)!important;padding:0 2px!important;gap:3px!important;
+ }
+ html[data-concord-foldux][data-traits][data-nocturne] body.court:has(#arena3d.planning):has(#concordPlanCamera[data-folded]) #game:not(.lesson):not(.choosing) #tray#tray .quick-items:has(.it:nth-child(2)) small{display:none!important}
+}
+/* A short linked portrait cannot fit a two-row camera *beneath* the reserve
+   gallery without masking the court. While its real camera drawer is open,
+   use two adjacent upper galleries: camera 4x3 on the left (in place of the
+   temporary trait ribbon), real reserves 4x3 on the right. Both remain clear
+   of the board. Close the existing camera drawer to restore the 5x2 reserves
+   and the player's chosen compact/expanded trait ribbon. All camera actions
+   and Undo remain native 44px controls; no camera projection is changed. */
+@media (min-width:380px) and (max-width:549px) and (orientation:portrait) and (max-height:600px){
+ html[data-concord-foldux][data-traits] body.court:has(#arena3d.planning):has(#concordPlanCamera:not([hidden]):not([data-folded])){
+  #game:not(.lesson):not(.choosing) #bench#bench{--fx-slot:46px;width:193px!important;height:144px!important;grid-template:repeat(3,46px)/repeat(4,46px)!important}
+  #traits#traits#traits,#concordTraitDrawer{visibility:hidden!important}
+  #concordPlanCamera:not([hidden]):not([data-folded]){left:5px!important;top:var(--fx-trait-top)!important;bottom:auto!important;transform:none!important;display:grid!important;grid-template:repeat(3,44px)/repeat(4,44px)!important;gap:1px!important;padding:1px!important}
+  #concordPlanCamera [data-plan-camera=turnLeft]{grid-area:1/1!important}
+  #concordPlanCamera [data-plan-camera=out]{grid-area:1/2!important}
+  #concordPlanCamera [data-plan-camera=in]{grid-area:1/3!important}
+  #concordPlanCamera [data-plan-camera=turnRight]{grid-area:1/4!important}
+  #concordPlanCamera [data-plan-camera=left]{grid-area:2/1!important}
+  #concordPlanCamera [data-plan-camera=home]{grid-area:2/2!important}
+  #concordPlanCamera [data-plan-camera=view]{grid-area:2/3!important}
+  #concordPlanCamera [data-plan-camera=right]{grid-area:2/4!important}
+  #concordPlanCamera [data-plan-camera=undo]{grid-area:3/1!important}
+  #concordPlanCamera [data-plan-camera=fold]{grid-area:3/4!important}
+ }
+}
+/* V2 compact short-planning rail only. Native layout readout may impose a
+   smaller safe cap when a different court's real tile centres enter the strip.
+   Do not shrink fonts or compromise the real expanded/first-arrival ribbon. */
+@media (min-width:350px) and (max-width:549px) and (orientation:portrait) and (max-height:600px){
+ html[data-concord-foldux][data-traits]:not([data-concord-traits-expanded]) body.court:has(#arena3d.planning) #traits#traits#traits:not(.concord-first-target):not(:has(.concord-arrival-target,.concord-first-target)){
+  max-height:min(var(--fx-trait-height),var(--fx-board-cap,999px))!important;
+ }
+}
+
+/* Only an actually trimmed compact rail prioritises the native team's trait
+   rows over the longer adviser/aid ribbon. No font shrink or deleted row.
+   More and the real Welcome cue restore the existing full reading order. */
+@media (min-width:350px) and (max-width:549px) and (orientation:portrait) and (max-height:600px){
+ html[data-concord-foldux][data-concord-rail-tight][data-traits]:not([data-concord-traits-expanded]) body.court:has(#arena3d.planning) #traits#traits#traits:not(.concord-first-target):not(:has(.concord-arrival-target,.concord-first-target)){
+  >.trait-title{order:-2}
+  >.bond,>.none{order:0}
+  >.ten-pairs,>.iraq-pair{order:1}
+  >.concord-scholar{order:2}
+ }
+}

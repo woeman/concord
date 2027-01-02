@@ -2,15 +2,6 @@
 // nothing, and stands on open ground (link/clear.js). What it says is council/mind.js.
 (() => {
   const C = window.CONCORD, M = window.COUNCIL; if (!C?.session || !M) return;
-  const trial=()=>C.session_?.()?.councilTrial===1&&C.session_?.()?.n===1;
-  const prefKey='concord.ur.hint-mode'; const preferred=()=>{try{return trial()&&localStorage.getItem(prefKey)==='quick'?'quick':'council'}catch{return 'council'}};
-  let modeButton=null;
-  function mode(b){if(!trial()||!b)return;
-    if(!modeButton){modeButton=document.createElement('button');modeButton.type='button';modeButton.id='concordHintMode';modeButton.setAttribute('aria-label','Switch Quick Hint and Council');b.after(modeButton);
-      modeButton.onclick=()=>{try{localStorage.setItem(prefKey,preferred()==='quick'?'council':'quick')}catch{};shut();mode(b)};}
-    if(!modeButton.isConnected)b.after(modeButton);
-    const q=preferred()==='quick';modeButton.textContent=q?'Quick Hint':'Council';modeButton.title=q?'Switch to full Council':'Switch to Quick Hint';modeButton.setAttribute('aria-pressed',String(!q));b.title=q?'Free quick hint (H)':'Ask the council (H)';
-  }
   const name=k=>{const f=S.f[S.hi];return k==='treasurer'?personOf(f,'treas').name:k==='marshal'?MARSH.find(x=>x.id===f.marsh)?.name:k==='chancellor'?personOf(f,'ch').name:''};
   const svg = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
   // stand-in signs until ChatGPT's pictures come: a picture named here takes the sign's place (helpers/HINT-COUNCIL-ART.md)
@@ -34,7 +25,7 @@
     if (!shown() || !compact() || el.dataset.clear !== 'wait') return;
     if (S.sel >= 0) { shelved = S.sel; pickTerr(S.sel); C.clear?.(); }
     if (el.dataset.clear === 'wait' && typeof sideTab !== 'undefined' && sideTab) { openTab(sideTab); C.clear?.(); }
-    if (el.dataset.clear === 'wait') shut(); // no room even after closing a card: let Hint remain usable
+    if (el.dataset.clear === 'wait') { el.dataset.size='small'; C.clear?.(); }
   }
   const shown = () => !!el && !el.hidden, level = () => Math.max(1, Math.min(3, S.concord?.sight || 1)), agora = () => C.others().includes('agora') && !C.standing('agora')?.over;
   const now = () => typeof S !== 'undefined' && !!S && S.easy && S.hi >= 0 && !S.over && myTurn();
@@ -61,17 +52,19 @@
 
   function draw() {
     const me = S.hi, t = M.sit(me), n = level(), sage = C.GUESTS[S.concord?.guest] ? S.concord.guest : '', who = sage ? `After ${C.GUESTS[sage].name}` : 'The Under-Scribe';
+    const comp=M.compatibility(me,t.real.map(r=>r.m));
     const row = r => {
-      const names = r.seats.map(k => trial()?M.SEATS[k][0]+' · '+(name(k)||''):M.SEATS[k][0]), m = r.m, wants = r.seats.length === 1 ? M.SEATS[r.seats[0]][1] : r.seats.length === 3 ? 'all agree' : 'agree';
-      const head = `<span class="cc-faces">${r.seats.map(face).join('')}</span><span class="cc-who"><b>${names.join(', ')}</b> ${wants}</span>`;
-      return m ? `<button class="cc-row" data-m="${m.p}">${head}<strong>${esc(M.does(m))}</strong><span class="cc-say">${esc(M.plain(me, m))}${n > 1 ? ` <em>${esc(M.clear(me, m))}</em>` : ''}${far(m)}</span></button>` : `<div class="cc-row cc-none">${head.replace(wants + '</span>', '</span>')}<span class="cc-say">Nothing for me this turn.</span></div>`;
+      const names = r.seats.map(k => M.SEATS[k][0]+' · '+(name(k)||'')), m = r.m, wants = r.seats.length === 1 ? M.SEATS[r.seats[0]][1] : r.seats.length === 3 ? 'all agree' : 'agree';
+      const head = `<span class="cc-faces">${r.seats.map(face).join('')}</span><span class="cc-who"><b>${esc(names.join(', '))}</b> ${wants}</span>`;
+      const conflict=m?comp.pairs.filter(x=>['tradeoff','shared'].includes(x.state)&&[x.a,x.b].includes(M.does(m))).map(x=>{const other=x.a===M.does(m)?x.b:x.a;return 'Cannot also '+other.charAt(0).toLowerCase()+other.slice(1)+' with the current resources/armies.'}):[];
+      return m ? `<button class="cc-row" data-m="${m.p}">${head}<strong>${esc(M.does(m))}</strong><span class="cc-reason">${r.seats.map(k=>esc(M.reason(me,m,k))).join(" ")}</span>${conflict.length?'<span class="cc-conflict">'+esc(conflict.join(' '))+'</span>':''}<span class="cc-say">${esc(M.plain(me, m))}${n > 1 ? ` <em>${esc(M.clear(me, m))}</em>` : ''}${far(m)}</span></button>` : `<div class="cc-row cc-none">${head.replace(wants + '</span>', '</span>')}<span class="cc-say">${r.seats[0]==='marshal'?'No defensible fight or urgent reinforcement worth recommending.':r.seats[0]==='treasurer'?'No affordable expansion or market with enough expected income.':'Save for a stronger route to points.'}</span></div>`;
     };
     const d = t.danger, warn = d ? `<button class="cc-warn" data-m="${d.p}"><b>All three:</b> ${esc(P[d.p].n)}, ${d.cap ? 'your capital' : 'where you hold the crown'}, is ${threatAt(me, d.p) > 0 ? 'outnumbered' : 'only just matched'}. ${d.m ? 'You can raise an army there now.' : 'You can’t afford an army there yet.'}${S.round < DIFF.gentle.start ? ` Rivals can’t raid before round ${DIFF.gentle.start}.` : ''}</button>` : '';
-    const rows = t.none ? `<p class="cc-save">All three: ${esc(HINT.pick(me).t)}</p>` : t.rows.sort((a, b) => !a.m - !b.m).map(row).join('');
+    const rows = (t.none ? `<p class="cc-save">No council move. ${esc(HINT.pick(me).t)}</p>` : '') + t.rows.sort((a, b) => !a.m - !b.m).map(row).join('');
     const talk = !t.none && !(t.agree) ? `<div class="cc-sage"><button data-c="ask" aria-expanded="${asked}">${face(sage || 'scribe')}<span>${asked ? who : `What are they arguing about?<small>${who}</small>`}</span></button>${asked ? `<p>${esc(M.weigh(me, t, sage))}</p>` : ''}</div>` : '';
-    const comp=trial()?M.compatibility(me,t.real.map(r=>r.m)):null;
-    const budget=comp&&comp.pairs.length?'<div class="cc-budget"><strong>'+esc(comp.title)+'</strong>'+(comp.bill?'<small>Combined bill: '+esc(comp.bill)+'</small>':'')+(comp.note?'<small>'+esc(comp.note)+'</small>':'')+'<details><summary>Compare choices</summary>'+comp.pairs.map(x=>'<p><b>'+esc(x.a)+' + '+esc(x.b)+'</b><br>'+esc(x.text)+'</p>').join('')+'</details></div>':'';
-    const html = `<header><h2>Your council</h2><span class="cc-level" title="${agora() ? NEXT[n] : ''}"><i data-n="${n}"></i>${LEVEL[n]}</span><button data-c="one" class="cc-quick" aria-label="Just show me one move">One move</button><button data-c="details" aria-expanded="${details}">${details ? 'Summary' : 'Details'}</button><button data-c="shut" aria-label="Close the council">×</button></header>${warn}${budget}<div class="cc-rows">${rows}</div>${talk}<footer><button data-c="one">Just show me one move</button></footer>`;
+    const budget=comp&&comp.pairs.length?'<div class="cc-budget"><strong>'+esc(comp.title)+'</strong><small>On hand: '+esc(comp.stock)+'</small>'+(comp.bill?'<small>Combined bill: '+esc(comp.bill)+'</small>':'')+(comp.note?'<small>'+esc(comp.note)+'</small>':'')+'</div>':'';
+    const comparisons=comp.pairs.length?'<div class="cc-pairs">'+comp.pairs.map(x=>'<p data-pair="'+x.state+'"><b>'+esc(x.a)+' + '+esc(x.b)+'</b><br>'+esc(x.bill)+' · '+esc(x.text)+'</p>').join('')+'</div>':'';
+    const html = `<header><h2>Your council</h2><span class="cc-level" title="${agora() ? NEXT[n] : ''}"><i data-n="${n}"></i>${LEVEL[n]}</span><button data-c="one" class="cc-quick" aria-label="Just show me one move">One move</button><button data-c="details" aria-expanded="${details}">${details ? 'Summary' : 'Details'}</button><button data-c="shut" aria-label="Close the council">×</button></header>${warn}<p class="cc-instruct">Tap advice to inspect the province; you decide the action.</p>${budget}<div class="cc-rows">${rows}</div>${comparisons}${talk}<footer><button data-c="one">Just show me one move</button></footer>`;
     if (html !== was) { const f = el.contains(document.activeElement) ? [...el.querySelectorAll('button')].indexOf(document.activeElement) : -1; el.innerHTML = was = html; if (f >= 0) (el.querySelectorAll('button')[f] || el.querySelector('button')).focus({ preventScroll: true }); C.clear?.(); }
     look(t);
   }
@@ -93,8 +86,8 @@
     if (restore && p >= 0 && now() && S.sel < 0) pickTerr(p);
   }
   C.council = {
-    shown, preferred, modeButton:mode,
-    open(h) { hint = h; SFX.play('click'); if (shown()) return shut(); if (!el) make(); key = board(); seen = {}; asked = false; details = false; shelved = -1; delete el.dataset.size; form(); el.hidden = false; draw(); room(); document.getElementById('hintBtn')?.setAttribute('aria-expanded', 'true'); },
+    shown,
+    open(h) { hint = h; SFX.play('click'); if (shown()) return shut(); if (!el) make(); key = board(); seen = {}; asked = false; details = false; shelved = -1; delete el.dataset.size; form(); el.hidden = false; draw(); room(); document.getElementById('hintBtn')?.setAttribute('aria-expanded', String(shown())); },
     again() { if (!shown()) return; if (!now()) return shut(); const k = board(); if (k === key) return; if (JSON.parse(k)[0] !== JSON.parse(key)[0]) asked = false; key = k; seen = {}; draw(); }, // after every move
   };
   addEventListener('resize', () => { if (el) { delete el.dataset.size; form(); if (shown()) room(); } });
@@ -104,5 +97,5 @@
     if (!shown() || !compact() || el.contains(e.target) || e.target.closest?.('#hintBtn,#concordHintMode')) return;
     if (S.sel >= 0 && e.target.closest?.('#mapwrap,#card,#drawer')) shut();
   });
-  document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: new URL('council/council.css', C.base).href }));
+  document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: new URL('council/council.css?v=counciladvice1', C.base).href }));
 })();

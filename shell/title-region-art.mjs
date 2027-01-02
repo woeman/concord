@@ -1,13 +1,13 @@
 // Region-specific title landscapes. One decoded image per visited place;
 // the sky/reflection plates share its URL and never create a WebGL context.
 // Native Qurna is kept as the fallback until a complete image is presented.
-const REGIONS={6:'qurna',7:'marib'};
+const REGIONS={6:'qurna',7:'marib',8:'dhiban',9:'palmyra',10:'megiddo'}; // 8 to 10 are plain stills, with nothing that moves
 export function makeTitleRegionArt(title,onPresented=()=>{}){
   const stage=document.createElement('div');
   stage.id='titleRegionArt';stage.hidden=true;stage.setAttribute('aria-hidden','true');
   const point=title.querySelector('#titleArtwork');
   if(point)point.before(stage);else title.querySelector('#relief').after(stage);
-  const style=document.createElement('link');style.rel='stylesheet';style.href=new URL('./title-region-art.css',import.meta.url);
+  const style=document.createElement('link');style.rel='stylesheet';style.href=new URL('./title-region-art.css?v=ten1',import.meta.url);
   const styled=new Promise(ok=>{style.addEventListener('load',()=>ok(true),{once:true});style.addEventListener('error',()=>ok(false),{once:true})});
   document.head.append(style);
   let selected=0,visible=0,settled=0,serial=0;
@@ -37,7 +37,7 @@ export function makeTitleRegionArt(title,onPresented=()=>{}){
       if(own!==serial||selected!==n)return;
       const frame=document.createElement('div');frame.className='region-frame';
       base.className='region-landscape';frame.append(base);
-      for(const kind of ['sky','water']){
+      for(const kind of n>7?[]:n===7?['sky','water','sluice']:['sky','water']){
         const mask=document.createElement('div');mask.className='region-'+kind;
         const img=base.cloneNode();img.className='region-moving';mask.append(img);frame.append(mask);
       }

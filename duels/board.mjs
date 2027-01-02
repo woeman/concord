@@ -4,10 +4,12 @@ import {moveOf} from '../../Agora/bestiary/js/formation.js';
 import {prepare,state,cue,contactSample,contactLock,family,restoreUpperContact} from './dispatch.mjs';
 import {beginCrowd,beforeCrowdEvents,afterCrowdEvents,withNativeWait,finishCrowd} from './crowd-contact.mjs';
 import {wingReach} from './free/wing-reach.mjs';
+import {restoreZiz} from './ziz-flight.mjs';
 export * from '../../Agora/bestiary/js/board.js?concord-duel-native';
 const grounded=f=>!!byId[f.cid]&&moveOf(byId[f.cid])!=='flier'&&!f.air;
 export class Board extends NativeBoard {
   frame(){
+    if(this.figs)for(const f of this.figs.values())if(f.cid==='ziz')restoreZiz(f);
     restoreUpperContact(this);prepare(this,grounded);beginCrowd(this,!family(this));
     const paint=this.paintFrame;
     this.paintFrame=(...args)=>{contactLock(this);finishCrowd(this,wingReach);return paint.apply(this,args);};

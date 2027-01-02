@@ -196,3 +196,61 @@ html[data-concord-atelier][data-look]:not([data-day]) :is(#traitCard,.at-tip,.de
 html[data-concord-atelier][data-look]:not([data-day])[data-nocturne] :is(#concordPlanCamera,#arena3d #battleCamera){background:linear-gradient(180deg,#17242caa,#111d2582)!important}
 html[data-concord-atelier][data-look]:not([data-day])[data-nocturne] body.court:has(#arena3d.on) #arena3d .btn3 button::before,
 html[data-concord-atelier][data-look]:not([data-day])[data-nocturne] body.court:has(#arena3d.on) #arena3d .btn3 button::after{border-image:none!important;background:none!important;box-shadow:none!important;filter:none!important}
+
+/* Relic inlay — optional private art refinement. All box models remain the
+   atelier originals. The only added artwork is four static 24px SVG motifs
+   in CSS backgrounds; no overlays, event targets, new requests or animation.
+   Corners are small on compact slots so portraits, costs and statistics win. */
+html[data-concord-atelier][data-look]:not([data-day])[data-nocturne] {
+  --at-relic-0:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cg%20transform%3D%22%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22b%22%20x2%3D%220.75%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23ddc299%22%2F%3E%3Cstop%20offset%3D%22.31%22%20stop-color%3D%22%238e693d%22%2F%3E%3Cstop%20offset%3D%22.55%22%20stop-color%3D%22%2347331f%22%2F%3E%3Cstop%20offset%3D%22.78%22%20stop-color%3D%22%23a17a45%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%235a4228%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cg%20stroke-linejoin%3D%22round%22%3E%0A%3Cpath%20fill%3D%22%2313191d%22%20stroke%3D%22%23463522%22%20stroke-width%3D%22.6%22%20d%3D%22M.7%2024V.7H24l-4%204.2-5%201.4L9%2010l-2.8%205.1-1.5%205z%22%2F%3E%0A%3Cpath%20fill%3D%22url%28%23b%29%22%20stroke%3D%22%2328211a%22%20stroke-width%3D%22.6%22%20d%3D%22M1%2022.8V1h21.8l-3.7%202.8-6.2%201.7-2.2%204.5-4.8%202.5-1.8%206.2z%22%2F%3E%0A%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23e5cda7%22%20stroke-opacity%3D%22.65%22%20stroke-width%3D%22.65%22%20d%3D%22M2.1%2020.7V2.1h18.6M3.4%2016.8V3.4h13.4%22%2F%3E%0A%3Cpath%20fill%3D%22%2329271f%22%20d%3D%22M5%2010.9%205%205l5.9%200L9.2%208%208%209.2z%22%2F%3E%0A%3Cpath%20fill%3D%22%23567880%22%20stroke%3D%22%23d4b479%22%20stroke-width%3D%22.65%22%20d%3D%22M4.1%204.1%207.7%204.9%204.9%207.7z%22%2F%3E%0A%3Cpath%20fill%3D%22none%22%20stroke%3D%22%236c512e%22%20stroke-width%3D%22.8%22%20d%3D%22M4.5%2015.5q1.3-6.6%206.4-8.3m4.6-2.7q-6.6%201.3-8.3%206.4%22%2F%3E%0A%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23dbc29a%22%20stroke-opacity%3D%22.6%22%20stroke-width%3D%22.55%22%20d%3D%22M5.5%2013.8q1.1-4.2%204.8-5.7m3.5-2.6q-4.2%201.1-5.7%204.8%22%2F%3E%0A%3C%2Fg%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+  --at-relic-1:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cg%20transform%3D%22translate%2824%200%29%20scale%28-1%201%29%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22b%22%20x2%3D%220.75%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23ddc299%22%2F%3E%3Cstop%20offset%3D%22.31%22%20stop-color%3D%22%238e693d%22%2F%3E%3Cstop%20offset%3D%22.55%22%20stop-color%3D%22%2347331f%22%2F%3E%3Cstop%20offset%3D%22.78%22%20stop-color%3D%22%23a17a45%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%235a4228%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cg%20stroke-linejoin%3D%22round%22%3E%0A%3Cpath%20fill%3D%22%2313191d%22%20stroke%3D%22%23463522%22%20stroke-width%3D%22.6%22%20d%3D%22M.7%2024V.7H24l-4%204.2-5%201.4L9%2010l-2.8%205.1-1.5%205z%22%2F%3E%0A%3Cpath%20fill%3D%22url%28%23b%29%22%20stroke%3D%22%2328211a%22%20stroke-width%3D%22.6%22%20d%3D%22M1%2022.8V1h21.8l-3.7%202.8-6.2%201.7-2.2%204.5-4.8%202.5-1.8%206.2z%22%2F%3E%0A%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23e5cda7%22%20stroke-opacity%3D%22.65%22%20stroke-width%3D%22.65%22%20d%3D%22M2.1%2020.7V2.1h18.6M3.4%2016.8V3.4h13.4%22%2F%3E%0A%3Cpath%20fill%3D%22%2329271f%22%20d%3D%22M5%2010.9%205%205l5.9%200L9.2%208%208%209.2z%22%2F%3E%0A%3Cpath%20fill%3D%22%23567880%22%20stroke%3D%22%23d4b479%22%20stroke-width%3D%22.65%22%20d%3D%22M4.1%204.1%207.7%204.9%204.9%207.7z%22%2F%3E%0A%3Cpath%20fill%3D%22none%22%20stroke%3D%22%236c512e%22%20stroke-width%3D%22.8%22%20d%3D%22M4.5%2015.5q1.3-6.6%206.4-8.3m4.6-2.7q-6.6%201.3-8.3%206.4%22%2F%3E%0A%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23dbc29a%22%20stroke-opacity%3D%22.6%22%20stroke-width%3D%22.55%22%20d%3D%22M5.5%2013.8q1.1-4.2%204.8-5.7m3.5-2.6q-4.2%201.1-5.7%204.8%22%2F%3E%0A%3C%2Fg%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+  --at-relic-2:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cg%20transform%3D%22translate%280%2024%29%20scale%281%20-1%29%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22b%22%20x2%3D%220.75%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23ddc299%22%2F%3E%3Cstop%20offset%3D%22.31%22%20stop-color%3D%22%238e693d%22%2F%3E%3Cstop%20offset%3D%22.55%22%20stop-color%3D%22%2347331f%22%2F%3E%3Cstop%20offset%3D%22.78%22%20stop-color%3D%22%23a17a45%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%235a4228%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cg%20stroke-linejoin%3D%22round%22%3E%0A%3Cpath%20fill%3D%22%2313191d%22%20stroke%3D%22%23463522%22%20stroke-width%3D%22.6%22%20d%3D%22M.7%2024V.7H24l-4%204.2-5%201.4L9%2010l-2.8%205.1-1.5%205z%22%2F%3E%0A%3Cpath%20fill%3D%22url%28%23b%29%22%20stroke%3D%22%2328211a%22%20stroke-width%3D%22.6%22%20d%3D%22M1%2022.8V1h21.8l-3.7%202.8-6.2%201.7-2.2%204.5-4.8%202.5-1.8%206.2z%22%2F%3E%0A%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23e5cda7%22%20stroke-opacity%3D%22.65%22%20stroke-width%3D%22.65%22%20d%3D%22M2.1%2020.7V2.1h18.6M3.4%2016.8V3.4h13.4%22%2F%3E%0A%3Cpath%20fill%3D%22%2329271f%22%20d%3D%22M5%2010.9%205%205l5.9%200L9.2%208%208%209.2z%22%2F%3E%0A%3Cpath%20fill%3D%22%23567880%22%20stroke%3D%22%23d4b479%22%20stroke-width%3D%22.65%22%20d%3D%22M4.1%204.1%207.7%204.9%204.9%207.7z%22%2F%3E%0A%3Cpath%20fill%3D%22none%22%20stroke%3D%22%236c512e%22%20stroke-width%3D%22.8%22%20d%3D%22M4.5%2015.5q1.3-6.6%206.4-8.3m4.6-2.7q-6.6%201.3-8.3%206.4%22%2F%3E%0A%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23dbc29a%22%20stroke-opacity%3D%22.6%22%20stroke-width%3D%22.55%22%20d%3D%22M5.5%2013.8q1.1-4.2%204.8-5.7m3.5-2.6q-4.2%201.1-5.7%204.8%22%2F%3E%0A%3C%2Fg%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+  --at-relic-3:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cg%20transform%3D%22translate%2824%2024%29%20scale%28-1%20-1%29%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22b%22%20x2%3D%220.75%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23ddc299%22%2F%3E%3Cstop%20offset%3D%22.31%22%20stop-color%3D%22%238e693d%22%2F%3E%3Cstop%20offset%3D%22.55%22%20stop-color%3D%22%2347331f%22%2F%3E%3Cstop%20offset%3D%22.78%22%20stop-color%3D%22%23a17a45%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%235a4228%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cg%20stroke-linejoin%3D%22round%22%3E%0A%3Cpath%20fill%3D%22%2313191d%22%20stroke%3D%22%23463522%22%20stroke-width%3D%22.6%22%20d%3D%22M.7%2024V.7H24l-4%204.2-5%201.4L9%2010l-2.8%205.1-1.5%205z%22%2F%3E%0A%3Cpath%20fill%3D%22url%28%23b%29%22%20stroke%3D%22%2328211a%22%20stroke-width%3D%22.6%22%20d%3D%22M1%2022.8V1h21.8l-3.7%202.8-6.2%201.7-2.2%204.5-4.8%202.5-1.8%206.2z%22%2F%3E%0A%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23e5cda7%22%20stroke-opacity%3D%22.65%22%20stroke-width%3D%22.65%22%20d%3D%22M2.1%2020.7V2.1h18.6M3.4%2016.8V3.4h13.4%22%2F%3E%0A%3Cpath%20fill%3D%22%2329271f%22%20d%3D%22M5%2010.9%205%205l5.9%200L9.2%208%208%209.2z%22%2F%3E%0A%3Cpath%20fill%3D%22%23567880%22%20stroke%3D%22%23d4b479%22%20stroke-width%3D%22.65%22%20d%3D%22M4.1%204.1%207.7%204.9%204.9%207.7z%22%2F%3E%0A%3Cpath%20fill%3D%22none%22%20stroke%3D%22%236c512e%22%20stroke-width%3D%22.8%22%20d%3D%22M4.5%2015.5q1.3-6.6%206.4-8.3m4.6-2.7q-6.6%201.3-8.3%206.4%22%2F%3E%0A%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23dbc29a%22%20stroke-opacity%3D%22.6%22%20stroke-width%3D%22.55%22%20d%3D%22M5.5%2013.8q1.1-4.2%204.8-5.7m3.5-2.6q-4.2%201.1-5.7%204.8%22%2F%3E%0A%3C%2Fg%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+  --at-relic-size:17px;
+}
+@supports selector(body:has(#arena3d.planning)){
+html[data-concord-atelier][data-look]:not([data-day])[data-nocturne] #traits#traits,
+html[data-concord-atelier][data-look]:not([data-day])[data-nocturne] body.court:has(#arena3d.planning) #game #lobby,
+html[data-concord-atelier][data-look]:not([data-day])[data-nocturne] :is(#concordBattleStanding,#concordBattleHud){
+  background:var(--at-relic-0) left top/var(--at-relic-size) no-repeat,
+    var(--at-relic-1) right top/var(--at-relic-size) no-repeat,
+    var(--at-relic-2) left bottom/var(--at-relic-size) no-repeat,
+    var(--at-relic-3) right bottom/var(--at-relic-size) no-repeat,var(--at-rail)!important;
+}
+html[data-concord-atelier][data-look]:not([data-day])[data-nocturne] body.court:has(#arena3d.planning) #game #tray,
+html[data-concord-atelier][data-look]:not([data-day])[data-nocturne] #concordBattleArm::before,
+html[data-concord-atelier][data-look]:not([data-day])[data-nocturne] #concordShopOdds{
+  --at-relic-size:12px;
+  background:var(--at-relic-0) left top/var(--at-relic-size) no-repeat,
+    var(--at-relic-1) right top/var(--at-relic-size) no-repeat,
+    var(--at-relic-2) left bottom/var(--at-relic-size) no-repeat,
+    var(--at-relic-3) right bottom/var(--at-relic-size) no-repeat,var(--at-solid)!important;
+}
+html[data-concord-atelier][data-look]:not([data-day])[data-nocturne] body.court:has(#arena3d.planning) #game #tray::before{
+  background:transparent!important;
+}
+/* The shop's existing non-interactive card rim carries the art; actual
+   portrait crop, tier marker, focus outline and cost glyph are unchanged. */
+html[data-concord-atelier][data-look]:not([data-day])[data-nocturne] body.court:has(#arena3d.planning) #game #shop .card:not(.empty)::after{
+  --at-relic-size:9px;
+  background:var(--at-relic-0) left top/var(--at-relic-size) no-repeat,
+    var(--at-relic-1) right top/var(--at-relic-size) no-repeat,
+    var(--at-relic-2) left bottom/var(--at-relic-size) no-repeat,
+    var(--at-relic-3) right bottom/var(--at-relic-size) no-repeat,
+    linear-gradient(var(--at-cost),var(--at-cost)) center 2px/32% 2px no-repeat!important;
+}
+/* Reserve sockets get only the two top corners. Never change their drag area
+   or put anything above the native selection/drop state. */
+html[data-concord-atelier][data-look]:not([data-day])[data-nocturne] body.court:has(#arena3d.planning) #game #bench .slot:not(:has(.u)),
+html[data-concord-atelier][data-look]:not([data-day])[data-nocturne] #concordBattleBench .slot:not(:has(.u)){
+  background:var(--at-relic-0) 1px 1px/9px no-repeat,
+    var(--at-relic-1) calc(100% - 1px) 1px/9px no-repeat,
+    radial-gradient(ellipse at 40% 30%,#314455,#17262f 60%,#142028)!important;
+}
+/* Use tiny fittings on information panels but leave fight, reroll, buy XP,
+   tooltip controls, modal and action buttons alone. */
+@media (aspect-ratio<1){
+  html[data-concord-atelier][data-look]:not([data-day])[data-nocturne] #traits#traits#traits{--at-relic-size:9px}
+  html[data-concord-atelier][data-look]:not([data-day])[data-nocturne] :is(#concordBattleStanding,#concordBattleHud){--at-relic-size:10px}
+}
+}

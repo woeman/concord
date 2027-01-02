@@ -22,6 +22,10 @@ export const PLACES = [
   { n: 6, at: [47.43, 31.0], place: 'Qurna', land: 'Iraq', map: 'ahw', house: 'Sumerians of Ur', battle: 'confluence', mode: 'saga6', name: 'The Confluence', line: 'Two rivers meet here and neither of them stops.' },
   // A Concord encounter, not Agora's seventh (African) Saga episode. The Marib court uses The Shallows' neutral arena.
   { n: 7, at: [45.32, 15.43], place: 'Marib', land: 'Yemen', map: 'yem', house: 'Sheba', head: 1, mode: 'marib', name: 'The Two Gardens', line: 'Two gardens drink from one dam.', games: ['vassalia', 'agora'] },
+  // Three more encounters of Concord's own, opened the same way as Marib: Vassalia and Agora only. `story`: the words are in story/<name>.json.
+  { n: 8, at: [35.78, 31.5], place: 'Dhiban', land: 'Jordan', map: 'jor', house: 'Moabites', mode: 'dhiban', name: 'The King’s Highway', line: 'One road, three kingdoms and a gorge.', story: 'jordan', games: ['vassalia', 'agora'] },
+  { n: 9, at: [38.27, 34.55], place: 'Palmyra', land: 'Syria', map: 'syr', house: 'Palmyrenes', mode: 'palmyra', name: 'The City Without a River', line: 'There is one spring, and somebody is waiting outside.', story: 'syria', games: ['vassalia', 'agora'] },
+  { n: 10, at: [35.18, 32.58], place: 'Megiddo', land: 'Israel', map: 'isr', house: 'Israelites', mode: 'megiddo', name: 'The Voice in the Rock', line: 'More than twenty cities stand on this hill.', story: 'israel', games: ['vassalia', 'agora'] },
 ];
 // Maps that Concord adds are listed here once they are in the repo.
-export const MADE = new Set(['irq', 'tur', 'tig', 'irn', 'sau', 'ahw', 'bab', 'yem']);
+export const MADE = new Set(['irq', 'tur', 'tig', 'irn', 'sau', 'ahw', 'bab', 'yem', 'jor', 'syr', 'isr']);

@@ -7,7 +7,7 @@ const PLAIN = window.CONCORD_PLAIN, at = f => new URL(f, import.meta.url).href, 
 
 export function makeGoals({ GAMES, get, put, esc, calm, falcon, row, frames }) {
   let el = null, end = null, ready = null;
-  const video = (g, n) => { const v = document.createElement('video'); Object.assign(v, { muted: true, playsInline: true, preload: 'auto' }); if (g === 'vassalia' && n === 7) v.poster = at('../../shell/cover/7.svg'); else Object.assign(v, { src: film(g, n) + '.webm', poster: film(g, n) + '.webp' }); v.tabIndex = -1; return v; };
+  const video = (g, n) => { const v = document.createElement('video'); Object.assign(v, { muted: true, playsInline: true, preload: 'auto' }); if (g === 'vassalia' && n >= 7) v.poster = at(`../../shell/cover/${n === 7 ? '7.svg' : n + '-lit.webp'}`); else Object.assign(v, { src: film(g, n) + '.webm', poster: film(g, n) + '.webp' }); v.tabIndex = -1; return v; };
   // Called while the brief is up, so the films are here before they are wanted.
   function prepare(games, n) { ready = { key: games + n, films: Object.fromEntries(games.map(g => [g, video(g, n)])) }; }
 

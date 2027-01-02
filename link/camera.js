@@ -326,7 +326,7 @@
       const layout = () => {
         raf=0; const active=planning();
         if(panel.hidden===active) panel.hidden=!active;
-        if(!active){document.documentElement.removeAttribute('data-concord-plan-camera');wasPlanning=false;return;}
+        if(!active){C.maribDock?.camera(panel);document.documentElement.removeAttribute('data-concord-plan-camera');wasPlanning=false;return;}
         // The unfolded Fold and desktop get the full strip. An outer
         // phone screen starts with its launcher until the player needs it.
         const narrow=innerWidth<550&&innerHeight>innerWidth;
@@ -351,6 +351,8 @@
         }
         panel.querySelector('[data-plan-camera=undo]').disabled=inFight||!!$('tools')?.querySelector('[data-undo]')?.disabled || !$('tools')?.querySelector('[data-undo]');
         if(lastFixed!==fixed){for(const b of panel.querySelectorAll('[data-plan-camera^=turn]')){b.disabled=fixed;b.title=fixed?'This painted court has one angle; use zoom or pan':b.getAttribute('aria-label');}lastFixed=fixed;}
+        // Ma’rib's native short court uses its measured split reserve docks.
+        if(C.maribDock?.camera(panel)){wasPlanning=true;return;}
         // Leave 8px clearance, and use the largest free center region. The
         // side panels may grow on a Fold; never put buttons over their taps.
         const boxes=obstacles.map(q=>document.querySelector(q)).filter(shown).map(el=>el.getBoundingClientRect()).filter(r=>r.width&&r.height);
