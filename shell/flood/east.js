@@ -3,7 +3,7 @@
 // Kinds 0 to 5 are the first six, 6 is the thing in the storm, 7 to 9 are these.
 // n: the number of the match. fires: [x, y, z, size], burning on the shore. trees: [x, y, z, crown height, width, lean, blossom].
 export const EAST = [
-  { n: 8, file: 'dhiban', kind: 7, far: 61, tall: 4.4, turn: -.16, mid: [0, 9.5], home: [-6.6, 6.2, 22.5], palms: [], reeds: .35,
+  { n: 8, file: 'dhiban', kind: 7, far: 61, tall: 4.4, turn: -.05, mid: [0, 9.5], home: [-6.6, 6.2, 22.5], palms: [], reeds: .35,
     top: [0.040, 0.030, 0.078], low: [0.120, 0.080, 0.135], glow: [0.56, 0.255, 0.105], sea: [.018, .044, .050], fog: [0.050, 0.036, 0.050], key: [1.10, 0.62, 0.32], from: .62, haze: 0.0052, wind: 1.28, fall: [17, 1.0, .9, .16], drops: [1.15, .86, .48], fires: [[.1, 16.3, 5.6, .55], [5.3, 16.3, 5.6, .55]] },
   { n: 9, file: 'palmyra', kind: 8, far: 57, tall: 4.1, turn: .20, mid: [-1, 8.5], home: [3.2, 5.5, 14], palms: [[-7.2, 9.0, 6.2], [12.2, 8.6, 7.5], [15.5, 6.2, 9], [18.8, 8.8, 6.6], [20.5, 3.5, 8.6], [-25.5, 3.5, 7.5]], reeds: .5,
     top: [0.060, 0.026, 0.084], low: [0.200, 0.084, 0.125], glow: [0.86, 0.37, 0.185], sea: [.010, .066, .068], fog: [0.056, 0.030, 0.042], key: [1.30, 0.68, 0.42], from: -.52, haze: 0.0046, wind: 1.02, fall: [9, .8, .8, .12], drops: [1.25, .78, .52], fires: [[-14.6, 1.2, -3.2, 1.1], [-7.6, 1.1, -3.6, 1.0], [-20.8, 1.2, -3.4, .9]] },
