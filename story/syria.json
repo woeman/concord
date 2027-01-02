@@ -1,0 +1,37 @@
+{
+  "n": 9,
+  "name": "The City Without a River",
+  "place": "Palmyra, Syria",
+  "vassalia": {
+    "map": "syr",
+    "house": "Palmyrenes",
+    "capital": "Palmyra"
+  },
+  "idea": "Lasting longer than the thirst.",
+  "open": [
+    "No sea can reach you here.",
+    "There is one spring.",
+    "Somebody is coming to stand outside until you have finished it."
+  ],
+  "question": {
+    "after": "The Under-Scribe asks",
+    "text": "One spring, and an army outside. Who drinks first?",
+    "answers": [
+      {
+        "key": "wall",
+        "say": "Whoever is on the wall",
+        "then": "2 armies now. 1 Food less every turn."
+      },
+      {
+        "key": "all",
+        "say": "Everyone, the same cup",
+        "then": "Your lamp never goes low."
+      },
+      {
+        "key": "camels",
+        "say": "The camels. We will need them",
+        "then": "1 Gold every turn."
+      }
+    ]
+  }
+}

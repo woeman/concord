@@ -301,6 +301,7 @@ function dressTray() {
   const s = strip(), b = tray.querySelector('[data-armoury]'); if (!b) return;
   if (!s) { delete page.dataset.strip; b.removeAttribute('aria-expanded'); b.removeAttribute('aria-controls'); return; }
   s.id = 'concordQuickItems';
+  window.CONCORD?.maribDock?.items(s);
   if (!s.querySelector('.all-items')) s.insertAdjacentHTML('beforeend', '<button type="button" class="all-items" title="The full Armoury (A)">All items ›</button>');
   const active = selected(), out = active || page.dataset.strip === 'out';
   b.removeAttribute('aria-haspopup'); b.setAttribute('aria-controls', s.id); b.setAttribute('aria-expanded', String(out));
@@ -319,4 +320,7 @@ export { ready };
 import './shop.mjs';
 
 // The linked native court shares a restrained material hierarchy.
-import "./atelier.mjs";
+import "./atelier.mjs?v=councilcraft1";
+
+// Touch-first narrow reserves and compact trait rail; UI only.
+import "./fold-ux.mjs";

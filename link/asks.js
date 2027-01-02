@@ -34,6 +34,18 @@ window.CONCORD.ASKS = {
     ['share', 'Both gardens', 'Every flood leaves you 2 more Food.', { flood: { F: 2 } }],
     ['reserve', 'Keep some for the dry season', 'Your scarcest good each turn, while you are not in the lead.', { trail: 1 }],
     ['repair', 'Repair the gates', 'Your lamp never goes low.', { floor: 1 }]] },
+  8: { who: 'The Under-Scribe asks', q: 'The road runs through your land. What do travellers owe you?', a: [
+    ['toll', 'A toll', '1 Gold every turn.', { each: { G: 1 } }],
+    ['nothing', 'Nothing. Let them pass', 'Your scarcest good each turn, while you are not in the lead.', { trail: 1 }],
+    ['cistern', 'An hour’s digging', 'The new cisterns fill. Every flood leaves you 2 more Food.', { flood: { F: 2 } }]] },
+  9: { who: 'The Under-Scribe asks', q: 'One spring, and an army outside. Who drinks first?', a: [
+    ['wall', 'Whoever is on the wall', '2 armies now. 1 Food less every turn.', { now: { army: 2 }, each: { F: -1 } }],
+    ['all', 'Everyone, the same cup', 'Your lamp never goes low.', { floor: 1 }],
+    ['camels', 'The camels. We will need them', '1 Gold every turn.', { each: { G: 1 } }]] },
+  10: { who: 'The Under-Scribe asks', q: 'Somebody is digging towards you in the dark. What do you do?', a: [
+    ['knock', 'Knock, and listen', 'Your lamp stays bright.', { bright: 1 }],
+    ['dig', 'Keep digging', '1 Materials every turn.', { each: { M: 1 } }],
+    ['guard', 'Post a guard', '1 army now. Key lands count for 1 more at the end, or 1 less if you lose them.', { now: { army: 1 }, keys: 1 }]] },
 };
 
 // The lands that go under, by map and by the stage Agora has reached. Names are the game's own.
@@ -47,4 +59,8 @@ window.CONCORD.TIDES = {
   sau: { 2: ['Jeddah'], 3: ['Yanbu', 'Al Qunfudhah'] },
   // Invented tide events in the low coast and gardens, not a map of historical flooding.
   yem: { 2: ['Aden'], 3: ['Qana', 'Muza'], 4: ['Abyan Garden'] },
+  // The same: the salt sea and the Jordan, the Syrian coast and the Euphrates, the sea road and the Jordan.
+  jor: { 2: ['Zoar'], 3: ['Ezion-Geber', 'Succoth'], 4: ['Pella'] },
+  syr: { 2: ['Antarados'], 3: ['Circesium', 'Balikh'], 4: ['Nicephorium'] },
+  isr: { 2: ['Dor'], 3: ['Sharon', 'Yarkon'], 4: ['Jordan Valley'] },
 };

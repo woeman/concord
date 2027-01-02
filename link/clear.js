@@ -89,13 +89,13 @@
     const wantX = w => /left/.test(want) ? EDGE : (innerWidth - w) / 2, low = /bottom/.test(want);
     for (const f of free.sort((a, b) => b[2] - a[2])) {
       const cw = Math.min(full, f[2]); if (cw < Math.min(W, 200)) continue;
-      set(e, '--cw', cw + 'px'); const w = e.offsetWidth, h = e.offsetHeight; if (w > f[2] + 1 || h > f[3] + 1) continue;
+      set(e, '--cw', cw + 'px'); if(e.id==='concordCouncil') set(e,'--councilh',Math.max(88,Math.floor(f[3]))+'px'); const w = e.offsetWidth, h = e.offsetHeight; if (w > f[2] + 1 || h > f[3] + 1) continue;
       const x = Math.max(f[0], Math.min(f[0] + f[2] - w, wantX(w))), y = low ? f[1] + f[3] - h : f[1], s = soft && hit([x, y, w, h], soft) ? 600 : 0;
       const cost = Math.abs(x - wantX(w)) * .6 + (low ? innerHeight - y - h : y) + (W - w) * .5 + s;
       if (!best || cost < best.cost - .5) best = { cost, x, y, w, h, cw };
     }
     if (!best) return null;
-    set(e, '--cw', best.cw + 'px'); return put(best.x, best.y, best.w, best.h);
+    set(e, '--cw', best.cw + 'px'); if(e.id==='concordCouncil') set(e,'--councilh',best.h+'px'); return put(best.x, best.y, best.w, best.h);
   }
   // nowhere is quite free: the spot that covers the least
   function least(e, taken) {

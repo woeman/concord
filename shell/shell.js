@@ -1,16 +1,17 @@
 // Concord's own page: the flood where you choose, and the table where the games sit side by side.
 import { GAMES, PLACES, MADE } from './places.js';
 import { installTitleWater } from './title-water.mjs';
-import { makeFlood } from './flood/flood.js';
-import { makeTitleRegionArt } from './title-region-art.mjs';
-import { makeTitleArt } from './title-art.js?v=still1';
+import { makeFlood } from './flood/flood.js?v=motion2';
+import { makeTitleRegionArt } from './title-region-art.mjs?v=ten1';
+import { makeTitleArt } from './title-art.js?v=motion2';
 import { chart, where, SIGNS, LAMP } from './chart.js';
 import { ENDINGS } from './endings.js';
-import { makeGuide, FALCON } from '../guide/guide.js';
+import { makeGuide, FALCON } from '../guide/guide.js?v=parity1';
 import { makeGoals } from '../guide/goals/goals.js';
 import { makeRibbon } from './ribbon.js';
-import { makeFirstSteps } from './first-steps.js';
+import { makeFirstSteps } from './first-steps.js?v=parity1';
 import { tideline } from './tideline.js';
+import { makeHandoff } from './handoff.js';
 import { telling, rivals } from './telling.js';
 import { makeCover, warm } from './cover/cover.js';
 import { ahead } from './ahead.js';
@@ -28,15 +29,15 @@ const ORDER = Object.keys(GAMES), calm = matchMedia('(prefers-reduced-motion: re
 const pick = get('concord.pick', { games: ['vassalia', 'agora'], n: 1 });
 const cabinet = makeUrCabinet({pick,start:()=> $('set').click()});
 const campaigns = campaignSaves({places: PLACES, storage: () => localStorage, back: $('back'), resume: id => sit(id)});
-// All seven built Concord encounters are open. These checks keep only the supported seat/map combinations.
+// All ten built Concord encounters are open. These checks keep only the supported seat/map combinations.
 function shut(p, games = pick.games) {
-  // The optional third seat needs a real Marib battlefield; it must never silently fall back to the Ishtar Gate.
-  if (p.games && (games.length !== p.games.length || p.games.some(g => !games.includes(g)))) return 'Marib is ready for Vassalia and Agora only. A Marib field for Yew is not built yet.';
+  // The optional third seat needs a real battlefield at Marib and the places after it; it must never silently fall back to the Ishtar Gate.
+  if (p.games && (games.length !== p.games.length || p.games.some(g => !games.includes(g)))) return `${p.place} is ready for Vassalia and Agora only. A field there for Yew is not built yet.`;
   if (games.includes('vassalia') && !MADE.has(p.map)) return `The map of ${p.land} is still being drawn.`;
   return '';
 }
 const root = $('title').style, lampAt = (x, y) => { root.setProperty('--lx', Math.round(x) + 'px'); root.setProperty('--ly', Math.round(y) + 'px'); }; // the carved letters and frames catch the same lamp as the stone
-let sceneN = Math.min(pick.n, 7), stormOn = false, pendingLit = Object.fromEntries(ORDER.map(g => [g, pick.games.includes(g)]));
+let sceneN = Math.min(pick.n, PLACES.length), stormOn = false, pendingLit = Object.fromEntries(ORDER.map(g => [g, pick.games.includes(g)]));
 let storm = null, lastFit = null;
 // The still title needs no flood context or native asset downloads.
 const getStorm = () => {
@@ -49,7 +50,7 @@ const getStorm = () => {
 // Regional artwork keeps its original loading/fallback behaviour.
 const regionArt = makeTitleRegionArt($('title'), n => { if (sceneN === n) relief.stop(); });
 const photoArt = makeTitleArt($('title'), () => { relief.go(sceneN); fit(); relief.start(); });
-const pictured = () => photoArt.active(sceneN) || sceneN === 7 || regionArt.ready(sceneN);
+const pictured = () => photoArt.active(sceneN) || sceneN >= 7 || regionArt.ready(sceneN);
 const relief = {
   start() { if (!pictured() && !stormOn) { getStorm().start(); stormOn = true; storm.light(pendingLit); } },
   light(o) { pendingLit = o; if (stormOn) storm.light(o); },
@@ -84,7 +85,7 @@ function drawTitle() {
     b.setAttribute('aria-pressed', q.n === pick.n); b.setAttribute('aria-label', `${q.place}, ${q.land}${no ? '. ' + no : ''}`); b.querySelector('span').textContent = q.place;
   }
   $('where').innerHTML = `<b>${esc(p.place)}</b><i>${esc(p.land)}</i><span>${esc(p.line)}</span>`; $('title').style.setProperty('--accent', LOOKS[p.n].accent);
-  $('set').disabled = few || !!why; $('why').textContent = few ? 'Choose at least two.' : why || (p.games ? 'Marib uses Vassalia and Agora.' : '');
+  $('set').disabled = few || !!why; $('why').textContent = few ? 'Choose at least two.' : why || (p.games ? `${p.place} uses Vassalia and Agora.` : '');
   campaigns.draw(pick.n);
   cabinet.show(); put('concord.pick', pick);
 }
@@ -214,7 +215,7 @@ function seat() {
     const need = GAMES[s.dataset.g], k = tall ? 1 : Math.max(.3, Math.min(1, b[2] / need.least, (b[3] - TOP) / need.tall)); f.style.top = TOP + 'px'; f.style.width = b[2] / k + 'px'; f.style.height = (b[3] - TOP) / k + 'px'; f.style.transform = `scale(${k})`;
   }
 }
-function face(g) { if (!S?.games.includes(g)) return; front = g; if (view === 'apart') return windows[g]?.focus?.(); seat(); document.querySelector(`.seat[data-g="${g}"] iframe`)?.contentWindow?.focus(); }
+function face(g) { if (!S?.games.includes(g)) return; front = g; if (view === 'apart') { handoff.update(); return windows[g]?.focus?.(); } seat(); document.querySelector(`.seat[data-g="${g}"] iframe`)?.contentWindow?.focus(); handoff.update(); }
 $('views').onclick = e => { const v = e.target.closest('button')?.dataset.v; if (v) setView(v); };
 $('frames').onclick = e => {
   const o = e.target.closest('[data-open]')?.dataset.open, r = e.target.closest('[data-again]')?.dataset.again;
@@ -222,7 +223,7 @@ $('frames').onclick = e => {
   if (r) reopen(r);
 };
 $('home').onclick = () => {
-  firstSteps.end(); goals.stop(); cover.stop(); off?.(); gameSwitch.hidden = true; $('frames').innerHTML = ''; $('table').hidden = true; $('title').hidden = false; history.replaceState(null, '', location.pathname + (tryUr3d||light||diagnostic?'?'+new URLSearchParams({...tryUr3d&&{ur3d:'1'},...light&&{perf:'light'},...diagnostic&&{perfdiag:'1'}}):'')); S = null; guide.sit(null); place(); drawTitle(); relief.start();
+  firstSteps.end(); goals.stop(); cover.stop(); off?.(); gameSwitch.hidden = true; $('frames').innerHTML = ''; $('table').hidden = true; $('title').hidden = false; history.replaceState(null, '', location.pathname + (tryUr3d||light||diagnostic?'?'+new URLSearchParams({...tryUr3d&&{ur3d:'1'},...light&&{perf:'light'},...diagnostic&&{perfdiag:'1'}}):'')); S = null; handoff.hide(); guide.sit(null); place(); drawTitle(); relief.start();
 };
 // Alt and a number brings a game forward; ` moves to the next. The games pass these keys on (link/early.js).
 function key(code) { if (!S) return; if (code === 'Digit0') return guide.open(); if (code === 'Backquote') face(S.games[(S.games.indexOf(front) + 1) % S.games.length]); else { const g = S.games[+code.slice(5) - 1]; if (g) face(g); } }
@@ -240,10 +241,45 @@ function heard(m) {
   if (m.what === 'standing') stands();
 }
 const river = tideline($('strip'));
+// The table reads native gate evidence only. In Agora, the native Fight
+// cue already excludes live combat, pending choices and waived meetings.
+// In Vassalia, the awaited plate exists only after the last turn is over.
+function liveGate(g, st) {
+  try {
+    const w = view === 'apart' ? windows[g] : document.querySelector(`.seat[data-g="${g}"] iframe`)?.contentWindow;
+    const n = w?.CONCORD; if (!n || n.session !== S.id) return null;
+    if (g === 'agora' && w.document.querySelector('#shopbar [data-concord-handoff=waiting]')) return n.held?.() || null;
+    if (g === 'vassalia' && n.waits && n.meet?.shown() && w.document.querySelector('#concordMeet .go:not([hidden])')) {
+      const stage = [2,3,4].find(s => n.meet.turnFor(s, st.vassalia?.of) === st.vassalia?.round);
+      return stage && st.agora && st.agora.stage < stage ? {stage} : null;
+    }
+  } catch { /* unavailable, closed or cross-origin: never infer a gate */ }
+  return null;
+}
+const handoff = makeHandoff({
+  frames: $('frames'),
+  source: () => {
+    if (!S || S.watch || S.done || $('table').hidden) return null;
+    const standings = Object.fromEntries(S.games.map(g => [g,C.standing(g)]));
+    return {games:S.games,standings,front,apart:view==='apart',
+      gates:{[front]:liveGate(front,standings)},
+      letters: Object.fromEntries(S.games.filter(g => standings[g]?.over).map(g => [g,C.letters(g)])),
+      links:C.LINKS};
+  },
+  focus: g => {
+    if (view === 'apart' && (!windows[g] || windows[g].closed)) document.querySelector(`.away [data-open="${g}"]`)?.click();
+    face(g);
+  },
+  resize: () => seat()
+});
+// Native gate/choice controls and cover can change without a standing
+// event. The read-only view catches that without extra writes or listeners.
+setInterval(() => handoff.update(),650);
 function stands() {
   if (!S) return; for (const g of S.games) ribbons[g]?.show(C.standing(g));
   river(S.games.includes('vassalia') && C.standing('vassalia'), S.games.includes('agora') && C.standing('agora'));
   if (!S.done && S.games.every(g => C.standing(g)?.over)) { S.done = true; put('concord.' + S.id, S); setTimeout(ending, 5200); }
+  handoff.update();
 }
 // A game's own menus can lead away from the match. The seat notices, and offers the way back.
 setInterval(() => {
@@ -263,7 +299,7 @@ function ending() {
   // the same water, with only the lamps of the games you won still burning
   $('ending').innerHTML = `<div class="plate"><p class="ending-outcome" role="status">${outcome}</p><h2 id="endH">${name}</h2><p>${text}${carried ? ' ' + carried : ''}</p>${guide.first() ? `<p>${guide.first()}</p>` : ''}${told.length ? `<p class="told">${told.map(esc).join(' ')}</p>` : ''}
     <ul>${S.games.map(g => `<li><b>${GAMES[g].name}</b><span><strong class="ending-result" data-won="${!!st[g].over.won}">${st[g].over.won ? "Victory" : "Defeat"}</strong><br>${esc(row[g](st[g]))}</span></li>`).join('')}</ul>${met.length ? `<ul class="met">${met.map(r => `<li><b style="--c:${r.col}"><img src="${C.crestOf(r.id)}" alt="">${esc(r.name)}</b><span>${esc(r.text)}</span></li>`).join('')}</ul>` : ''}<details><summary>What is true here</summary><p>${words.truth}</p></details>
-    ${next?.games && !way ? '<p class="told">Marib continues with Vassalia and Agora. Its Yew battlefield is not built yet.</p>' : ''}
+    ${next?.games && !way ? `<p class="told">${esc(next.place)} continues with Vassalia and Agora. Its Yew battlefield is not built yet.</p>` : ''}
     <div class="row">${next && !way ? `<button class="big" data-end="next">On to ${esc(next.place)}</button><button class="quiet" data-end="map">Back to the map</button>` : '<button class="big" data-end="map">Set out again</button>'}<button class="quiet" data-end="look">Look at the table</button></div></div>`;
   $('ending').prepend($('relief')); $('ending').hidden = false; relief.light(Object.fromEntries(ORDER.map(g => [g, wins.includes(g)]))); relief.go(S.n); fit(); relief.start(); $('ending').querySelector('button').focus();
 }

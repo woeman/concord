@@ -1,8 +1,8 @@
 // Which peoples each match's shop opens, and how many champions of each. This is the one table to change to move a people to another match.
 // A match that is not in the table keeps Agora's three broad homelands. (iraq.js is the earlier trial of the same thing: matches begun under it keep it.)
 import {ORIGINS, PAIRS, STEPS} from './origins.js';
-// The match's own people come first, then the other half of their pair, then visitors. Moab, Palmyra and Israel have no match of
-// their own yet (Jordan, Syria and Israel), so they visit: Palmyra's merchants kept a harbour at Charax, beside Qurna; Judah's exiles
+// The match's own people come first, then the other half of their pair, then visitors. Moab, Palmyra and Israel have
+// matches of their own since January 2027 (Dhiban, Palmyra and Megiddo), and still visit: Palmyra's merchants kept a harbour at Charax, beside Qurna; Judah's exiles
 // lived in Babylon and at Susa; and Nabonidus of Babylon spent ten years at Tayma, near Hegra.
 export const SHOP = {
   saga: {sumer: 7, babylon: 7, persians: 6},
@@ -12,6 +12,9 @@ export const SHOP = {
   saga5: {babylon: 7, sumer: 7, israel: 6},
   saga6: {sumer: 6, babylon: 6, palmyra: 4, moab: 4},
   marib: {sheba: 6, nabataeans: 7, phoenicia: 6},
+  dhiban: {moab: 6, palmyra: 6, nabataeans: 7},
+  palmyra: {palmyra: 6, moab: 6, sumer: 7}, // Mari, on this map, kept Sumer’s gods and script. With Babylon here instead a strong player won a third of them, not half
+  megiddo: {israel: 6, persians: 7, phoenicia: 6},
 };
 // Agora's own champions of the Middle East, by the people whose story each comes from. Concord's say so in their own files.
 export const PEOPLE = {

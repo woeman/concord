@@ -126,8 +126,12 @@ html[data-battle-hud] .deed.deed li small,html[data-battle-hud] .deed.deed li em
  #concordBattleHud .bh-reserve{max-height:36px}
 }
 /* Actual damage is still counted by the simulator and shown in the right
-   rail. Floating numeric hits clutter the champion and HP/power bars. */
-html[data-battle-hud] #arena3d.on #ov3 .num:not(.cast){visibility:hidden!important}
+   rail. Floating hit numbers and attack words clutter champions; HP/power bars remain. */
+html[data-battle-hud] #arena3d.on #ov3 .num{visibility:hidden!important}
+/* Keep native counsel accounting, cast callbacks and final report: only the
+   moving score plaque is hidden mid-fight. The opening portrait and the
+   completed verdict remain, as do the static trait and battle HUD. */
+html[data-battle-hud] #counsel3:not(.over)>.deed{visibility:hidden!important}
 
 @media (any-pointer:coarse) and (min-width:680px) and (max-width:1100px) and (aspect-ratio>=1) and (min-height:520px){
  /* Keep the actual rival bench, counsel, kit and opening formation on the

@@ -17,6 +17,9 @@
     irn: ['#203f56', '#678b90', '#af9d83', '#dddac9'],
     bab: ['#162d4d', '#425e7a', '#a38f78', '#dfd6c5'],
     yem: ['#244f50', '#6b927e', '#b5a078', '#e9ddc3'],
+    jor: ['#235058', '#5f938f', '#bd9a74', '#eadcc4'],
+    syr: ['#1f4f5e', '#5f979a', '#bf9a80', '#eddccb'],
+    isr: ['#1f5566', '#5f9b9c', '#b3a47c', '#ebe6d2'],
   };
   const rgb = h => [1,3,5].map(i => parseInt(h.slice(i,i+2),16));
   const clamp = (x,a=0,b=1) => Math.max(a,Math.min(b,x));

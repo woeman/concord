@@ -87,7 +87,7 @@ export function makeGuide({ relief, refit, GAMES, PLACES, get, put, esc, order, 
   }
   async function brief(p, games, begin) {
     story ||= fetch('story/matches.json').then(r => r.json()).then(j => j.matches).catch(() => []);
-    const s = (p.map === 'yem' ? await fetch('story/yemen.json').then(r => r.ok ? r.json() : null).catch(() => null) : (await story).find(m => m.n === p.n)) || { open: [p.line] }, look = LOOKS[p.n];
+    const s = (p.n >= 7 ? await fetch(`story/${p.story || 'yemen'}.json`).then(r => r.ok ? r.json() : null).catch(() => null) : (await story).find(m => m.n === p.n)) || { open: [p.line] }, look = LOOKS[p.n];
     stage('brief'); scene.style.setProperty('--accent', look.accent); scene.innerHTML = ''; lit(games);
     move({ at: p.at });
     const who = { vassalia: `You lead the ${p.house || HOUSES[p.map]}`, agora: p.map === 'yem' ? 'Harvest court · neutral arena' : p.name, yew: 'The wall' };
@@ -108,10 +108,12 @@ export function makeGuide({ relief, refit, GAMES, PLACES, get, put, esc, order, 
   const box = document.createElement('dialog'); box.id = 'guide'; box.setAttribute('aria-label', 'Guide'); document.body.append(box);
   let tab = 'about', from = null;
   const playing = () => at ? at.games : pick.games.length > 1 ? pick.games : order;
+  // Match First steps eligibility without requiring a new cross-module export from a cached script.
+  const linkedLessons=s=>!!s&&!s.watch&&PLACES.some(p=>p.n===s.n)&&s.games?.includes('agora')&&s.games.includes('vassalia');
   const PAGES = {
     about: ['What it is about', () => `<h2>What do you carry when the water takes everything else?</h2>
       <div class="voices">${order.map(g => { const v = VOICES[g]; return `<section${playing().includes(g) ? '' : ' class="off"'}><i></i><h3>${GAMES[g].name}</h3><p class="says">${v.say}</p><p>${v.text}</p><dl><dt>You</dt><dd>${v.do}</dd><dt>To win</dt><dd>${v.wins}</dd><dt>It waits</dt><dd>${v.waits.replace(/^Waits /, '').replace(/^./, c => c.toUpperCase())}</dd></dl></section>`; }).join('')}</div>
-      ${(!at || (at.n===1&&at.games.includes('vassalia')&&at.games.includes('agora'))) ? '<button class="quiet" data-firststeps>First steps</button>' : at?.games.some(g=>g==='vassalia'||g==='agora') ? '<button class="quiet" data-firststeps>Welcome again</button>' : ''}<button class="quiet" data-balance>Show or hide standings</button><p class="foot">None of them is wrong. None of them is enough. When every game you play is won, that is Concord.</p><button class="quiet" data-goals${at ? '' : ' hidden'}>See the goals again</button>${at ? '' : '<button class="quiet" data-replay>See the opening again</button>'}`],
+      ${linkedLessons(at || pick) ? '<button class="quiet" data-firststeps>First steps</button>' : at&&!at.watch&&at.games.some(g=>g==='vassalia'||g==='agora') ? '<button class="quiet" data-firststeps>Welcome again</button>' : ''}<button class="quiet" data-balance>Show or hide standings</button><p class="foot">None of them is wrong. None of them is enough. When every game you play is won, that is Concord.</p><button class="quiet" data-goals${at ? '' : ' hidden'}>See the goals again</button>${at ? '' : '<button class="quiet" data-replay>See the opening again</button>'}`],
     crosses: ['What crosses', () => {
       const games = playing(), g = games.includes(from) ? from : from = games[0], n = at?.n || pick.n;
       const rows = [...window.CONCORD.LINKS.filter(r => r.from === g && games.includes(r.to) && (r.on !== 'course' || n === 5) && (!r.only || r.only === n)).map(r => ({ to: r.to, art: r.art, on: when(r), give: gives(r), who: r.give.guest && Object.values(window.CONCORD.GUESTS), limit: [limit(r), UNLESS[r.id]].filter(Boolean).join(', ') })), ...ALSO.filter(r => r.from === g && games.includes(r.to) && (!r.only || r.only === n) && r.not !== n)];

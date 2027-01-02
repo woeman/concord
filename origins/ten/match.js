@@ -6,7 +6,7 @@ import {pairsLit} from './battle.js';
 import {ORIGINS} from './origins.js';
 import {on, lands} from './lands.js';
 
-// Marib was Agora's short game: 32 health and rivals without items. Now it has the 60 of the other six, and its rivals find item parts as theirs do.
+// Marib, and after it Dhiban, Palmyra and Megiddo (ownCourts in play/door.js), was Agora's short game: 32 health and rivals without items. Now it has the 60 of the other six, and its rivals find item parts as theirs do.
 export const MARIB = {hp: 60, drops: .9};
 // The first match should be the kindest. With three whole peoples in the shop everybody's team is stronger, so you begin it with a little more gold.
 export const FIRST_GOLD = 4;

@@ -1,4 +1,4 @@
-// The colours and carvings of the six places, one entry for each match, and the materials a player can have them cut in.
+// The colours and carvings of the places, one entry for each match, and the materials a player can have them cut in.
 // Everything Concord dresses reads them from here.
 // A plain script: it only sets names on window, so a page can use <script src> and a module can use import for its effect.
 //
@@ -27,6 +27,12 @@
       dark: '#080b08', deep: '#111811', mid: '#1a231b', soft: '#29362a', pale: '#3b4b3c', light: '#576b58', metal: '#aeab90', shine: '#eae8d4', worn: '#6d6c58', accent: '#96bcb8', glaze: '#3d6144', glaze2: '#203524', stone: '#8f9a63', water: '#9fc0c2', muted: '#afb5a6', agora: { panel: [150, .22], glow: [80, .5], trim: [100, .4] } },
     { n: 7, name: 'marib', // Sheba: green terraces, irrigation turquoise, worn red stone
       dark: '#091b1d', deep: '#102729', mid: '#163639', soft: '#20484b', pale: '#31595a', light: '#58756a', metal: '#d4aa6c', shine: '#f4e5c3', worn: '#ac763d', accent: '#42b9b0', glaze: '#206363', glaze2: '#123839', stone: '#a55339', water: '#2b989e', muted: '#b9c2b7', agora: { panel: [158,.28], glow: [74,.55], trim: [80,.5] } },
+    { n: 8, name: 'dhiban', // Moab: dark wine-brown, wheat gold, the red of Madaba's floors
+      dark: '#150f10', deep: '#1c1415', mid: '#281b1c', soft: '#33211f', pale: '#4a302b', light: '#6e4a40', metal: '#c9a566', shine: '#f3e4bd', worn: '#8a6a3c', accent: '#d0705a', glaze: '#7a3028', glaze2: '#421a17', stone: '#b98a5c', water: '#3f8a88', muted: '#d2c3b1', agora: { panel: [25,.24], glow: [74,.55], trim: [80,.55] } },
+    { n: 9, name: 'palmyra', // Tyrian purple, old gold, oasis turquoise
+      dark: '#150a19', deep: '#1d0f22', mid: '#2f1a37', soft: '#392141', pale: '#4f3059', light: '#6c4876', metal: '#d9a64e', shine: '#f6dfa6', worn: '#a87434', accent: '#37b5ac', glaze: '#6a2f78', glaze2: '#371640', stone: '#d09a78', water: '#2f95a0', muted: '#cdbbc9', agora: { panel: [315,.3], glow: [74,.6], trim: [80,.6] } },
+    { n: 10, name: 'megiddo', // pomegranate near black, olive bronze, worn ivory, fresh olive leaf
+      dark: '#14060b', deep: '#1f0a12', mid: '#351320', soft: '#43192a', pale: '#5a2438', light: '#7a3247', metal: '#c9b27a', shine: '#f6ebcd', worn: '#8a7440', accent: '#a9c48a', glaze: '#4f6238', glaze2: '#28341c', stone: '#cdb483', water: '#2f9aa6', muted: '#cdbcb2', agora: { panel: [5,.26], glow: [80,.5], trim: [95,.45] } },
   ].map(p => p && { ...all, ...p });
 
   // The materials. The first is each place's own colours, as above. The others give one stone to every place, and the place keeps
@@ -55,12 +61,14 @@
   // within a material, the pieces that differ from place to place (OWN in look/build/regalia.py)
   const OWN = new Set(['panel', 'w-frieze', 'medal', 'crest', 'apron', 'band', 'bandv', 'w-end', 'w-parapet', 'w-stele', 'standard']);
   // where a piece is, from Concord's own address
+  // Marib and the three after it bring their own frames with their maps. Where one is missing, or for another material, a neighbour's stands in: [map folder, neighbour]
+  const OWN_UI = { 7: ['yemen', 'qurna'], 8: ['jordan', 'hegra'], 9: ['palmyra', 'babylon'], 10: ['israel', 'hegra'] };
   const MARIB_UI = new Set(['frame','panel','band','bandv','rule-l','rule-r','medal','ring','cloth','canopy','crest','apron','pillar-top','pillar-mid','pillar-foot','pendant','swag','fringe','plaque','w-top','w-ledge','w-wall','w-spl','w-spr','w-tab','w-tab-on','w-end','w-tile','w-btn','w-rim']);
   root.CONCORD_FRAME = (p, piece, base) => {
     // The map's own new frames are used wherever supplied. Generic shared carvings fill the remaining slots.
-    if (p.n === 7 && p.theme === 'slate' && MARIB_UI.has(piece)) return new URL(`maps/yemen/ui/${piece}.webp`, base).href;
+    if (OWN_UI[p.n] && p.theme === 'slate' && MARIB_UI.has(piece)) return new URL(`maps/${OWN_UI[p.n][0]}/ui/${piece}.webp`, base).href;
     piece = ALIAS[piece] || piece;
-    const name = p.n === 7 ? 'qurna' : p.name;
+    const name = OWN_UI[p.n]?.[1] || p.name;
     return new URL(p.theme === 'slate' || !p.theme ? `look/${name}/${piece}.webp` : `look/themes/${p.theme}/${OWN.has(piece) ? name + '/' : ''}${piece}.webp`, base).href;
   };
 })(globalThis);
