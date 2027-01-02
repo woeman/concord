@@ -404,13 +404,15 @@
       const by = {}; for (const e of AROUND) (by[e[0]] || (by[e[0]] = [])).push(e); for (const f in by) { const key = `${ID}-m-${f}`, g = MODELS3D.geo[key]; if (!g) continue; const b = g.boundingBox, w = Math.max(b.max.x - b.min.x, b.max.z - b.min.z) / 2, o = still(g, sightStuff(key), by[f], (o, [, x, z, r]) => { o.position.set(x, Math.max(0, high(x, z)) - .02, z); o.rotation.set(0, hash(x, z) * 6.283, 0); o.scale.setScalar(r / w); }); if (o) o.castShadow = true; }
     };
     // pale stone with the sun full on it ran to white: the brightest light is bent over softly, and keeps its colour
-    const soften = () => { if (!T.ShaderChunk.tonemapping_fragment.includes('syrTop')) T.ShaderChunk.tonemapping_fragment = `{ float syrTop = max(gl_FragColor.r, max(gl_FragColor.g, gl_FragColor.b)); if (syrTop > .6) gl_FragColor.rgb = mix(gl_FragColor.rgb / syrTop, vec3(1.), .1 * smoothstep(.7, 1.6, syrTop)) * (.6 + .46 * (1. - exp((.6 - syrTop) / .46))); }
+    const soften = () => { if (!T.ShaderChunk.tonemapping_fragment.includes('syrTop')) T.ShaderChunk.tonemapping_fragment = `{ float syrTop = max(gl_FragColor.r, max(gl_FragColor.g, gl_FragColor.b)); if (syrTop > .74) gl_FragColor.rgb = mix(gl_FragColor.rgb / syrTop, vec3(1.), .1 * smoothstep(.7, 1.6, syrTop)) * (.74 + .5 * (1. - exp((.74 - syrTop) / .5))); }
 ` + T.ShaderChunk.tonemapping_fragment; };
     const add = T.Object3D.prototype.add;
     T.Group.prototype.add = function (...o) {
       const m = o[0];
       if (o.length === 1 && m && here()) {
         if (m.isMesh && Array.isArray(m.material) && m.userData.p === -1 && m.material[0]?.map) return this; // the grey rim: beyond() carries the land on instead
+        // a cloud that drifts between the camera and the land thins away, so the picture never goes white
+        if (m.isMesh && m.material?.uniforms?.uLit && m.material.uniforms.uDim && !m.material.fragmentShader.includes('vFar')) { const c = m.material; c.vertexShader = 'varying float vFar;\n' + c.vertexShader.replace('gl_Position = projectionMatrix * v;', 'vFar = -v.z; gl_Position = projectionMatrix * v;'); c.fragmentShader = 'varying float vFar;\n' + c.fragmentShader.replace('d * 0.88 * uK', 'd * 0.8 * uK * smoothstep(50., 120., vFar)'); c.needsUpdate = true; }
         if (m.isMesh && m.material && m.material.uniforms && m.material.uniforms.uDist) try { soften(); const L = beyond(); L.position.y = .37; add.call(this, L); } catch (e) { console.warn('Palmyra: the land beyond', e); }
       }
       return add.apply(this, o);
