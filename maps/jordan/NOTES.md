@@ -31,10 +31,11 @@ One model: `IRAN_TEX=<textures> python3 build/models/make.py <out> <names> --loo
 All of it is in `look.js`, and none of it touches the board, the words or the rules.
 - `land/fine.webp` (made by `build/fine.py ../land`) is one repeating picture: soil in red, rock face in green, leaves in blue. `FINE` reads it. The ground, the landmarks (`skin`) and the trees (`leaves`) all use it, so nothing is soft from near by and no picture had to grow.
 - `LOOK3D.lens` is wrapped to keep a quarter of the game's near and far blur, on this map only.
+- `sprout` finds the smooth lumps that are the small trees on each landmark (by size, shape and colour, as the model loads) and grows leaves on them; `tuft` marks them for the shader.
 - The rivers are paint; `grain` finds them by their colour and makes them run (`jorW`).
 - Borders: `drape` takes the corners off the game's squares and builds the owner's ribbon from the same smooth line.
 - Mountains round the board are added to the heights as they load (top of `readLand`); `beyond()` plants groves, villages and tents there; a flat plain runs on into the haze past the last hill.
-- Counted at the opening in a cloud browser: 2.50 million triangles and 271 draws, against Iran's 3.31 million and 369. Not timed on a real Mac.
+- Counted at the opening in a cloud browser: 2.52 million triangles and 270 draws, against Iran's 3.31 million and 369. Not timed on a real Mac.
 
 ## How it was joined
 
