@@ -28,7 +28,7 @@ function syncSettings() {
 }
 function open(yes, restore = false) {
   panel.hidden = !yes; button.setAttribute('aria-expanded', String(yes));
-  if (yes) { syncSettings(); toggle.focus(); } else if (restore) button.focus();
+  if (yes) { syncSettings(); $('guideBtn').focus(); } else if (restore) button.focus();
 }
 button.onclick = () => open(panel.hidden);
 settings.onclick = () => {
@@ -41,13 +41,14 @@ addEventListener('blur', () => open(false)); // a pointer in either game closes 
 addEventListener('keydown', e => { if (!panel.hidden && e.key === 'Escape') { e.preventDefault(); open(false, true); } });
 const compact = matchMedia('(max-width:760px), (hover:none) and (pointer:coarse) and (max-width:1099px)');
 function place() {
-  const views = $('views'), target = compact.matches ? $('compactViews') : strip;
+  const views = $('views'), target = $('compactViews');
   if (views.parentElement !== target) target.append(views);
   const look = $('lookBtn'); if (look) {
-    if (look.nextElementSibling !== button) button.before(look);
+    if (look.parentElement !== $('commandMenuActions')) $('commandMenuActions').insertBefore(look,$('home'));
     if (!look.querySelector('.theme-label')) {
       look.insertAdjacentHTML('beforeend','<span class="theme-label">Theme</span>');
-      look.title = 'Theme · Change the stone'; look.setAttribute('aria-label','Theme · Change the stone');
+      look.title = 'Themes · Change the stone'; look.setAttribute('aria-label','Themes · Change the stone');
+      look.addEventListener('click',()=>open(false));
     }
   }
 }
@@ -55,6 +56,7 @@ compact.addEventListener('change', place);
 addEventListener('concord-sit', () => { queueMicrotask(place); open(false); want = read(); paint(); });
 $('views').addEventListener('click', () => queueMicrotask(syncSettings));
 $('home').addEventListener('click', () => open(false));
+$('guideBtn').addEventListener('click',()=>open(false));
 place();
 
 // In the unfolded one-row ribbon, retain the full original reward line

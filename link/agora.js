@@ -130,7 +130,13 @@
   function stand() {
     if (!playing()) return;
     const foe = G.players.filter(p => p !== me() && p.hp > 0).sort((a, b) => b.hp - a.hp)[0];
-    C.stand({ round: R ? R.label(G) : '', stage: stage(), hp: Math.max(0, me().hp), full: G.startHp, left: G.players.filter(p => p.hp > 0).length, of: G.players.length, rank: 1 + G.players.filter(p => p !== me() && p.hp > 0 && p.hp >= me().hp).length, counsel: me().counsel.slice(), low: mark().low = Math.min(mark().low ?? G.startHp, Math.max(0, me().hp)), foe: foe && { name: foe.power ? C.CAST[foe.power].the : foe.short || foe.name, hp: foe.hp }, rivals: G.players.filter(p => p.power).map(p => ({ id: p.power, land: !!p.land, hp: Math.max(0, p.hp), out: p.out || 0 })), over: G.over ? { won: !!G.over.won, place: G.over.place } : null, bridge: { read: G.concord?.seen?.got?.vassalia || 0, last: G.concord?.aidReceipt || null } });
+    // Read only the resolved native history, never pending or PvE fights.
+    const history = Array.isArray(G.history) ? G.history : G.fightNo === 0 || G.fightNo === 1 && G.fight ? [] : null;
+    const records = history && history.every(h => h && Object.hasOwn(h, 'opp') && typeof h.won === 'boolean' && (h.opp === null || Number.isInteger(h.opp) && h.opp >= 0)) ? history.filter(h => h.opp !== null) : null;
+    const endLetter = G.over ? C.letters('agora').findLast(e => e.n > (mark().postFrom || 0) && e.type === 'over' && e.place === G.over.place && e.won === !!G.over.won) : null;
+    const laurels = C.LINKS?.find(k => k.id === 'laurels')?.give?.renown;
+    const scoring = { allHp: G.players.map(p=>Math.max(0,p.hp)), seat: G.players.indexOf(me()), rivalFights: records?.length ?? null, rivalWins: records?.filter(h=>h.won).length ?? null, endLetter: endLetter?.n ?? null, laurelsDue: endLetter && typeof laurels === 'function' ? laurels(endLetter) : null };
+    C.stand({ scoring, round: R ? R.label(G) : '', stage: stage(), hp: Math.max(0, me().hp), full: G.startHp, left: G.players.filter(p => p.hp > 0).length, of: G.players.length, rank: 1 + G.players.filter(p => p !== me() && p.hp > 0 && p.hp >= me().hp).length, counsel: me().counsel.slice(), low: mark().low = Math.min(mark().low ?? G.startHp, Math.max(0, me().hp)), foe: foe && { name: foe.power ? C.CAST[foe.power].the : foe.short || foe.name, hp: foe.hp }, rivals: G.players.filter(p => p.power).map(p => ({ id: p.power, land: !!p.land, hp: Math.max(0, p.hp), out: p.out || 0 })), over: G.over ? { won: !!G.over.won, place: G.over.place } : null, bridge: { read: G.concord?.seen?.got?.vassalia || 0, last: G.concord?.aidReceipt || null } });
   }
   // Whoever you open from the seats is told in two lines: whether they hold land too, and that nobody at this table met in life.
   addEventListener('DOMContentLoaded', () => {

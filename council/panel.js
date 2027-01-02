@@ -108,7 +108,22 @@
     open(h) { hint = h; SFX.play('click'); if (shown()) return shut(); if (!el) make(); key = board(); seen = {}; asked = false; details = false; shelved = -1; delete el.dataset.size; form(); el.hidden = false; el.style.removeProperty('--councilh'); el.scrollTop=0; draw(); room(); document.getElementById('hintBtn')?.setAttribute('aria-expanded', String(shown())); },
     again() { if (!shown()) return; if (!now()) return shut(); const k = board(); if (k === key) return; if (JSON.parse(k)[0] !== JSON.parse(key)[0]) asked = false; key = k; seen = {}; draw(); room(); }, // after every move
   };
-  addEventListener('resize', () => { if (el) { delete el.dataset.size; el.style.removeProperty('--councilh'); form(); if (shown()) room(); } });
+  // A narrow viewport can temporarily shelve a province; restore the same
+  // selection when the player unfolds. room() may safely shelve it again if
+  // the wider viewport still cannot hold the province and all advice at once.
+  let resizeFrame = 0;
+  addEventListener('resize', () => {
+    cancelAnimationFrame(resizeFrame);
+    resizeFrame = requestAnimationFrame(() => {
+      if (!el) return;
+      delete el.dataset.size; el.style.removeProperty('--councilh'); form();
+      if (!shown()) return;
+      if (shelved >= 0 && S.sel < 0 && now() && innerWidth >= 520) {
+        const p = shelved; shelved = -1; pickTerr(p); draw(); reflow();
+      }
+      room();
+    });
+  });
   // Map selection outside the council keeps the selected province as the primary task.
   // Never leave a hidden 'waiting' council with its Hint button marked expanded.
   document.addEventListener('click', e => {
