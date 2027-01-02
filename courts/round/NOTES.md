@@ -26,6 +26,6 @@ If an arena can't be fetched in 45 seconds, the match is held in the Sapphire co
 
 - `courts/round/look.html?place=jordan` shows a place without the game. `&round=jordan` on any Agora match tries it there.
 - `tests/round/arena.mjs <mode> <folder>` pictures and counts, `tests/round/play.mjs <mode> <folder>` real keys, `tests/round/camera.mjs` the camera, `tests/round/others.mjs` the matches that must not change.
-- `HIGH=1 tests/speed/court.mjs <mode>` counts the load at full quality: Megiddo 218 draws, 859,000 faces, 432 MB of pictures; Palmyra 208, 797,000, 350 MB (before its final paint); Yemen's match in the Sapphire court 242, 1,026,000, 326 MB. Not timed on Will's Mac.
+- `HIGH=1 tests/speed/court.mjs <mode>` counts the load at full quality: Megiddo 218 draws, 859,000 faces, 432 MB of pictures; Palmyra 208, 797,000, 462 MB; Yemen's match in the Sapphire court 242, 1,026,000, 326 MB. Not timed on Will's Mac.
 
 To take one away, remove its line from `ROUND` in `play/door.js`: the match goes back to the Sapphire court.
