@@ -118,7 +118,7 @@ for _ in range(420000):
     if at(off, X, Z) < .9 or at(shore, X, Z) < 1.1 or at(wet, X, Z) < .5 or at(way, X, Z) < .7: continue
     st, hi, pl, co = at(steep, X, Z), at(hh, X, Z), at(planted, X, Z), at(ws['coast'], X, Z); clump = ss(-.1, .35, at(n1, X, Z) + .5 * at(n2, X, Z))
     want = .30 * pl + .42 * co * (.15 + .85 * clump) + .05 * at(ws['barley'], X, Z) + .012 * (at(ws['rose'], X, Z) + at(ws['gold'], X, Z) + at(ws['dry'], X, Z)) + .02 * at(ws['lava'], X, Z) + .3 * at(m, X, Z) * at(green_, X, Z) * (hi < 7.5)
-    if r.random() < .1 and off_(X, Z) < 60 and pl < .1 and co < .5 and wob_(X, Z) > .12: stand.append((X, Z, 3,   .14 + .8 * r.random() ** 4)); continue
+    if r.random() < .1 and off_(X, Z) < 60 and pl < .1 and co < .5 and at(ws['barley'], X, Z) < .35 and wob_(X, Z) > .12: stand.append((X, Z, 3,   .14 + .8 * r.random() ** 4)); continue
     if r.random() > want or hi > 8.5 or any(np.hypot(X - a, Z - b) < s * 1.05 for _, a, b, s in V): continue
     lush = max(pl, co, at(m, X, Z) * at(green_, X, Z)); s = (.17 + .2 * r.random()) * (.8 + .6 * lush); dabs.append((Z, X, s, lush, r.random()))
     if lush > .45 and at(off, X, Z) < 80 and r.random() < .55: stand.append((X, Z, 1 if pl > .5 and Z > 95 and r.random() < .6 else 2 if hi > 2.6 and r.random() < .8 else 0, s))
