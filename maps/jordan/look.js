@@ -47,6 +47,10 @@
     const pic = async f => { const r = await fetch(HERE + 'land/' + f); if (!r.ok) throw new Error(f + ' ' + r.status); const u = URL.createObjectURL(await r.blob()), i = new Image(); i.src = u; await i.decode(); URL.revokeObjectURL(u); return i; };
     const [things, bin, ground, normal, round, fine] = await Promise.all([fetch(HERE + 'land/things.json').then(r => r.json()), fetch(HERE + 'land/land.bin').then(r => { if (!r.ok) throw new Error('land.bin'); return r.arrayBuffer(); }), pic('ground.webp'), pic('normal.webp'), pic('round.webp'), pic('fine.webp')]);
     const [w, h, qw, qh, x0, y0] = new Int32Array(bin, 0, 6); Object.assign(land, { w, h, a: new Uint16Array(bin, 24, w * h), qw, qh, x0, y0, q: new Uint16Array(bin.slice(24 + w * h * 2)), ground, normal, round, fine, things, on: true });
+    { // mountains beyond the board: the Judean ridge in the west, Hermon's foothills in the north, sandstone in the south, low swells in the east
+      const H1 = (i, j) => { const n = Math.sin(i * 127.1 + j * 311.7) * 43758.5453; return n - Math.floor(n); }, N = (x, y) => { const i = Math.floor(x), j = Math.floor(y), e = t => t * t * (3 - 2 * t), a = e(x - i), b = e(y - j); return (H1(i, j) * (1 - a) + H1(i + 1, j) * a) * (1 - b) + (H1(i, j + 1) * (1 - a) + H1(i + 1, j + 1) * a) * b; }, R = (x, y) => 1 - Math.abs(2 * N(x, y) - 1), st = (a, b, x) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
+      for (let j = 0; j < qh; j++) for (let i = 0; i < qw; i++) { const x = x0 + i * 2, z = y0 + j * 2, k = j * qw + i, we = Math.max(0, -x), ea = Math.max(0, x - W), no = Math.max(0, -z), so = Math.max(0, z - H), o = Math.hypot(we + ea, no + so); if (o < 8) continue; const was = land.q[k] / 4000 - 2;
+        const amp = (we * 9 + ea * 3.2 + no * 8 + so * 8) / (we + ea + no + so), r = R(x * .034 + 3, z * .034) * .55 + R(x * .075, z * .075 + 9) * .30 + R(x * .16 + 5, z * .16) * .15, up = amp * Math.pow(r, 1.8) * st(8, 32, o) * st(.1, .7, was); land.q[k] = Math.round((was + up + 2) * 4000); } }
   }
   const mixAt = (a, w, h, u, v) => { u = Math.max(0, Math.min(w - 1.001, u)); v = Math.max(0, Math.min(h - 1.001, v)); const i = u | 0, j = v | 0, p = u - i, q = v - j, k = j * w + i; return (a[k] * (1 - p) * (1 - q) + a[k + 1] * p * (1 - q) + a[k + w] * (1 - p) * q + a[k + w + 1] * p * q) / 4000 - 2; };
   const high = (x, z) => x >= 0 && z >= 0 && x <= W && z <= H ? mixAt(land.a, land.w, land.h, x * 2, z * 2) : mixAt(land.q, land.qw, land.qh, (x - land.x0) / 2, (z - land.y0) / 2);
@@ -137,8 +141,15 @@
         sh.fragmentShader = 'uniform vec3 uEdge; varying vec3 vDetW;\n' + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
         { float o = length(max(vec2(0.0), max(-vDetW.xz, vDetW.xz - vec2(${W}.0, ${H}.0)))); float l = dot(diffuseColor.rgb, vec3(.3, .59, .11)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(l) * vec3(1.02, .97, .98), .16 + .14 * smoothstep(2.0, 30.0, o)) * .90; }`)
           .replace('#include <output_fragment>', `{ vec2 c = (vDetW.xz - vec2(${W / 2}.0, ${H / 2}.0)) / vec2(160.0, 148.0); outgoingLight = mix(outgoingLight, uEdge * .62, smoothstep(.62, 1.0, length(c))); }\n#include <output_fragment>`); };
-      m.customProgramCacheKey = () => 'jor-round'; if (P === A) grain(m); const mesh = new T.Mesh(g, m); mesh.receiveShadow = true; mesh.raycast = () => {}; mesh.userData.p = -1; group.add(mesh);
+      if (P === B) { const was = m.onBeforeCompile; m.onBeforeCompile = sh => { was(sh); sh.uniforms.uF = uF; sh.fragmentShader = FINE + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+        { vec3 gn = normalize((vec4(normalize(vNormal), 0.0) * viewMatrix).xyz); float st = smoothstep(.90, .70, abs(gn.y)); float bed = mix(finR(vDetW.x, vDetW.y * 1.4), finR(vDetW.z, vDetW.y * 1.4), smoothstep(.3, .7, abs(gn.x) / (abs(gn.x) + abs(gn.z) + 1e-4)));
+          float big = texture2D(uF, vDetW.xz * .016).r - .5, leaf = finG(diffuseColor.rgb), low = mix(finS(vDetW.xz) + big * .5, finL(vDetW.xz) + big * .4, leaf); diffuseColor.rgb *= max(.25, 1.0 + mix(low, bed, st) * 1.35); diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(.92, .74, .62), st * .7); }`); }; }
+      m.customProgramCacheKey = () => 'jor-round' + (P === B ? 'B' : ''); if (P === A) grain(m); const mesh = new T.Mesh(g, m); mesh.receiveShadow = true; mesh.raycast = () => {}; mesh.userData.p = -1; group.add(mesh);
     }
+    // past the last hill the plain runs on into the haze, so no camera finds an edge
+    { const X = x0 + tw, Z = y0 + th, F = 900, g = new T.BufferGeometry(), p = [], n = [], q = (a, b, c, d) => { const i = p.length / 3; p.push(a, .07, b, c, .07, b, c, .07, d, a, .07, d); n.push(i, i + 3, i + 1, i + 1, i + 3, i + 2); };
+      q(x0 - F, y0 - F, X + F, y0 + .5); q(x0 - F, Z - .5, X + F, Z + F); q(x0 - F, y0, x0 + .5, Z); q(X - .5, y0, X + F, Z); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setIndex(n);
+      const m = new T.Mesh(g, new T.MeshBasicMaterial({ color: fog.clone().multiplyScalar(.62) })); m.raycast = () => {}; m.userData.p = -1; m.frustumCulled = false; group.add(m); }
     return group;
   }
 
@@ -227,10 +238,28 @@
     for (const f in land.things.things) { const L = land.things.things[f], g = f.startsWith('tree-') ? like[f] : null, key = g ? f : KEY(f); if (!L.length || !(g || M.geo[key])) continue; if (g) { g.mesh.geometry.computeBoundingBox(); const b = g.mesh.geometry.boundingBox; wide[key] = b.max.x - b.min.x; }
       const m = new T.InstancedMesh(g ? g.mesh.geometry : M.geo[key], g ? g.mesh.material : skin(key), L.length); if (g && g.mesh.instanceColor) for (let j = 0; j < L.length; j++) { g.mesh.getColorAt((j * 7) % g.mesh.count, WHITE); m.setColorAt(j, WHITE); } if (g) m.customDepthMaterial = g.mesh.customDepthMaterial; m.castShadow = m.receiveShadow = true; m.raycast = () => {}; m.frustumCulled = false; m.userData.p = -1; root.add(m);
       L.forEach(([x, z, k, ry], j) => { const t = v.tiles[owner(x, z) - 1]; if (t) t.inst.push({ key, x, z, y: high(x, z) - .02, k: k / wide[key], ry, mesh: m, j }); }); }
+    beyond(root, like);
     for (const key in like) if (!/palm/.test(key)) { leaves(like[key].mesh.material); break; }
     caravans(v, root);
     { let top = root; while (top.parent) top = top.parent; top.traverse(o => { if (o.isDirectionalLight && o.castShadow) { const c = o.shadow.camera, px = (c.right - c.left) / o.shadow.mapSize.x; o.shadow.normalBias = Math.max(o.shadow.normalBias, px * 1.6); if (px > .1) o.shadow.bias = Math.min(o.shadow.bias, -.0012); window.JORDAN.shade = [px, o.shadow.mapSize.x, o.shadow.normalBias, o.shadow.bias]; } }); } // a hilly land shades itself in stripes where the shadow picture is coarse, as on a phone
     for (const t of v.tiles) t.iy = undefined; if (typeof V3 !== 'undefined' && V3.sync) V3.sync();
+  }
+  // the country round the board is lived in too: groves and villages over the river, woods to the north, tents and thorn trees in the steppe
+  function beyond(root, like) {
+    let s = 90210; const R = () => (s = (s * 16807) % 2147483647) / 2147483647, out = {}, put = (f, x, z, k) => { const y = high(x, z); if (y < .16 || owner2(x, z) || Math.abs(high(x + .6, z) - y) + Math.abs(high(x, z + .6) - y) > (/tree|scrub/.test(f) ? 1.0 : .35)) return false; (out[f] = out[f] || []).push([x, y - .03, z, k, R() * 6.283]); return true; };
+    const owner2 = (x, z) => { if (x < 1 || z < 1 || x > W - 2 || z > H - 2) return false; for (const [a, b] of [[0, 0], [1.6, 0], [-1.6, 0], [0, 1.6], [0, -1.6]]) { const o = owner(Math.min(W - 1, Math.max(0, x + a)), Math.min(H - 1, Math.max(0, z + b))); if (o && o < 255) return true; } return false; };
+    const grove = (f, x, z, n, r, k) => { for (let i = 0; i < n; i++) { const a = R() * 6.283, d = Math.sqrt(R()) * r; put(f, x + Math.cos(a) * d, z + Math.sin(a) * d, k * (.75 + R() * .5)); } };
+    const spot = (x0, x1, z0, z1, n, f) => { for (let i = 0, t = 0; i < n && t < n * 30; t++) { const x = x0 + R() * (x1 - x0), z = z0 + R() * (z1 - z0); if (high(x, z) > .16 && !owner2(x, z)) { f(x, z); i++; } } };
+    spot(-34, 30, 0, 125, 9, (x, z) => { if (put('village', x, z, 3.0 + R())) { grove('tree-olive', x + 4, z + 2, 12, 4, 1.0); grove('tree-broad', x - 3, z - 3, 4, 3, 1.1); } });
+    spot(-40, 34, -10, 130, 12, (x, z) => grove('tree-olive', x, z, 9, 4.5, 1.0)); spot(6, 34, 20, 60, 5, (x, z) => grove('palmtree', x, z, 8, 3, 1.5)); spot(4, 36, 120, 180, 4, (x, z) => grove('palmtree', x, z, 5, 3, 1.4));
+    spot(10, 150, -40, 6, 8, (x, z) => grove('tree-broad', x, z, 14, 6, 1.25)); spot(10, 150, -36, 6, 6, (x, z) => { if (put(R() < .5 ? 'farm' : 'village', x, z, 3.2)) grove('tree-olive', x - 4, z + 2, 9, 4, 1.0); });
+    spot(150, 222, -20, 190, 14, (x, z) => grove('acaciatree', x, z, 3, 5, 1.5)); spot(150, 220, 20, 190, 6, (x, z) => { for (let i = 0; i < 3; i++) put('tent1', x + R() * 5, z + R() * 5, 1.9); });
+    spot(40, 190, 186, 226, 9, (x, z) => grove('acaciatree', x, z, 3, 5, 1.5)); spot(40, 190, 186, 226, 4, (x, z) => { for (let i = 0; i < 3; i++) put('tent1', x + R() * 5, z + R() * 5, 1.9); });
+    spot(-40, 226, -40, 226, 150, (x, z) => grove('scrubs', x, z, 2, 2, .9));
+    const o3 = new T.Object3D();
+    for (const f in out) { const g = like[f], key = g ? f : KEY(f); if (!g && !M.geo[key]) continue; if (!wide[key]) { const e = g.mesh.geometry; e.computeBoundingBox(); wide[key] = e.boundingBox.max.x - e.boundingBox.min.x; }
+      const L = out[f], m = new T.InstancedMesh(g ? g.mesh.geometry : M.geo[key], g ? g.mesh.material : skin(key), L.length); if (g) { m.customDepthMaterial = g.mesh.customDepthMaterial; if (g.mesh.instanceColor) L.forEach((_, j) => { g.mesh.getColorAt((j * 7) % g.mesh.count, WHITE); m.setColorAt(j, WHITE); }); }
+      L.forEach(([x, y, z, k, ry], j) => { o3.position.set(x, y, z); o3.rotation.y = ry; o3.scale.setScalar(k / wide[key]); o3.updateMatrix(); m.setMatrixAt(j, o3.matrix); }); m.castShadow = m.receiveShadow = true; m.raycast = () => {}; m.frustumCulled = false; m.userData.p = -1; root.add(m); }
   }
   // the game's crowns are dark hearts with broad leaves standing off them: this cuts each broad leaf into many small ones
   function leaves(m) {
