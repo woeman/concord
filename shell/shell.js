@@ -9,16 +9,16 @@ import { ENDINGS } from './endings.js';
 import { makeGuide, FALCON } from '../guide/guide.js?v=parity1';
 import { makeGoals } from '../guide/goals/goals.js';
 import { makeRibbon } from './ribbon.js';
-import { makeFirstSteps } from './first-steps.js?v=parity1';
+import { makeFirstSteps } from './first-steps.js?v=parity1&councilfocus=2';
 import { tideline } from './tideline.js';
-import { makeHandoff } from './handoff.js';
+import { makeHandoff } from './handoff.js?v=councilfocus2';
 import { telling, rivals } from './telling.js';
 import { makeCover, warm } from './cover/cover.js';
 import { ahead } from './ahead.js';
 import { LOOKS } from '../guide/words.js';
 import '../link/cast.js';
 import { makeUrCabinet } from './ur-cabinet.mjs';
-import { campaignSaves, saveCampaign } from './campaign-saves.mjs';
+import { campaignSaves, saveCampaign } from './campaign-saves.mjs?archivepanel=1';
 
 const $ = id => document.getElementById(id), esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const get = (k, or = null) => { try { return JSON.parse(localStorage.getItem(k)) ?? or; } catch { return or; } }, put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* closed */ } };
@@ -159,14 +159,26 @@ window.visualViewport?.addEventListener('resize', () => { touchViewport(); seat(
 window.addEventListener('resize', () => { touchViewport(); seat(); });
 // Optional visual experiment for this URL only. Never persist or change a match's rules/access.
 const tryUr3d = new URLSearchParams(location.search).get('ur3d') === '1';
-const src = g => { const q = new URLSearchParams({ game: g, s: S.id }); if (light) q.set('perf','light'); if (diagnostic) q.set('perfdiag','1'); if (g === 'vassalia') q.set('map', S.map); if (g === 'agora') { q.set('mode', S.mode); if (tryUr3d && S.n === 1 && S.mode === 'saga' && !S.flat) q.set('ur3d', '1'); if (S.watch) q.set('tut', '0'); if (S.flat) q.set('flat', '1'); } if (g === 'yew') q.set('battle', S.battle || 'ishtar'); return 'play/?' + q; };
+const src = g => { const q = new URLSearchParams({ game: g, s: S.id, ui: 'councilfocus2' }); if (light) q.set('perf','light'); if (diagnostic) q.set('perfdiag','1'); if (g === 'vassalia') q.set('map', S.map); if (g === 'agora') { q.set('mode', S.mode); if (tryUr3d && S.n === 1 && S.mode === 'saga' && !S.flat) q.set('ur3d', '1'); if (S.watch) q.set('tut', '0'); if (S.flat) q.set('flat', '1'); } if (g === 'yew') q.set('battle', S.battle || 'ishtar'); return 'play/?' + q; };
 const load = f => new Promise((ok, no) => { const s = document.createElement('script'); s.src = f; s.onload = ok; s.onerror = no; document.head.append(s); });
 async function sit(id) {
-  S = get('concord.' + id); if (!S) return drawTitle(); if (!S.watch) put('concord.last', id); guide.sit(S);
+  S = get('concord.' + id); if (!S) return drawTitle(); if (!S.watch && !S.done) put('concord.last', id); guide.sit(S);
   window.CONCORD = C = { game: 'table', session: id };
   await load('link/bus.js'); await load('link/links.js'); await load('link/cast.js'); await load('link/slip.js'); await load('link/asks.js');
   window.dispatchEvent(new CustomEvent('concord-sit', { detail: S }));
-  relief.stop(); $('title').hidden = true; $('table').hidden = false; $('ending').hidden = true;
+  relief.stop(); $('title').hidden = true; $('table').hidden = false; $('ending').hidden = true; delete $('table').dataset.archiveOnly;
+  if (S.done && !S.watch) {
+    // Completed native matches normally clear their playable slots. Opening a
+    // saved result must never mount fresh child games in that session.
+    $('table').dataset.archiveOnly = '1'; gameSwitch.hidden = true;
+    history.replaceState(null, '', '#' + id);
+    if (S.games.every(g => typeof C.standing(g)?.over?.won === 'boolean')) ending(true);
+    else {
+      $('ending').innerHTML = '<div class="plate"><h2 id="endH">Saved campaign</h2><p>This campaign is marked finished, but its final records are incomplete. Your saved campaign has not been changed.</p><div class="row"><button class="big" data-end="map">Back to the map</button></div></div>';
+      $('ending').prepend($('relief')); $('ending').hidden = false; relief.light(Object.fromEntries(ORDER.map(g => [g, false]))); relief.go(S.n); fit(); relief.start(); $('ending').querySelector('button').focus();
+    }
+    return;
+  }
   front = S.games.includes(front) ? front : S.games[0]; gameSwitch.innerHTML = S.games.map(g => `<button type="button" data-game="${g}" aria-pressed="false">${esc(GAMES[g].name)}</button>`).join(''); $('news').innerHTML = ''; $('views').innerHTML = VIEWS.map(([k, t, d]) => `<button data-v="${k}" title="${t}" aria-label="${t}"><svg viewBox="0 0 26 18" aria-hidden="true">${d}</svg></button>`).join('');
   $('frames').innerHTML = S.games.map(g => `<div class="seat" data-g="${g}"><iframe title="${GAMES[g].name}" allow="autoplay; fullscreen; gamepad"></iframe></div>`).join('');
   ribbons = Object.fromEntries(S.games.map(g => { const r = makeRibbon(g, () => face(g)); document.querySelector(`.seat[data-g="${g}"]`).append(r.el); return [g, r]; }));
@@ -223,7 +235,7 @@ $('frames').onclick = e => {
   if (r) reopen(r);
 };
 $('home').onclick = () => {
-  firstSteps.end(); goals.stop(); cover.stop(); off?.(); gameSwitch.hidden = true; $('frames').innerHTML = ''; $('table').hidden = true; $('title').hidden = false; history.replaceState(null, '', location.pathname + (tryUr3d||light||diagnostic?'?'+new URLSearchParams({...tryUr3d&&{ur3d:'1'},...light&&{perf:'light'},...diagnostic&&{perfdiag:'1'}}):'')); S = null; handoff.hide(); guide.sit(null); place(); drawTitle(); relief.start();
+  firstSteps.end(); goals.stop(); cover.stop(); off?.(); gameSwitch.hidden = true; delete $('table').dataset.archiveOnly; $('frames').innerHTML = ''; $('table').hidden = true; $('title').hidden = false; history.replaceState(null, '', location.pathname + (tryUr3d||light||diagnostic?'?'+new URLSearchParams({...tryUr3d&&{ur3d:'1'},...light&&{perf:'light'},...diagnostic&&{perfdiag:'1'}}):'')); S = null; handoff.hide(); guide.sit(null); place(); drawTitle(); relief.start();
 };
 // Alt and a number brings a game forward; ` moves to the next. The games pass these keys on (link/early.js).
 function key(code) { if (!S) return; if (code === 'Digit0') return guide.open(); if (code === 'Backquote') face(S.games[(S.games.indexOf(front) + 1) % S.games.length]); else { const g = S.games[+code.slice(5) - 1]; if (g) face(g); } }
@@ -290,7 +302,7 @@ setInterval(() => {
   }
 }, 1200);
 // The last page. The words are in shell/endings.js, one set for each place.
-function ending() {
+function ending(archiveOnly = false) {
   if (!S) return; const st = Object.fromEntries(S.games.map(g => [g, C.standing(g)])), wins = S.games.filter(g => st[g]?.over?.won);
   const words = ENDINGS[S.n] || ENDINGS[1], [name, text] = words[wins.length === S.games.length ? 'both' : wins[0] || 'neither'], nth = n => ['first', 'second', 'third', 'fourth'][n - 1] || 'last', carried = words.said[st.vassalia?.said];
   const row = { vassalia: v => `${v.over.won ? 'Won' : `Finished ${nth(v.place)}`} on ${v.score} points`, agora: a => a.over.won ? 'The last keeper standing' : `Out in ${nth(a.over.place)} place`, yew: y => y.over.won ? 'The line held' : 'The line broke' };
@@ -300,7 +312,7 @@ function ending() {
   $('ending').innerHTML = `<div class="plate"><p class="ending-outcome" role="status">${outcome}</p><h2 id="endH">${name}</h2><p>${text}${carried ? ' ' + carried : ''}</p>${guide.first() ? `<p>${guide.first()}</p>` : ''}${told.length ? `<p class="told">${told.map(esc).join(' ')}</p>` : ''}
     <ul>${S.games.map(g => `<li><b>${GAMES[g].name}</b><span><strong class="ending-result" data-won="${!!st[g].over.won}">${st[g].over.won ? "Victory" : "Defeat"}</strong><br>${esc(row[g](st[g]))}</span></li>`).join('')}</ul>${met.length ? `<ul class="met">${met.map(r => `<li><b style="--c:${r.col}"><img src="${C.crestOf(r.id)}" alt="">${esc(r.name)}</b><span>${esc(r.text)}</span></li>`).join('')}</ul>` : ''}<details><summary>What is true here</summary><p>${words.truth}</p></details>
     ${next?.games && !way ? `<p class="told">${esc(next.place)} continues with Vassalia and Agora. Its Yew battlefield is not built yet.</p>` : ''}
-    <div class="row">${next && !way ? `<button class="big" data-end="next">On to ${esc(next.place)}</button><button class="quiet" data-end="map">Back to the map</button>` : '<button class="big" data-end="map">Set out again</button>'}<button class="quiet" data-end="look">Look at the table</button></div></div>`;
+    <div class="row">${next && !way ? `<button class="big" data-end="next">On to ${esc(next.place)}</button><button class="quiet" data-end="map">Back to the map</button>` : '<button class="big" data-end="map">Set out again</button>'}${archiveOnly ? '' : '<button class="quiet" data-end="look">Look at the table</button>'}</div></div>`;
   $('ending').prepend($('relief')); $('ending').hidden = false; relief.light(Object.fromEntries(ORDER.map(g => [g, wins.includes(g)]))); relief.go(S.n); fit(); relief.start(); $('ending').querySelector('button').focus();
 }
 $('ending').onclick = e => { const k = e.target.closest('button')?.dataset.end; if (!k) return; $('ending').hidden = true; relief.stop(); $('title').prepend($('relief')); if (k === 'next') { pick.n = S.n + 1; pick.games = [...(PLACES[S.n]?.games || S.games)]; } if (k !== 'look') $('home').click(); if (k === 'next') $('set').click(); };
