@@ -18,13 +18,24 @@
   // A Fold has a touch screen even when its unfolded CSS width resembles a small laptop.
   const compact = () => matchMedia('(max-width: 1100px) and (pointer: coarse), (max-width: 520px)').matches;
   function form() { if (el) { el.toggleAttribute('data-compact', compact()); el.toggleAttribute('data-details', details); } }
-  // If a selected province leaves no space, let the requested advice replace its card;
-  // choosing a recommendation then restores that province's actual action card.
+  // The player explicitly asked to read the council. If the province leaves a strip too
+  // shallow to read recommendations, temporarily shelve it and provide an obvious return.
+  // Preserve the actual province selection and never play an action from the council.
+  function cramped() {
+    if (el.dataset.clear === 'wait') return true;
+    const rows=el.querySelectorAll('.cc-row'), r=el.getBoundingClientRect(), first=el.querySelector('.cc-row strong');
+    const required=details?Math.min(el.scrollHeight+10, rows.length>1?315:210):el.scrollHeight+1;
+    return (!details && el.scrollHeight>el.clientHeight+2) || r.height<required || !!first && first.getBoundingClientRect().bottom>r.bottom-12;
+  }
+  function reflow() { delete el.dataset.size; el.style.removeProperty('--councilh'); C.clear?.(); }
   function room() {
     C.clear?.();
-    if (!shown() || !compact() || el.dataset.clear !== 'wait') return;
-    if (S.sel >= 0) { shelved = S.sel; pickTerr(S.sel); C.clear?.(); }
-    if (el.dataset.clear === 'wait' && typeof sideTab !== 'undefined' && sideTab) { openTab(sideTab); C.clear?.(); }
+    if (!shown() || !compact() || !cramped()) return;
+    if (S.sel >= 0) {
+      shelved = S.sel; pickTerr(S.sel);
+      draw(); reflow();
+    }
+    if (cramped() && typeof sideTab !== 'undefined' && sideTab) { openTab(sideTab); reflow(); }
     if (el.dataset.clear === 'wait') { el.dataset.size='small'; C.clear?.(); }
   }
   const shown = () => !!el && !el.hidden, level = () => Math.max(1, Math.min(3, S.concord?.sight || 1)), agora = () => C.others().includes('agora') && !C.standing('agora')?.over;
@@ -46,7 +57,7 @@
   function look(sitting) {
     const board = key, want = sitting.real.map(r => r.m).filter(m => seen[id(m)] === undefined); if (level() < 3 || !want.length) return;
     const asks = want.flatMap(m => S.pv[m.p].o === S.hi ? [{ p: m.p, m }, { p: m.p, m: null }] : [{ p: m.p, m }]);
-    C.forecast(asks).then(out => { if (board !== key) return; let i = 0; for (const m of want) { const two = S.pv[m.p].o === S.hi; seen[id(m)] = out && out.slice(i, i + (two ? 2 : 1)); i += two ? 2 : 1; } if (shown()) draw(); });
+    C.forecast(asks).then(out => { if (board !== key) return; let i = 0; for (const m of want) { const two = S.pv[m.p].o === S.hi; seen[id(m)] = out && out.slice(i, i + (two ? 2 : 1)); i += two ? 2 : 1; } if (shown()) { draw(); room(); } });
   }
   const board = () => JSON.stringify([S.round, S.turn, S.f.map(f => f.res), S.pv.map(v => [v.o, v.a, v.sp, v.mk]), S.crown?.p, S.concord?.sight, S.concord?.guest]);
 
@@ -56,15 +67,22 @@
     const row = r => {
       const names = r.seats.map(k => M.SEATS[k][0]+' · '+(name(k)||'')), m = r.m, wants = r.seats.length === 1 ? M.SEATS[r.seats[0]][1] : r.seats.length === 3 ? 'all agree' : 'agree';
       const head = `<span class="cc-faces">${r.seats.map(face).join('')}</span><span class="cc-who"><b>${esc(names.join(', '))}</b> ${wants}</span>`;
-      const conflict=m?comp.pairs.filter(x=>['tradeoff','shared'].includes(x.state)&&[x.a,x.b].includes(M.does(m))).map(x=>{const other=x.a===M.does(m)?x.b:x.a;return 'Cannot also '+other.charAt(0).toLowerCase()+other.slice(1)+' with the current resources/armies.'}):[];
-      return m ? `<button class="cc-row" data-m="${m.p}">${head}<strong>${esc(M.does(m))}</strong><span class="cc-reason">${r.seats.map(k=>esc(M.reason(me,m,k))).join(" ")}</span>${conflict.length?'<span class="cc-conflict">'+esc(conflict.join(' '))+'</span>':''}<span class="cc-say">${esc(M.plain(me, m))}${n > 1 ? ` <em>${esc(M.clear(me, m))}</em>` : ''}${far(m)}</span></button>` : `<div class="cc-row cc-none">${head.replace(wants + '</span>', '</span>')}<span class="cc-say">${r.seats[0]==='marshal'?'No defensible fight or urgent reinforcement worth recommending.':r.seats[0]==='treasurer'?'No affordable expansion or market with enough expected income.':'Save for a stronger route to points.'}</span></div>`;
+      const otherRole=other=>t.real.find(x=>M.does(x.m)===other)?.seats.map(k=>M.SEATS[k][0]).join(' / ')||other;
+      const conflict=m?comp.pairs.filter(x=>['tradeoff','shared'].includes(x.state)&&[x.a,x.b].includes(M.does(m))).map(x=>{const other=x.a===M.does(m)?x.b:x.a;return 'OR '+otherRole(other)}):[];
+      const cost=m?({claim:claimCost,market:marketCost,army:recruitCost})[m.k]?.(me):null;
+      const pay=m?(m.k==='attack'?'No goods · '+Math.round(m.pr*100)+'% win':RES.filter(k=>cost?.[k]).map(k=>cost[k]+' '+RN[k]).join(' · ')+(m.tr.length?' · bank trade needed':'')):'';
+      return m ? `<button class="cc-row" data-m="${m.p}">${head}<strong>${esc(M.does(m))}</strong><span class="cc-reason">${r.seats.map(k=>esc(M.reason(me,m,k))).join(" ")}</span><span class="cc-shortcost">${esc(pay)}${conflict.length?'<span class="cc-or"> · '+esc(conflict.join(' · '))+'</span>':''}</span>${conflict.length?'<span class="cc-conflict">'+esc(conflict.join(' · '))+'</span>':''}<span class="cc-say">${esc(M.plain(me, m))}${n > 1 ? ` <em>${esc(M.clear(me, m))}</em>` : ''}${far(m)}</span></button>` : `<div class="cc-row cc-none">${head.replace(wants + '</span>', '</span>')}<span class="cc-reason">${r.seats[0]==='marshal'?'No urgent reinforcement or safe attack.':r.seats[0]==='treasurer'?'No worthwhile affordable expansion.':'Save for more points.'}</span><span class="cc-say">${r.seats[0]==='marshal'?'No defensible fight or urgent reinforcement worth recommending.':r.seats[0]==='treasurer'?'No affordable expansion or market with enough expected income.':'Save for a stronger route to points.'}</span></div>`;
     };
     const d = t.danger, warn = d ? `<button class="cc-warn" data-m="${d.p}"><b>All three:</b> ${esc(P[d.p].n)}, ${d.cap ? 'your capital' : 'where you hold the crown'}, is ${threatAt(me, d.p) > 0 ? 'outnumbered' : 'only just matched'}. ${d.m ? 'You can raise an army there now.' : 'You can’t afford an army there yet.'}${S.round < DIFF.gentle.start ? ` Rivals can’t raid before round ${DIFF.gentle.start}.` : ''}</button>` : '';
     const rows = (t.none ? `<p class="cc-save">No council move. ${esc(HINT.pick(me).t)}</p>` : '') + t.rows.sort((a, b) => !a.m - !b.m).map(row).join('');
     const talk = !t.none && !(t.agree) ? `<div class="cc-sage"><button data-c="ask" aria-expanded="${asked}">${face(sage || 'scribe')}<span>${asked ? who : `What are they arguing about?<small>${who}</small>`}</span></button>${asked ? `<p>${esc(M.weigh(me, t, sage))}</p>` : ''}</div>` : '';
-    const budget=comp&&comp.pairs.length?'<div class="cc-budget"><strong>'+esc(comp.title)+'</strong><small>On hand: '+esc(comp.stock)+'</small>'+(comp.bill?'<small>Combined bill: '+esc(comp.bill)+'</small>':'')+(comp.note?'<small>'+esc(comp.note)+'</small>':'')+'</div>':'';
+    const conflicts=comp.pairs.filter(x=>['tradeoff','shared'].includes(x.state));
+    const loss=conflicts.length===1&&conflicts[0].state==='tradeoff'?conflicts[0].text.replace('Choose one this turn: ','').replace('; available bank trades cannot cover the whole bill.','; bank cannot cover both.'):conflicts.length===1?conflicts[0].text:'OR marks advice that cannot both be taken now.';
+    const budget=comp.pairs.length?'<div class="cc-budget"><strong>'+esc(conflicts.length?'Choose between marked advice':comp.title)+'</strong>'+(comp.note?'<small>'+esc(comp.note)+'</small>':conflicts.length?'<small>'+esc(loss)+'</small>':'')+'</div>':'';
+    const bill=comp.pairs.length?'<div class="cc-bill"><small>On hand: '+esc(comp.stock)+'</small>'+(comp.bill?'<small>Combined bill: '+esc(comp.bill)+'</small>':'')+'</div>':'';
+    const back=shelved>=0?'<button class="cc-back" data-c="back" aria-label="Return to '+esc(P[shelved].n)+' province card">← Land</button>':'';
     const comparisons=comp.pairs.length?'<div class="cc-pairs">'+comp.pairs.map(x=>'<p data-pair="'+x.state+'"><b>'+esc(x.a)+' + '+esc(x.b)+'</b><br>'+esc(x.bill)+' · '+esc(x.text)+'</p>').join('')+'</div>':'';
-    const html = `<header><h2>Your council</h2><span class="cc-level" title="${agora() ? NEXT[n] : ''}"><i data-n="${n}"></i>${LEVEL[n]}</span><button data-c="one" class="cc-quick" aria-label="Just show me one move">One move</button><button data-c="details" aria-expanded="${details}">${details ? 'Summary' : 'Details'}</button><button data-c="shut" aria-label="Close the council">×</button></header>${warn}<p class="cc-instruct">Tap advice to inspect the province; you decide the action.</p>${budget}<div class="cc-rows">${rows}</div>${comparisons}${talk}<footer><button data-c="one">Just show me one move</button></footer>`;
+    const html = `<header><h2>Your council</h2><span class="cc-level" title="${agora() ? NEXT[n] : ''}"><i data-n="${n}"></i>${LEVEL[n]}</span>${back||'<button data-c="one" class="cc-quick" aria-label="Just show me one move">One move</button>'}<button data-c="details" aria-expanded="${details}">${details ? 'Summary' : 'Details'}</button><button data-c="shut" aria-label="Close the council">×</button></header>${warn}${budget}<div class="cc-rows">${rows}</div>${bill}<p class="cc-instruct">Tap advice to inspect the province; you decide the action.</p>${comparisons}${talk}<footer><button data-c="one">Just show me one move</button></footer>`;
     if (html !== was) { const f = el.contains(document.activeElement) ? [...el.querySelectorAll('button')].indexOf(document.activeElement) : -1; el.innerHTML = was = html; if (f >= 0) (el.querySelectorAll('button')[f] || el.querySelector('button')).focus({ preventScroll: true }); C.clear?.(); }
     look(t);
   }
@@ -75,7 +93,7 @@
     el.addEventListener('click', e => {
       const b = e.target.closest('button'); if (!b) return; SFX.play('click');
       if (b.dataset.m) { const p = +b.dataset.m; if (compact()) shut(false); if (S.sel !== p) pickTerr(p); centreOn(p); } // as the old hint does: the land's own card has the button that plays it
-      else if (b.dataset.c === 'details') { details = !details; form(); if (!details && shelved >= 0 && S.sel < 0) { const p = shelved; shelved = -1; pickTerr(p); } draw(); room(); } else if (b.dataset.c === 'ask') { asked = !asked; draw(); } else if (b.dataset.c === 'one') { shut(); hint(); } else shut();
+      else if (b.dataset.c === 'back') { shut(); document.getElementById('hintBtn')?.focus({preventScroll:true}); } else if (b.dataset.c === 'details') { details = !details; form(); if (!details && shelved >= 0 && S.sel < 0) { const p = shelved; shelved = -1; pickTerr(p); } draw(); room(); } else if (b.dataset.c === 'ask') { asked = !asked; draw(); } else if (b.dataset.c === 'one') { shut(); hint(); } else shut();
     });
   }
   function shut(restore = true) {
@@ -87,15 +105,15 @@
   }
   C.council = {
     shown,
-    open(h) { hint = h; SFX.play('click'); if (shown()) return shut(); if (!el) make(); key = board(); seen = {}; asked = false; details = false; shelved = -1; delete el.dataset.size; form(); el.hidden = false; draw(); room(); document.getElementById('hintBtn')?.setAttribute('aria-expanded', String(shown())); },
-    again() { if (!shown()) return; if (!now()) return shut(); const k = board(); if (k === key) return; if (JSON.parse(k)[0] !== JSON.parse(key)[0]) asked = false; key = k; seen = {}; draw(); }, // after every move
+    open(h) { hint = h; SFX.play('click'); if (shown()) return shut(); if (!el) make(); key = board(); seen = {}; asked = false; details = false; shelved = -1; delete el.dataset.size; form(); el.hidden = false; el.style.removeProperty('--councilh'); el.scrollTop=0; draw(); room(); document.getElementById('hintBtn')?.setAttribute('aria-expanded', String(shown())); },
+    again() { if (!shown()) return; if (!now()) return shut(); const k = board(); if (k === key) return; if (JSON.parse(k)[0] !== JSON.parse(key)[0]) asked = false; key = k; seen = {}; draw(); room(); }, // after every move
   };
-  addEventListener('resize', () => { if (el) { delete el.dataset.size; form(); if (shown()) room(); } });
+  addEventListener('resize', () => { if (el) { delete el.dataset.size; el.style.removeProperty('--councilh'); form(); if (shown()) room(); } });
   // Map selection outside the council keeps the selected province as the primary task.
   // Never leave a hidden 'waiting' council with its Hint button marked expanded.
   document.addEventListener('click', e => {
     if (!shown() || !compact() || el.contains(e.target) || e.target.closest?.('#hintBtn,#concordHintMode')) return;
     if (S.sel >= 0 && e.target.closest?.('#mapwrap,#card,#drawer')) shut();
   });
-  document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: new URL('council/council.css?v=counciladvice1', C.base).href }));
+  document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: new URL('council/council.css?v=councilfocus2', C.base).href }));
 })();

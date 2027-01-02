@@ -9,9 +9,9 @@ import { ENDINGS } from './endings.js';
 import { makeGuide, FALCON } from '../guide/guide.js?v=parity1';
 import { makeGoals } from '../guide/goals/goals.js';
 import { makeRibbon } from './ribbon.js';
-import { makeFirstSteps } from './first-steps.js?v=parity1';
+import { makeFirstSteps } from './first-steps.js?v=parity1&councilfocus=2';
 import { tideline } from './tideline.js';
-import { makeHandoff } from './handoff.js';
+import { makeHandoff } from './handoff.js?v=councilfocus2';
 import { telling, rivals } from './telling.js';
 import { makeCover, warm } from './cover/cover.js';
 import { ahead } from './ahead.js';
@@ -159,7 +159,7 @@ window.visualViewport?.addEventListener('resize', () => { touchViewport(); seat(
 window.addEventListener('resize', () => { touchViewport(); seat(); });
 // Optional visual experiment for this URL only. Never persist or change a match's rules/access.
 const tryUr3d = new URLSearchParams(location.search).get('ur3d') === '1';
-const src = g => { const q = new URLSearchParams({ game: g, s: S.id }); if (light) q.set('perf','light'); if (diagnostic) q.set('perfdiag','1'); if (g === 'vassalia') q.set('map', S.map); if (g === 'agora') { q.set('mode', S.mode); if (tryUr3d && S.n === 1 && S.mode === 'saga' && !S.flat) q.set('ur3d', '1'); if (S.watch) q.set('tut', '0'); if (S.flat) q.set('flat', '1'); } if (g === 'yew') q.set('battle', S.battle || 'ishtar'); return 'play/?' + q; };
+const src = g => { const q = new URLSearchParams({ game: g, s: S.id, ui: 'councilfocus2' }); if (light) q.set('perf','light'); if (diagnostic) q.set('perfdiag','1'); if (g === 'vassalia') q.set('map', S.map); if (g === 'agora') { q.set('mode', S.mode); if (tryUr3d && S.n === 1 && S.mode === 'saga' && !S.flat) q.set('ur3d', '1'); if (S.watch) q.set('tut', '0'); if (S.flat) q.set('flat', '1'); } if (g === 'yew') q.set('battle', S.battle || 'ishtar'); return 'play/?' + q; };
 const load = f => new Promise((ok, no) => { const s = document.createElement('script'); s.src = f; s.onload = ok; s.onerror = no; document.head.append(s); });
 async function sit(id) {
   S = get('concord.' + id); if (!S) return drawTitle(); if (!S.watch) put('concord.last', id); guide.sit(S);
