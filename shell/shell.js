@@ -11,6 +11,7 @@ import { makeGoals } from '../guide/goals/goals.js';
 import { makeRibbon } from './ribbon.js';
 import { makeFirstSteps } from './first-steps.js';
 import { tideline } from './tideline.js';
+import { makeHandoff } from './handoff.js';
 import { telling, rivals } from './telling.js';
 import { makeCover, warm } from './cover/cover.js';
 import { ahead } from './ahead.js';
@@ -214,7 +215,7 @@ function seat() {
     const need = GAMES[s.dataset.g], k = tall ? 1 : Math.max(.3, Math.min(1, b[2] / need.least, (b[3] - TOP) / need.tall)); f.style.top = TOP + 'px'; f.style.width = b[2] / k + 'px'; f.style.height = (b[3] - TOP) / k + 'px'; f.style.transform = `scale(${k})`;
   }
 }
-function face(g) { if (!S?.games.includes(g)) return; front = g; if (view === 'apart') return windows[g]?.focus?.(); seat(); document.querySelector(`.seat[data-g="${g}"] iframe`)?.contentWindow?.focus(); }
+function face(g) { if (!S?.games.includes(g)) return; front = g; if (view === 'apart') { handoff.update(); return windows[g]?.focus?.(); } seat(); document.querySelector(`.seat[data-g="${g}"] iframe`)?.contentWindow?.focus(); handoff.update(); }
 $('views').onclick = e => { const v = e.target.closest('button')?.dataset.v; if (v) setView(v); };
 $('frames').onclick = e => {
   const o = e.target.closest('[data-open]')?.dataset.open, r = e.target.closest('[data-again]')?.dataset.again;
@@ -222,7 +223,7 @@ $('frames').onclick = e => {
   if (r) reopen(r);
 };
 $('home').onclick = () => {
-  firstSteps.end(); goals.stop(); cover.stop(); off?.(); gameSwitch.hidden = true; $('frames').innerHTML = ''; $('table').hidden = true; $('title').hidden = false; history.replaceState(null, '', location.pathname + (tryUr3d||light||diagnostic?'?'+new URLSearchParams({...tryUr3d&&{ur3d:'1'},...light&&{perf:'light'},...diagnostic&&{perfdiag:'1'}}):'')); S = null; guide.sit(null); place(); drawTitle(); relief.start();
+  firstSteps.end(); goals.stop(); cover.stop(); off?.(); gameSwitch.hidden = true; $('frames').innerHTML = ''; $('table').hidden = true; $('title').hidden = false; history.replaceState(null, '', location.pathname + (tryUr3d||light||diagnostic?'?'+new URLSearchParams({...tryUr3d&&{ur3d:'1'},...light&&{perf:'light'},...diagnostic&&{perfdiag:'1'}}):'')); S = null; handoff.hide(); guide.sit(null); place(); drawTitle(); relief.start();
 };
 // Alt and a number brings a game forward; ` moves to the next. The games pass these keys on (link/early.js).
 function key(code) { if (!S) return; if (code === 'Digit0') return guide.open(); if (code === 'Backquote') face(S.games[(S.games.indexOf(front) + 1) % S.games.length]); else { const g = S.games[+code.slice(5) - 1]; if (g) face(g); } }
@@ -240,10 +241,45 @@ function heard(m) {
   if (m.what === 'standing') stands();
 }
 const river = tideline($('strip'));
+// The table reads native gate evidence only. In Agora, the native Fight
+// cue already excludes live combat, pending choices and waived meetings.
+// In Vassalia, the awaited plate exists only after the last turn is over.
+function liveGate(g, st) {
+  try {
+    const w = view === 'apart' ? windows[g] : document.querySelector(`.seat[data-g="${g}"] iframe`)?.contentWindow;
+    const n = w?.CONCORD; if (!n || n.session !== S.id) return null;
+    if (g === 'agora' && w.document.querySelector('#shopbar [data-concord-handoff=waiting]')) return n.held?.() || null;
+    if (g === 'vassalia' && n.waits && n.meet?.shown() && w.document.querySelector('#concordMeet .go:not([hidden])')) {
+      const stage = [2,3,4].find(s => n.meet.turnFor(s, st.vassalia?.of) === st.vassalia?.round);
+      return stage && st.agora && st.agora.stage < stage ? {stage} : null;
+    }
+  } catch { /* unavailable, closed or cross-origin: never infer a gate */ }
+  return null;
+}
+const handoff = makeHandoff({
+  frames: $('frames'),
+  source: () => {
+    if (!S || S.watch || S.done || $('table').hidden) return null;
+    const standings = Object.fromEntries(S.games.map(g => [g,C.standing(g)]));
+    return {games:S.games,standings,front,apart:view==='apart',
+      gates:{[front]:liveGate(front,standings)},
+      letters: Object.fromEntries(S.games.filter(g => standings[g]?.over).map(g => [g,C.letters(g)])),
+      links:C.LINKS};
+  },
+  focus: g => {
+    if (view === 'apart' && (!windows[g] || windows[g].closed)) document.querySelector(`.away [data-open="${g}"]`)?.click();
+    face(g);
+  },
+  resize: () => seat()
+});
+// Native gate/choice controls and cover can change without a standing
+// event. The read-only view catches that without extra writes or listeners.
+setInterval(() => handoff.update(),650);
 function stands() {
   if (!S) return; for (const g of S.games) ribbons[g]?.show(C.standing(g));
   river(S.games.includes('vassalia') && C.standing('vassalia'), S.games.includes('agora') && C.standing('agora'));
   if (!S.done && S.games.every(g => C.standing(g)?.over)) { S.done = true; put('concord.' + S.id, S); setTimeout(ending, 5200); }
+  handoff.update();
 }
 // A game's own menus can lead away from the match. The seat notices, and offers the way back.
 setInterval(() => {
