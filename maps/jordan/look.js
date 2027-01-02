@@ -69,7 +69,8 @@
     const tris = []; for (let k = cap.start; k < cap.start + cap.count; k += 3) { const q = [k, k + 1, k + 2].map(j => g.index ? g.index.getX(j) : j); if (q.every(j => P[j * 3 + 1] > top - .03)) tris.push(...q); }
     // the line of the land, set a little further out than the game does (the join between two lands is a fine line here, not a trench) and cut fine
     const rim = loopsOf(tris, P).map(L => { const n = L.length, out = []; const sg = T.ShapeUtils.area(L) > 0 ? 1 : -1, N = L.map((p, k) => { const a = L[(k + n - 1) % n], b = L[(k + 1) % n], x = (b.y - a.y) * sg, y = -(b.x - a.x) * sg, l = Math.hypot(x, y) || 1; return new T.Vector2(p.x + x / l * .295, p.y + y / l * .295); });
-      N.forEach((p, k) => { const q = N[(k + 1) % n], c = Math.max(1, Math.ceil(p.distanceTo(q) / .55)); for (let j = 0; j < c; j++) { const r = p.clone().lerp(q, j / c); if (!out.length || r.distanceTo(out[out.length - 1]) > .12) out.push(r); } }); if (out[0].distanceTo(out[out.length - 1]) < .12) out.pop(); return out; });
+      N.forEach((p, k) => { const q = N[(k + 1) % n], c = Math.max(1, Math.ceil(p.distanceTo(q) / .55)); for (let j = 0; j < c; j++) { const r = p.clone().lerp(q, j / c); if (!out.length || r.distanceTo(out[out.length - 1]) > .12) out.push(r); } }); if (out[0].distanceTo(out[out.length - 1]) < .12) out.pop();
+      let Q = out; for (let r = 0; r < 4; r++) Q = Q.map((p, k) => { const m = Q.length, a = Q[(k + m - 1) % m], b = Q[(k + 1) % m]; return new T.Vector2(p.x * .5 + (a.x + b.x) * .25, p.y * .5 + (a.y + b.y) * .25); }); return Q; }); // the game's map is squares: this takes the corners off
     rim.sort((a, b) => Math.abs(T.ShapeUtils.area(b)) - Math.abs(T.ShapeUtils.area(a)));
     // the squares wholly inside, half a cell each, and the line round them
     const N = 2 * W + 1, inn = new Set(), edge = rim.flatMap(L => L.map((a, k) => [a, L[(k + 1) % L.length]]));
@@ -93,9 +94,11 @@
     const G = new T.BufferGeometry(); G.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); G.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); G.setIndex(idx.concat(sideIdx)); G.addGroup(0, idx.length, 0); G.addGroup(idx.length, sideIdx.length, 1); G.computeVertexNormals(); { const n = G.attributes.normal.array; for (let k = 0; k < n.length; k += 3) if (!(n[k] * n[k] + n[k + 1] * n[k + 1] + n[k + 2] * n[k + 2] > .25)) { n[k] = 0; n[k + 1] = 1; n[k + 2] = 0; } } G.computeBoundingSphere(); G.computeBoundingBox(); G.userData.jor = true; G.userData.round = true;
     t.mesh.geometry = G; g.dispose();
     // the owner's colour along the edge, cut finer so that it follows every rise
-    const rb = t.rb.geometry, R = rb.attributes.position.array, O = rb.attributes.edge.array, rp = [], re = [], S = 3, F = 5;
-    for (let k = 0; k < R.length; k += 18) { const a0 = [R[k], R[k + 2]], b0 = [R[k + 3], R[k + 5]], b1 = [R[k + 6], R[k + 8]], a1 = [R[k + 15], R[k + 17]], mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], pt = (f, s) => { const p = mix(mix(a0, b0, f), mix(a1, b1, f), s); return [p[0], Math.max(high(p[0], p[1]), high(p[0] + .12, p[1]), high(p[0] - .12, p[1]), high(p[0], p[1] + .12), high(p[0], p[1] - .12)) + .04, p[1]]; };
-      for (let f = 0; f < F; f++) for (let s = 0; s < S; s++) { const A = pt(f / F, s / S), B = pt((f + 1) / F, s / S), C = pt((f + 1) / F, (s + 1) / S), D = pt(f / F, (s + 1) / S); if (Math.max(A[1], B[1], C[1], D[1]) - Math.min(A[1], B[1], C[1], D[1]) > 2.4) continue; rp.push(...A, ...B, ...C, ...A, ...C, ...D); re.push(s / S, s / S, (s + 1) / S, s / S, (s + 1) / S, (s + 1) / S); } }
+    const rb = t.rb.geometry, R = rb.attributes.position.array, rp = [], re = [], S = 3, wd = []; for (let k = 0; k < R.length; k += 18) wd.push(Math.hypot(R[k + 15] - R[k], R[k + 17] - R[k + 2])); wd.sort((a, b) => a - b); const wide = wd[wd.length >> 1] || .6;
+    const lie = (x, z) => [x, Math.max(high(x, z), high(x + .12, z), high(x - .12, z), high(x, z + .12), high(x, z - .12)) + .04, z];
+    for (const L of rim) { const n = L.length, sg = (T.ShapeUtils.area(L) > 0 ? 1 : -1) * (rim[0] !== L && inside(L[0], rim[0]) ? -1 : 1), D = L.map((p, k) => { const a = L[(k + n - 1) % n], b = L[(k + 1) % n], x = -(b.y - a.y) * sg, z = (b.x - a.x) * sg, l = Math.hypot(x, z) || 1; return [x / l, z / l]; });
+      const row = (k, f) => { const a = L[k], b = L[(k + 1) % n], c = D[k], d = D[(k + 1) % n], x = a.x + (b.x - a.x) * f, z = a.y + (b.y - a.y) * f, nx = c[0] + (d[0] - c[0]) * f, nz = c[1] + (d[1] - c[1]) * f, o = []; for (let s = 0; s <= S; s++) o.push(lie(x + nx * (.05 + wide * s / S), z + nz * (.05 + wide * s / S))); return o; };
+      for (let k = 0; k < n; k++) for (let h = 0; h < 2; h++) { const a = row(k, h / 2), b = h ? row((k + 1) % n, 0) : row(k, .5); for (let s = 0; s < S; s++) { const A = a[s], B = b[s], C = b[s + 1], E = a[s + 1]; if (Math.max(A[1], B[1], C[1], E[1]) - Math.min(A[1], B[1], C[1], E[1]) > 2.4) continue; rp.push(...A, ...B, ...C, ...A, ...C, ...E); re.push(s / S, s / S, (s + 1) / S, s / S, (s + 1) / S, (s + 1) / S); } } }
     const rg = new T.BufferGeometry(); rg.setAttribute('position', new T.Float32BufferAttribute(rp, 3)); rg.setAttribute('edge', new T.Float32BufferAttribute(re, 1)); t.rb.geometry = rg; rb.dispose(); t.rbm.polygonOffsetFactor = -3; t.rbm.polygonOffsetUnits = -6;
   }
 
@@ -110,17 +113,20 @@
     float finG(vec3 c) { return smoothstep(-.22, .04, (c.g - c.r) / (c.g + .02)); }\n`;
   function grain(m) { // the fine shape of the ground, read from a picture: cliffs in beds, furrows, scrub
     if (m.userData.jor) return; m.userData.jor = true; const was = m.onBeforeCompile, key = m.customProgramCacheKey;
-    m.onBeforeCompile = function (sh, r) { was.call(this, sh, r); if (!sh.fragmentShader.includes('vDetW')) return; sh.uniforms.uJorN = uN; sh.uniforms.uF = uF; sh.uniforms.uJorR = BOARDFX.U.uNoise;
+    m.onBeforeCompile = function (sh, r) { was.call(this, sh, r); if (!sh.fragmentShader.includes('vDetW')) return; sh.uniforms.uJorN = uN; sh.uniforms.uF = uF; sh.uniforms.uJorR = BOARDFX.U.uNoise; sh.uniforms.uJorT = BOARDFX.U.uTime;
       // a picture laid from above smears down a cliff, so the steep parts are drawn from the side: beds lying level, joints running down
-      sh.fragmentShader = FINE + 'uniform sampler2D uJorN, uJorR; vec3 jorN; float jorS, jorB; float jorBeds(float u, float y) { float bed = texture2D(uJorR, vec2(u * .035, y * .95)).b, thin = texture2D(uJorR, vec2(u * .11 + .3, y * 2.7)).b, joint = texture2D(uJorR, vec2(u * .55, y * .10)).b, grit = texture2D(uJorR, vec2(u, y) * 1.3).b; return (bed - .5) * 1.5 + (thin - .5) * 1.1 - smoothstep(.44, .34, joint) * .55 + (grit - .5) * .5; }\n' + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+      sh.fragmentShader = FINE + 'uniform sampler2D uJorN, uJorR; uniform float uJorT; vec3 jorN; float jorS, jorB, jorW; vec2 jorR; float jorBeds(float u, float y) { float bed = texture2D(uJorR, vec2(u * .035, y * .95)).b, thin = texture2D(uJorR, vec2(u * .11 + .3, y * 2.7)).b, joint = texture2D(uJorR, vec2(u * .55, y * .10)).b, grit = texture2D(uJorR, vec2(u, y) * 1.3).b; return (bed - .5) * 1.5 + (thin - .5) * 1.1 - smoothstep(.44, .34, joint) * .55 + (grit - .5) * .5; }\n' + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
         { jorN = normalize(texture2D(uJorN, vDetW.xz / vec2(${W}.0, ${H}.0)).xyz * 2.0 - 1.0); vec3 gn = normalize((vec4(normalize(vNormal), 0.0) * viewMatrix).xyz); jorS = smoothstep(.86, .60, abs(gn.y)) * step(.16, vDetW.y);
           // once from the east and once from the south, so that the two drawings melt together round a corner
           vec2 a = gn.xz * gn.xz; float e = smoothstep(.25, .75, a.x / (a.x + a.y + 1e-4)), y = vDetW.y + (texture2D(uJorR, vDetW.xz * .05).b - .5) * .35;
           jorB = mix(jorBeds(vDetW.x, y), jorBeds(vDetW.z, y), e);
           diffuseColor.rgb *= 1.0 + jorS * clamp(jorB, -.62, .42);
+          // the rivers are paint, and this makes them run: the Jordan southward, every other stream down to the west
+          jorW = smoothstep(.03, .12, min(diffuseColor.g, diffuseColor.b) - diffuseColor.r * 1.12) * smoothstep(.72, .9, abs(gn.y)); vec2 way = vDetW.x < 46.0 ? vec2(0.0, 1.0) : vec2(-1.0, 0.0), wp = vDetW.xz * .13 - way * uJorT * .05;
+          vec2 r1 = texture2D(uJorR, wp).rg, r2 = texture2D(uJorR, vDetW.xz * .31 - way * uJorT * .085 + .4).rg; jorR = (r1 + r2 - 1.0) * jorW; float foam = smoothstep(1.16, 1.42, r1.x + r2.y) * jorW;
           float leaf = finG(diffuseColor.rgb), low = mix(finS(vDetW.xz), finL(vDetW.xz), leaf), face = mix(finR(vDetW.x, vDetW.y), finR(vDetW.z, vDetW.y), e), f = mix(low, face, smoothstep(.9, .68, abs(gn.y)) * step(.16, vDetW.y));
-          diffuseColor.rgb *= max(.25, 1.0 + f * 1.25); }`).replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-        { normal = normalize((viewMatrix * vec4(jorN, 0.0)).xyz); vec2 d = vec2(dFdx(jorB), dFdy(jorB)) * jorS; normal = normalize(normal - vec3(d * .9, 0.0)); }`); };
+          diffuseColor.rgb *= max(.25, 1.0 + f * 1.25 * (1.0 - jorW)); diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * (1.0 + jorR.x * 1.6) + vec3(.34, .40, .38) * foam, jorW); }`).replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor = mix(roughnessFactor, .16, jorW);').replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+        { normal = normalize((viewMatrix * vec4(jorN, 0.0)).xyz); vec2 d = vec2(dFdx(jorB), dFdy(jorB)) * jorS; normal = normalize(normal - vec3(d * .9, 0.0)); normal = normalize(mix(normal, (viewMatrix * vec4(normalize(vec3(jorR.x * .5, 1.0, jorR.y * .5)), 0.0)).xyz, jorW)); }`); };
     m.customProgramCacheKey = function () { return 'jor-' + key.call(this); }; m.needsUpdate = true;
   }
 
