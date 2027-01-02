@@ -74,14 +74,14 @@
   const bytes = async f => { const r = await fetch(home + 'land/' + f); if (!r.ok) throw new Error(f + ' ' + r.status); return new Uint8Array(await r.arrayBuffer()); };
   const load = f => CONCORD_GLB(`${home}models/${f}.glbz`).then(m => { const g = m.g, t = m.tx, b = g.boundingBox; geo[f] = g; pic[f] = t; t.anisotropy = 8; wide[f] = Math.max(b.max.x - b.min.x, b.max.z - b.min.z); });
   async function loadLand() {
-    const [ground, relief, beyond, plants] = await Promise.all([image('ground.webp'), bytes('relief.bin'), ISR_BEYOND.load(image, bytes), fetch(home + 'land/plants.json').then(r => r.json())]), sea = beyond.sea;
+    const [ground, relief, beyond, plants] = await Promise.all([image('ground.webp'), bytes('relief.bin'), ISR_BEYOND.load(image, bytes), fetch(home + 'land/plants.json').then(r => r.json())]), sea = beyond.sea; land.roads = await fetch(home + 'land/roads.json').then(r => r.ok ? r.json() : [], () => []);
     if (relief.length !== (2 * MAPS[ID].W + 1) * (2 * MAPS[ID].H + 1)) throw new Error('the heights do not fit the board'); Object.assign(land, { ground, relief, beyond, sea, plants, ready: true });
   }
   if (typeof MODELS3D !== 'undefined' && MODELS3D.need && typeof CONCORD_GLB !== 'undefined') {
     const M = MODELS3D, was = { need: M.need, versions: M.versions, get: M.get }, KEY = f => `${ID}-m-${f}`; let asked = null;
     M.versions = (id, piece) => id === ID ? (TOWN[piece] || []).map(t => KEY(t[0])).filter(k => M.geo[k]) : was.versions(id, piece);
     M.get = (key, s) => { if (!key.startsWith(ID + '-m-')) return was.get(key, s); const f = key.slice(ID.length + 3), t = Object.values(TOWN).flat().find(q => q[0] === f); return M.geo[key] && t ? { g: M.geo[key], k: t[1] * s / wide[f] } : null; };
-    M.need = id => id !== ID ? was.need(id) : asked || (asked = Promise.all([loadLand().catch(e => console.warn('Israel: the plain ground is used instead', e)), ...[...new Set([...Object.values(SEATS).flat().map(s => s[0]), ...Object.values(TOWN).flat().map(t => t[0]), 'trader'])].map(f => load(f).then(() => { if (Object.values(TOWN).flat().some(t => t[0] === f)) { M.geo[KEY(f)] = geo[f]; M.pic[KEY(f)] = pic[f]; } }, () => M.failed.push(KEY(f))))])
+    M.need = id => id !== ID ? was.need(id) : asked || (asked = Promise.all([loadLand().catch(e => console.warn('Israel: the plain ground is used instead', e)), ...[...new Set([...Object.values(SEATS).flat().map(s => s[0]), ...Object.values(TOWN).flat().map(t => t[0]), 'trader', 'caravan', 'herd'])].map(f => load(f).then(() => { if (Object.values(TOWN).flat().some(t => t[0] === f)) { M.geo[KEY(f)] = geo[f]; M.pic[KEY(f)] = pic[f]; } }, () => M.failed.push(KEY(f))))])
       .then(() => { M.done[ID] = true; if (M.onReady) M.onReady(ID); }));
   }
 
@@ -99,6 +99,29 @@
       const top = ix.length, g = new T.BufferGeometry(), join = (k, more, z) => { const b = old.attributes[k].array, c = new Float32Array(b.length + more.length); c.set(b); c.set(more, b.length); g.setAttribute(k, new T.BufferAttribute(c, z)); }; for (let k = 0; k < side.count; k++) ix.push(side.start + k);
       join('position', P, 3); join('uv', U, 2); g.setIndex(ix); g.addGroup(0, top, 0); g.addGroup(top, side.count, 1); g.computeVertexNormals(); g.attributes.normal.array.set(old.attributes.normal.array); g.computeBoundingSphere(); g.userData.raised = true; t.mesh.geometry = g; old.dispose();
     });
+  }
+
+  // ---------- rock on the hillsides. A picture laid flat is drawn out into streaks on a slope, so there it gives way to beds of limestone seen from the side, with scrub on the ledges ----------
+  function crag(tiles) {
+    if (!land.beyond || !land.beyond.grain) return; const rock = texture(land.beyond.grain); rock.wrapS = rock.wrapT = T.RepeatWrapping;
+    const swap = (s, from, to) => { if (!s.includes(from)) { console.warn('Israel rock: not found', from); return s; } return s.replace(from, () => to); };
+    for (const t of tiles) { const m = t.topM, was = m.onBeforeCompile, old = m.customProgramCacheKey; if (m.userData.crag) continue; m.userData.crag = true; m.userData.plain = { onBeforeCompile: (...a) => was.apply(m, a), customProgramCacheKey: () => old ? old.call(m) : '' };
+      m.onBeforeCompile = (sh, r) => { was.call(m, sh, r); sh.uniforms.uRock = { value: rock }; let s = 'uniform sampler2D uRock;\n#define kP (vDetW.xz + vec2(0.25, -0.75) * vDetW.y)\n' + sh.fragmentShader.replace(/vDetW\.xz(?= \* 0\.)/g, 'kP'); // the fine grain leans with the height, so a cliff is not drawn out into streaks
+        s = swap(s, '#include <map_fragment>', `vec3 kN = inverseTransformDirection(normalize(vNormal), viewMatrix); float kS = smoothstep(0.10, 0.34, 1.0 - kN.y), kR = 0.5, kB = 0.0;
+          if (kS > 0.0) { vec2 q = vec2(vDetW.x * 0.8 + vDetW.z * 0.6, vDetW.y), bed = q * vec2(0.055, 0.17) + vec2(0.0, 0.35 * sin(vDetW.x * 0.37 + vDetW.z * 0.29)); // no two hills have their beds at the same height. One look from the side is enough: beds run level, so they may be drawn out along the hill
+            kR = texture2D(uRock, bed).r; kB = (texture2D(uRock, bed + vec2(0.0, 0.0085), 0.8).r - kR) / 0.05; // how fast the beds change going up, for the light to catch their edges
+            kR = kR * 0.72 + texture2D(uRock, q * vec2(0.21, 0.43) + 0.3).r * 0.28; }
+          #ifdef USE_MAP
+            diffuseColor *= texture2D(map, vUv, 2.6 * kS + 1.8 * smoothstep(0.40, 0.72, 1.0 - kN.y));
+          #endif
+          { float l = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11)), b = smoothstep(0.50, 0.66, kR) * kS; vec3 stone = mix(vec3(l), diffuseColor.rgb, 0.55) * vec3(1.20, 1.08, 0.90);
+            diffuseColor.rgb = mix(diffuseColor.rgb, stone * 1.10, b * 0.62) * (1.0 + (kR - 0.5) * 1.05 * kS);
+            float g = smoothstep(0.92, 1.04, diffuseColor.g / max(diffuseColor.r, 0.001)), f = length(fwidth(vDetW));
+            if (g > 0.0 && f < 0.24) { float h = texture2D(uNoise, vDetW.xz * 0.37 + 0.2).b * 0.45 + texture2D(uNoise, vDetW.xz * 1.10).b * 0.55, e = 0.015 + f * 0.25; diffuseColor.rgb *= mix(vec3(1.0), vec3(0.60, 0.72, 0.52), smoothstep(0.60 - e, 0.60 + e, h) * (1.0 - smoothstep(0.05, 0.24, f)) * g * (0.35 + 0.65 * kS) * (1.0 - b)); } }`);
+        s = swap(s, '#include <normal_fragment_begin>', `#include <normal_fragment_begin>
+          normal = normalize(normal - (viewMatrix * vec4(0.0, clamp(kB, -2.0, 2.0) * kS * 0.17 * (1.0 - smoothstep(0.05, 0.20, length(fwidth(vDetW)))), 0.0, 0.0)).xyz);`);
+        sh.fragmentShader = (/uniform[^;]*\buNoise\b/.test(s) ? '' : 'uniform sampler2D uNoise;\n') + s; if (!sh.uniforms.uNoise) sh.uniforms.uNoise = BOARDFX.U.uNoise; };
+      m.customProgramCacheKey = () => 'isr-crag-' + (old ? old.call(m) : ''); m.needsUpdate = true; }
   }
 
   // ---------- plants: the shared feathered trees in this map's colours, almond in flower, and vines ----------
@@ -128,7 +151,7 @@
     for (const m of root.children) if (m.isInstancedMesh && m.userData.ps) { m.count = 0; m.visible = false; }
     for (const t of tiles) { t.inst = []; if (t.deco) { t.deco.geometry.dispose(); t.deco.geometry = new T.BufferGeometry(); t.deco.visible = false; t.deco.raycast = () => {}; } tidy(t.dyn); }
     if (!land.ready) return; const plate = tiles[0].topM.map; if (plate && plate.image !== land.drawn) { paint(plate.image); plate.dispose(); plate.needsUpdate = true; } // the game keeps its first painting of the ground, made before ours had come
-    raise(tiles); planting(root, tiles); sights(tiles); if (geo.trader) ships(root, tiles);
+    crag(tiles); raise(tiles); planting(root, tiles); sights(tiles); if (geo.trader) ships(root, tiles); try { walkers(root, tiles); } catch (e) { console.warn('Israel roads', e); }
   }
   // the game marks key towns with a stepped tower, and every market with a stone cross. Neither belongs here, so both are left out as a town is drawn
   const OUT = ['#c9ad7d', '#bb9e6e', '#a8875a', '#b3ab9b'].map(lin);
@@ -136,6 +159,28 @@
       if (keep.length === c.count) return q; q.setIndex(keep); return q; };
     Object.defineProperty(dyn, 'geometry', { configurable: true, enumerable: true, get: () => g, set: q => { g = clean(q); } }); clean(g); }
   function ships(root, tiles) { const s = new T.BufferGeometry().copy(geo.trader); s.scale(2.6 / wide.trader, 2.6 / wide.trader, 2.6 / wide.trader); for (const m of root.children) if (m.isMesh && m.material === tiles[0].dyn.material) { m.geometry.dispose(); m.geometry = s; m.material = skin('trader').clone(); } }
+
+  // ---------- life on the roads: laden donkeys and camels, and flocks with their shepherds, bending with the road and climbing with the hills ----------
+  function walkers(root, tiles) {
+    const roads = (land.roads || []).filter(r => r.length > 30); if (!roads.length) return;
+    const W = MAPD.W, own = new Int16Array(W * MAPD.H), cells = atob(MAPS[ID].g); for (let k = 0, at = 0; k < cells.length; k += 2) { const to = at + cells.charCodeAt(k + 1); own.fill(cells.charCodeAt(k), at, to); at = to; }
+    const on = (x, z) => x < 0 || z < 0 || x >= W || z >= MAPD.H ? null : tiles[own[(z | 0) * W + (x | 0)] - 1], high = (x, z, t) => { const q = on(x, z) || t; return q ? q.top + q.mesh.position.y + rise(x, z) : 0; };
+    const keep = [...Object.values(SEATS).flat().map(s => [s[1], s[2], s[3] * 0.92]), ...MAPD.p.map(p => [p.lx + 0.5, p.ly + 0.5, 1.9])], room = (x, z) => { let d = 9; if (!on(x, z)) return 0; for (const [a, b, r] of keep) d = Math.min(d, Math.hypot(x - a, z - b) - r); return Math.min(1, Math.max(0, d / 0.9)); }; // they are lost from sight as they come in at a gate
+    const still = typeof reduce !== 'undefined' && reduce, cv = document.createElement('canvas'); cv.width = 128; cv.height = 24; const g2 = cv.getContext('2d'); g2.filter = 'blur(3px)'; for (let i = 0; i < 7; i++) { g2.beginPath(); g2.ellipse(14 + i * 16.5, 12, 8, 4, 0, 0, 7); g2.fill(); } const dark = new Canvas(cv);
+    const bow = (m, name) => { const was = m.onBeforeCompile; m.onBeforeCompile = (sh, r) => { was.call(m, sh, r); sh.vertexShader = 'attribute vec3 bend;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n transformed.z += bend.x * transformed.x * transformed.x; transformed.y += (bend.y + bend.z * transformed.x) * transformed.x;'); }; m.customProgramCacheKey = () => 'isr-walk-' + name; return m; };
+    for (const [f, LONG, every, pace, lane] of [['caravan', 3.7, 19, 0.20, 0.18], ['herd', 2.9, 41, 0.11, -0.16]]) {
+      if (!geo[f]) continue; const k = LONG / wide[f], L = roads.map(R => (R.length - 1) * 0.5), who = []; L.forEach((l, r) => { for (let i = 0, n = Math.max(1, Math.round(l / every)); i < n; i++) who.push({ r, s: (i + (f === 'herd' ? 0.52 : 0.15)) * l / n, way: (i + r) % 2 ? -1 : 1 }); });
+      const N = who.length, bend = new T.InstancedBufferAttribute(new Float32Array(N * 3), 3), g = geo[f].clone(); g.setAttribute('bend', bend); const m = new T.InstancedMesh(g, bow(new T.MeshStandardMaterial({ map: pic[f], roughness: 0.88, metalness: 0, envMapIntensity: 1.2 }), 'body'), N);
+      const pg = new T.PlaneGeometry(wide[f] * 1.06, wide[f] * 0.16, 12, 1).rotateX(-Math.PI / 2); pg.setAttribute('bend', bend); const sh = new T.InstancedMesh(pg, bow(new T.MeshBasicMaterial({ map: dark, color: '#1c1320', transparent: true, opacity: 0.55, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 }), 'shade'), N);
+      for (const o of [m, sh]) { o.frustumCulled = false; o.raycast = () => {}; o.userData.p = -1; o.userData.alive = true; root.add(o); } m.receiveShadow = true; sh.renderOrder = 1;
+      const M4 = new T.Matrix4(), Q = new T.Quaternion(), UP = new T.Vector3(0, 1, 0), P = new T.Vector3(), S = new T.Vector3(), spot = (R, s) => { const q = Math.max(0, Math.min(R.length - 1.001, s * 2)), i = q | 0, t = q - i; return [R[i][0] + (R[i + 1][0] - R[i][0]) * t, R[i][1] + (R[i + 1][1] - R[i][1]) * t]; };
+      const go = time => { who.forEach((c, i) => { const R = roads[c.r], l = L[c.r], s = (((c.s + time * pace * c.way) % l) + l) % l, D = LONG * 0.42 * c.way, [ax, az] = spot(R, s - D), [x, z] = spot(R, s), [bx, bz] = spot(R, s + D), a = Math.atan2(az - bz, bx - ax), sa = Math.sin(a), ca = Math.cos(a);
+          const t = on(x, z), y0 = high(x, z), ya = high(ax, az, t), yb = high(bx, bz, t), half = Math.hypot(bx - ax, bz - az) / 2 || 1, side = ((ax + bx) / 2 - x) * sa + ((az + bz) / 2 - z) * ca, size = Math.max(0.001, Math.min(room(x, z), room(ax, az), room(bx, bz), Math.min(s, l - s) / 2)), K = k * size;
+          bend.setXYZ(i, side / half / half * K, (yb - ya) / 2 / half, ((ya + yb) / 2 - y0) / half / half * K); Q.setFromAxisAngle(UP, a); P.set(x + sa * lane, y0 + 0.02, z + ca * lane); S.setScalar(K); sh.setMatrixAt(i, M4.compose(P, Q, S)); P.y += Math.abs(Math.sin(time * 3.1 + i)) * 0.010; m.setMatrixAt(i, M4.compose(P, Q, S)); });
+        m.instanceMatrix.needsUpdate = sh.instanceMatrix.needsUpdate = bend.needsUpdate = true; };
+      go(0); (window.ISR_WALK ||= {})[f] = { who, at: () => who.map((c, i) => { m.getMatrixAt(i, M4); M4.decompose(P, Q, S); return [+P.x.toFixed(1), +P.y.toFixed(2), +P.z.toFixed(1), +(S.x / k).toFixed(2)]; }) }; if (!still) { let last = 0; m.onBeforeRender = () => { const t = performance.now(); if (t - last > 15 && !ISR_WALK.hold) { last = t; go(t / 1000); } }; }
+    }
+  }
 
   // ---------- the painted ground: our plate goes over the game's own picture of the land ----------
   function paint(cv) {
@@ -149,11 +194,12 @@
   const X0 = -90, Z0 = -75, WX = 320, WZ = 380, NX = 128, NZ = 152;
   const texture = (im, srgb) => { const t = new T.Texture(im); if (srgb) t.encoding = T.sRGBEncoding; t.anisotropy = 8; t.needsUpdate = true; return t; };
   function beyond() { // the shape, the paint and the life of it are in beyond.js
-    return ISR_BEYOND.build({ land, geo, skin, plantShape, sizes: LEAF, top: window.__v3().tiles[0].topM });
+    const tile = window.__v3().tiles[0].topM, plain = () => tile.userData.plain || tile; // the far country has rock of its own
+    return ISR_BEYOND.build({ land, geo, skin, plantShape, sizes: LEAF, top: { onBeforeCompile: (...a) => plain().onBeforeCompile(...a), customProgramCacheKey: () => plain().customProgramCacheKey() } });
   }
   function shallows(mat) {
     const at = 'col *= 1.0 - 0.17 * g;', s = mat.fragmentShader; if (!s.includes(at) || !s.includes('float foam = 0.0, sand = 0.0;') || mat.uniforms.uIsrSea) return; const t = texture(land.sea); t.flipY = false; t.wrapS = t.wrapT = T.ClampToEdgeWrapping; mat.uniforms.uIsrSea = { value: t };
-    mat.fragmentShader = 'uniform sampler2D uIsrSea;\n' + s.replace(at, `{ vec4 q = texture2D(uIsrSea, (vW.xz + vec2(${-X0}.0, ${-Z0}.0)) / vec2(${WX}.0, ${WZ}.0)); vec3 c = q.rgb; c = c * (c * (c * 0.305306 + 0.682171) + 0.012523); col = mix(col, c, q.a); sand *= 1.0 - 0.7 * q.a; foam *= 1.0 - 0.4 * q.a; }\n ${at}`); mat.needsUpdate = true;
+    mat.fragmentShader = 'uniform sampler2D uIsrSea;\n' + s.replace(at, `{ vec4 q = texture2D(uIsrSea, (vW.xz + vec2(${-X0}.0, ${-Z0}.0)) / vec2(${WX}.0, ${WZ}.0)); vec3 c = q.rgb; c = c * (c * (c * 0.305306 + 0.682171) + 0.012523); col = mix(col, c, min(1.0, q.a * 1.28)); sand *= 1.0 - 0.7 * q.a; foam *= 1.0 - 0.4 * q.a; }\n ${at}`); mat.needsUpdate = true;
   }
   function seaRoads(y) {
     const cells = atob(MAPS[ID].g), G = [], W = MAPD.W, H = MAPD.H; for (let i = 0; i < cells.length; i += 2) for (let j = cells.charCodeAt(i + 1); j--;) G.push(cells.charCodeAt(i)); const wet = (x, z) => x < 0 || (x < W && z >= 0 && z < H && G[(z | 0) * W + (x | 0)] === 0), spots = [];

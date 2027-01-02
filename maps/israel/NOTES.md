@@ -26,3 +26,7 @@ Megiddo's tunnel is a sight only. There is no law-code rule and no tunnel rule. 
 - `link/views.js` (camera views), `link/asks.js`, `link/agora.js`, `link/score.js`, `link/tides-look.js`.
 - `maps/light.js` and `maps/alive.js` need nothing: the map adds its own light and life.
 - Title and loading pictures.
+
+## Rock on the slopes, and life on the roads
+- `crag()` in look.js: a picture laid flat is drawn out into streaks on a slope, so steep ground is given beds of limestone seen from the side (from `land/beyond-grain.webp`). The far country keeps the unpatched ground (`m.userData.plain`), or it would be patched twice.
+- `walkers()` in look.js: caravans (`models/caravan`) and flocks (`models/herd`) walk the painted roads. The lines are in `land/roads.json`; run `python build/roads.py <height tiles>` after changing ROAD in terrain.py. They shrink away at towns and landmarks, and stand still for a player who asks for less motion. `ISR_WALK.hold = 1` stops them for a picture.

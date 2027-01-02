@@ -151,3 +151,34 @@ def trader():
         m.tube([(-.50, q * .135, .40), (-.59, q * .225, .10)], .009, 'timberpale', 5); e = Vector((-.59, q * .225, .10)); t = Vector((-.09, q * .09, -.30)).normalized(); s = Vector((.045, 0, 0)); m.both([e - s * .3, e + s * .3, e + s + t * .05, e + s + t * .15, e - s + t * .15, e - s + t * .05], 'timberpale', k=.2)
     for i, (x, y, t, l) in enumerate(((-.515, .0, 1.2, None), (-.17, .10, 2.2, None), (.06, .12, .4, 'jar'), (.455, .03, 1.6, 'staff'), (.18, -.105, -1.2, None))): person(m, x, y, dz(x), i, .125, t, l, 7, True)
     return m, 1024
+
+# ---------- walkers. Each is a string along x, walking towards +x, standing at height 0: look.js bends it to follow the road ----------
+def bundle(m, x, y, z, c, r=.022, L=.075):  # a sack or rolled cloth tied across a saddle
+    m.tube([(x - L / 2, y, z), (x, y, z + .004), (x + L / 2, y, z)], r, c, 7); [m.tube([(x + q * L * .28, y - r * .1, z + r * 1.02), (x + q * L * .28, y + (1 if y > 0 else -1) * r * 1.03, z), (x + q * L * .28, y, z - r)], .003, 'timber', 3) for q in (-1, 1)]
+def camel(m, x, y, h, hide='#c89c64', step=0):  # one-humped, long-legged, neck dipping then rising; h: height at the shoulder, head towards +x
+    with m.at(x, y, 0, 0, h):
+        loft(m, [(-.62, .86, .06, .09), (-.56, .84, .15, .19), (-.34, .84, .20, .24), (-.14, .93, .20, .31), (.02, 1.00, .17, .34), (.18, .92, .20, .30), (.36, .82, .19, .24), (.50, .80, .13, .19)], hide)
+        m.tube([(.42, 0, .82), (.60, 0, .74), (.76, 0, .84), (.84, 0, 1.06), (.90, 0, 1.24)], .115, hide, 7, r1=.062); loft(m, [(.84, 1.26, .05, .06), (.93, 1.28, .068, .078), (1.06, 1.23, .05, .055), (1.17, 1.19, .042, .046), (1.20, 1.18, .025, .03)], hide)
+        for q in (-1, 1): m.tube([(.88, q * .045, 1.31), (.85, q * .075, 1.39)], .02, hide, 4, r1=.004); m.box(.985, q * .056, 1.265, .022, .012, .022, DARK)
+        for i, (lx, q) in enumerate(((.36, 1), (.36, -1), (-.44, 1), (-.44, -1))):
+            d = .13 * (1 if (i + step) % 2 else -1); b = .03 if lx > 0 else -.05; m.tube([(lx, q * .10, .78), (lx + b + d * .35, q * .105, .40), (lx + d, q * .105, .03)], .075 if lx > 0 else .085, hide, 6, r1=.036); m.box(lx + d + .015, q * .105, 0, .10, .085, .035, '#a87c4a')
+        m.tube([(-.62, 0, .90), (-.68, 0, .70), (-.67, 0, .52)], .022, hide, 4, r1=.030)
+def caravan():
+    """a string of laden donkeys and camels with their drivers"""
+    m = Fine('caravan'); m.smooth = 75
+    row = [(.50, 'donkey', .125, 'thatch'), (.25, 'camel', .185, 'red'), (-.04, 'camel', .18, 'blue'), (-.30, 'donkey', .12, 'claypale'), (-.53, 'camel', .18, 'ochre')]
+    folk(m, .66, .01, 0, .155, pi / 2, '#9b3b32', ((-.14, -.30, .62), (.20, -.10, .46)), '#e9dcc0', .04, '#e6d3ae'); folk(m, .12, -.085, 0, .15, pi / 2, '#3f6186', ((-.20, -.34, .66), (.22, -.28, .62)), '#3a271c', .04, '#e6d3ae'); folk(m, -.69, .02, 0, .15, pi / 2, '#b98a3c', ((-.14, -.30, .62), (.20, -.10, .46)), '#e9dcc0', .09, '#e9dcc0')
+    for i, (x, kd, h, c) in enumerate(row):
+        cm = kd == 'camel'; camel(m, x, 0, h, ['#c89c64', '#b98a55', '#d6b07c'][i % 3], i) if cm else bigbeast(m, x, 0, 0, kd, h, 0, ['#8d7d70', '#a08c78'][i // 3], None, .10); b = h * (.86 if cm else .80); w = h * (.24 if cm else .30)
+        m.box(x, 0, b + (.016 if not cm else h * .27), .085, w * 1.5, .008, 'red' if c != 'red' else 'ochre', k=.2)
+        for s in (-1, 1):
+            if c == 'claypale': [pot(m, x + q * .030, s * w * .95, b - .045, .062, 'clay' if q > 0 else 'claypale', 7) for q in (-1, 1)]
+            else: bundle(m, x, s * w * .92, b - .008, c, .024 if cm else .019, .095 if cm else .075); bundle(m, x, s * w * .5, b + (.040 if cm else .026), 'linen' if s > 0 else 'thatch', .016, .07)
+    for (a, _, ha, _), (b, _, hb, _) in zip(row, row[1:]): m.tube([(a - .09, 0, ha * .82), ((a + b) / 2 + .02, 0, .075), (b + .16, 0, hb * 1.05)], .0022, 'timber', 3)
+    return m, 768
+def herd():
+    """sheep and goats on the move with a shepherd and a boy"""
+    m = Fine('herd'); m.smooth = 75
+    folk(m, .60, .02, 0, .155, pi / 2, '#8a5a3a', ((-.14, -.30, .62), (.20, -.10, .46)), '#e9dcc0', .04, '#e6d3ae'); folk(m, -.62, -.05, 0, .12, pi / 2, '#b98a3c', ((-.14, -.30, .62), (.20, -.10, .46)), '#3a271c', .04, '#e9dcc0')
+    for i in range(17): x = .46 - .060 * i + .02 * sin(i * 2.3); y = (-.085, .01, .09)[i % 3] * (1 - .25 * abs(x)) + .018 * sin(i * 5.1); k = 'goat' if i % 5 == 0 else 'sheep'; kine(m, x, y, 0, k, .068 + .008 * sin(i * 3.7), .22 * sin(i * 1.7), i, None, False)
+    return m, 512
