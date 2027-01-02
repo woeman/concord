@@ -12,7 +12,7 @@ import {icon as itemIcon} from '../../Agora/bestiary/modes/js/agora/equipment.js
 export * from '../../Agora/bestiary/js/fight-stats.js?own';
 
 const page=document.documentElement,C=window.CONCORD;
-const css=new URL('./battle-hud.css',import.meta.url);
+const css=new URL('./battle-hud.css?v=councilcraft1',import.meta.url);
 const esc=s=>String(s??'').replace(/[&<>"]/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[x]));
 const format=new Intl.NumberFormat('en-AU');
 const n=x=>format.format(Math.round(Number(x)||0));

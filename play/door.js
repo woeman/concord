@@ -55,7 +55,7 @@
       // origins/newcomers: Concord's own finished champions, ready before Agora counts who is playable (origins/finished.js lists them)
       // origins/again: Concord's new bodies for five of Agora's own champions
       // traits/list: the team's traits always in sight, and fewer buttons
-      return { url: 'Agora/bestiary/modes/agora.html', put: [['../js/ui-style.js', ['origins/newcomers.mjs', ...ships ? [] : ['epic/install.mjs'], 'origins/fair.mjs', 'origins/again.mjs', ...deep ? ['origins/ten/page.mjs'] : [], 'traits/list.mjs', ...ships ? [] : ['look/arrival-cue.mjs'], ...ships ? ['ten/letters/harbour.mjs'] : ['look/living-battlefields.mjs']]]], early: [...(campaignAccess ? [] : ['link/first.js']), 'link/agora.js', 'link/sages.js', 'link/watch.js', 'origins/again.js'], courts: true, swap: { ...(campaignAccess ? { './js/saga-progress.js':'link/campaign-saga.mjs' } : {}), ...(!ships ? { '../js/board.js': 'look/battle-board.mjs', '../js/fight-stats.js': 'look/battle-hud.mjs', '../js/winged-flight.js': 'duels/winged-flight.mjs', '../js/footwork.js': 'duels/footwork.mjs' } : {}), '../js/music.js': 'link/score-agora.mjs', '../js/creature-voices.js': 'sounds/voices.js', '../js/rank-forms.js': 'origins/forms.js', ...deep && { '../js/data.js': 'origins/ten/data.js', '../js/sim.js': 'origins/ten/battle.js', './js/agora/traits.js': 'origins/ten/traits.js', '../js/synergies.js': 'origins/ten/synergies.js', './js/agora/layers.js': 'origins/ten/layers.js' }, './js/agora/rules.js': ships ? 'ten/letters/rules.js' : 'link/autofill-rules.mjs' } };
+      return { url: 'Agora/bestiary/modes/agora.html', put: [['../js/ui-style.js', ['origins/newcomers.mjs', ...ships ? [] : ['epic/install.mjs'], 'origins/fair.mjs', 'origins/again.mjs', ...deep ? ['origins/ten/page.mjs'] : [], 'traits/list.mjs?v=councilcraft1', ...ships ? [] : ['look/arrival-cue.mjs'], ...ships ? ['ten/letters/harbour.mjs'] : ['look/living-battlefields.mjs']]]], early: [...(campaignAccess ? [] : ['link/first.js']), 'link/agora.js', 'sounds/ambience.js?v=1', 'link/sages.js', 'link/watch.js', 'origins/again.js'], courts: true, swap: { ...(campaignAccess ? { './js/saga-progress.js':'link/campaign-saga.mjs' } : {}), ...(!ships ? { '../js/board.js': 'look/battle-board.mjs', '../js/fight-stats.js': 'look/battle-hud.mjs?v=councilcraft1', '../js/winged-flight.js': 'duels/winged-flight.mjs', '../js/footwork.js': 'duels/footwork.mjs' } : {}), '../js/music.js': 'link/score-agora.mjs', '../js/creature-voices.js': 'sounds/voices.js?v=ambience1', '../js/rank-forms.js': 'origins/forms.js', ...deep && { '../js/data.js': 'origins/ten/data.js', '../js/sim.js': 'origins/ten/battle.js', './js/agora/traits.js': 'origins/ten/traits.js', '../js/synergies.js': 'origins/ten/synergies.js', './js/agora/layers.js': 'origins/ten/layers.js' }, './js/agora/rules.js': ships ? 'ten/letters/rules.js' : 'link/autofill-rules.mjs' } };
     },
     yew: () => {
       const swap = { [new URL('yew/sound/music.js', root).pathname]: 'link/score-yew.mjs' }; // Vassalia's music in every window
@@ -85,7 +85,7 @@
   if (!GAMES[game]) return say('There is no such game.');
   if (game === 'agora' && q.get('mode') === 'marib' && !campaignAccess) return say('Open the Marib encounter from Concord.');
   if (game !== 'vassalia' && rest()) return tell('rest'); // Vassalia keeps its last page itself
-  const g = GAMES[game](), tag = f => `<script${f.endsWith('.mjs') ? ' type="module"' : ''} src="${own(f)}"><\/script>`;
+  const g = GAMES[game](), tag = f => `<script${f.split('?')[0].endsWith('.mjs') ? ' type="module"' : ''} src="${own(f)}"><\/script>`;
   // The native page and static court map are independent requests. Begin
   // both together, saving a network round trip rather than changing any art.
   const courtMap = g.courts ? fetch(own('courts/map.json')).then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(data=>({data}),error=>({error})) : null;
@@ -131,7 +131,8 @@
       for (const [theirs, ours] of Object.entries(COURTS)) {
         map.imports[new URL(theirs, saga).href] = own('courts/' + (ur3d && ours === 'ur.js' ? 'ur-3d.js' : ours));
       }
-      map.imports[new URL('../js/counsellor.js', new URL(g.url, root)).href] = own('philosophers/counsellor.js'); // and the philosophers at its side (philosophers/)
+      map.imports[new URL('../js/counsellor.js', new URL(g.url, root)).href] = own('philosophers/counsellor.js?v=councilcraft1'); // and the philosophers at its side (philosophers/)
+      map.imports[new URL('../js/spells.js', new URL(g.url, root)).href] = own('philosophers/ethereal-spells.mjs?v=councilcraft1');
       return a + JSON.stringify(map) + z;
     });
   } catch (e) { console.warn('Concord: Agora opens in its own rooms.', e); }

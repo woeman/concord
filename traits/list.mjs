@@ -319,4 +319,4 @@ export { ready };
 import './shop.mjs';
 
 // The linked native court shares a restrained material hierarchy.
-import "./atelier.mjs";
+import "./atelier.mjs?v=councilcraft1";
