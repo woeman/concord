@@ -209,7 +209,7 @@
       sh.vertexShader = 'uniform vec4 uSz; varying vec3 vRim, vWp;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>\n vRim = vec3((position.xz - uSz.xy) * uSz.zw, position.y); { vec4 q = vec4(transformed, 1.0);\n#ifdef USE_INSTANCING\n q = instanceMatrix * q;\n#endif\n vWp = (modelMatrix * q).xyz; } if (normal.y < .5) vRim.z += .2;`);
       sh.fragmentShader = FINE + 'uniform sampler2D uG, uJorN; varying vec3 vRim, vWp; float rimW;\n' + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
         { vec2 gr = vWp.xz / vec2(${W}.0, ${H}.0); float r = length(vRim.xy), flat_ = 1.0 - smoothstep(.022, .045, vRim.z), rag = finS(vWp.xz * 1.7) * .5 + (texture2D(uF, vWp.xz * .05).r - .5) * .5;
-          ${sea ? 'rimW = 0.0; diffuseColor.a *= 1.0 - smoothstep(.72, 1.02, r) * step(vRim.z, .05);' : 'if (flat_ > .5 && r + rag > .90) discard; rimW = smoothstep(.46, .80, r + rag * .6) * flat_;'}
+          ${sea ? 'rimW = 0.0; diffuseColor.a *= 1.0 - smoothstep(.72, 1.02, r) * step(vRim.z, .05);' : 'if (flat_ > .5 && r + rag * .3 > .99) discard; rimW = max(smoothstep(.46, .80, r + rag * .6), smoothstep(.84, .90, r + rag)) * flat_; // the torn edge wears the paint of the ground, so no shadow shows through holes'}
           vec3 gn = normalize((vec4(normalize(vNormal), 0.0) * viewMatrix).xyz); vec2 a = gn.xz * gn.xz; float e = smoothstep(.25, .75, a.x / (a.x + a.y + 1e-4)), up = smoothstep(.55, .8, abs(gn.y)), leaf = finG(diffuseColor.rgb);
           float top = finS(vWp.xz * 1.5), side = mix(finS(vWp.xy * 1.5), finS(vWp.zy * 1.5), e), run = mix(texture2D(uF, vec2(vWp.x * .5, vWp.y * .06)).r, texture2D(uF, vec2(vWp.z * .5, vWp.y * .06)).r, e) - .5;
           float lf = mix(mix(finL(vWp.xy * 1.3), finL(vWp.zy * 1.3), e), finL(vWp.xz * 1.3), up), st = mix(side * .8 + run * .35, top * .85, up);
@@ -238,8 +238,8 @@
     m.onBeforeCompile = function (sh, r) { was.call(this, sh, r); sh.uniforms.uF = uF;
       sh.vertexShader = 'varying vec3 vLf, vLn;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>\n vLf = position; vLn = normal;\n#ifdef USE_INSTANCING\n { mat3 q = mat3(instanceMatrix); vLf = q * position + instanceMatrix[3].xyz; vLn = normalize(q * normal); }\n#endif\n`);
       sh.fragmentShader = 'uniform sampler2D uF; varying vec3 vLf, vLn;\n' + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
-        { vec3 n = abs(vLn); n = n * n / dot(n, n); float l = dot(vec3(texture2D(uF, vLf.zy * .30).b, texture2D(uF, vLf.xz * .30).b, texture2D(uF, vLf.xy * .30).b), n); float green = smoothstep(-.02, .03, diffuseColor.g - diffuseColor.r * .92);
-          if (green > .5 && l < .30) discard; diffuseColor.rgb *= mix(1.0, .34 + 1.32 * l, green); }`); };
+        { vec3 n = abs(vLn); n = n * n / dot(n, n); float l = dot(vec3(texture2D(uF, vLf.zy * .55).b, texture2D(uF, vLf.xz * .55).b, texture2D(uF, vLf.xy * .55).b), n); float green = smoothstep(-.02, .03, diffuseColor.g - diffuseColor.r * .92);
+          if (green > .5 && l < .40) discard; diffuseColor.rgb *= mix(1.0, .34 + 1.32 * l, green); diffuseColor.rgb = mix(diffuseColor.rgb, dot(diffuseColor.rgb, vec3(.3, .59, .11)) * vec3(1.22, 1.06, .56), green * .42); }`); }; // the grey-green of oak and olive, not of a lawn
     m.customProgramCacheKey = function () { return 'jor-leaf' + key.call(this); }; m.needsUpdate = true;
   }
   // ---------- the King's Highway: strings of camels going both ways, bending with the road and climbing with the hills ----------
