@@ -35,6 +35,9 @@
   if (typeof MAPALIVE !== 'undefined' && MAPALIVE && MAPALIVE.LIFE) MAPALIVE.LIFE[ID] = { smoke: [22, 2.0, .8, '#eadccb', '#94838a'], fires: 90, birds: [
     { way: 'line', n: 15, at: 'Zoar', to: 'Succoth', off: [3, -46], up: 7.5, size: .62, body: '#f8f4ea', tip: '#1b191b' }, { way: 'wheel', n: 5, at: 'Feynan', r: 6, up: 6, size: .5, body: '#6b4d33', tip: '#1d1511' }, { way: 'swarm', n: 30, at: 'Petra', r: 5, up: 8, size: .22, body: '#3a3130', tip: '#211c1d' }] };
 
+  // the game blurs what is near and far, like a photograph of a small model. Here the land is meant to be looked at, so most of that goes
+  if (typeof LOOK3D !== 'undefined' && LOOK3D.lens) { const lens = LOOK3D.lens; LOOK3D.lens = r => { const L = lens(r); if (!L) return L; const render = L.render; L.render = (scene, camera, o) => render(scene, camera, typeof MAPD !== 'undefined' && MAPD && MAPD.id === ID ? { ...o, mini: o.mini * .25 } : o); return L; }; }
+
   const W = 184, H = 194, land = { on: false };
   if (typeof MODELS3D === 'undefined' || !MODELS3D.need || typeof SIGHTS === 'undefined' || typeof document === 'undefined' || !document.currentScript || !window.THREE) return;
   const T = THREE, HERE = new URL('./', document.currentScript.src).href, here = () => typeof MAPD !== 'undefined' && MAPD && MAPD.id === ID;
@@ -42,8 +45,12 @@
   // ---------- the height of the ground ----------
   async function readLand() {
     const pic = async f => { const r = await fetch(HERE + 'land/' + f); if (!r.ok) throw new Error(f + ' ' + r.status); const u = URL.createObjectURL(await r.blob()), i = new Image(); i.src = u; await i.decode(); URL.revokeObjectURL(u); return i; };
-    const [things, bin, ground, normal, round] = await Promise.all([fetch(HERE + 'land/things.json').then(r => r.json()), fetch(HERE + 'land/land.bin').then(r => { if (!r.ok) throw new Error('land.bin'); return r.arrayBuffer(); }), pic('ground.webp'), pic('normal.webp'), pic('round.webp')]);
-    const [w, h, qw, qh, x0, y0] = new Int32Array(bin, 0, 6); Object.assign(land, { w, h, a: new Uint16Array(bin, 24, w * h), qw, qh, x0, y0, q: new Uint16Array(bin.slice(24 + w * h * 2)), ground, normal, round, things, on: true });
+    const [things, bin, ground, normal, round, fine] = await Promise.all([fetch(HERE + 'land/things.json').then(r => r.json()), fetch(HERE + 'land/land.bin').then(r => { if (!r.ok) throw new Error('land.bin'); return r.arrayBuffer(); }), pic('ground.webp'), pic('normal.webp'), pic('round.webp'), pic('fine.webp')]);
+    const [w, h, qw, qh, x0, y0] = new Int32Array(bin, 0, 6); Object.assign(land, { w, h, a: new Uint16Array(bin, 24, w * h), qw, qh, x0, y0, q: new Uint16Array(bin.slice(24 + w * h * 2)), ground, normal, round, fine, things, on: true });
+    { // mountains beyond the board: the Judean ridge in the west, Hermon's foothills in the north, sandstone in the south, low swells in the east
+      const H1 = (i, j) => { const n = Math.sin(i * 127.1 + j * 311.7) * 43758.5453; return n - Math.floor(n); }, N = (x, y) => { const i = Math.floor(x), j = Math.floor(y), e = t => t * t * (3 - 2 * t), a = e(x - i), b = e(y - j); return (H1(i, j) * (1 - a) + H1(i + 1, j) * a) * (1 - b) + (H1(i, j + 1) * (1 - a) + H1(i + 1, j + 1) * a) * b; }, R = (x, y) => 1 - Math.abs(2 * N(x, y) - 1), st = (a, b, x) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
+      for (let j = 0; j < qh; j++) for (let i = 0; i < qw; i++) { const x = x0 + i * 2, z = y0 + j * 2, k = j * qw + i, we = Math.max(0, -x), ea = Math.max(0, x - W), no = Math.max(0, -z), so = Math.max(0, z - H), o = Math.hypot(we + ea, no + so); if (o < 8) continue; const was = land.q[k] / 4000 - 2;
+        const amp = (we * 9 + ea * 3.2 + no * 8 + so * 8) / (we + ea + no + so), r = R(x * .034 + 3, z * .034) * .55 + R(x * .075, z * .075 + 9) * .30 + R(x * .16 + 5, z * .16) * .15, up = amp * Math.pow(r, 1.8) * st(8, 32, o) * st(.1, .7, was); land.q[k] = Math.round((was + up + 2) * 4000); } }
   }
   const mixAt = (a, w, h, u, v) => { u = Math.max(0, Math.min(w - 1.001, u)); v = Math.max(0, Math.min(h - 1.001, v)); const i = u | 0, j = v | 0, p = u - i, q = v - j, k = j * w + i; return (a[k] * (1 - p) * (1 - q) + a[k + 1] * p * (1 - q) + a[k + w] * (1 - p) * q + a[k + w + 1] * p * q) / 4000 - 2; };
   const high = (x, z) => x >= 0 && z >= 0 && x <= W && z <= H ? mixAt(land.a, land.w, land.h, x * 2, z * 2) : mixAt(land.q, land.qw, land.qh, (x - land.x0) / 2, (z - land.y0) / 2);
@@ -94,17 +101,25 @@
 
   // ---------- the paint ----------
   const tex = (img, srgb) => { const t = new T.Texture(img); if (srgb) t.encoding = T.sRGBEncoding; t.flipY = false; t.anisotropy = 8; t.wrapS = t.wrapT = T.ClampToEdgeWrapping; t.needsUpdate = true; return t; };
-  let normalT = null; const uN = { value: null };
+  let normalT = null; const uN = { value: null }; const uF = { get value() { if (!fineT && land.fine) { fineT = new T.Texture(land.fine); fineT.flipY = false; fineT.wrapS = fineT.wrapT = T.RepeatWrapping; fineT.anisotropy = 8; fineT.needsUpdate = true; } return fineT; } }; let fineT = null;
+  // the small patterns of build/fine.py: soil, rock face, leaf. They come in where the painted picture would go soft
+  const FINE = `uniform sampler2D uF;
+    float finS(vec2 p) { return texture2D(uF, p * .15).r * .58 + texture2D(uF, mat2(.8, -.6, .6, .8) * p * .047 + .37).r * .42 - .5; }
+    float finL(vec2 p) { return texture2D(uF, p * .135).b * .62 + texture2D(uF, mat2(.8, .6, -.6, .8) * p * .043 + .21).b * .38 - .5; }
+    float finR(float u, float y) { return texture2D(uF, vec2(u * .11, y * .17)).g * .62 + texture2D(uF, vec2(u * .04 + .4, y * .065)).g * .38 - .5; }
+    float finG(vec3 c) { return smoothstep(-.22, .04, (c.g - c.r) / (c.g + .02)); }\n`;
   function grain(m) { // the fine shape of the ground, read from a picture: cliffs in beds, furrows, scrub
     if (m.userData.jor) return; m.userData.jor = true; const was = m.onBeforeCompile, key = m.customProgramCacheKey;
-    m.onBeforeCompile = function (sh, r) { was.call(this, sh, r); if (!sh.fragmentShader.includes('vDetW')) return; sh.uniforms.uJorN = uN; sh.uniforms.uJorR = BOARDFX.U.uNoise;
+    m.onBeforeCompile = function (sh, r) { was.call(this, sh, r); if (!sh.fragmentShader.includes('vDetW')) return; sh.uniforms.uJorN = uN; sh.uniforms.uF = uF; sh.uniforms.uJorR = BOARDFX.U.uNoise;
       // a picture laid from above smears down a cliff, so the steep parts are drawn from the side: beds lying level, joints running down
-      sh.fragmentShader = 'uniform sampler2D uJorN, uJorR; vec3 jorN; float jorS, jorB; float jorBeds(float u, float y) { float bed = texture2D(uJorR, vec2(u * .035, y * .95)).b, thin = texture2D(uJorR, vec2(u * .11 + .3, y * 2.7)).b, joint = texture2D(uJorR, vec2(u * .55, y * .10)).b, grit = texture2D(uJorR, vec2(u, y) * 1.3).b; return (bed - .5) * 1.5 + (thin - .5) * 1.1 - smoothstep(.44, .34, joint) * .55 + (grit - .5) * .5; }\n' + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+      sh.fragmentShader = FINE + 'uniform sampler2D uJorN, uJorR; vec3 jorN; float jorS, jorB; float jorBeds(float u, float y) { float bed = texture2D(uJorR, vec2(u * .035, y * .95)).b, thin = texture2D(uJorR, vec2(u * .11 + .3, y * 2.7)).b, joint = texture2D(uJorR, vec2(u * .55, y * .10)).b, grit = texture2D(uJorR, vec2(u, y) * 1.3).b; return (bed - .5) * 1.5 + (thin - .5) * 1.1 - smoothstep(.44, .34, joint) * .55 + (grit - .5) * .5; }\n' + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
         { jorN = normalize(texture2D(uJorN, vDetW.xz / vec2(${W}.0, ${H}.0)).xyz * 2.0 - 1.0); vec3 gn = normalize((vec4(normalize(vNormal), 0.0) * viewMatrix).xyz); jorS = smoothstep(.86, .60, abs(gn.y)) * step(.16, vDetW.y);
           // once from the east and once from the south, so that the two drawings melt together round a corner
           vec2 a = gn.xz * gn.xz; float e = smoothstep(.25, .75, a.x / (a.x + a.y + 1e-4)), y = vDetW.y + (texture2D(uJorR, vDetW.xz * .05).b - .5) * .35;
           jorB = mix(jorBeds(vDetW.x, y), jorBeds(vDetW.z, y), e);
-          diffuseColor.rgb *= 1.0 + jorS * clamp(jorB, -.62, .42); }`).replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+          diffuseColor.rgb *= 1.0 + jorS * clamp(jorB, -.62, .42);
+          float leaf = finG(diffuseColor.rgb), low = mix(finS(vDetW.xz), finL(vDetW.xz), leaf), face = mix(finR(vDetW.x, vDetW.y), finR(vDetW.z, vDetW.y), e), f = mix(low, face, smoothstep(.9, .68, abs(gn.y)) * step(.16, vDetW.y));
+          diffuseColor.rgb *= max(.25, 1.0 + f * 1.25); }`).replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         { normal = normalize((viewMatrix * vec4(jorN, 0.0)).xyz); vec2 d = vec2(dFdx(jorB), dFdy(jorB)) * jorS; normal = normalize(normal - vec3(d * .9, 0.0)); }`); };
     m.customProgramCacheKey = function () { return 'jor-' + key.call(this); }; m.needsUpdate = true;
   }
@@ -126,8 +141,15 @@
         sh.fragmentShader = 'uniform vec3 uEdge; varying vec3 vDetW;\n' + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
         { float o = length(max(vec2(0.0), max(-vDetW.xz, vDetW.xz - vec2(${W}.0, ${H}.0)))); float l = dot(diffuseColor.rgb, vec3(.3, .59, .11)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(l) * vec3(1.02, .97, .98), .16 + .14 * smoothstep(2.0, 30.0, o)) * .90; }`)
           .replace('#include <output_fragment>', `{ vec2 c = (vDetW.xz - vec2(${W / 2}.0, ${H / 2}.0)) / vec2(160.0, 148.0); outgoingLight = mix(outgoingLight, uEdge * .62, smoothstep(.62, 1.0, length(c))); }\n#include <output_fragment>`); };
-      m.customProgramCacheKey = () => 'jor-round'; if (P === A) grain(m); const mesh = new T.Mesh(g, m); mesh.receiveShadow = true; mesh.raycast = () => {}; mesh.userData.p = -1; group.add(mesh);
+      if (P === B) { const was = m.onBeforeCompile; m.onBeforeCompile = sh => { was(sh); sh.uniforms.uF = uF; sh.fragmentShader = FINE + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+        { vec3 gn = normalize((vec4(normalize(vNormal), 0.0) * viewMatrix).xyz); float st = smoothstep(.90, .70, abs(gn.y)); float bed = mix(finR(vDetW.x, vDetW.y * 1.4), finR(vDetW.z, vDetW.y * 1.4), smoothstep(.3, .7, abs(gn.x) / (abs(gn.x) + abs(gn.z) + 1e-4)));
+          float big = texture2D(uF, vDetW.xz * .016).r - .5, leaf = finG(diffuseColor.rgb), low = mix(finS(vDetW.xz) + big * .5, finL(vDetW.xz) + big * .4, leaf); diffuseColor.rgb *= max(.25, 1.0 + mix(low, bed, st) * 1.35); diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(.92, .74, .62), st * .7); }`); }; }
+      m.customProgramCacheKey = () => 'jor-round' + (P === B ? 'B' : ''); if (P === A) grain(m); const mesh = new T.Mesh(g, m); mesh.receiveShadow = true; mesh.raycast = () => {}; mesh.userData.p = -1; group.add(mesh);
     }
+    // past the last hill the plain runs on into the haze, so no camera finds an edge
+    { const X = x0 + tw, Z = y0 + th, F = 900, g = new T.BufferGeometry(), p = [], n = [], q = (a, b, c, d) => { const i = p.length / 3; p.push(a, .07, b, c, .07, b, c, .07, d, a, .07, d); n.push(i, i + 3, i + 1, i + 1, i + 3, i + 2); };
+      q(x0 - F, y0 - F, X + F, y0 + .5); q(x0 - F, Z - .5, X + F, Z + F); q(x0 - F, y0, x0 + .5, Z); q(X - .5, y0, X + F, Z); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setIndex(n);
+      const m = new T.Mesh(g, new T.MeshBasicMaterial({ color: fog.clone().multiplyScalar(.62) })); m.raycast = () => {}; m.userData.p = -1; m.frustumCulled = false; group.add(m); }
     return group;
   }
 
@@ -193,10 +215,19 @@
   // the painted picture of each model, with the rim of its own floor melting into the ground it stands on
   const stuff = {}, uG = { value: null }, skin = k => { if (stuff[k]) return stuff[k]; const b = M.geo[k].boundingBox, m = stuff[k] = new T.MeshStandardMaterial({ map: M.pic[k], roughness: .88, metalness: 0, color: new T.Color(1.06, 1.05, 1.04), envMapIntensity: 1.1 });
     const size = new T.Vector4((b.max.x + b.min.x) / 2, (b.max.z + b.min.z) / 2, 2 / (b.max.x - b.min.x), 2 / (b.max.z - b.min.z));
-    m.onBeforeCompile = sh => { sh.uniforms.uG = uG; sh.uniforms.uSz = { value: size };
-      sh.vertexShader = 'uniform vec4 uSz; varying vec3 vRim; varying vec2 vGr;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>\n vRim = vec3((position.xz - uSz.xy) * uSz.zw, position.y); { vec4 q = vec4(transformed, 1.0);\n#ifdef USE_INSTANCING\n q = instanceMatrix * q;\n#endif\n q = modelMatrix * q; vGr = vec2(q.x / ${W}.0, q.z / ${H}.0); } if (normal.y < .5) vRim.y += .2;`);
-      sh.fragmentShader = 'uniform sampler2D uG; varying vec3 vRim; varying vec2 vGr;\n' + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
-        { float r = length(vRim.xy), w = smoothstep(.50, .86, r) * (1.0 - smoothstep(.022, .045, vRim.z)); diffuseColor.rgb = mix(diffuseColor.rgb, texture2D(uG, vGr).rgb * .86, w); }`.replace(/diffuseColor.rgb = mix[^;]*;/, c => k === KEY('eziongeber') ? 'diffuseColor.a *= 1.0 - smoothstep(.72, 1.02, r) * step(vRim.z, .05);' : c)); };
+    const sea = k === KEY('eziongeber');
+    m.onBeforeCompile = sh => { sh.uniforms.uG = uG; sh.uniforms.uF = uF; sh.uniforms.uJorN = uN; sh.uniforms.uSz = { value: size };
+      sh.vertexShader = 'uniform vec4 uSz; varying vec3 vRim, vWp;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>\n vRim = vec3((position.xz - uSz.xy) * uSz.zw, position.y); { vec4 q = vec4(transformed, 1.0);\n#ifdef USE_INSTANCING\n q = instanceMatrix * q;\n#endif\n vWp = (modelMatrix * q).xyz; } if (normal.y < .5) vRim.z += .2;`);
+      sh.fragmentShader = FINE + 'uniform sampler2D uG, uJorN; varying vec3 vRim, vWp; float rimW;\n' + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+        { vec2 gr = vWp.xz / vec2(${W}.0, ${H}.0); float r = length(vRim.xy), flat_ = 1.0 - smoothstep(.022, .045, vRim.z), rag = finS(vWp.xz * 1.7) * .5 + (texture2D(uF, vWp.xz * .05).r - .5) * .5;
+          ${sea ? 'rimW = 0.0; diffuseColor.a *= 1.0 - smoothstep(.72, 1.02, r) * step(vRim.z, .05);' : 'if (flat_ > .5 && r + rag * .3 > .99) discard; rimW = max(smoothstep(.46, .80, r + rag * .6), smoothstep(.84, .90, r + rag)) * flat_; // the torn edge wears the paint of the ground, so no shadow shows through holes'}
+          vec3 gn = normalize((vec4(normalize(vNormal), 0.0) * viewMatrix).xyz); vec2 a = gn.xz * gn.xz; float e = smoothstep(.25, .75, a.x / (a.x + a.y + 1e-4)), up = smoothstep(.55, .8, abs(gn.y)), leaf = finG(diffuseColor.rgb);
+          float top = finS(vWp.xz * 1.5), side = mix(finS(vWp.xy * 1.5), finS(vWp.zy * 1.5), e), run = mix(texture2D(uF, vec2(vWp.x * .5, vWp.y * .06)).r, texture2D(uF, vec2(vWp.z * .5, vWp.y * .06)).r, e) - .5;
+          float lf = mix(mix(finL(vWp.xy * 1.3), finL(vWp.zy * 1.3), e), finL(vWp.xz * 1.3), up), st = mix(side * .8 + run * .35, top * .85, up);
+          diffuseColor.rgb *= max(.3, 1.0 + mix(st, lf * 1.7, leaf));
+          diffuseColor.rgb *= mix(1.0, .70, smoothstep(.38, .85, dot(diffuseColor.rgb, vec3(.3, .59, .11)))); // pale stone keeps its joints in full sun
+          if (rimW > 0.0) { vec3 g = texture2D(uG, gr).rgb; g *= max(.25, 1.0 + mix(finS(vWp.xz), finL(vWp.xz), finG(g)) * 1.25); diffuseColor.rgb = mix(diffuseColor.rgb, g * .93, rimW); } }`).replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+        if (rimW > 0.0) normal = normalize(mix(normal, (viewMatrix * vec4(normalize(texture2D(uJorN, vWp.xz / vec2(${W}.0, ${H}.0)).xyz * 2.0 - 1.0), 0.0)).xyz, rimW));`); };
     m.customProgramCacheKey = () => 'jor-skin' + (k === KEY('eziongeber')); if (k === KEY('eziongeber')) m.transparent = true; return m; };
   const owner = (x, z) => land.own ? land.own[Math.floor(z) * W + Math.floor(x)] : 0;
   const dressed = new WeakSet();
@@ -207,9 +238,38 @@
     for (const f in land.things.things) { const L = land.things.things[f], g = f.startsWith('tree-') ? like[f] : null, key = g ? f : KEY(f); if (!L.length || !(g || M.geo[key])) continue; if (g) { g.mesh.geometry.computeBoundingBox(); const b = g.mesh.geometry.boundingBox; wide[key] = b.max.x - b.min.x; }
       const m = new T.InstancedMesh(g ? g.mesh.geometry : M.geo[key], g ? g.mesh.material : skin(key), L.length); if (g && g.mesh.instanceColor) for (let j = 0; j < L.length; j++) { g.mesh.getColorAt((j * 7) % g.mesh.count, WHITE); m.setColorAt(j, WHITE); } if (g) m.customDepthMaterial = g.mesh.customDepthMaterial; m.castShadow = m.receiveShadow = true; m.raycast = () => {}; m.frustumCulled = false; m.userData.p = -1; root.add(m);
       L.forEach(([x, z, k, ry], j) => { const t = v.tiles[owner(x, z) - 1]; if (t) t.inst.push({ key, x, z, y: high(x, z) - .02, k: k / wide[key], ry, mesh: m, j }); }); }
+    beyond(root, like);
+    for (const key in like) if (!/palm/.test(key)) { leaves(like[key].mesh.material); break; }
     caravans(v, root);
     { let top = root; while (top.parent) top = top.parent; top.traverse(o => { if (o.isDirectionalLight && o.castShadow) { const c = o.shadow.camera, px = (c.right - c.left) / o.shadow.mapSize.x; o.shadow.normalBias = Math.max(o.shadow.normalBias, px * 1.6); if (px > .1) o.shadow.bias = Math.min(o.shadow.bias, -.0012); window.JORDAN.shade = [px, o.shadow.mapSize.x, o.shadow.normalBias, o.shadow.bias]; } }); } // a hilly land shades itself in stripes where the shadow picture is coarse, as on a phone
     for (const t of v.tiles) t.iy = undefined; if (typeof V3 !== 'undefined' && V3.sync) V3.sync();
+  }
+  // the country round the board is lived in too: groves and villages over the river, woods to the north, tents and thorn trees in the steppe
+  function beyond(root, like) {
+    let s = 90210; const R = () => (s = (s * 16807) % 2147483647) / 2147483647, out = {}, put = (f, x, z, k) => { const y = high(x, z); if (y < .16 || owner2(x, z) || Math.abs(high(x + .6, z) - y) + Math.abs(high(x, z + .6) - y) > (/tree|scrub/.test(f) ? 1.0 : .35)) return false; (out[f] = out[f] || []).push([x, y - .03, z, k, R() * 6.283]); return true; };
+    const owner2 = (x, z) => { if (x < 1 || z < 1 || x > W - 2 || z > H - 2) return false; for (const [a, b] of [[0, 0], [1.6, 0], [-1.6, 0], [0, 1.6], [0, -1.6]]) { const o = owner(Math.min(W - 1, Math.max(0, x + a)), Math.min(H - 1, Math.max(0, z + b))); if (o && o < 255) return true; } return false; };
+    const grove = (f, x, z, n, r, k) => { for (let i = 0; i < n; i++) { const a = R() * 6.283, d = Math.sqrt(R()) * r; put(f, x + Math.cos(a) * d, z + Math.sin(a) * d, k * (.75 + R() * .5)); } };
+    const spot = (x0, x1, z0, z1, n, f) => { for (let i = 0, t = 0; i < n && t < n * 30; t++) { const x = x0 + R() * (x1 - x0), z = z0 + R() * (z1 - z0); if (high(x, z) > .16 && !owner2(x, z)) { f(x, z); i++; } } };
+    spot(-34, 30, 0, 125, 9, (x, z) => { if (put('village', x, z, 3.0 + R())) { grove('tree-olive', x + 4, z + 2, 12, 4, 1.0); grove('tree-broad', x - 3, z - 3, 4, 3, 1.1); } });
+    spot(-40, 34, -10, 130, 12, (x, z) => grove('tree-olive', x, z, 9, 4.5, 1.0)); spot(6, 34, 20, 60, 5, (x, z) => grove('palmtree', x, z, 8, 3, 1.5)); spot(4, 36, 120, 180, 4, (x, z) => grove('palmtree', x, z, 5, 3, 1.4));
+    spot(10, 150, -40, 6, 8, (x, z) => grove('tree-broad', x, z, 14, 6, 1.25)); spot(10, 150, -36, 6, 6, (x, z) => { if (put(R() < .5 ? 'farm' : 'village', x, z, 3.2)) grove('tree-olive', x - 4, z + 2, 9, 4, 1.0); });
+    spot(150, 222, -20, 190, 14, (x, z) => grove('acaciatree', x, z, 3, 5, 1.5)); spot(150, 220, 20, 190, 6, (x, z) => { for (let i = 0; i < 3; i++) put('tent1', x + R() * 5, z + R() * 5, 1.9); });
+    spot(40, 190, 186, 226, 9, (x, z) => grove('acaciatree', x, z, 3, 5, 1.5)); spot(40, 190, 186, 226, 4, (x, z) => { for (let i = 0; i < 3; i++) put('tent1', x + R() * 5, z + R() * 5, 1.9); });
+    spot(-40, 226, -40, 226, 150, (x, z) => grove('scrubs', x, z, 2, 2, .9));
+    const o3 = new T.Object3D();
+    for (const f in out) { const g = like[f], key = g ? f : KEY(f); if (!g && !M.geo[key]) continue; if (!wide[key]) { const e = g.mesh.geometry; e.computeBoundingBox(); wide[key] = e.boundingBox.max.x - e.boundingBox.min.x; }
+      const L = out[f], m = new T.InstancedMesh(g ? g.mesh.geometry : M.geo[key], g ? g.mesh.material : skin(key), L.length); if (g) { m.customDepthMaterial = g.mesh.customDepthMaterial; if (g.mesh.instanceColor) L.forEach((_, j) => { g.mesh.getColorAt((j * 7) % g.mesh.count, WHITE); m.setColorAt(j, WHITE); }); }
+      L.forEach(([x, y, z, k, ry], j) => { o3.position.set(x, y, z); o3.rotation.y = ry; o3.scale.setScalar(k / wide[key]); o3.updateMatrix(); m.setMatrixAt(j, o3.matrix); }); m.castShadow = m.receiveShadow = true; m.raycast = () => {}; m.frustumCulled = false; m.userData.p = -1; root.add(m); }
+  }
+  // the game's crowns are dark hearts with broad leaves standing off them: this cuts each broad leaf into many small ones
+  function leaves(m) {
+    if (m.userData.jorLeaf) return; m.userData.jorLeaf = true; const was = m.onBeforeCompile, key = m.customProgramCacheKey;
+    m.onBeforeCompile = function (sh, r) { was.call(this, sh, r); sh.uniforms.uF = uF;
+      sh.vertexShader = 'varying vec3 vLf, vLn;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>\n vLf = position; vLn = normal;\n#ifdef USE_INSTANCING\n { mat3 q = mat3(instanceMatrix); vLf = q * position + instanceMatrix[3].xyz; vLn = normalize(q * normal); }\n#endif\n`);
+      sh.fragmentShader = 'uniform sampler2D uF; varying vec3 vLf, vLn;\n' + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+        { vec3 n = abs(vLn); n = n * n / dot(n, n); float l = dot(vec3(texture2D(uF, vLf.zy * .55).b, texture2D(uF, vLf.xz * .55).b, texture2D(uF, vLf.xy * .55).b), n); float green = smoothstep(-.02, .03, diffuseColor.g - diffuseColor.r * .92);
+          if (green > .5 && l < .40) discard; diffuseColor.rgb *= mix(1.0, .34 + 1.32 * l, green); diffuseColor.rgb = mix(diffuseColor.rgb, dot(diffuseColor.rgb, vec3(.3, .59, .11)) * vec3(1.22, 1.06, .56), green * .42); }`); }; // the grey-green of oak and olive, not of a lawn
+    m.customProgramCacheKey = function () { return 'jor-leaf' + key.call(this); }; m.needsUpdate = true;
   }
   // ---------- the King's Highway: strings of camels going both ways, bending with the road and climbing with the hills ----------
   function caravans(v, root) {
