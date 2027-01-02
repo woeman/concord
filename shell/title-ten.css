@@ -1,0 +1,14 @@
+/* Ten places on the first page: one row where there is room beside the words, two rows of five where there is not. */
+@media (min-width:1241px){
+  #title #marks{grid-template-columns:repeat(10,min(88px,calc((100vw - 600px)/10)))}
+  #title #marks span{font-size:clamp(12.5px,1vw,14.5px);letter-spacing:.03em}
+  #title #marks svg{width:38px;height:38px}
+}
+@media (min-width:1700px) and (min-height:920px){#title #marks{grid-template-columns:repeat(10,82px)}}
+@media (max-width:1240px){
+  #title #marks{grid-template-columns:repeat(5,minmax(0,1fr))}
+  #title #marks button,#title #marks button:nth-child(n){height:66px;gap:4px;box-shadow:inset 1px 0 0 #ded0af20,inset 0 1px 0 #ded0af20,inset 0 -3px 0 #0006}
+  #title #marks svg{width:30px;height:30px}
+  #title #marks span{font-size:12.5px;letter-spacing:.02em}
+}
+@media (min-width:761px) and (max-width:1240px){#title #marks{width:min(480px,calc(100vw - 470px))}}

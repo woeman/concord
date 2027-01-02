@@ -1,4 +1,5 @@
 import {handoffState} from './handoff-model.js';
+import {forPair,scorePanel} from './score-view.mjs';
 const node=(tag,text,cls)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e};
 export function makeHandoff({frames,source,focus,resize}){
   const row=node('section');row.id='concordHandoff';row.hidden=true;row.setAttribute('aria-label','Continue the linked campaign');
@@ -8,7 +9,7 @@ export function makeHandoff({frames,source,focus,resize}){
   const ledger=node('section',null,'handoffDetails');ledger.id='handoffDetails';ledger.hidden=true;ledger.setAttribute('aria-label','Result and linked effects');
   row.append(copy,go,more,ledger);frames.before(row);
   const style=node('link');style.rel='stylesheet';style.href=new URL('./handoff.css',import.meta.url);style.onload=()=>{if(!row.hidden)resize()};document.head.append(style);
-  let model=null,cache='',opened=false;
+  let model=null,tally=null,cache='',opened=false;
   function hide(){
     if(!row.hidden){row.hidden=true;resize()}
     model=null;cache='';opened=false;ledger.hidden=true;more.setAttribute('aria-expanded','false');
@@ -28,6 +29,7 @@ export function makeHandoff({frames,source,focus,resize}){
       if(e.received.more)ledger.append(node('p',e.received.more+' more effects in that record.'));
       if(e.received.unread>0)ledger.append(node('p',e.received.unread+' unread letter'+(e.received.unread===1?'':'s')+'; effects not yet known.','handoffUnread'));
     }else if(model.kind==='finished')ledger.append(node('p','No verified individual transfer ledger for this pair. The combined result is still based on the games’ actual finishes.'));
+    const score=scorePanel(tally,{tiers:false});if(score)ledger.append(score);
     ledger.append(node('p','Use the game tabs to review a finished result at any time.','handoffHint'));
   }
   function setOpen(v){opened=v;ledger.hidden=!v;more.setAttribute('aria-expanded',String(v));if(v&&model)detail()}
@@ -41,7 +43,7 @@ export function makeHandoff({frames,source,focus,resize}){
     if(!state||blocked)return hide();
     const next=handoffState(state);
     if(!next)return hide();
-    const key=JSON.stringify(next);
+    tally=forPair(state.games,state.standings.vassalia,state.standings.agora);const key=JSON.stringify([next,tally]);
     if(model?.source!==next.source||model?.kind!==next.kind)setOpen(false);
     model=next;
     if(row.hidden){row.hidden=false;resize()}

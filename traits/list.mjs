@@ -7,6 +7,8 @@ const $ = id => document.getElementById(id), box = $('traits'), page = document.
 const esc = s => String(s).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
 const link = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: new URL('list.css', import.meta.url).href });
 link.dataset.uiStyle = ''; document.head.append(link); page.dataset.traits = ''; document.body.append(box);
+import * as MF from '../look/formation.mjs';
+const formationCss=Object.assign(document.createElement('link'),{rel:'stylesheet',href:new URL('../look/formation.css',import.meta.url).href});document.head.append(formationCss);
 import * as T10 from '../origins/ten/lands.js';
 import { pairCards } from '../origins/ten/pair-ui.js';
 let D, S, W, F, R, L; // Agora's creatures and bonuses, its counting, its words, its small portraits
@@ -103,6 +105,30 @@ const fightArena=$('arena3d');if(fightArena)new MutationObserver(battleReserves)
 
 // (the mark keeps Agora's painter from turning the four metals into one)
 
+// The formation card stays in the existing rail. Native tile/bench controls
+// are untouched; planning refresh reads actual unit placement even if the
+// activated trait counts have not changed.
+const formationMedia=matchMedia('(max-width:600px),(aspect-ratio<1)');
+let formationKey='',formationClosed=formationMedia.matches;
+formationMedia.addEventListener('change',()=>{formationClosed=formationMedia.matches;ownFormation()});
+function ownFormation(){
+ const G=match(),p=me(),title=box.querySelector('.trait-title');
+ if(!G||!p||!title||!document.querySelector('#arena3d:is(.planning,.on)')||G.setup?.lesson)return;
+ const drawer=$('concordTraitDrawer');if(drawer&&!drawer.hasAttribute('data-formation-label')){drawer.dataset.formationLabel='1';drawer.setAttribute('aria-label','Traits and formation');drawer.addEventListener('click',()=>{if(formationMedia.matches){formationClosed=drawer.getAttribute('aria-expanded')!=='true';ownFormation()}})}
+ const fightingNow=fighting(), snap=MF.snapshotFor(G),units=fightingNow?(snap?.A??null):p.board;
+ const key=(fightingNow?'opening:':'planning:')+JSON.stringify(units?.map(u=>[u.cid,u.star,u.r,u.c,u.uid,u.plat]))+'|'+JSON.stringify((p.board||[]).map(u=>u.items))+'|'+JSON.stringify((p.bench||[]).map(u=>u.items));
+ let el=box.querySelector('.mf-own');
+ if(!el){el=document.createElement('section');el.className='mf-section mf-own';el.innerHTML='<button type="button" class="mf-title" aria-expanded="false"></button><div class="mf-content"></div>';title.before(el);formationKey='';
+  el.querySelector('.mf-title').onclick=()=>{formationClosed=!formationClosed;el.classList.toggle('closed',formationClosed);el.querySelector('.mf-title').setAttribute('aria-expanded',String(!formationClosed))};
+ }
+ el.classList.toggle('closed',formationClosed);
+ const btn=el.querySelector('.mf-title');btn.setAttribute('aria-expanded',String(!formationClosed));
+ const label=fightingNow?'Opening formation':'Your formation';if(btn.textContent!==label)btn.textContent=label;
+ if(formationKey!==key){formationKey=key;el.querySelector('.mf-content').innerHTML=MF.formation(units,'A',label)+'<div class="mf-equipped"><h3>Equipped items</h3>'+MF.equipment(MF.gearOf([...(p.board||[]),...(p.bench||[])]))+'</div>'}
+}
+let formationTick=setInterval(ownFormation,180);
+window.addEventListener('pagehide',()=>clearInterval(formationTick),{once:true});
+
 // ---------- the rows ----------
 const watch = new MutationObserver(dress); watch.observe(box, { childList: true });
 function dress() {
@@ -132,7 +158,7 @@ function dress() {
     let pair = box.querySelector('.ten-pairs'); if (!pair && said) box.append(pair = Object.assign(document.createElement('div'), { className: 'ten-pairs' }));
     if (pair && pair.dataset.said !== said) { pair.dataset.said = said; pair.innerHTML = said; }
   }
-  scholarRibbon(title); dressCapacity(); battleReserves(); watch.takeRecords(); if (offer) lean(offer);
+  scholarRibbon(title); dressCapacity(); battleReserves(); ownFormation(); watch.takeRecords(); if (offer) lean(offer);
   if (shown) { const row = box.querySelector(`[data-bond="${shown}"]`); if (row) fill(row); else hide(); }
 }
 

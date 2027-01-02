@@ -1,5 +1,6 @@
 // Concord's live battle comparison. Read-only: use the native battle counters,
 // never the event queue (native presentation can drain it), RNG, or save state.
+import * as MF from './formation.mjs';
 import {compareSides, startMeter as nativeMeter} from '../../Agora/bestiary/js/fight-stats.js?own';
 import {byId, TRAITS} from '../../Agora/bestiary/js/data.js';
 import {COLS, ROWS, tierOf} from '../../Agora/bestiary/js/sim.js';
@@ -32,25 +33,13 @@ function traitRows(B){
   const counts=B.side.B.counts || {};
   return Object.entries(counts).filter(([k,v])=>v>0&&TRAITS[k]).map(([k,count])=>{
     const t=TRAITS[k],tier=tierOf(k,count),need=t.th.find(x=>x>count)??t.th.at(-1);
-    return {k,count,tier,need,name:t.name};
+    return {k,count,tier,need,name:t.name,steps:t.th};
   }).sort((a,b)=>b.tier-a.tier||b.count-a.count||a.name.localeCompare(b.name));
 }
 function traitHtml(t){
   const desc=esc(t.tier?t.name+' · active ('+t.count+')':t.name+' · '+t.count+'/'+t.need);
-  return '<li class="'+(t.tier?'lit':'')+'" title="'+desc+'" aria-label="'+desc+'">'+crest(t.k)+'<span>'+esc(t.name)+'</span><b>'+t.count+(t.tier?'':'/'+t.need)+'</b></li>';
-}
-function formation(B){
-  // The entry-point meter is opened before any simulation step. Keep the
-  // opposing starting positions even as creatures walk, fall and summon.
-  const units=original(B).filter(u=>u.side==='B'), coords=units.flatMap(u=>Number.isInteger(u.r)&&Number.isInteger(u.c)?[u.r]:[]);
-  const first=coords.length?Math.min(...coords):0,last=coords.length?Math.max(...coords):Math.floor(ROWS/2)-1;
-  const count=Math.max(Math.floor(ROWS/2),last-first+1),from=Math.max(0,Math.min(first,ROWS-count));
-  const cells=[];
-  for(let r=from;r<from+count;r++)for(let c=0;c<COLS;c++){
-    const u=units.find(x=>x.r===r&&x.c===c);
-    cells.push(u?'<span class="has-unit" title="'+esc(byId[u.cid]?.name||u.cid)+' '+('★'.repeat(u.star||1))+'">'+art(u)+'</span>':'<span></span>');
-  }
-  return '<div class="bh-board" role="img" aria-label="Opposing opening formation, '+units.length+' champions" style="--cols:'+COLS+'">'+cells.join('')+'</div>';
+  const steps=t.tier?t.steps.map((x,i)=>'<i'+(i===t.tier-1?' class="on"':'')+'>'+x+'</i>').join(''):t.count+' of '+t.steps[0];
+  return '<li class="bond" data-step="'+t.tier+'" data-top="'+(t.tier===t.steps.length?'yes':'')+'" title="'+desc+'" aria-label="'+desc+'">'+crest(t.k)+'<strong>'+t.count+'</strong><span><b>'+esc(t.name)+'</b><small>'+steps+'</small></span></li>';
 }
 // Everything here is either the *actual* opening army or information
 // the native scout already lists for this keeper. In particular, do not
@@ -61,22 +50,24 @@ function opponentRibbon(G,B,p,crestSrc,foe){
   const rank=p?G.players.slice().sort((a,b)=>b.hp-a.hp||a.id-b.id).indexOf(p)+1:null;
   const title=p?p.short||p.name:/^wild( creatures)?$/i.test(foe)?'Wild creatures':foe;
   const heading='<div class="bh-identity"'+(p?' data-opponent="'+esc(p.id)+'"':'')+'>'+(crestSrc?'<img src="'+esc(crestSrc)+'" alt="">':'<span class="bh-wild-seal" aria-hidden="true">◇</span>')+'<div><b>'+esc(title)+'</b><small>'+(p?'#'+rank+' · '+Math.max(0,p.hp)+' HP':army.length+' creatures')+'</small></div></div>';
-  if(!p)return {heading,council:'',reserves:'',gear:''};
+  if(!p)return {heading,council:'',reserves:'<section class="bh-rival-reserves"><h3>Reserves</h3><p class="mf-none">Unavailable for wild creatures</p></section>',gear:'<section class="bh-armoury"><h3>Equipped items</h3><p class="mf-none">Unavailable for wild creatures</p></section>'};
   // In the live simulator each fighter keeps its original roster uid in
   // src. This is the same reserve definition used by native scout.
   const roster=p.bot?p.roster:p.board, mapped=src.size===army.length;
-  const reserves=p.bot?(mapped?roster.filter(u=>!src.has(u.uid)):null):p.bench;
+  const reserves=p.bot?(mapped&&Array.isArray(roster)?roster.filter(u=>!src.has(u.uid)):null):(Array.isArray(p.bench)?p.bench:null);
   const counsel=G.on?.scholarly?(p.counsel||[]).map(id=>COUNSEL_BY[id]).filter(Boolean):[];
   const cards=counsel.map(c=>{
     const good=!!c.fit?.(army,ctxOf(G,p)),gift=(good?c.greater:c.gift)||c.gift||[];
     const k=c.head||c.id,face=HEADS.has(k)?'<img src="'+esc(new URL('../Agora/art/h/'+k+'.webp',C.base).href)+'" alt="">':'<i>'+esc(c.name.slice(0,2))+'</i>';
     return '<div class="bh-scholar" data-sage="'+esc(c.id)+'" title="'+esc(good?c.big:c.base)+'">'+face+'<div><b>'+esc(c.name)+'</b><small>'+esc(gift.join(' '))+'</small></div></div>';
   }).join('');
-  const reserveGrid=reserves?'<div class="bh-reserves" aria-label="'+reserves.length+' rival reserves">'+Array.from({length:Math.max(0,Math.min(9,Math.max(3,Math.ceil(reserves.length/3)*3)))},(_,i)=>{const u=reserves[i];return u?'<span class="bh-reserve" title="'+esc(byId[u.cid]?.name||u.cid)+' · '+u.star+' stars" data-uid="'+esc(u.uid)+'">'+art(u)+'<b>'+('★'.repeat(u.star||1))+'</b></span>':'<span class="bh-reserve empty" aria-label="Empty">◇</span>'}).join('')+'</div>':'<p class="bh-none">Unavailable</p>';
-  const visibleUnits=[...army.map(u=>roster?.find(x=>x.uid===u.src)||u),...(reserves||[])];
-  const gear=visibleUnits.flatMap(u=>(u.items||[]).map(it=>({it,name:byId[u.cid]?.name||u.cid})));
-  const itemList=gear.length?'<div class="bh-gear">'+gear.slice(0,12).map(x=>'<span title="'+esc(x.name+' · '+itemName(x.it))+'" aria-label="'+esc(itemName(x.it))+'">'+itemIcon(x.it)+'</span>').join('')+(gear.length>12?'<small>+'+(gear.length-12)+'</small>':'')+'</div>':'<p class="bh-none">None equipped</p>';
-  return {heading,council:'<section class="bh-council" aria-label="Rival council">'+(cards||'<p class="bh-none">No advisers</p>')+'</section>',reserves:'<section class="bh-rival-reserves"><h3>Reserves'+(reserves?' · '+reserves.length:'')+'</h3>'+reserveGrid+(reserves?.length>9?'<small>+'+(reserves.length-9)+' more</small>':'')+'</section>',gear:'<section class="bh-armoury"><h3>Armoury · equipped</h3>'+itemList+'</section>'};
+  const reserveGrid=MF.reserves(reserves,9);
+  const mappedArmy=army.map(u=>roster?.find(x=>x.uid===u.src));
+  // Require complete source mapping. A partially mapped formation cannot
+  // reliably report equipped items or absence of equipment.
+  const gear=mappedArmy.every(Boolean)&&Array.isArray(reserves)?MF.gearOf([...mappedArmy,...(reserves||[])]):null;
+  return {heading,council:cards?'<section class="bh-council" aria-label="Rival council"><button type="button" class="bh-adviser-toggle" aria-expanded="false">Advisers · '+counsel.length+'</button><div class="bh-adviser-cards">'+cards+'</div></section>':'',reserves:'<section class="bh-rival-reserves"><h3>Reserves'+(reserves?' · '+reserves.length:'')+'</h3>'+reserveGrid+'</section>',gear:'<section class="bh-armoury"><h3>Equipped items</h3>'+MF.equipment(gear)+'</section>'};
+
 }
 export function startMeter(B,options={}){
   // Preserve native flat-view and lesson behaviour verbatim. The new rail
@@ -84,6 +75,7 @@ export function startMeter(B,options={}){
   const G=C?.match?.();
   if(!C?.session||!G?.fight||G.fight.B!==B||G.setup?.lesson||options.compact||!document.querySelector('#arena3d.on'))return nativeMeter(B,options);
   lastStop?.();
+  const opening=MF.openingOf(B);
   if(!document.querySelector('link[data-concord-battle-hud]')){
     const link=document.createElement('link');link.rel='stylesheet';link.href=css.href;link.dataset.concordBattleHud='';document.head.append(link);
   }
@@ -92,14 +84,14 @@ export function startMeter(B,options={}){
   const panel=document.createElement('aside');panel.id='concordBattleHud';panel.setAttribute('aria-label','Battle comparison');
   const traits=traitRows(B),crestSrc=opponent?.power&&C.crestOf?.(opponent.power);
   const rival=opponentRibbon(G,B,opponent,crestSrc,foe);
-  panel.innerHTML='<button type="button" class="bh-open" aria-expanded="false" aria-controls="bh-content">Battle stats</button>'+
-    '<div id="bh-content">'+rival.heading+'<header><strong>Battle</strong><select aria-label="Battle statistic">'+Object.entries(labels).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('')+'</select></header>'+
+  panel.innerHTML='<button type="button" class="bh-open" aria-expanded="false" aria-controls="bh-content">Rival &amp; stats</button>'+
+    '<div id="bh-content">'+rival.heading+'<section class="bh-formation mf-section"><h3>Opening formation</h3>'+MF.formation(opening?.Bside,'B','Rival opening formation')+'</section><section class="bh-statistics"><h3>Damage comparison</h3><header><strong>Battle</strong><select aria-label="Battle statistic">'+Object.entries(labels).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('')+'</select></header>'+
     '<div class="bh-teams"><span>You <b></b></span><span>'+ (crestSrc?'<img src="'+esc(crestSrc)+'" alt="">':'') +esc(foe)+' <b></b></span></div>'+
     '<div class="bh-numbers" aria-label="Top four champions per side"><ol aria-label="Your top four"></ol><ol aria-label="Opposing top four"></ol></div>'+
-    '<section class="bh-traits" aria-label="Opposing traits"><h3>'+ (opponent?'Traits':'Wild traits')+'</h3>'+
+    '<button type="button" class="bh-detail-mode" aria-expanded="false" aria-label="Show detailed damage comparison">Damage details ↗</button></section>'+rival.gear+rival.reserves+'<section class="bh-traits mf-traits" aria-label="Opposing traits"><button type="button" class="bh-trait-toggle" aria-expanded="false">'+(opponent?'Traits':'Wild traits')+' · '+traits.length+'</button><h3>'+ (opponent?'Traits':'Wild traits')+'</h3>'+
     (traits.length?'<ul>'+traits.slice(0,4).map(traitHtml).join('')+'</ul>':'<p>None active</p>')+
     (traits.length>4?'<details><summary>+'+(traits.length-4)+' traits</summary><ul>'+traits.slice(4).map(traitHtml).join('')+'</ul></details>':'')+
-    '</section>'+rival.council+'<section class="bh-formation"><h3>Opening formation</h3>'+formation(B)+'</section>'+rival.gear+rival.reserves+'</div>';
+    '</section>'+rival.council+'</div>';
   const lists=panel.querySelectorAll('ol'), totals=panel.querySelectorAll('.bh-teams b'), select=panel.querySelector('select'), open=panel.querySelector('.bh-open');
   const nodes=new Map();let current='dealt';
   function entry(u){
@@ -126,10 +118,16 @@ export function startMeter(B,options={}){
     const x=current==='arm'?armour(B):compareSides(B,current);
     const sums=current==='arm'?['','']:[n(x.a),n(x.b)];
     totals.forEach((el,i)=>{if(el.textContent!==sums[i])el.textContent=sums[i]});
+    const heading=panel.querySelector('.bh-statistics h3');if(heading.textContent!==labels[current])heading.textContent=labels[current];
+    if(!panel.classList.contains('details-mode')){const narrow=matchMedia('(max-width:600px)').matches,msg=narrow?(labels[current]+(sums[0]?' · '+sums[0]+' / '+sums[1]:'')+' ↗'):'Damage details ↗';if(detailBtn.textContent!==msg)detailBtn.textContent=msg;detailBtn.setAttribute('aria-label',narrow&&sums[0]?'Open detailed '+labels[current].toLowerCase()+', you '+sums[0]+', '+foe+' '+sums[1]:'Show detailed damage comparison')}
     fill(lists[0],x.mine,x.max);fill(lists[1],x.theirs,x.max);
     select.title=title[current];
   }
   select.onchange=()=>{current=select.value;update()};
+  const detailBtn=panel.querySelector('.bh-detail-mode'),traitBtn=panel.querySelector('.bh-trait-toggle');
+  detailBtn.onclick=()=>{const detailed=panel.classList.toggle('details-mode');detailBtn.setAttribute('aria-expanded',String(detailed));detailBtn.setAttribute('aria-label',detailed?'Return to rival army':'Show detailed damage comparison');detailBtn.textContent=detailed?'← Back to rival army':'Damage details ↗';panel.scrollTop=0;update()};
+  traitBtn.onclick=()=>{const expanded=panel.classList.toggle('traits-mode');traitBtn.setAttribute('aria-expanded',String(expanded));traitBtn.textContent=expanded?'← Back to rival army':(opponent?'Traits':'Wild traits')+' · '+traits.length;panel.scrollTop=0};
+  const adviserBtn=panel.querySelector('.bh-adviser-toggle');if(adviserBtn){const adviserLabel=adviserBtn.textContent;adviserBtn.onclick=()=>{const expanded=panel.classList.toggle('advisers-mode');adviserBtn.setAttribute('aria-expanded',String(expanded));adviserBtn.textContent=expanded?'← Back to rival army':adviserLabel;panel.scrollTop=0}}
   open.onclick=()=>{const on=panel.classList.toggle('open');open.setAttribute('aria-expanded',String(on));if(on)update()};
   panel.addEventListener('keydown',e=>{if(e.key==='Escape'&&panel.classList.contains('open')){panel.classList.remove('open');open.setAttribute('aria-expanded','false');open.focus()}e.stopPropagation()});
   // A Fold player wants to see the HUD on entry. Nocturne normally hides
@@ -145,6 +143,6 @@ export function startMeter(B,options={}){
   observer.observe(document.body,{attributes:true,attributeFilter:['class']});
   page.dataset.battleHud='';document.body.append(panel);
   update();const timer=setInterval(update,180);
-  function stop(){clearInterval(timer);observer.disconnect();panel.remove();delete page.dataset.battleHud;if(lastStop===stop)lastStop=null}
+  function stop(){MF.releaseOpening(B);clearInterval(timer);observer.disconnect();panel.remove();delete page.dataset.battleHud;if(lastStop===stop)lastStop=null}
   lastStop=stop;return stop;
 }

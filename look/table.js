@@ -13,11 +13,11 @@ function dress() {
   for (const k of ['dark', 'deep', 'mid', 'metal', 'shine', 'worn', 'accent', 'ink', 'muted', 'letter']) set(k, p[k]);
   set('shade', rgb(p.dark)); table.dataset.look = p.name; if (p.day) table.dataset.day = ''; else delete table.dataset.day;
 }
-function open(yes) { box.hidden = !yes; button.setAttribute('aria-expanded', yes); if (yes) { stones(row, n, true); const r = button.getBoundingClientRect(); box.style.right = Math.max(8, innerWidth - r.right - 60) + 'px'; row.querySelector('[aria-checked=true]')?.focus(); } }
+function open(yes) { box.hidden = !yes; button.setAttribute('aria-expanded', yes); if (yes) { stones(row, n, true); const r = (document.getElementById('sharedControlBtn')||button).getBoundingClientRect(); box.style.right = Math.max(8, innerWidth - r.right - 60) + 'px'; row.querySelector('[aria-checked=true]')?.focus(); } }
 button.onclick = () => open(box.hidden);
 addEventListener('pointerdown', e => { if (!box.hidden && !box.contains(e.target) && !button.contains(e.target)) open(false); });
 addEventListener('blur', () => open(false)); // a press inside a game
-addEventListener('keydown', e => { if (e.key === 'Escape' && !box.hidden) { open(false); button.focus(); } });
+addEventListener('keydown', e => { if (e.key === 'Escape' && !box.hidden) { open(false); (document.getElementById('sharedControlBtn')||button).focus(); } });
 addEventListener('concord-theme', dress);
 addEventListener('storage', e => { if (e.key === 'concord.look' || e.key === 'concord.theme') dress(); });
 addEventListener('concord-sit', e => { n = e.detail.n; document.getElementById('views').before(button); open(false); dress(); });

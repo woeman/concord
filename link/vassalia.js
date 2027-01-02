@@ -42,7 +42,8 @@
   function stand(extra = {}) {
     if (!live()) return;
     const rk = ranking(), i = rk.findIndex(x => x.i === me()), top = rk[0].s.total, mine = rk[i].s.total;
-    C.stand({ map: S.map, name: MAPD.name, house: S.f[me()].name, round: S.round, of: S.maxRounds, place: i + 1, score: mine, lead: mine - (i ? top : rk[1]?.s.total || 0), all: rk.map(x => [x.s.total, x.i === me() ? 1 : 0]), mine: S.turn === me() && !S.over, sight: mark().sight, renown: mark().renown, crown: !!S.crown && S.pv[S.crown.p].o === me(), crownAt: S.crown ? P[S.crown.p].n : '', crownOf: S.crown && S.pv[S.crown.p].o === rk[0].i ? COACH.the(S.f[rk[0].i].name) : '', crownWorth: S.crown?.v || 0, sealed: sealed(), said: mark().said, you: window.OTHER_YOU?.stand() || undefined, over: S.over && !sealed() ? { won: rk[0].i === me() || S.over.fi === me(), type: S.over.type } : null, rivals: C.cast?.() ? rk.map((x, n) => ({ id: S.f[x.i].fid, place: n + 1, score: x.s.total, alive: S.f[x.i].alive })).filter(x => C.CAST[x.id]) : undefined, bridge: { read: S.concord?.seen?.got?.agora || 0, last: S.concord?.aidReceipt || null }, ...extra });
+    const scoring = { basePoints: score(me()).total, settled: !!mark().broke };
+    C.stand({ scoring, map: S.map, name: MAPD.name, house: S.f[me()].name, round: S.round, of: S.maxRounds, place: i + 1, score: mine, lead: mine - (i ? top : rk[1]?.s.total || 0), all: rk.map(x => [x.s.total, x.i === me() ? 1 : 0]), mine: S.turn === me() && !S.over, sight: mark().sight, renown: mark().renown, crown: !!S.crown && S.pv[S.crown.p].o === me(), crownAt: S.crown ? P[S.crown.p].n : '', crownOf: S.crown && S.pv[S.crown.p].o === rk[0].i ? COACH.the(S.f[rk[0].i].name) : '', crownWorth: S.crown?.v || 0, sealed: sealed(), said: mark().said, you: window.OTHER_YOU?.stand() || undefined, over: S.over && !sealed() ? { won: rk[0].i === me() || S.over.fi === me(), type: S.over.type } : null, rivals: C.cast?.() ? rk.map((x, n) => ({ id: S.f[x.i].fid, place: n + 1, score: x.s.total, alive: S.f[x.i].alive })).filter(x => C.CAST[x.id]) : undefined, bridge: { read: S.concord?.seen?.got?.agora || 0, last: S.concord?.aidReceipt || null }, ...extra });
   }
   const claim = doClaim, build = doMarket, attack = doAttack;
   const regions = f => { const was = whole(), r = f(); for (const k of whole()) if (!was.includes(k) && !(mark().told ||= []).includes(k)) { mark().told.push(k); C.send('region', { region: MAPD.reg[k] }); } return r; };
@@ -119,7 +120,7 @@
     mark().wet = { ps, r: S.round };
     log(-1, `The water rose over ${names(ps)}.`); C.slip(`${names(ps)} ${ps.length > 1 ? 'are' : 'is'} under water`, `Pay${ps.length > 1 ? '' : 's'} nothing for a round`, 'wave');
     if (V3.on && V3.ring) for (const p of ps) V3.ring(p, C.tideLook?.ringColour() || '#c6b797', 4, 2.4);
-    waves();
+    C.tideLook?.rise?.(); waves(); // visual-only rise after the true wet state
   }
   function ebb() {
     const w = mark().wet; if (!w || S.round <= w.r) return;
@@ -145,9 +146,9 @@
     if (own >= 0) mark().hold.splice(own, 1); else mark().chairs--; S.f[fi].bc.atk = 6; C.slip(`${S.f[fi].name} hold back`, 'An empty chair at court', 'chair');
   };
 
-  // Match 1 has the Hint Council instead (council/): it starts at 1, Plain, which is all the help there is, and never goes under it.
-  // 2 is Clear and 3 Far-sighted. Everywhere else 0 is low, 1 steady and 2 bright.
-  const council = () => !!C.council && (set.n || 1) === 1, LEVEL = ['', 'Plain', 'Clear', 'Far-sighted'];
+  // The Hint Council starts at 1, Plain, on every linked map. 2 is Clear and 3 Far-sighted.
+  // A legacy page without the Council keeps the older low/steady/bright lamp.
+  const council = () => !!C.council, LEVEL = ['', 'Plain', 'Clear', 'Far-sighted'];
   const DIM = 0, RUN = 2; // the lamp: two fights lost in a row lower it a step, one won raises it
   function lampLight(fresh) {
     const m = mark(), was = m.sight; if (council()) return void counsel(fresh);
@@ -158,7 +159,7 @@
     if (was !== m.sight && m.sight !== 1) C.slip(m.sight ? 'The lamp burns bright' : 'The lamp gutters', m.sight ? 'Hints give their reasons' : 'Hints are vaguer, never wrong', 'lamp');
   }
   function counsel(fresh) {
-    const m = mark(), was = Math.max(1, m.sight), low = fx().floor ? 2 : 1; m.sight = was;
+    const m = mark(), was = Math.max(1, m.sight || 1), low = fx().floor ? 2 : 1; m.sight = was;
     for (const e of fresh) { if (e.type === 'won') { m.run = 0; m.sight = Math.min(3, m.sight + 1); } else if (e.type === 'lost' && ++m.run >= RUN) { m.run = 0; m.sight = Math.max(low, m.sight - 1); } }
     m.sight = Math.max(low, m.sight);
     if (m.sight !== was) C.slip(`Your council is ${LEVEL[m.sight].toLowerCase()}`, ['', 'The same advice, with less detail', m.sight > was ? 'Hints say what a move should earn' : 'No more forecasts for now', 'Hints forecast the rivals’ next turn'][m.sight], 'lamp');

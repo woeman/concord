@@ -1,0 +1,58 @@
+/* The twin tablets. The shell keeps live native standing buttons, not invented values. */
+#table #strip{grid-template-columns:minmax(0,1fr) 44px;gap:5px;padding:3px 6px}
+#table #strip #news{min-width:0}
+#commandStatus[hidden],#commandMenuActions [hidden]{display:none!important}
+#table #sharedControlBtn{min-width:44px;width:44px;min-height:44px;height:44px;padding:0;display:grid;place-items:center;border:1px solid var(--l-metal,#94734a);background:linear-gradient(145deg,#51402b,#231e18 52%,#151c20);border-radius:2px;box-shadow:inset 0 0 0 2px #17191b,inset 0 1px 0 #c9ac7170;color:#f1d7a0;position:relative}
+#sharedControlBtn svg{width:21px;height:21px;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;fill:none}
+#table #sharedControlBtn[data-music=off]::after{content:'♪̸';font:12px/1 Georgia;position:absolute;right:1px;bottom:2px;color:#e7c5a2}
+#table #sharedControlBtn[aria-expanded=true]{box-shadow:inset 0 0 0 2px #ca9d55}
+#concordControls{max-height:calc(100dvh - 74px);overflow:auto;overscroll-behavior:contain}
+#concordControls h3{font:600 15px/1.2 var(--show,serif);margin:14px 0 8px;color:var(--l-shine,#e7c18a);letter-spacing:.045em}
+#commandMenuActions{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px}
+#table #commandMenuActions button{width:auto;min-height:44px;justify-content:center;font:600 15px/1.2 var(--text,serif);letter-spacing:0}
+#commandMenuActions #home{grid-column:1/-1;color:var(--l-shine,#efd1a0);border-color:var(--l-metal,#9b8d77);display:grid;place-items:center}
+#commandMenuActions #lookBtn .theme-label{font-size:15px}#commandMenuActions #lookBtn svg{width:20px;height:18px}
+#table[data-command-pair]{display:flex!important;flex-direction:column;min-width:0}
+#table[data-command-pair]>#strip{display:grid!important;grid-template-columns:minmax(66px,1fr) minmax(49px,.72fr) minmax(70px,1.15fr) minmax(49px,.72fr) minmax(56px,1fr) 44px!important;grid-template-rows:minmax(48px,auto);align-items:stretch;flex:0 0 auto;gap:3px;padding:3px 5px;min-height:54px;background:linear-gradient(105deg,#211e1a,#171c21 47%,#131b22 56%,#241e19),url(stone/slate.webp) 0 0/420px;box-shadow:inset 0 -1px #8b7047,inset 0 1px #6e614455,0 2px 6px #0007;z-index:3;position:relative}
+#table[data-command-pair]>#strip>#gameSwitch:not([hidden]),#table[data-command-pair]>#strip>#concordBalance:not([hidden]){display:contents!important}
+#table[data-command-pair]>#strip>#news{position:absolute!important;width:1px!important;height:1px!important;margin:-1px!important;clip-path:inset(50%)!important;overflow:hidden!important;pointer-events:none!important;white-space:nowrap!important}
+#table[data-command-pair]>#strip>#gameSwitch [data-game=vassalia]{grid-column:1;grid-row:1}
+#table[data-command-pair]>#strip>#concordBalance [data-side=land]{grid-column:2;grid-row:1}
+#table[data-command-pair]>#strip>#commandStatus{grid-column:3;grid-row:1}
+#table[data-command-pair]>#strip>#concordBalance [data-side=court]{grid-column:4;grid-row:1}
+#table[data-command-pair]>#strip>#gameSwitch [data-game=agora]{grid-column:5;grid-row:1}
+#table[data-command-pair]>#strip>#sharedControlBtn{grid-column:6;grid-row:1;align-self:center}
+#table[data-command-pair]>#strip>#gameSwitch button,#table[data-command-pair]>#strip>#concordBalance>button{min-width:0!important;min-height:44px!important;border-radius:2px!important;gap:1px!important;padding:2px 3px!important;font:600 clamp(12px,1.5vw,17px)/1.05 var(--text,serif)!important;overflow:hidden;box-sizing:border-box;position:relative;border:1px solid #8b754e!important;box-shadow:inset 0 0 0 2px #1a1b1c,inset 0 1px 0 #d3ad6440;color:#dfcfad;background:linear-gradient(150deg,#2a2924,#141921 55%,#191c20)}
+#table[data-command-pair]>#strip>#gameSwitch button::before,#table[data-command-pair]>#strip>#concordBalance>button::before{content:'';position:absolute;inset:3px;pointer-events:none;background:linear-gradient(135deg,#cbac68 0 1px,transparent 1px 6px) 0 0/8px 8px no-repeat,linear-gradient(315deg,#cbac68 0 1px,transparent 1px 6px) 100% 100%/8px 8px no-repeat;opacity:.6}
+#table[data-command-pair]>#strip>#gameSwitch button[aria-pressed=true]{color:#fff1ca!important;border-color:#cca45a!important;background:linear-gradient(150deg,#6d4e28,#2e2920 60%,#191b1e)!important;box-shadow:inset 0 -3px #c8a066,inset 0 0 0 2px #362c21,0 0 7px #c8a06630!important}
+#table[data-command-pair]>#strip>#concordBalance>button[data-side=land],#table[data-command-pair]>#strip>#concordBalance>button[data-side=court]{display:flex!important;flex-direction:column;align-items:center;justify-content:center;white-space:nowrap;line-height:1!important}
+#table[data-command-pair]>#strip>#concordBalance>button[data-side=land] span,#table[data-command-pair]>#strip>#concordBalance>button[data-side=court] span{display:block!important;font:500 11px/1.1 var(--show,serif);letter-spacing:.02em;color:#c4b28f}
+#table[data-command-pair]>#strip>#concordBalance>button[data-side=land] strong,#table[data-command-pair]>#strip>#concordBalance>button[data-side=court] strong{font:700 12px/1 var(--text,serif);color:#f1d7a0}
+#table[data-command-pair]>#strip>#concordBalance>button[data-side=land] strong{display:none!important} /* native actual points shown instead of ambiguous lead */
+#table[data-command-pair]>#strip>#concordBalance>button[data-side=court] .commandNativeTotal{display:none!important} /* HP already shown by native main */
+#table[data-command-pair]>#strip>#concordBalance>button[data-side] svg,#table[data-command-pair]>#strip>#concordBalance>button[data-side] i,#table[data-command-pair]>#strip>#concordBalance .courtThreat{display:none!important}
+#table[data-command-pair]>#strip>#concordBalance>button[data-side=seal]{display:none!important} /* full ledger retained via menu */
+.commandNativeTotal{font:700 13px/1.05 var(--text,serif);color:#f2dbac;font-variant-numeric:tabular-nums}
+#table[data-command-pair]>#strip>#concordBalance .scoreSide{font:600 11px/1.05 var(--text,serif);color:#c1cbd3}
+#table[data-command-pair]>#strip>#commandStatus{display:grid;place-content:center;text-align:center;min-width:0;overflow:hidden;padding:2px 2px;color:#b9ab92;border-inline:1px solid #79664865;background:radial-gradient(ellipse at center,#2b2925 0%,#131b22 72%);box-shadow:inset 0 1px #c5a06030,inset 0 -1px #876b4230}
+#commandStatus strong,#commandStatus small{display:block;min-width:0;white-space:normal;overflow-wrap:anywhere}
+#commandStatus strong{font:500 12px/1.05 var(--show,serif);color:#d5be8f;letter-spacing:.025em}
+#commandStatus small{font:500 11px/1.1 var(--text,serif);color:#aebac0;margin-top:2px}
+#table[data-command-pair]>#strip>#concordBalance>.balanceDetail{position:absolute!important;top:100%;left:50%;transform:translateX(-50%);width:min(560px,calc(100vw - 12px));max-height:min(55dvh,500px);overflow:auto;margin:0;z-index:13;box-shadow:0 8px 18px #0009}
+#table[data-command-pair]>#firstSteps,#table[data-command-pair]>#concordHandoff{flex:0 0 auto;min-width:0}
+#table[data-command-pair]>#frames{flex:1 1 0;min-height:0!important;width:100%}
+#table[data-command-pair] .seat .ribbon{display:none!important}
+#table[data-command-pair] .seat iframe{top:0!important;height:var(--command-frame-height,100%)!important}
+#table[data-command-pair] #compactNewsDetail{display:none!important}
+@media (max-width:350px){#table[data-command-pair]>#strip{grid-template-columns:minmax(56px,1fr) minmax(44px,.85fr) minmax(46px,1fr) minmax(44px,.85fr) minmax(44px,1fr) 44px!important;gap:2px;padding-inline:2px}#commandStatus strong{font-size:10px}#commandStatus small{font-size:10px}}
+@media (min-width:760px){#table[data-command-pair]>#strip{grid-template-columns:minmax(130px,1.2fr) minmax(94px,.85fr) minmax(120px,1.3fr) minmax(94px,.85fr) minmax(130px,1.2fr) 44px!important;gap:6px;padding:5px 9px;min-height:56px}#table[data-command-pair]>#strip>#concordBalance>button[data-side=land],#table[data-command-pair]>#strip>#concordBalance>button[data-side=court]{flex-direction:row;gap:5px!important}#table[data-command-pair]>#strip>#concordBalance>button[data-side] span{font-size:13px!important}#commandStatus strong{font-size:14px}#commandStatus small{font-size:13px} .commandNativeTotal{font-size:16px}}
+@media(prefers-reduced-motion:reduce){#table #strip *{animation:none!important;transition:none!important}}
+#commandNotice{margin:8px 0 12px;padding:8px;border-left:2px solid #a3844b;color:#e7d4b2;font:500 14px/1.2 var(--text,serif);background:#111b23}
+#commandNotice[hidden]{display:none!important}
+/* Score model may add a genuine 0–500 component to each tablet. Keep the
+   raw native points/HP separate and stack the component even on a Fold. */
+#table[data-command-pair]>#strip>#concordBalance>button[data-side]:has(.scoreSide:not([hidden])){flex-direction:column;gap:1px!important}
+#table[data-command-pair]>#strip>#concordBalance .scoreSide[hidden]{display:none!important}
+
+/* Tide facts remain in the status and ledger; avoid drawing boats across command targets. */
+#table[data-command-pair]>#strip>#tideline{display:none!important}
