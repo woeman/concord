@@ -74,8 +74,8 @@
   const bytes = async f => { const r = await fetch(home + 'land/' + f); if (!r.ok) throw new Error(f + ' ' + r.status); return new Uint8Array(await r.arrayBuffer()); };
   const load = f => CONCORD_GLB(`${home}models/${f}.glbz`).then(m => { const g = m.g, t = m.tx, b = g.boundingBox; geo[f] = g; pic[f] = t; t.anisotropy = 8; wide[f] = Math.max(b.max.x - b.min.x, b.max.z - b.min.z); });
   async function loadLand() {
-    const [ground, relief, far, hills, sea, plants] = await Promise.all([image('ground.webp'), bytes('relief.bin'), image('beyond.webp'), bytes('beyond.bin'), image('sea.webp'), fetch(home + 'land/plants.json').then(r => r.json())]);
-    if (relief.length !== (2 * MAPS[ID].W + 1) * (2 * MAPS[ID].H + 1)) throw new Error('the heights do not fit the board'); Object.assign(land, { ground, relief, far, hills, sea, plants, ready: true });
+    const [ground, relief, beyond, plants] = await Promise.all([image('ground.webp'), bytes('relief.bin'), ISR_BEYOND.load(image, bytes), fetch(home + 'land/plants.json').then(r => r.json())]), sea = beyond.sea;
+    if (relief.length !== (2 * MAPS[ID].W + 1) * (2 * MAPS[ID].H + 1)) throw new Error('the heights do not fit the board'); Object.assign(land, { ground, relief, beyond, sea, plants, ready: true });
   }
   if (typeof MODELS3D !== 'undefined' && MODELS3D.need && typeof CONCORD_GLB !== 'undefined') {
     const M = MODELS3D, was = { need: M.need, versions: M.versions, get: M.get }, KEY = f => `${ID}-m-${f}`; let asked = null;
@@ -148,9 +148,8 @@
   // ---------- the country round the board, the shallows and the salt, and the ways by sea ----------
   const X0 = -90, Z0 = -75, WX = 320, WZ = 380, NX = 128, NZ = 152;
   const texture = (im, srgb) => { const t = new T.Texture(im); if (srgb) t.encoding = T.sRGBEncoding; t.anisotropy = 8; t.needsUpdate = true; return t; };
-  function beyond() {
-    const g = new T.PlaneGeometry(WX, WZ, NX, NZ).rotateX(-Math.PI / 2), p = g.attributes.position; g.translate(X0 + WX / 2, 0, Z0 + WZ / 2); for (let i = 0; i < p.count; i++) p.setY(i, land.hills[i] / 20); g.computeVertexNormals();
-    const m = new T.Mesh(g, new T.MeshStandardMaterial({ map: texture(land.far, true), roughness: 1, transparent: true, alphaTest: 0.02 })); m.position.y = 0.37; m.receiveShadow = true; m.renderOrder = 1; m.raycast = () => {}; m.userData.p = -1; return m;
+  function beyond() { // the shape, the paint and the life of it are in beyond.js
+    return ISR_BEYOND.build({ land, geo, skin, plantShape, sizes: LEAF, top: window.__v3().tiles[0].topM });
   }
   function shallows(mat) {
     const at = 'col *= 1.0 - 0.17 * g;', s = mat.fragmentShader; if (!s.includes(at) || !s.includes('float foam = 0.0, sand = 0.0;') || mat.uniforms.uIsrSea) return; const t = texture(land.sea); t.flipY = false; t.wrapS = t.wrapT = T.ClampToEdgeWrapping; mat.uniforms.uIsrSea = { value: t };

@@ -1,6 +1,7 @@
 # The south: Besor, Beersheba, Arad, the Negev forts, the copper road, Avdat and the desert farms.
 from parts import *
 import kit
+from set_judah import critter, tiny, jug, hatch, hatches, hut, washing, ibex, blob, shrub, folk as man
 FREE = '/mnt/project-files/meshy-models/'  # CC0 models, listed in SOURCES.md there
 _got = {}
 
@@ -31,23 +32,28 @@ def land(m, H, rx, ry, mat, nu=36, nv=30, layers=(), seed=0, wob=.12, edge=.2, k
     P = {}
     for i in range(nu + 1):
         for j in range(nv + 1): a, b, r = at(i / nu * 2 - 1, j / nv * 2 - 1); rim = i in (0, nu) or j in (0, nv); e = step(0, edge, 1 - math.hypot((a - x) / rx, (b - y) / ry)) if not rim else 0; P[i, j] = (a, b, -.012 if rim else max(.004, (H(a, b) + .016) * e))
-    F = {q: [f(*P[q]) for _, f in layers] for q in P}
+    F = {q: [f(*P[q]) for _, f in layers] for q in P}; face = [None]
+    def uvs(c, mt):
+        """laid flat on level ground; on a slope it runs along the slope and down it, and the beds of a rock stay level"""
+        n = face[0]
+        if n.z > .80: return [(p[0] / k, (p[1] + p[2] * .8) / k) for p in c]
+        q = round(math.atan2(n.y, n.x) / (pi / 4)) * pi / 4; h = (cos(q), sin(q)); rock = mt in ('chalk', 'cliff', 'limecrag', 'redcrag', 'darkrock'); return [((p[1] * h[0] - p[0] * h[1]) / k, (p[2] * 1.35 if rock else p[2] - (p[0] * h[0] + p[1] * h[1]) * .8) / k) for p in c]
     def lay(c, fs, t):
         """one flat piece, cut where a layer ends, so the edge of a colour runs smooth"""
-        if t == len(layers): return m.face(c, mat, uv=[(p[0] / k, (p[1] + p[2] * .8) / k) for p in c])
+        if t == len(layers): return m.face(c, mat, uv=uvs(c, mat))
         v = [q[t] for q in fs]
-        if min(v) >= 0: return m.face(c, layers[t][0], uv=[(p[0] / k, (p[1] + p[2] * .8) / k) for p in c])
+        if min(v) >= 0: return m.face(c, layers[t][0], uv=uvs(c, layers[t][0]))
         if max(v) <= 0: return lay(c, fs, t + 1)
         I, IF, O, OF = [], [], [], []
         for i in range(len(c)):
             j = (i + 1) % len(c); (I if v[i] >= 0 else O).append(c[i]); (IF if v[i] >= 0 else OF).append(fs[i])
             if (v[i] >= 0) != (v[j] >= 0): w = min(.94, max(.06, v[i] / (v[i] - v[j]))); p = tuple(c[i][n] + (c[j][n] - c[i][n]) * w for n in range(3)); q = [fs[i][n] + (fs[j][n] - fs[i][n]) * w for n in range(len(layers))]; I.append(p); IF.append(q); O.append(p); OF.append(q)
-        m.face(I, layers[t][0], uv=[(p[0] / k, (p[1] + p[2] * .8) / k) for p in I]); lay(O, OF, t + 1)
+        m.face(I, layers[t][0], uv=uvs(I, layers[t][0])); lay(O, OF, t + 1)
     for i in range(nu):
         for j in range(nv):
             Q = [(i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1)]; c = [P[q] for q in Q]; f = [F[q] for q in Q]
             if any(all(inside(s, p[0], p[1]) for p in c) for s in skip): continue
-            n = (Vector(c[2]) - Vector(c[0])).cross(Vector(c[3]) - Vector(c[1])).normalized()
+            n = (Vector(c[2]) - Vector(c[0])).cross(Vector(c[3]) - Vector(c[1])).normalized(); face[0] = n
             if abs((Vector(c[1]) - Vector(c[0])).cross(Vector(c[2]) - Vector(c[0])).normalized().dot(n)) > .997: lay(c, f, 0)
             else:
                 for T in (((0, 1, 2), (0, 2, 3)) if (i + j) % 2 else ((0, 1, 3), (1, 2, 3))): lay([c[q] for q in T], [f[q] for q in T], 0)
@@ -63,6 +69,16 @@ def _sides(P, w):
     n = len(P); o = []
     for i in range(n): a, b = P[max(0, i - 1)], P[min(n - 1, i + 1)]; l = math.hypot(b[0] - a[0], b[1] - a[1]) or 1; u = (-(b[1] - a[1]) / l, (b[0] - a[0]) / l); q = (w(i / (n - 1)) if callable(w) else w) / 2; o.append(((P[i][0] + u[0] * q, P[i][1] + u[1] * q), (P[i][0] - u[0] * q, P[i][1] - u[1] * q)))
     return o
+def stand(G, x, y, x0=0, y0=0, far=.99, rx=1.0, ry=1.0):
+    """the nearest place further out from the middle where feet would hold: [x, y, height]"""
+    best = None
+    for i in range(40):
+        k = 1 + i * .02; X, Y = x0 + (x - x0) * k, y0 + (y - y0) * k
+        if i and math.hypot((X - x0) / rx, (Y - y0) / ry) > far: break
+        g = math.hypot(G(X + .03, Y) - G(X - .03, Y), G(X, Y + .03) - G(X, Y - .03)) / .06
+        if best is None or g < best[0] - .02: best = (g, X, Y)
+        if g < .42: break
+    return best[1], best[2], G(best[1], best[2])
 def ribbon(m, P, w, G, mat, lift=.01, level=False, k=.5):
     """a road or a stream laid along a line over the ground"""
     S = _sides(P, w); L = 0
@@ -129,7 +145,7 @@ def longtent(m, x, y, z, w, d, h, turn=0, cloth='goathair', lining='red', poles=
                 c = [(i / nu, V[j]), ((i + 1) / nu, V[j]), ((i + 1) / nu, V[j + 1]), (i / nu, V[j + 1])]; p = [f(*q) for q in c]; U = [(q[0] * w / .5, q[1]) for q in c]; m.face(p, cloth, uv=U); m.face([(a, b, e - .005) for a, b, e in p[::-1]], cloth, uv=U[::-1])
         for s in (0, 1): X = (s - .5) * w; q = [(X, -d * .30, 0), (X, d / 2, 0), f(s, 1), f(s, .8), f(s, .42), (X, -d * .30, h * .66)]; m.both(q, cloth, k=.3)
         for i in range(poles):
-            u = i / (poles - 1); X = (u - .5) * w * .97; a = f(u, 0); m.tube([(X, -d / 2, -.01), (X, -d / 2, a[2] + .008)], .0045, 'timber', 4); m.tube([(X, -d / 2, a[2]), (X * 1.06, -d / 2 - h * .9, 0)], .0022, '#d8c49a', 3); m.tube([(X, -.08 * d, 0), (X, -.08 * d, h * 1.03)], .005, 'timber', 4); b = f(u, .8); m.tube([(X, b[1], b[2] + .004), (X * 1.06, d / 2 + h * .55, 0)], .0022, '#d8c49a', 3)
+            u = i / (poles - 1); X = (u - .5) * w * .97; a = f(u, 0); m.tube([(X, -d / 2, -.01), (X, -d / 2, a[2] - .004)], .0045, 'timber', 4); m.tube([(X, -d / 2, a[2]), (X * 1.06, -d / 2 - h * .9, 0)], .0022, '#d8c49a', 3); m.tube([(X, -.08 * d, 0), (X, -.08 * d, h * .90)], .005, 'timber', 4); b = f(u, .8); m.tube([(X, b[1], b[2] + .004), (X * 1.06, d / 2 + h * .55, 0)], .0022, '#d8c49a', 3)
         for s in (-1, 1): m.tube([(s * w / 2, -.08 * d, h * .78), (s * (w / 2 + h * .8), -.08 * d, 0)], .0022, '#d8c49a', 3)
         m.box(-w * .24, -d * .18, 0, w * .42, d * .56, .008, lining, k=w * .42); m.box(w * .25, -d * .18, 0, w * .4, d * .56, .007, 'ochre', k=.2); D = w * (.02 if seed % 2 else -.02); m.both([(D, -d * .46, .0), (D, d * .1, 0), (D, d * .1, h * .8), (D, -d * .46, h * .56)], ['blue', 'ochre', 'red'][seed % 3], k=.16)
         for i in range(3): m.box(-w * .38 + i * .05, d * .12, .006, .045, .035, .03, ['red', 'blue', 'linen'][(i + seed) % 3], k=.08, bev=.008)
@@ -168,14 +184,14 @@ def besor():
     def H(x, y): d = near(x, y); return .085 + .05 * fbm(x * 1.3, y * 1.3, 0, 4) + .10 * step(.25, .95, y) - .075 * (1 - step(.05, .17, d))
     red = lambda x, y, z=0: min(noise3(x * 2.6, y * 2.6, 0, 9) + .45 * noise3(x * 8, y * 8, 0, 2) - .06, (near(x, y) - .15) * 3, 9 if y < -.06 else max(abs(x) - .78, y - .58) * 3)
     trod = lambda x, y, z=0: 1 - math.hypot((x - .03) / .50, (y - .11) / .20) + .5 * noise3(x * 5, y * 5, 0, 3)
-    G = land(m, H, 1.06, .96, 'turf', 29, 25, [('dust', lambda x, y, z: .135 + .03 * noise3(x * 6, y * 6) - near(x, y)), ('anemone', red), ('dust', trod)], 3, .10)
+    G = land(m, H, 1.06, .96, 'turf', 29, 25, [('dust', lambda x, y, z: .135 + .03 * noise3(x * 6, y * 6) - near(x, y)), ('anemone', red), ('dust', trod)], 3, .10, .34)
     W = [p for p in S if math.hypot(p[0] / 1.06, p[1] / .96) < .95]; ribbon(m, W, lambda t: (.135 + .03 * sin(t * 19)) * min(1, .35 + min(t, 1 - t) * 9), G, 'pool', .02, True, .35)
     longtent(m, -.50, .24, G(-.50, .24) - .004, .58, .27, .17, .22, 'goathair', 'rug2', 4, 0); longtent(m, .18, .46, G(.18, .46) - .006, .66, .28, .18, -.05, 'goathair', 'rug1', 4, 1); longtent(m, .67, .12, G(.67, .12) - .004, .44, .25, .155, -.42, 'goathair', 'rug3', 3, 2)
     fx, fy = .03, .05; fire(m, fx, fy, G(fx, fy), .045)
     for i, (x, y, t, r) in enumerate(((-.17, .04, .3, 'rug4'), (.20, .10, -.3, 'rug2'), (.06, .22, .05, 'rug1'))): m.box(x, y, G(x, y) - .004, .19, .13, .012, '#7a1828', r, k=.19, turn=t)
     for i, (x, y, t, h) in enumerate(((-.17, .05, 1.4, .10), (.20, .11, -1.3, .10), (.07, .21, .1, .10), (-.03, -.08, 3.0, .12), (-.44, .02, .4, .12), (.50, -.13, 2.2, .12), (-.70, -.06, 2.4, .12))): folk(m, x, y, G(x, y) + (.006 if i < 3 else -.003), i, .145, t, 'staff' if i == 5 else 'jar' if i == 6 else None, i < 3)
-    free(m, 'caravan-camel-far', -.34, -.26, G(-.34, -.26) - .006, .30, -2.5, 1400); free(m, 'camel-far', .30, -.17, G(.30, -.17) - .006, .27, -.7, 850); free(m, 'camel-far', -.86, .04, G(-.86, .04) - .006, .26, -1.2, 850)
-    for i, (x, y, t) in enumerate(((.50, -.26, -2.0), (.60, -.20, -1.4), (.70, -.27, -2.3), (.82, -.19, .4), (.62, -.68, 1.2), (.30, -.66, 1.5), (.42, -.78, 2.6), (-.62, -.66, .9), (-.50, -.76, 2.9))): beast(m, x, y, G(x, y) - .002, 'goat' if i % 3 else 'sheep', t, 1.6, i)
+    free(m, 'caravan-camel-far', -.34, -.26, G(-.34, -.26) - .006, .30, -2.5, 1400); free(m, 'camel-far', .30, -.17, G(.30, -.17) - .006, .27, -.7, 1350); free(m, 'camel-far', -.80, .04, G(-.80, .04) - .006, .26, -1.2, 1100)
+    for i, (x, y, t) in enumerate(((.50, -.26, -2.0), (.60, -.20, -1.4), (.70, -.27, -2.3), (.82, -.19, .4), (.62, -.68, 1.2), (.30, -.66, 1.5), (.42, -.78, 2.6), (-.62, -.66, .9), (-.50, -.76, 2.9))): (beast if i < 3 else critter)(m, x, y, G(x, y) - .002, 'goat' if i % 3 else 'sheep', t, 1.6, i)
     n = 0
     for i in range(2600):
         x, y = rnd(i, 1.37) * 2 - 1, rnd(i, 2.71) * 1.8 - .9
@@ -184,6 +200,11 @@ def besor():
     for i, (x, y) in enumerate(((-.93, -.33), (-.60, -.47), (-.16, -.66), (.24, -.55), (.56, -.33))): reeds(m, x, y, G(x, y) - .005, .11, 9, i, .05)
     tamarisk(m, -.82, .46, G(-.82, .46), .34, 1); tamarisk(m, .78, .52, G(.78, .52), .38, 4); acacia(m, -.30, .72, G(-.30, .72), .36, 2)
     pebbles(m, [(S[i][0] + .09 * (1 if i % 2 else -1) * .8, S[i][1] + .085 * (1 if i % 2 else -1)) for i in range(6, len(S) - 7, 2)], G, .017)
+    # behind the tents: a goatskin of milk swung from three poles, washing, brushwood, kids at play by their mothers
+    X, Y = .50, .66; z = G(X, Y); [m.tube([(X + cos(a) * .06, Y + sin(a) * .06, z - .01), (X, Y, z + .15)], .004, 'timber', 3) for a in (0, 2.1, 4.2)]; m.tube([(X - .045, Y, z + .075), (X, Y, z + .058), (X + .045, Y, z + .080)], .022, '#4a3226', 6, r1=.010); [m.tube([(X + q * .035, Y, z + .085), (X, Y, z + .145)], .0015, '#d8c49a', 3) for q in (-1, 1)]; folk(m, X - .09, Y + .03, z, 5, .145, 1.9)
+    washing(m, (-.62, .52), (-.28, .60), min(G(-.62, .52), G(-.28, .60)) - .004, .13, 5, 2)
+    for i in range(12): a = i * .9; x, y = .02 + (i % 4) * .035, .72 + .012 * (i % 3); m.tube([(x - .05, y - .03 + .01 * i, G(x, y) + .006 + .008 * (i // 4)), (x + .06, y + .02 - .006 * i, G(x, y) + .014 + .008 * (i // 4))], .006, '#7a5a40', 3)
+    for i, (x, y, t) in enumerate(((-.10, .84, .4), (.16, .80, 2.0), (.24, .86, 1.2), (-.56, .74, 2.6))): critter(m, x, y, G(x, y) - .002, 'goat', t, [1.5, 1.0, .9, 1.4][i], i)
     return m, 1024
 
 def gate4(m, x, y, z, w, d, h, turn=0, mat='field', wallm='mudbrick', drop=.1):
@@ -216,7 +237,7 @@ def wedge(m, a, b, c, d, z, seed, h=(.055, .085)):
 def beersheba():
     """Beersheba about 2,750 years ago: an oval town laid out to one plan, with a double wall of rooms, a street running all the way round, houses set like spokes, three pillared storehouses by the gate and a deep well outside it"""
     m = Model('beersheba'); m.smooth = 32; T = .17; N = 36; A0 = -pi / 2 + pi / N
-    top = oval(.90, .68, N, A0, wob=.012, seed=3); tell(m, top, T, .25, 'tellbare', 'court', seed=6, n=64, rows=5, steep=1.5); W = inset(top, .028)
+    top = oval(.90, .68, N, A0, wob=.012, seed=3); hill = tell(m, top, T, .25, 'tellbare', 'court', seed=6, n=64, rows=5, steep=1.5); W = inset(top, .028)
     def I(d):
         o = []
         for i in range(N): a, b, c = W[i - 1], W[i], W[(i + 1) % N]; l = math.hypot(c[0] - a[0], c[1] - a[1]); q = d(i) if callable(d) else d; o.append((b[0] - (c[1] - a[1]) / l * q, b[1] + (c[0] - a[0]) / l * q))
@@ -252,9 +273,17 @@ def beersheba():
     m.tube([(wx - .06, wy, .148), (wx + .06, wy, .148)], .006, 'timber', 5); m.tube([(wx, wy, .146), (wx, wy, .05)], .002, '#d8c49a', 3)
     for x, y, t in ((-.50, -.96, .5), (-.20, -1.0, -.35)):
         with m.at(x, y, .028, t): room(m, quad(0, 0, .11, .045), 0, .026, 'honeysmall', 'pool', None, .010, .010)
-    for i, (x, y, kd, t) in enumerate(((-.58, -.93, 'camel', -.3), (-.55, -1.02, 'goat', .6), (-.17, -1.07, 'goat', 1.6), (-.10, -.98, 'donkey', 2.9))): beast(m, x, y, .024, kd, t, .8, i, 'linen' if kd == 'donkey' else None)
-    for i, (x, y, z, l) in enumerate(((-.27, -.92, .04, 'jar'), (-.38, -.99, .03, None), (-.24, -.84, .03, 'jar'), (.02, -.84, .09, 'jar'), (-.06, -.38, T + .006, 'jar'), (.02, -.52, T + .008, 'staff'))): person(m, x, y, z, i, .062, i * 1.7, l)
-    for i, (x, y, h) in enumerate(((-.68, -.84, .26), (.60, -.82, .24), (1.10, -.20, .22))): h and tamarisk(m, x, y, -.004, h, i, 7)
+    for i, (x, y, kd, t) in enumerate(((-.58, -.93, 'camel', -.3), (-.55, -1.02, 'goat', .6), (-.17, -1.07, 'goat', 1.6), (-.10, -.98, 'donkey', 2.9))): critter(m, x, y, .024, kd, t, .8, i, 'linen' if kd == 'donkey' else None)
+    for i, (x, y, z, l) in enumerate(((-.27, -.92, .04, 'jar'), (-.38, -.99, .03, None), (-.24, -.84, .03, 'jar'), (.02, -.84, .09, 'jar'), (-.06, -.38, T + .006, 'jar'), (.02, -.52, T + .008, 'staff'))): man(m, x, y, z, i, .062, i * 1.7, l)
+    for i, (x, y, h) in enumerate(((-.68, -.84, .26), (.60, -.82, .24), (1.10, -.20, .22))): h and tamarisk(m, x, y, -.004, h, i, 6)
+    # the far side: gardens watered from the town's drains, and a flock coming home along the foot of the wall
+    gz = .012; apron(m, .50, .17, 'dust', 30, 8, .014, .2, .16, .99)
+    for i, (x, y, t, mt) in enumerate(((-.10, .985, .10, 'barley'), (.14, 1.00, .0, 'vine'), (.38, .965, -.14, 'barley'))): crops(m, x, y, gz, .20, .115, mt, 4, t, .022); [drywall(m, [(x + cos(t) * a - sin(t) * b * .07, y + sin(t) * a + cos(t) * b * .07) for a in (-.11, .0, .11)], .014, .022, gz, 'terrace', k=.2, drop=.02) for b in (-1, 1)]
+    tiny(m, .02, 1.0, gz, 1, .062, 2, 'jar'); tiny(m, .26, .97, gz, 4, .062, 3)
+    for i in range(4): x, y, z = hill(.555 + .014 * i, .36 + .06 * (i % 3)); critter(m, x, y, z - .004, 'goat' if i % 3 else 'sheep', pi + .15 * (i % 2), .8, i)
+    x, y, z = hill(.665, .42); tiny(m, x, y, z, 0, .062, 1.4, 'staff')
+    for i, (u, v) in enumerate(((.30, .25), (.37, .12), (.72, .16), (.80, .30), (.46, .10), (.90, .2))): x, y, z = hill(u, v); shrub(m, x, y, z, .034 + .012 * (i % 3), ['olive', 'oak', 'olive'][i % 3], i)
+    for i, (u, v) in enumerate(((.33, .5), (.41, .6), (.60, .12), (.76, .5), (.86, .55), (.15, .5))): x, y, z = hill(u, v); rocks(m, x, y, z, .05, 1, 'limecrag', i)
     return m, 1536
 
 def arad():
@@ -271,14 +300,14 @@ def arad():
             for u, o in ((i / n, .0), ((i + 1) / n, .058)): a, b = -s + 2 * s * u, -s - o; c, e = cos(k * pi / 2), sin(k * pi / 2); P.append((cx + a * c - b * e, cy + a * e + b * c))
             tooth.append((P[-2], P[-1], k, i))
     Q = quad(cx, cy, 2 * s - .10, 2 * s - .10); h = .13; z = T - .002; deck(m, P, z + h, 'roof', [Q], k=.3); L = len(P)
-    for i in range(L): a, b = P[i], P[(i + 1) % L]; m.face([(*a, z - .05), (*b, z - .05), (*b, z + h), (*a, z + h)], 'honeysmall' if i % 2 == 0 else 'field', k=.28)
+    for i in range(L): a, b = P[i], P[(i + 1) % L]; m.face([(*a, z - .10), (*b, z - .10), (*b, z + h), (*a, z + h)], 'honeysmall' if i % 2 == 0 else 'field', k=.28)
     for i in range(4): a, b = Q[i], Q[(i + 1) % 4]; m.face([(*b, z), (*a, z), (*a, z + h), (*b, z + h)], 'field', k=.3)
     for a, b, k, i in tooth:
         if k == 0 and i in (2, 3): continue
         with m.at(*mix(a, b, .5), z + h - .002, math.atan2(b[1] - a[1], b[0] - a[0])): l = math.hypot(b[0] - a[0], b[1] - a[1]); merlons(m, -l / 2 + .01, l / 2, .011, 0, 3, .026, .026, .018, 'mudpale')
     for k in range(4):
         with m.at(cx, cy, 0, k * pi / 2):
-            tower(m, -s - .01, -s - .01, z - .07, .125, .125, .27, 'honeysmall', 'mudwash', 0, .28)
+            tower(m, -s - .01, -s - .01, z - .15, .125, .125, .35, 'honeysmall', 'mudwash', 0, .46)
             for q in ((-.078, .078) if k == 0 else ()): tower(m, q, -s - .035, z - .07, .088, .13, .26, 'honeysmall', 'mudwash', 0, .28)
     m.box(cx, cy - s - .036, z - .01, .062, .025, .095, DARK, k=.1); m.box(cx, cy - s - .040, z + .083, .075, .04, .014, 'timber', k=.1); m.box(cx, cy - s - .02, z + .097, .07, .08, .045, 'mudwash', 'roof', k=.2)
     # inside: storerooms with their jars, quarters, a granary and the open court
@@ -290,8 +319,8 @@ def arad():
     for i in range(3): y = cy - i0 + .075 + i * .135; q = quad(cx + i0 - .065, y, .13, .13); room(m, q, z, .09 - .012 * i, ['lime', 'mudwash', 'mudwarm'][i], 'roof', 'field', .012, .018); opening(m, q[3], q[0], .5, z, .03, .05)
     awning(m, cx + i0 - .065, cy - i0 + .075, z + .072, .09, .08, .05, 'red'); awning(m, cx + i0 - .20, cy + .07, z + .006, .12, .10, .075, 'blue'); m.box(cx + i0 - .065, cy + .07 - .01, z + .050, .09, .07, .006, 'grain', k=.2)
     for i in range(4): X, Y = cx + i0 - .215 + .075 * (i % 2), cy + i0 - .09 + .08 * (i // 2) - .02; 0 if i > 1 else (m.lathe(X + .06, Y + .0, z, [(.040, 0), (.040, .07), (.026, .098), (0, .106)], 12, 'mudpale', k=.2), m.box(X + .06, Y - .040, z + .035, .018, .012, .02, DARK))
-    for i, (x, y, l) in enumerate(((.16, .18, 'staff'), (.24, .17, 'staff'), (.20, .32, 'jar'), (.10, .30, None), (.34, .36, None))): person(m, x, y, z + .006, i, .066, i * 1.9, l)
-    beast(m, .13, .10, z + .006, 'donkey', .6, .75, 1, 'linen'); [person(m, cx + x, cy + y, z + h + .0, 0, .062, t, 'staff') for x, y, t in ((.22, -s + .012, 0), (-s + .01, .12, -1.57))]
+    for i, (x, y, l) in enumerate(((.16, .18, 'staff'), (.24, .17, 'staff'), (.20, .32, 'jar'), (.10, .30, None), (.34, .36, None))): man(m, x, y, z + .006, i, .066, i * 1.9, l)
+    critter(m, .13, .10, z + .006, 'donkey', .6, .75, 1, 'linen'); [man(m, cx + x, cy + y, z + h + .0, 0, .062, t, 'staff') for x, y, t in ((.22, -s + .012, 0), (-s + .01, .12, -1.57))]
     # the cistern, cut in the rock at the foot of the hill, and the channel that fills it
     c = cist if area(cist) > 0 else cist[::-1]; deck(m, c, CZ, 'chalk', [hole], k=.5)
     for i in range(6): a, b = c[i], c[(i + 1) % 6]; A, B = mix(a, mid(c), -.10), mix(b, mid(c), -.10); m.face([(*A, CZ - .07), (*B, CZ - .07), (*b, CZ), (*a, CZ)], 'limecrag', k=.45)
@@ -300,8 +329,8 @@ def arad():
     for a, b in ((0, 1), (1, 2), (3, 0)): drywall(m, [mix(hole[a], mid(hole), -.16), mix(mix(hole[a], hole[b], .5), mid(hole), -.16), mix(hole[b], mid(hole), -.16)], .022, .020, CZ, 'honeysmall', drop=.004)
     ch = smooth([(.305, -.13), (.315, -.25), (.285, -.36), (.27, -.455)], 4); g2 = lambda x, y: max(G(x, y), CZ if y < -.37 else 0); ribbon(m, ch, .032, g2, 'pool', .014, True, .2)
     for q in (-1, 1): drywall(m, [(x + q * .026, y) for x, y in ch], .018, .022, g2, 'honeysmall', k=.2)
-    for i, (x, y, l, t) in enumerate(((.10, -.42, 'jar', 1), (.40, -.60, 'jar', 2.5), (.02, -.50, None, 1.5))): person(m, x, y, CZ, i + 1, .066, t, l)
-    beast(m, .47, -.80, G(.47, -.80), 'donkey', 2.2, .8, 2, 'clay'); beast(m, .60, -.62, G(.60, -.62), 'donkey', 1.7, .8, 2, 'linen')
+    for i, (x, y, l, t) in enumerate(((.10, -.42, 'jar', 1), (.40, -.60, 'jar', 2.5), (.02, -.50, None, 1.5))): man(m, x, y, CZ, i + 1, .066, t, l)
+    critter(m, .47, -.80, G(.47, -.80), 'donkey', 2.2, .8, 2, 'clay'); critter(m, .60, -.62, G(.60, -.62), 'donkey', 1.7, .8, 2, 'linen')
     # the old town below: broad rooms, each with its door in the long side, a bench and a post in the middle, and a yard in front
     tw = smooth([(-1.0, .28), (-.94, -.10), (-.80, -.46), (-.50, -.76), (-.12, -.90), (.24, -.92)], 4); drywall(m, tw, .050, .062, G, 'fieldbig', 'terrace', .35)
     for i in range(2, len(tw) - 1, 4): a, b = tw[i - 1], tw[i + 1]; t = math.atan2(b[1] - a[1], b[0] - a[0]); m.lathe(*tw[i], G(*tw[i]) - .02, [(.062, 0), (.056, .115), (.040, .115), (.038, .07), (0, .07)], 9, 'fieldbig', k=.35, a0=t - pi, a1=t); m.lathe(*tw[i], G(*tw[i]) + .05, [(.05, 0), (0, .001)], 9, 'fieldbig', k=.3)
@@ -314,9 +343,15 @@ def arad():
             if roofed: roofs(m, 0, .03, h - .014, 0, [2, 5, 1, 3, 8, 6][i // 3], .032)
             else: m.box(0, .04, .009, .014, .014, .03, 'honey', k=.1); m.box(0, .03 + d / 2 - .024, .009, w - .036, .014, .012, 'honeysmall', k=.1)
             i % 2 and m.lathe(w * .22, y0 - .05, .006, [(.016, 0), (.014, .014), (0, .016)], 7, 'claypale', k=.1); i % 4 == 0 and jar(m, -w * .25, y0 - .03, .008, .042)
-    for i, (x, y, kd) in enumerate(((-.62, .08, 'goat'), (-.57, .11, 'sheep'), (-.30, -.38, 'goat'), (-.88, .36, 'sheep'))): beast(m, x, y, G(x, y), kd, i * 2, .9, i)
-    for i, (x, y) in enumerate(((-.58, -.17), (-.30, -.06), (-.42, .17), (-.02, -.79))): person(m, x, y, G(x, y), i + 3, .064, i, 'jar' if i == 1 else None)
+    for i, (x, y, kd) in enumerate(((-.62, .08, 'goat'), (-.57, .11, 'sheep'), (-.30, -.38, 'goat'), (-.88, .36, 'sheep'))): critter(m, x, y, G(x, y), kd, i * 2, .9, i)
+    for i, (x, y) in enumerate(((-.58, -.17), (-.30, -.06), (-.42, .17), (-.02, -.79))): man(m, x, y, G(x, y), i + 3, .064, i, 'jar' if i == 1 else None)
     tamarisk(m, .80, -.52, G(.80, -.52), .26, 2); acacia(m, .86, -.12, G(.86, -.12), .22, 3); fruit(m, -.28, .76, G(-.28, .76), .18, 'olive', 2); fruit(m, -.80, -.62, G(-.80, -.62) - .0, .16, 'olive', 3)
+    # the far side of the hill: a patrol path, goats on the slope, an old field held by a wall
+    man(m, cx + .05, cy + s - .012, z + h, 3, .062, pi, 'staff'); man(m, cx + s - .01, cy - .10, z + h, 2, .062, 1.57, 'staff')
+    drywall(m, smooth([(.70, .74), (.84, .50), (.88, .24), (.84, .02)], 4), .026, .035, G, 'terrace', k=.3)
+    for i, (x, y, t) in enumerate(((.74, .44, 1.2), (.78, .30, 1.9), (.74, .20, .7), (.00, .84, 2.9))): x, y, q = stand(G, x, y, rx=1.04, ry=.98, far=.95); critter(m, x, y, q - .002, 'goat' if i % 2 else 'sheep', t, .9, i)
+    fruit(m, .80, .66, G(.80, .66), .17, 'olive', 5, 5); fruit(m, .58, .90, G(.58, .90), .13, 'fig', 1, 5)
+    for i, (x, y) in enumerate(((.24, .82), (.52, .80), (-.10, .70), (.76, .06), (-.22, .50), (.66, -.30))): shrub(m, x, y, G(x, y), .034 + .01 * (i % 3), ['olive', 'oak'][i % 2], i)
     return m, 1024
 
 def grade(H, x, y, e=.03): return math.hypot(H(x + e, y) - H(x - e, y), H(x, y + e) - H(x, y - e)) / (2 * e)
@@ -328,7 +363,7 @@ def negevfort():
     """A small fort of the Negev highlands, about 950 BC: a ring of rooms built end to end that is itself the wall, an open court with tents inside, a cistern, and a watchman looking out over bare ridges"""
     m = Model('negevfort'); m.smooth = 34; T = .36
     def H(x, y):
-        d = (abs(x / .69) ** 2.6 + abs(y / .53) ** 2.6) ** (1 / 2.6) - 1; k = noise3(x * 2.6, y * 2.6, 0, 4) * .34 + noise3(x * 8, y * 8, 0, 6) * .12; o = step(0, .2, d); low = 1 - step(0, .66, max(0, d + k * step(0, .35, d))); led = low * 3; led = (math.floor(led) + step(.36, .64, led % 1)) / 3
+        d = (abs(x / .69) ** 2.6 + abs(y / .53) ** 2.6) ** (1 / 2.6) - 1; k = noise3(x * 2.6, y * 2.6, 0, 4) * .34 + noise3(x * 6, y * 6, 0, 6) * .05; o = step(0, .2, d); low = 1 - step(0, .66, max(0, d + k * step(0, .35, d))); led = low * 3; led = (math.floor(led) + step(.36, .64, led % 1)) / 3
         return .03 + (T - .046) * (.25 * low + .75 * led) + o * (.17 * math.exp(-((x + .74) / .17) ** 2 - ((y - .44) / .20) ** 2) + .13 * math.exp(-((x - .80) / .16) ** 2 - ((y + .30) / .22) ** 2))
     G = land(m, H, 1.08, .94, 'tellbare', 38, 34, [('dust', lambda x, y, z: .045 - abs(x - .02 - .16 * sin((y + .4) * 4)) if y < -.36 else -1), ('court', lambda x, y, z: 1 - math.hypot(x / .46, y / .34)), ('limecrag', lambda x, y, z: (grade(H, x, y) - 1.15 + .5 * noise3(x * 6, y * 6)) if z > .04 else -1), ('chalk', lambda x, y, z: (grade(H, x, y) - .55 + .5 * noise3(x * 5, y * 5, 0, 2)) if z > .04 else -1)], 5, .15)
     N = 20; O = oval(.60, .445, N, -pi / 2 + pi / N, 0, .01, .03, 5); J = [mix(p, (0, .01), .215 if abs(p[0]) > .3 else .25) for p in O]
@@ -342,16 +377,22 @@ def negevfort():
     # the court
     for x, y, t, c, w in ((-.22, .14, .35, 'goathair', .26), (.10, .20, -.1, 'goathair', .26), (-.24, -.10, 1.1, 'linen', .17)): parts_tent(m, x, y, T, w, w * .62, .105, t, c)
     awning(m, .28, .08, T, .15, .12, .09, 'red', .3); cistern(m, .20, -.11, T, .062, 1.5, 5); fire(m, -.03, -.04, T, .026)
-    for i, (x, y, l) in enumerate(((-.07, -.09, None), (.03, .00, None), (-.09, .0, None), (.13, -.19, 'jar'), (.02, -.28, 'staff'), (.29, .05, None))): person(m, x, y, T, i, .078, i * 1.5 + 1, l)
-    for i, (x, y, kd) in enumerate(((.33, -.05, 'donkey'), (.02, .09, 'goat'), (-.12, -.20, 'goat'), (-.07, -.23, 'sheep'))): beast(m, x, y, T, kd, 1.9 * i + .4, .9, i, 'ochre' if kd == 'donkey' else None)
+    for i, (x, y, l) in enumerate(((-.07, -.09, None), (.03, .00, None), (-.09, .0, None), (.13, -.19, 'jar'), (.02, -.28, 'staff'), (.29, .05, None))): man(m, x, y, T, i, .078, i * 1.5 + 1, l)
+    for i, (x, y, kd) in enumerate(((.33, -.05, 'donkey'), (.02, .09, 'goat'), (-.12, -.20, 'goat'), (-.07, -.23, 'sheep'))): critter(m, x, y, T, kd, 1.9 * i + .4, .9, i, 'ochre' if kd == 'donkey' else None)
     # the watchman on his tower
     tx, ty = mix(O[4], J[4], .4); m.box(tx, ty, T - .05, .15, .15, .25, 'fieldbig', 'roof', k=.3, taper=.94)
     with m.at(tx, ty, T): parapet(m, .14, .14, .199, 'field', .016, .022)
-    person(m, tx + .01, ty - .02, T + .20, 0, .10, .3, 'staff'); m.tube([(tx - .045, ty + .04, T + .2), (tx - .045, ty + .04, T + .31)], .004, 'timber', 4); awning(m, tx, ty + .01, T + .2, .12, .11, .115, 'ochre')
+    man(m, tx + .01, ty - .02, T + .20, 0, .10, .3, 'staff'); m.tube([(tx - .045, ty + .04, T + .2), (tx - .045, ty + .04, T + .31)], .004, 'timber', 4); awning(m, tx, ty + .01, T + .2, .12, .11, .115, 'ochre')
     # outside: the track up, a loaded string coming in, thorn trees
-    for i, (x, y, kd) in enumerate(((.11, -.60, 'donkey'), (.16, -.72, 'camel'))): beast(m, x, y, G(x, y) - .002, kd, 1.9, .95, i, ['clay', 'blue'][i])
-    person(m, .03, -.52, G(.03, -.52), 1, .078, 2.9, 'staff'); acacia(m, -.66, -.56, G(-.66, -.56), .27, 2); acacia(m, .84, .28, G(.84, .28) - .01, .24, 5); tamarisk(m, .62, -.62, G(.62, -.62), .20, 2)
+    for i, (x, y, kd) in enumerate(((.11, -.60, 'donkey'), (.16, -.72, 'camel'))): critter(m, x, y, G(x, y) - .002, kd, 1.9, .95, i, ['clay', 'blue'][i])
+    man(m, .03, -.52, G(.03, -.52), 1, .078, 2.9, 'staff'); acacia(m, -.66, -.56, G(-.66, -.56), .27, 2); acacia(m, .84, .28, G(.84, .28) - .01, .24, 5); tamarisk(m, .62, -.62, G(.62, -.62), .20, 2)
     pebbles(m, [(cos(i * 2.4) * (.66 + .2 * rnd(i, 2)), sin(i * 2.4) * (.56 + .2 * rnd(i, 3))) for i in range(34)], G, .030, ('#d8ccb0', '#b9a888', '#e8deca', '#9d8a6c'), 2)
+    # the far side: a herd on the ledges, wild goats, and a wall across the gully that holds a strip of green
+    for i, (x, y, k) in enumerate(((.28, .66, 1.2), (.40, .70, 1.0))): m.prism(oval(.085, .055, 9, 0, x, y + .01, .3, i), G(x, y) - .10, .10, 'chalk', 'tellbare', k=.5, taper=1.35); ibex(m, x, y + .012, G(x, y) - .001, [2.9, .2][i], k)
+    for i, (x, y, t) in enumerate(((-.10, .72, 2.9), (.02, .76, 3.3), (-.20, .76, 2.6), (-.06, .82, 3.0), (-.68, .10, 1.2), (-.72, -.02, 1.7))): x, y, z = stand(G, x, y, rx=1.08, ry=.94, far=.93); critter(m, x, y, z - .003, 'goat' if i % 3 else 'sheep', t, 1.0, i)
+    man(m, *stand(G, .14, .74, rx=1.08, ry=.94, far=.94), 3, .078, 1.5, 'staff'); drywall(m, smooth([(-.62, .68), (-.44, .76), (-.28, .86)], 4), .026, .04, G, 'terrace', k=.3)
+    for i, (x, y) in enumerate(((-.50, .68), (-.40, .72), (.60, .62), (.86, .06), (.20, .84), (-.84, -.20), (-.90, .16), (.50, .76), (.78, -.46), (.34, .58))): shrub(m, x, y, G(x, y) - .004, .036 + .012 * (i % 3), ['olive', 'oak', 'olive'][i % 3], i)
+    acacia(m, .32, .84, G(.32, .84) - .01, .19, 7)
     return m, 1024
 parts_tent = tent
 
@@ -365,20 +406,26 @@ def heap(m, x, y, z, r, h, mats, n=14, seed=0, base=None):
     m.hill(x, y, r, h, base or mats[0], seed, seg=12, rows=3, rough=.3, shape=1.1, z=z - .006)
     for i in range(n): a = i * 2.4 + seed; q = r * math.sqrt((i + .5) / n) * .95; l = r * (.13 + .10 * rnd(i, seed)); m.lathe(x + cos(a) * q, y + sin(a) * q, z + h * (1 - q / r) * .9 - l * .1, [(l, 0), (l * .8, l * .7), (0, l)], 5, mats[i % len(mats)], a0=a, a1=a + 2 * pi)
 
+def drape(m, x, h, cloth='blue'):
+    """a saddle cloth over a camel's hump, hanging down on both sides. h: how high the camel is"""
+    S = [(-.076, .52), (-.078, .64), (-.056, .80), (-.022, .905), (.022, .905), (.056, .80), (.078, .64), (.076, .52)]; U = (-.085, -.045, 0, .045, .085); f = lambda u, q: (x + u, q[0] * (1 - abs(u) * 1.2), h * (q[1] - (abs(u) / .085) ** 2 * .10 * max(0, q[1] - .55) / .35) + .012)
+    for a, b in zip(U, U[1:]):
+        for i, (p, q) in enumerate(zip(S, S[1:])): c = [f(a, q), f(a, p), f(b, p), f(b, q)]; uv = [((i + 1) / 3.5, a / .17), (i / 3.5, a / .17), (i / 3.5, b / .17), ((i + 1) / 3.5, b / .17)]; m.face(c, cloth, uv=uv); i in (0, 6) and m.face(c[::-1], cloth, uv=uv[::-1])
+
 def copper():
     """The copper road from the Arabah: camels and donkeys loaded with round copper ingots setting out along a dry wadi, past a small clay furnace with its bellows, black slag and green ore"""
     m = Model('copper'); m.smooth = 46
     B = smooth([(-1.1, -.52), (-.66, -.66), (-.20, -.58), (.26, -.72), (.66, -.62), (1.1, -.42)], 6); near = lambda x, y: min(math.hypot(x - a, y - b) for a, b in B)
     def H(x, y): return .125 + .03 * fbm(x * 1.6, y * 1.6, 0, 2) - .105 * (1 - step(.08, .21, near(x, y))) + .22 * step(.42, 1.0, y + .25 * abs(x) + .12 * noise3(x * 3, y * 3, 0, 4))
     G = land(m, H, 1.06, .96, 'tellbare', 30, 26, [('dust', lambda x, y, z: .135 + .02 * noise3(x * 6, y * 6) - near(x, y)), ('#3a302b', lambda x, y, z: .25 + .09 * noise3(x * 7, y * 7) - math.hypot(x + .34, (y - .30) * 1.2)), ('redcrag', lambda x, y, z: z - .165 + .03 * noise3(x * 6, y * 6, 0, 3)), ('earth', lambda x, y, z: noise3(x * 2.4, y * 2.4, 0, 6) - .12)], 8, .11)
-    for x, y, r, h, sd in ((-.62, .70, .30, .34, 2), (-.18, .84, .28, .26, 5), (.66, .72, .30, .30, 8)): m.hill(x, y, r, h, 'redcrag', sd, seg=16, rows=5, rough=.42, shape=.8, flat=.3, z=G(x, y) - .09)
+    for x, y, r, h, sd in ((-.62, .70, .30, .34, 2), (-.18, .84, .28, .26, 5), (.66, .72, .30, .30, 8)): m.hill(x, y, r, h, 'redcrag', sd, seg=22, rows=6, rough=.34, shape=.62, flat=.07, z=G(x, y) - .09)
     # the string of animals
     row = ((.70, -.26, 'caravan-camel-far', .36, .12), (.28, -.33, 'donkey-far', .235, .0), (-.06, -.31, 'camel-far', .33, -.02), (-.46, -.34, 'donkey-far', .235, .08))
     for i, (x, y, n, h, t) in enumerate(row):
         z = G(x, y) - .006; free(m, n, x, y, z, h, t, 1150 if 'donkey' not in n else 950)
         with m.at(x, y, z, t):
             dk = 'donkey' in n; w, top = (.060, h * .60) if dk else (.070, h * .68)
-            if not dk and i == 2: m.lathe(-.02, 0, h * .90, [(.085, -.10), (.080, -.03), (.045, .008), (0, .012)], 10, 'blue', k=.12, plan=lambda a: 1 - .22 * abs(sin(a)))
+            if not dk and i == 2: drape(m, -.02, h)
             for q in (-1, 1): basket(m, -.02, q * (w + .028), top - .075, .046, 'ingot' if i != 1 else 'ore', i); m.tube([(-.02, q * (w + .03), top - .02), (-.02, q * w * .6, top + .055), (-.02, 0, top + .068)], .004, '#d8c49a', 4)
     for (x, y, n, h, t), (x2, y2, n2, h2, t2) in zip(row[1:], row): a = (x + h * .42, y, G(x, y) + h * .72); b = (x2 - h2 * .42, y2, G(x2, y2) + h2 * .6); m.tube([a, ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, min(a[2], b[2]) - .03), b], .0035, '#d8c49a', 3)
     for i, (x, y, t, l) in enumerate(((.93, -.20, 1.4, 'staff'), (.47, -.20, 1.2, None), (-.24, -.44, 1.6, 'staff'))): folk(m, x, y, G(x, y) - .004, [0, 2, 3][i], .21, t, l)
@@ -396,6 +443,10 @@ def copper():
     awning(m, .72, .28, G(.72, .28), .34, .24, .20, 'red', -.15); jar(m, .64, .26, G(.64, .26), .10); jar(m, .71, .30, G(.71, .30), .09, 0, 'claypale'); m.box(.82, .27, G(.82, .27), .10, .13, .012, 'blue', k=.1)
     acacia(m, -.88, .36, G(-.88, .36), .42, 1); acacia(m, .34, .72, G(.34, .72) - .01, .36, 4); pebbles(m, [(-.80 + i * .066, B[min(len(B) - 1, int((i * .066 + .30) / 2.2 * len(B)))][1] + .17 * (rnd(i, 7) - .5) * 1.25) for i in range(25)], G, .024, ('#cbb08a', '#9c8468', '#b58a68', '#7d6b5c'), 3)
     for i, (x, y) in enumerate(((-.50, -.49), (.84, -.38), (-.86, -.36))): puff(m, x, y, G(x, y) + .01, .038, 'reeds', i, .8, 6)
+    # the red rocks behind: blocks fallen from them, wild goats, thorn bushes
+    for i, (x, y, k, t) in enumerate(((-.60, .66, 1.5, 2.4), (.64, .70, 1.4, .6))): ibex(m, x, y, G(x, y) + .16, t, k)
+    for i, (x, y) in enumerate(((-.40, .90), (.20, .92), (.42, .88), (.90, .50), (-.92, .58), (-.02, .88))): rocks(m, x, y, G(x, y), .08, 1, 'redcrag', i)
+    for i, (x, y) in enumerate(((.06, .86), (-.44, .80), (.92, .36), (-.96, .10), (.50, -.84), (-.40, -.84))): puff(m, x, y, G(x, y) + .006, .040, ['oak', 'reeds', 'olive'][i % 3], i, .7, 7)
     return m, 1024
 
 def horned(m, x, y, z, h, r, mat='lime', seg=10):
@@ -407,6 +458,7 @@ def horned(m, x, y, z, h, r, mat='lime', seg=10):
 def archhouse(m, x, y, z, w, d, h, turn=0, seed=0, roofed=.6, drop=.10, wash='honey'):
     """a Nabataean house: cut stone, and a roof of slabs laid over a row of round arches. roofed: how much of the roof is on, from the back"""
     with m.at(x, y, z, turn):
+        hatches(m, 0, 0, 0, w, d, h * .5, (1, 2, 3), 2, .020, .026)
         q = quad(0, 0, w, d); n = max(3, round(w / .05)); t = .016; room(m, q, 0, h, wash, 'pave', None, t, h - .01, drop=drop, k=.28); iw, idp = w - 2 * t, d - 2 * t; opening(m, q[0], q[1], .3 + .3 * rnd(seed, 1), .0, .034, h * .55, out=.005, lintel='lime'); opening(m, q[0], q[1], .82, h * .5, .020, .026, out=.005, lintel='lime')
         for i in range(n):  # the arches run front to back; the slabs lie across them
             X = -iw / 2 + iw * (i + .5) / n
@@ -416,10 +468,19 @@ def archhouse(m, x, y, z, w, d, h, turn=0, seed=0, roofed=.6, drop=.10, wash='ho
 def archhall(m, x, y, z, w, d, h, turn=0, seed=0, drop=.10, wash='honey'):
     """the same house seen before its roof is finished: a wide arched front, the row of arches standing behind it, slabs laid over the back ones"""
     with m.at(x, y, z, turn):
+        hatches(m, 0, 0, 0, w, d, h * .5, (1, 2, 3), 2, .020, .026)
         t = .018; q = quad(0, 0, w, d); m.face([(*q[i], .004) for i in range(4)], 'pave', k=.25); m.box(0, d / 2 - t / 2, -drop, w, t, h + drop, wash, k=.28); [m.box(s * (w / 2 - t / 2), -t / 2, -drop, t, d - t, h + drop, wash, k=.28) for s in (-1, 1)]; sp = w - 2 * t - .006; r = sp * .44; m.face([(-w / 2, -d / 2 - .001, -drop), (w / 2, -d / 2 - .001, -drop), (w / 2, -d / 2 - .001, .004), (-w / 2, -d / 2 - .001, .004)], wash, k=.28); n = 4
         for i in range(n):
             with m.at(0, -d / 2 + .002 + (d - t - .02) * i / n, .003): m.slab([(-sp / 2, 0), (sp / 2, 0), (sp / 2, h * .97), (-sp / 2, h * .97)], [rarch(2 * r, max(.006, h * .88 - r), 8)], .017, 'lime' if i else 'honeysmall', k=.25)
         m.box(0, d * .17, h * .985, w * .99, d * .62, .012, 'roofpale', k=.3); roofs(m, 0, d * .17, h * .985 + .012, 0, seed, .034); jar(m, -w * .2, -d * .3, .005, .04); jar(m, w * .22, -d * .05, .005, .045, mat='claypale')
+
+def gable(m, x, y, z, w, d, h, mat='redtile', wall='honeysmall'):
+    """a low pitched roof, its ridge running left to right"""
+    a, b, e = w / 2, d / 2, .012; A = lambda s, t, q: (x + s * a, y + t * b, z + q)
+    for t in (-1, 1):
+        f = [A(-t, t, 0), A(t, t, 0), A(t, 0, h), A(-t, 0, h)]; f = f[::-1] if t > 0 else f; l = math.hypot(b, h); U = [(0, 0), (w / .22, 0), (w / .22, l / .22), (0, l / .22)]; f = [A(-1, -1, e), A(1, -1, e), A(1, 0, h), A(-1, 0, h)] if t < 0 else [A(1, 1, e), A(-1, 1, e), A(-1, 0, h), A(1, 0, h)]; m.face(f, mat, uv=U); g = [A(-1, -1, 0), A(1, -1, 0), A(1, -1, e), A(-1, -1, e)] if t < 0 else [A(1, 1, 0), A(-1, 1, 0), A(-1, 1, e), A(1, 1, e)]; m.face(g, 'timber', k=.2)
+        m.face([A(t, -t, 0), A(t, t, 0), A(t, t, e), A(t, 0, h), A(t, -t, e)], wall, k=.2)
+    m.face([A(-1, 1, 0), A(1, 1, 0), A(1, -1, 0), A(-1, -1, 0)], 'timber', k=.2); m.tube([A(-1.01, 0, h), A(1.01, 0, h)], .009, mat, 5)
 
 def avdat():
     """Avdat, the Nabataeans' caravan town on the incense road: a walled terrace with a colonnade on the hilltop, stone houses roofed over arches down the slope, rooms cut in the chalk below, a wine press, and camels coming in"""
@@ -432,19 +493,19 @@ def avdat():
         return .08 + (B - .08) * step(0, .05, v) + (A - B - .01) * step(.05, .62, v) + k
     top = [(-.62, .16), (-.24, .13), (.20, .13), (.64, .18), (.72, .44), (.58, .74), (.10, .84), (-.44, .78), (-.70, .48)]; T = .60
     plot = [(.44, -.70), (.80, -.58), (.86, -.42), (.70, -.38), (.44, -.50)]
-    G = land(m, H, 1.06, 1.0, 'tellbare', 34, 32, [('chalk', lambda x, y, z: .10 - abs(y - line(max(-1, min(1, x))) - .03) * 1.6), ('dust', lambda x, y, z: .045 - abs(x - (-.56 + .34 * (y + .3))) if -.42 < y < .16 else -1), ('earth', lambda x, y, z: -.10 - (y - line(max(-1, min(1, x)))) + .05 * noise3(x * 5, y * 5)), ('turf', lambda x, y, z: noise3(x * 2.6, y * 2.6, 0, 12) - .27)], 9, .10, skip=[inset(top, .03)])
+    G = land(m, H, 1.06, 1.09, 'tellbare', 34, 32, [('chalk', lambda x, y, z: max(.10 - abs(y - line(max(-1, min(1, x))) - .03) * 1.6, .035 - abs(z - .27 + .05 * noise3(x * 3, y * 3, 0, 4)) + .03 * noise3(x * 9, y * 9, 0, 4) if y > .55 else -1)), ('dust', lambda x, y, z: .045 - abs(x - (-.56 + .34 * (y + .3))) if -.42 < y < .16 else -1), ('earth', lambda x, y, z: -.10 - (y - line(max(-1, min(1, x)))) + .05 * noise3(x * 5, y * 5)), ('turf', lambda x, y, z: noise3(x * 2.6, y * 2.6, 0, 12) - .27 - .5 * max(0, y - .45))], 9, .10, skip=[inset(top, .03)], y=.08)
     # the hilltop: a retaining wall with piers, a paved court, a colonnade along its edge
     p = top; n = len(p); deck(m, p, T, 'pave', k=.45)
     for i in range(n):
         a, b = p[i], p[(i + 1) % n]; l = math.hypot(b[0] - a[0], b[1] - a[1]); m.face([(*a, A - .12), (*b, A - .12), (*b, T), (*a, T)], 'honeybig', k=.34); q = max(1, round(l / .11))
         with m.at(*mix(a, b, .5), 0, math.atan2(b[1] - a[1], b[0] - a[0])):
-            [m.box(-l / 2 + l * (j + .5) / q, -.008, A - .12, .032, .030, T - A + .11, 'honey', k=.25, taper=.95) for j in range(q)] if i < 4 or i == 8 else None; m.box(0, .012, T - .004, l + .01, .030, .030, 'lime', k=.3)
+            [m.box(-l / 2 + l * (j + .5) / q, -.008, A - .12, .032, .030, T - A + .11, 'honey', k=.25, taper=.95) for j in range(q)]; m.box(0, .012, T - .004, l + .01, .030, .030, 'lime', k=.3)
     for i in range(10): x = -.40 + i * .088; horned(m, x, .21, T, .20, .0135)
-    m.box(-.004, .21, T + .199, .86, .046, .024, 'honeysmall', 'lime', k=.25); m.box(-.004, .345, T, .88, .03, .205, 'honey', k=.3); m.box(-.004, .276, T + .222, .90, .19, .014, 'redtile', k=.22)
+    m.box(-.004, .21, T + .199, .86, .046, .024, 'honeysmall', 'lime', k=.25); m.box(-.004, .345, T, .88, .03, .205, 'honey', k=.3); gable(m, -.004, .276, T + .222, .92, .20, .060)
     [opening(m, (-.44, .33), (.43, .33), t, T, .044, .10, lintel=None) for t in (.2, .5, .8)]
     m.box(.52, .34, T - .01, .17, .17, .34, 'honeybig', 'roofpale', k=.3, taper=.95); crown(m, .52, .34, T + .328, .16, .16, 'honey', .05, .026, .018); [m.box(.52 + q * .035, .256, T + .19, .022, .012, .045, DARK, k=.1) for q in (-1, 1)]; opening(m, (.44, .255), (.60, .255), .5, T, .040, .085, lintel='lime')
-    archhouse(m, -.24, .58, T, .26, .15, .11, .05, 4, .6, 0); archhouse(m, .12, .62, T, .26, .15, .11, -.05, 7, .5, 0); m.box(-.50, .50, T, .12, .16, .10, 'honey', 'roofpale', k=.3)
-    for i, (x, y, l) in enumerate(((-.30, .165, None), (.06, .168, 'staff'), (-.52, .25, 'jar'))): person(m, x, y, T, i + 1, .066, i * 2, l)
+    archhouse(m, -.24, .58, T, .26, .15, .11, .05, 4, .6, 0); archhouse(m, .12, .62, T, .26, .15, .11, -.05, 7, .5, 0); hut(m, -.50, .52, T, .13, .17, .10, 'honey', .1, 3, 'roofpale'); hatches(m, -.004, .345, T, .88, .03, .13, (2,), 6, .022, .034); hatches(m, .52, .34, T, .165, .165, .20, (1, 2), 2, .022, .036); hatch(m, .52, .426, T, .04, .07, pi, 'lime'); [m.box(-.40 + i * .158, .365, T, .030, .014, .20, 'honeysmall', k=.2) for i in range(6)]; [hatches(m, x, .0 + y, T, .26, .15, .05, (2,), 3) for x, y in ((-.24, .581), (.12, .621))]
+    for i, (x, y, l) in enumerate(((-.30, .165, None), (.06, .168, 'staff'), (-.52, .25, 'jar'))): man(m, x, y, T, i + 1, .066, i * 2, l)
     # the stair up to it
     for i in range(9): m.box(-.50, .145 - .020 * i, A - .13, .10, .021, T - A + .125 - i * .019, 'honeysmall', k=.15)
     # houses down the slope
@@ -462,13 +523,17 @@ def avdat():
         m.box(0, 0, -.05, .25, .21, .056, 'honeysmall', 'pave', k=.25); parapet(m, .25, .21, .004, 'honey', .016, .022); m.lathe(0, 0, .007, [(.085, 0), (0, .003)], 16, '#8a2747'); m.lathe(0, 0, .007, [(.012, 0), (.012, .05), (0, .05)], 6, 'timber', k=.1)
         for i in range(3): room(m, quad(-.165, -.065 + i * .066, .07, .062), -.03, .046, 'honeysmall', '#6b3350' if i != 1 else 'vine', None, .010, .014)
         for q in (-1, 1): m.lathe(.045 * q + .0, -.155, -.05, [(.046, 0), (.046, .045), (.034, .047), (.033, .025)], 12, 'honey', k=.15); m.lathe(.045 * q, -.155, -.026, [(.034, 0), (0, .002)], 12, 'wine', k=.1)
-    for i, (dx, dy, t) in enumerate(((-.05, .02, 1), (.04, .04, 3), (.05, -.04, 5))): person(m, px + dx, py + dy, pz + .008, [0, 1, 3][i], .068, t)
+    for i, (dx, dy, t) in enumerate(((-.05, .02, 1), (.04, .04, 3), (.05, -.04, 5))): man(m, px + dx, py + dy, pz + .008, [0, 1, 3][i], .068, t)
     [jar(m, px + .15 + i * .030, py - .10 + .02 * (i % 2), G(px + .2, py - .1), .05, mat=['clay', 'claypale'][i % 2]) for i in range(4)]
-    vines(m, .60, -.60, G(.60, -.60) + .002, .34, .17, 3, .28, 3, 7)
+    vines(m, .60, -.60, G(.60, -.60) + .002, .34, .17, 3, .28, 3, 5)
     # the caravan on the road below
-    for i, (x, y, t) in enumerate(((.36, -.66, pi + .1), (.18, -.67, pi - .05), (.0, -.66, pi - .1))): beast(m, x, y, G(x, y), 'camel', t, .86, i, ['red', 'linen', 'blue'][i])
-    for i, (x, y, l) in enumerate(((-.10, -.63, 'staff'), (-.52, -.56, 'jar'), (.10, -.14, None), (-.46, -.16, 'jar'), (.44, -.11, None))): person(m, x, y, G(x, y), i, .068, i * 1.3, l)
+    for i, (x, y, t) in enumerate(((.36, -.66, pi + .1), (.18, -.67, pi - .05), (.0, -.66, pi - .1))): critter(m, x, y, G(x, y), 'camel', t, .86, i, ['red', 'linen', 'blue'][i])
+    for i, (x, y, l) in enumerate(((-.10, -.63, 'staff'), (-.52, -.56, 'jar'), (.10, -.14, None), (-.46, -.16, 'jar'), (.44, -.11, None))): man(m, x, y, G(x, y), i, .068, i * 1.3, l)
     for i, (x, y, h) in enumerate(((-.84, -.62, .20), (.90, -.32, .18))): (acacia if i == 0 else fruit)(m, x, y, G(x, y) - .005, h, *(() if i == 0 else ('fig',)), i)
+    for i, (x, y, l, t) in enumerate(((-.06, .72, 'jar', 2.5), (.34, .62, None, 1), (.42, .52, 'staff', 3.5))): man(m, x, y, T, i + 2, .066, t, l)
+    washing(m, (.34, .74), (.54, .66), T, .09, 4, 1); [jar(m, -.04 + .03 * i, .735, T, .05, mat=['clay', 'claypale'][i % 2]) for i in range(3)]; critter(m, .28, .72, T, 'donkey', 2.2, .85, 1, 'linen')
+    for i, (x, y) in enumerate(((.88, .30), (.84, .62), (.44, 1.0), (.04, 1.04), (-.34, 1.0), (-.74, .72), (.92, .06))): shrub(m, x, y, G(x, y) - .006, .040 + .012 * (i % 3), ['olive', 'oak', 'fig'][i % 3], i)
+    for i, (x, y, t) in enumerate(((.60, .87, 2.6), (.70, .80, 2.3))): x, y, z = stand(G, x, y, 0, .08, .93, 1.06, 1.09); critter(m, x, y, z - .003, 'goat', t, 1.0, i)
     return m, 1536
 
 def desertfarm():
@@ -479,10 +544,10 @@ def desertfarm():
     def H(x, y): d = abs(x - ax(y)) - hw(y); return fl(y) + .34 * step(-.02, .62, d) * (.86 + .25 * noise3(x * 2, y * 2, 0, 2)) + .03 * fbm(x * 3, y * 3, 0, 5) * step(0, .2, d) - .03 * (d < 0)
     Y = [-.88, -.63, -.38, -.13, .12, .37, .61, .82]; plots = []
     for i in range(7): a, b = Y[i], Y[i + 1]; plots.append([(ax(a) - hw(a) - .03, a), (ax(a), a - .035), (ax(a) + hw(a) + .03, a), (ax((a + b) / 2) + hw((a + b) / 2) + .03, (a + b) / 2), (ax(b) + hw(b) + .03, b), (ax(b), b - .035), (ax(b) - hw(b) - .03, b), (ax((a + b) / 2) - hw((a + b) / 2) - .03, (a + b) / 2)])
-    G = land(m, H, 1.0, 1.04, 'tellbare', 30, 34, [('chalk', lambda x, y, z: .16 * noise3(x * 4, y * 4, 0, 7) + (z - fl(y) - .24) * 1.1), ('earth', lambda x, y, z: .12 + noise3(x * 2.4, y * 2.4, 0, 3) - .15)], 4, .09)
+    G = land(m, H, 1.0, 1.04, 'tellbare', 30, 34, [('chalk', lambda x, y, z: .16 * noise3(x * 4, y * 4, 0, 7) + (z - fl(y) - .24) * 1.1), ('earth', lambda x, y, z: .12 + noise3(x * 2.4, y * 2.4, 0, 3) - .15)], 4, .09, .33)
     crop = ['turf', 'barley', 'redearth', 'barley', 'redearth', 'turf', 'barley']; Z = []
     for i, P in enumerate(plots):
-        z = fl((Y[i] + Y[i + 1]) / 2) + .030; Z.append(z); c = mid(P); m.prism(P, z - .09, .09, 'terrace', 'turf' if crop[i] == 'turf' else 'earth', k=.3); lo = Z[i - 1] if i else .0
+        z = fl((Y[i] + Y[i + 1]) / 2) + .030; Z.append(z); c = mid(P); m.prism(P, z - (.09 if i < 6 else .26), .09 if i < 6 else .26, 'terrace', 'turf' if crop[i] == 'turf' else 'earth', k=.3); lo = Z[i - 1] if i else .0
         for s in (-1, 1):  # the dam, two courses, with a gap in the middle where the flood spills over steps
             a, b = P[1], P[0 if s < 0 else 2]; A0, B0 = mix(a, b, .13), mix(a, b, 1.10); drywall(m, [(q[0], q[1] - .004) for q in (A0, mix(A0, B0, .33), mix(A0, B0, .66), B0)], .042, .022, lambda x, y, z=z: z, 'fieldbig', 'terrace', .3, drop=.11)
         for q in range(3): m.box(P[1][0], P[1][1] - .012 - q * .020, lo - .01 if i else .0, .070, .022, (z - lo + .008) * (1 - .30 * q) + .01, 'honeysmall', k=.15)
@@ -502,15 +567,18 @@ def desertfarm():
     # the farmhouse on its shoulder of the hill
     hx, hy = .66, -.02; z = G(hx, hy) + .012
     with m.at(hx, hy, z, -.10):
-        m.prism(quad(-.02, -.01, .42, .36), -.16, .164, 'fieldbig', 'court', k=.35); room(m, quad(.02, .09, .30, .13), 0, .12, 'mudpale', 'roof', 'field', .014, .020); q = quad(.02, .09, .30, .13); opening(m, q[0], q[1], .3, .004, .042, .075); opening(m, q[0], q[1], .62, .055, .024, .03); opening(m, q[0], q[1], .84, .055, .024, .03); roofs(m, .08, .09, .10, 0, 2, .045); m.box(-.06, .09, .10, .10, .09, .004, 'figs', k=.2)
+        m.prism(quad(-.02, -.01, .42, .36), -.34, .344, 'fieldbig', 'court', k=.35); room(m, quad(.02, .09, .30, .13), 0, .12, 'mudpale', 'roof', 'field', .014, .020); q = quad(.02, .09, .30, .13); opening(m, q[0], q[1], .3, .004, .042, .075); opening(m, q[0], q[1], .62, .055, .024, .03); opening(m, q[0], q[1], .84, .055, .024, .03); roofs(m, .08, .09, .10, 0, 2, .045); hatches(m, .02, .09, 0, .30, .13, .055, (1, 2), 2, .024, .03); hatches(m, .12, -.07, 0, .11, .15, .05, (1,), 2, .022, .028); hatches(m, -.155, .09, 0, .088, .098, .12, (2, 3), 1, .022, .03); m.box(-.06, .09, .10, .10, .09, .004, 'figs', k=.2)
         room(m, quad(.12, -.07, .11, .15), 0, .095, 'mudwash', 'roof', 'field', .014, .018); opening(m, (.065, .005), (.065, -.145), .5, .004, .036, .065); m.box(-.155, .09, 0, .09, .10, .20, 'field', 'roof', k=.3, taper=.95); opening(m, (-.20, .042), (-.11, .042), .5, .12, .022, .030)
         with m.at(-.155, .09, 0): parapet(m, .085, .095, .199, 'field', .012, .018)
         drywall(m, [(.055, -.165), (-.06, -.165)], .020, .050, .004, 'field', k=.2); drywall(m, [(-.12, -.165), (-.205, -.165), (-.205, .03)], .020, .050, .004, 'field', k=.2); awning(m, -.05, -.02, .004, .14, .09, .085, 'red'); [jar(m, -.01 + i * .032, .012, .004, .05, mat=['clay', 'claypale'][i % 2]) for i in range(3)]
-        person(m, -.06, -.09, .004, 1, .085, .4); person(m, .02, -.11, .004, 2, .085, 2, 'jar'); beast(m, -.14, -.10, .004, 'donkey', 1.2, 1.0, 1, 'linen')
+        man(m, -.06, -.09, .004, 1, .085, .4); man(m, .02, -.11, .004, 2, .085, 2, 'jar'); critter(m, -.14, -.10, .004, 'donkey', 1.2, 1.0, 1, 'linen')
     # the cistern, filled by its own channel
     cx, cy = -.56, -.66; cz = G(cx, cy) + .004; cistern(m, cx, cy, cz - .012, .098, .6, 5); ch = smooth([(-.90, -.44), (-.78, -.53), (-.665, -.60)], 4); channel(m, ch, .034, G, 'pool', 'honeysmall', .018, .024, .012)
-    person(m, cx + .15, cy + .03, G(cx + .15, cy + .03), 0, .088, 1.6, 'jar'); beast(m, cx - .06, cy - .15, G(cx - .06, cy - .15), 'goat', 1.1, 1.2, 1); beast(m, cx + .05, cy - .16, G(cx + .05, cy - .16), 'sheep', 1.9, 1.2, 1)
-    c = mid(plots[1]); [person(m, ax(y) + x, y, Z[i] + .006, k, .088, t, l) for x, y, i, k, t, l in ((.10, -.285, 2, 3, 1, None), (-.14, -.53, 1, 4, 2, 'staff'), (.0, .215, 4, 0, .5, 'jar'), (-.2, .02, 3, 1, 2.6, None))]; fruit(m, .48, -.74, G(.48, -.74), .20, 'olive', 3); fruit(m, .88, .20, G(.88, .20), .18, 'fig', 2)
+    man(m, cx + .15, cy + .03, G(cx + .15, cy + .03), 0, .088, 1.6, 'jar'); critter(m, cx - .06, cy - .15, G(cx - .06, cy - .15), 'goat', 1.1, 1.2, 1); critter(m, cx + .05, cy - .16, G(cx + .05, cy - .16), 'sheep', 1.9, 1.2, 1)
+    c = mid(plots[1]); [man(m, ax(y) + x, y, Z[i] + .006, k, .088, t, l) for x, y, i, k, t, l in ((.10, -.285, 2, 3, 1, None), (-.14, -.53, 1, 4, 2, 'staff'), (.0, .215, 4, 0, .5, 'jar'), (-.2, .02, 3, 1, 2.6, None))]; fruit(m, .48, -.74, G(.48, -.74), .20, 'olive', 3); fruit(m, .88, .20, G(.88, .20), .18, 'fig', 2)
+    for i, (x, y, t) in enumerate(((-.66, .74, 2.6), (-.56, .80, 2.9), (-.74, .66, 2.2), (-.60, .68, .4), (.60, .84, 1.1), (.70, .78, .7))): x, y, z = stand(G, x, y, far=.93); critter(m, x, y, z - .003, 'goat' if i % 3 else 'sheep', t, 1.0, i)
+    man(m, *stand(G, -.46, .78, far=.94), 3, .088, 1.8, 'staff'); washing(m, (.82, .05), (.84, -.16), min(G(.82, .05), G(.84, -.16)) - .004, .10, 4, 1)
+    for i, (x, y) in enumerate(((.90, -.30), (.86, -.50), (-.90, .10), (-.84, .44), (-.40, .95), (.52, .94), (.84, .56), (-.92, -.22), (-.74, -.64), (.70, -.66))): shrub(m, x, y, G(x, y) - .005, .038 + .012 * (i % 3), ['olive', 'oak', 'olive'][i % 3], i)
     return m, 1024
 def almond_light(m, x, y, z, h, seed=0):
     """an almond in flower, with fewer faces"""
