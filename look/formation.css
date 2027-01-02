@@ -1,0 +1,128 @@
+/* Matched player/rival visual language: the native made-of-stone rail, brass
+   rank coding, and paintings, without introducing another fixed board overlay. */
+.mf-section{flex:none;min-width:0;background:linear-gradient(90deg,#0a0d14e0,#0a0d14ae);color:#eee6d4;border-top:1px solid #a58a5c65;box-sizing:border-box;padding:3px}
+.mf-section .mf-title{all:unset;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;width:100%;min-height:28px;padding:3px;color:#ecd8b4;font:600 11px/1 var(--ui,sans-serif);cursor:pointer}
+.mf-section .mf-title::after{content:'−';color:#9e917a;font-weight:600}
+.mf-section.closed .mf-title::after{content:'+'}
+.mf-section.closed .mf-content{display:none}
+.mf-section .mf-title:focus-visible{outline:2px solid #ffe3a6}
+.mf-formation{width:min(100%,130px);margin:0 auto;min-width:0}
+.mf-orient{display:flex;justify-content:space-between;padding:2px;color:#bdb4a5;font:600 9px/1 var(--ui,sans-serif)}
+.mf-board{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:1px;padding:2px;background:#0b1020;border:1px solid #997d4b8c}
+.mf-cell{position:relative;aspect-ratio:1;background:#2a2930;overflow:hidden;box-shadow:inset 0 0 0 1px #776b5530}
+.mf-cell:nth-child(even){background:#383438}
+.mf-cell.occupied{box-shadow:inset 0 0 0 1px #bc9b63}
+.mf-token{position:absolute;inset:0;display:block;overflow:hidden}
+.mf-token :is(.painting,.mount,.portrait){position:absolute;inset:0;width:100%;height:100%;overflow:hidden;display:block}
+.mf-token img{width:100%;height:100%;object-fit:cover;display:block;object-position:var(--eye-x,50%) var(--eye-y,30%)}
+.mf-token .mf-stars{position:absolute;bottom:0;left:0;right:0;text-align:center;color:#ffdc87;background:#0908079f;font:700 7px/1 var(--ui,sans-serif);letter-spacing:-1px;text-shadow:0 1px #000}
+.mf-token.plat .mf-stars{color:#d5fffa}
+.mf-reserves{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;width:min(100%,130px);margin:auto}
+.mf-reserves .slot{position:relative;display:grid;place-items:center;aspect-ratio:1;max-height:40px;overflow:hidden;border-radius:50%;background:var(--silver) 30.43% 64.96% / 2328% 1459% no-repeat;box-shadow:0 2px 3px #030611b8;border:1px solid #a48c64;color:#a99f89;font-size:11px}
+.mf-reserves .slot.empty{opacity:.48}
+.mf-reserves .mf-token{border-radius:50%}
+.mf-reserves .mf-token .mf-stars{font-size:11px;bottom:2px;letter-spacing:0}
+.mf-itemmarks{display:flex;position:absolute;bottom:12px;left:0;right:0;justify-content:center}
+.mf-itemmarks .relic-art{width:10px;height:10px}
+.mf-gear{display:flex;flex-wrap:wrap;gap:2px;align-items:center}
+.mf-gear>span{display:grid;width:20px;height:20px;place-items:center}
+.mf-gear .relic-art{width:18px;height:18px}
+.mf-none{margin:2px;font:500 10px/1.2 var(--ui,sans-serif);color:#b9b4a8}
+.mf-extra{display:grid;grid-template-columns:repeat(7,1fr);gap:1px;color:#bfb5a6}
+.mf-extra>small{grid-column:1/-1}
+.mf-extra>.mf-token{position:relative;aspect-ratio:1}
+@media(max-width:600px),(aspect-ratio<1){.mf-section .mf-title{min-height:44px}.mf-formation{width:min(100%,118px)}}
+@media(any-pointer:coarse) and (min-width:680px) and (max-width:1100px) and (aspect-ratio>=1){.mf-formation,.mf-reserves{width:min(100%,116px)}.mf-reserves .slot{max-height:30px}.mf-section .mf-title{min-height:32px}}
+
+/* Opponent trait rows reuse the player’s actual native metal coding and layout. */
+#concordBattleHud#concordBattleHud .mf-traits .bond[data-step]{
+  --m:#7d8088;--on:#c9c7bd;all:unset;box-sizing:border-box;position:relative;cursor:default;flex:none;min-height:28px;overflow:hidden;
+  display:grid;grid-template:minmax(0,1fr)/26px 15px minmax(0,1fr);align-items:center;gap:0 4px;padding:0 1px 0 1px;
+  color:var(--quiet);background:linear-gradient(90deg,#0a0d14d9,#0a0d14a8);border-left:2px solid #0000;
+}
+#concordBattleHud#concordBattleHud .mf-traits .bond[data-step="1"]{--m:#b0764a;--on:#eeb98c}#concordBattleHud#concordBattleHud .mf-traits .bond[data-step="2"]{--m:#a3b0bd;--on:#e6eef5}#concordBattleHud#concordBattleHud .mf-traits .bond[data-step="3"]{--m:#d0a040;--on:#ffd97c}#concordBattleHud#concordBattleHud .mf-traits .bond:is([data-step="4"],[data-top=yes]){--m:#8fd6d0;--on:#d5fffa}
+#concordBattleHud#concordBattleHud .mf-traits .bond:not([data-step="0"]){color:var(--pale);border-left-color:var(--m);background:linear-gradient(90deg,color-mix(in srgb,var(--m) 34%,#0a0d14e6),#0a0d14c9 70%)}
+#concordBattleHud#concordBattleHud .mf-traits .bond .trait-art,#concordBattleHud#concordBattleHud .mf-traits .bond .sigil{grid-area:1/1;justify-self:center;width:26px;height:26px;max-width:none;max-height:none;margin:0;padding:0;opacity:.55;filter:grayscale(1);background-color:transparent}
+#concordBattleHud#concordBattleHud .mf-traits .bond:not([data-step="0"]) :is(.trait-art,.sigil){opacity:1;filter:none}
+#concordBattleHud#concordBattleHud .mf-traits .bond>strong{grid-area:1/2;margin:0;text-align:center;font:700 17px/1 var(--ui,sans-serif);color:var(--on);font-variant-numeric:tabular-nums}
+#concordBattleHud#concordBattleHud .mf-traits .bond>span{grid-area:1/3;min-width:0;display:grid;gap:2px}
+#concordBattleHud#concordBattleHud .mf-traits .bond b{font:600 12.4px/1.05 var(--ui,sans-serif);letter-spacing:-.015em;color:inherit;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#concordBattleHud#concordBattleHud .mf-traits .bond small{display:flex;gap:0;margin:0;float:none;font:600 12px/1 var(--ui,sans-serif);letter-spacing:0;text-transform:none;color:#94938a}
+#concordBattleHud#concordBattleHud .mf-traits .bond small i{font-style:normal}#concordBattleHud#concordBattleHud .mf-traits .bond small i+i::before{content:"›";margin:0 3px;color:#77766e;font-weight:400}#concordBattleHud#concordBattleHud .mf-traits .bond small i.on{color:var(--on)}
+
+#concordBattleHud .mf-traits{--row:29px;--pale:#eee6d4;--quiet:#a9a798}
+#concordBattleHud#concordBattleHud .mf-traits .bond[data-step]{min-height:28px;height:auto;grid-template:minmax(0,1fr)/22px 15px minmax(0,1fr);gap:0 3px}
+#concordBattleHud#concordBattleHud .mf-traits .bond :is(.trait-art,.sigil){width:22px;height:22px}
+#concordBattleHud#concordBattleHud .mf-traits .bond b{font-size:11.5px}
+#concordBattleHud#concordBattleHud .mf-traits .bond small{font-size:10.5px}
+#concordBattleHud#concordBattleHud .mf-traits .bond span{overflow:visible;white-space:normal}
+#concordBattleHud#concordBattleHud .bh-statistics{background:linear-gradient(90deg,#0a0d14e0,#0a0d14ae)}
+.mf-equipped{font:600 10px/1.2 var(--ui,sans-serif);color:#d4c6aa}
+.mf-equipped h3{all:unset;display:block;font:600 11px/1.15 var(--ui,sans-serif);color:#dfc69b;padding:3px 1px;border-top:1px solid #a58a5c50}
+#concordBattleHud#concordBattleHud .bh-formation{background:linear-gradient(90deg,#0a0d14e0,#0a0d14ae)}
+/* In short portrait, keep the first native trait row and all board/bench
+   geometry above the compact formation. The existing More traits drawer can
+   expose the shared read-only card, rather than placing another floating box. */
+@media(max-width:600px),(aspect-ratio<1){
+ #traits .mf-own{order:99}
+ html[data-concord-traits-expanded] #traits .mf-own{order:-1}
+ #concordTraitDrawer[data-formation-label][aria-expanded=false] span{font-size:0!important}
+ #concordTraitDrawer[data-formation-label][aria-expanded=false] span::after{content:'Formation';font:600 10px/1 var(--ui,sans-serif);white-space:nowrap}
+}
+
+/* Compact unfolded and narrow combat: a real army readout first, a separate
+   detail page for the four top damage rows. Avoid cropping reserve portraits.
+   The mode controls stay on the same rail and do not occupy board space. */
+#concordBattleHud .bh-detail-mode,#concordBattleHud .bh-trait-toggle{display:none}
+@media(max-height:860px),(max-width:600px),(aspect-ratio<1){
+ #concordBattleHud#concordBattleHud .bh-detail-mode,#concordBattleHud#concordBattleHud .bh-trait-toggle{
+   box-sizing:border-box;width:100%;min-height:44px;padding:4px;color:#e9d6b1;background:#30271f;border:1px solid #917b51;border-radius:3px;text-align:center;font:600 11px/1.1 var(--ui,sans-serif);cursor:pointer;
+ }
+ #concordBattleHud#concordBattleHud .bh-detail-mode{display:block}
+ #concordBattleHud:not(.details-mode) .bh-statistics header,#concordBattleHud:not(.details-mode) .bh-numbers{display:none}
+ #concordBattleHud.details-mode :is(.bh-formation,.bh-armoury,.bh-rival-reserves,.bh-traits,.bh-council){display:none!important}
+ #concordBattleHud.details-mode .bh-statistics .bh-detail-mode{margin-top:5px}
+ #concordBattleHud#concordBattleHud .mf-reserves{width:88px;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px}
+ #concordBattleHud#concordBattleHud .mf-reserves .slot{max-height:none;aspect-ratio:1}
+ #concordBattleHud#concordBattleHud .mf-reserves .mf-stars{font-size:10px;bottom:1px}
+ #concordBattleHud#concordBattleHud .mf-traits .bond[data-step]{min-height:24px;height:24px}
+ #concordBattleHud#concordBattleHud .mf-traits .bond :is(.trait-art,.sigil){width:20px;height:20px}
+ #concordBattleHud#concordBattleHud .bh-council{padding:2px 4px}
+}
+@media(max-width:600px),(aspect-ratio<1){
+ #concordBattleHud:not(.details-mode) .bh-statistics .bh-teams{padding-block:2px}
+ #concordBattleHud:not(.traits-mode) .bh-traits :is(h3,ul,details){display:none!important}
+ #concordBattleHud#concordBattleHud .bh-trait-toggle{display:block}
+ #concordBattleHud.traits-mode :is(.bh-formation,.bh-armoury,.bh-rival-reserves,.bh-statistics,.bh-council){display:none!important}
+ #concordBattleHud.traits-mode .bh-traits h3{display:none!important}
+ #concordBattleHud.traits-mode .bh-traits .bh-trait-toggle{margin-bottom:4px}
+ #concordBattleHud#concordBattleHud .mf-reserves{width:82px}
+}
+#concordBattleHud .bh-adviser-toggle{display:none}
+@media(max-height:860px),(max-width:600px),(aspect-ratio<1){
+ #concordBattleHud#concordBattleHud .bh-adviser-toggle{display:block;width:100%;min-height:44px;padding:4px;color:#e9d6b1;background:#30271f;border:1px solid #917b51;border-radius:3px;text-align:center;font:600 11px/1.1 var(--ui,sans-serif)}
+ #concordBattleHud:not(.advisers-mode) .bh-adviser-cards{display:none}
+ #concordBattleHud.advisers-mode :is(.bh-formation,.bh-armoury,.bh-rival-reserves,.bh-traits,.bh-statistics){display:none!important}
+ #concordBattleHud.advisers-mode .bh-adviser-toggle{margin-bottom:4px}
+}
+@media(max-height:720px),(max-width:600px),(aspect-ratio<1){
+ #concordBattleHud:has(.bh-council):not(.traits-mode) .bh-traits :is(h3,ul,details){display:none!important}
+ #concordBattleHud#concordBattleHud:has(.bh-council) .bh-trait-toggle{display:block}
+ #concordBattleHud.traits-mode :is(.bh-formation,.bh-armoury,.bh-rival-reserves,.bh-statistics,.bh-council){display:none!important}
+}
+@media(any-pointer:coarse){
+ #concordBattleHud#concordBattleHud .bh-traits details summary{min-height:44px;height:44px;display:flex;align-items:center;font:600 11px/1 var(--ui,sans-serif)}
+ .mf-section .mf-title{min-height:44px}
+}
+/* On an actually narrow outer display, fit both totals into the existing
+   44px disclosure. Detail mode restores the full native metric selector,
+   totals and top-four rows. No reserve or trait access is pushed offscreen. */
+@media(max-width:600px){
+ #concordBattleHud:not(.details-mode) .bh-statistics :is(h3,.bh-teams){display:none!important}
+ #concordBattleHud#concordBattleHud:not(.details-mode) .bh-statistics{padding:2px 4px}
+ #concordBattleHud#concordBattleHud .bh-statistics .bh-detail-mode{font-size:11.5px}
+}
+/* Keep the narrow disclosure above the native bottom camera/fight buttons. */
+@media(max-width:600px){
+ html[data-battle-hud] #concordBattleHud#concordBattleHud :is(.bh-formation,.bh-armoury,.bh-rival-reserves,.bh-traits){padding-block:2px}
+}

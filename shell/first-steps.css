@@ -16,8 +16,8 @@
 @media(prefers-reduced-motion:reduce){#firstSteps *,#firstStepsOffer *{animation:none!important;transition:none!important}}
 /* Compact seats already have a game selector. During optional coaching, the
    cue replaces the duplicate 30px per-seat text ribbon instead of shrinking play. */
-#table:has(#gameSwitch:not([hidden])):has(#firstSteps:not([hidden])) .seat .ribbon{display:none}
-#table:has(#gameSwitch:not([hidden])):has(#firstSteps:not([hidden])) .seat iframe{top:0!important;height:100%!important}
+#table:not([data-command-pair]):has(#gameSwitch:not([hidden])):has(#firstSteps:not([hidden])) .seat .ribbon{display:none}
+#table:not([data-command-pair]):has(#gameSwitch:not([hidden])):has(#firstSteps:not([hidden])) .seat iframe{top:0!important;height:100%!important}
 
 /* Arrival: the finished map is the picture. No full-screen layer, no camera move,
    no blocked input. The same first-steps strip holds the two short instructions. */

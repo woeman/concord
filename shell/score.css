@@ -1,0 +1,39 @@
+#concordBalance [data-side=seal]:has(.scoreMini:not([hidden])){grid-template-rows:13px auto auto;gap:1px;min-height:44px}
+#concordBalance .scoreMini{display:block;color:inherit;font:600 10px/1 var(--text,serif);white-space:nowrap}
+#concordBalance .scoreMini[hidden]{display:none}
+.concordScoreSheet{margin:8px 0 6px;padding:8px;border:1px solid #9b8057;color:#eddcbc;background:linear-gradient(150deg,#283538,#191d1f);font:500 14px/1.23 var(--text,serif);text-align:left}
+.concordScoreSheet .scoreHeading{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:0;background:none;border:0;position:static}
+.concordScoreSheet h3,.concordScoreSheet h4{font:700 15px/1.15 var(--text,serif);margin:0;color:#efd8ae}
+.concordScoreSheet .scoreHeading strong{white-space:nowrap;font-size:clamp(16px,2vw,20px);color:#f4e8ca}
+.concordScoreSheet .scoreTier,.concordScoreSheet .scorePending{font-size:13px;margin:5px 0 8px;color:#e7c991}
+.concordScoreSheet .scoreHalves{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:5px}
+.concordScoreSheet .scoreHalves section{min-width:0;padding:6px;border:1px solid #877358;background:#121b20}
+.concordScoreSheet .scoreHalves small{display:block;color:#afc9cf;font-size:12px;margin:2px 0 6px}
+.concordScoreSheet dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 4px;margin:0;font-size:12px}
+.concordScoreSheet dt{overflow-wrap:anywhere;color:#d2c6ae}
+.concordScoreSheet dd{margin:0;color:#ebdcbf;font-weight:700;white-space:nowrap}
+.concordScoreSheet .scoreNote{font-size:12px;margin:7px 0;color:#c8c2b0}
+.concordScoreSheet .scoreTiers{border-top:1px solid #8c7559;padding-top:4px;color:#d8bd8b}
+.concordScoreSheet .scoreTiers summary{min-height:32px;cursor:pointer;padding-top:7px}
+.concordScoreSheet .scoreTiers ol{padding:0;margin:3px 0 0;list-style:none;display:grid;grid-template-columns:1fr;gap:3px}
+.concordScoreSheet .scoreTiers li{display:flex;justify-content:space-between;gap:6px;align-items:center;padding:4px 6px;background:#151c21;border:1px solid #75654d66}
+.concordScoreSheet .scoreTiers li[data-current=true]{color:#f0e4b4;background:#344248;border-color:#c4a76b}
+#ending .concordScoreSheet{margin:12px 0 16px}
+#ending .concordScoreSheet p{font-size:13px;line-height:1.25;margin:6px 0}
+#ending .concordScoreSheet .scoreHeading{position:static}
+#ending .concordScoreSheet .scoreTiers li{font-size:13px}
+@media(max-width:430px){#concordBalance .scoreMini{font-size:9px}.concordScoreSheet dl{font-size:11px}.concordScoreSheet h4{font-size:13px}}
+/* Shared balance and final-page rules also style generic headers and lists.
+   Scope the nested score sheet explicitly so they cannot become sticky or
+   take on the large native result-list typography. */
+#concordBalance .concordScoreSheet .scoreHeading,#ending .concordScoreSheet .scoreHeading{position:static;display:flex;padding:0;gap:8px;background:none;border:0}
+#concordBalance .concordScoreSheet p,#concordHandoff .concordScoreSheet p,#ending .concordScoreSheet p{margin:6px 0;line-height:1.23}
+#ending:has(.concordScoreSheet) .plate{position:relative;top:auto;transform:none;padding-top:clamp(30px,8vh,80px);padding-bottom:40px}
+#ending .concordScoreSheet .scoreTiers ol{list-style:none;border:0;margin:3px 0 0;padding:0}
+#ending .concordScoreSheet .scoreTiers li{display:flex;align-items:center;padding:4px 6px;gap:6px;border:1px solid #75654d66}
+#ending .concordScoreSheet .scoreTiers li b,#ending .concordScoreSheet .scoreTiers li span{font:600 13px/1.2 var(--text,serif);letter-spacing:0;color:inherit;text-align:left}
+#ending .concordScoreSheet .scoreTiers summary{line-height:1.2;min-height:44px;padding-top:10px}
+
+/* Component figures are always available in the ledger; keep the legacy
+   ribbon unchanged when the command bar is not in use. */
+#concordBalance .scoreSide[hidden],#table:not([data-command-pair]) #concordBalance .scoreSide{display:none!important}

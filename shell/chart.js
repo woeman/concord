@@ -11,13 +11,12 @@ const COASTS = [
 const LAKES = [[43, 38.6, 5, 3.6], [45.45, 37.7, 2.4, 6.4]];
 const curve = pts => { const q = pts.map(at).map(p => p.map(Number)); let d = 'M' + q[0]; for (let i = 0; i < q.length - 1; i++) { const a = q[i - 1] || q[i], b = q[i], c = q[i + 1], e = q[i + 2] || c; d += `C${(b[0] + (c[0] - a[0]) / 6).toFixed(1)} ${(b[1] + (c[1] - a[1]) / 6).toFixed(1)} ${(c[0] - (e[0] - b[0]) / 6).toFixed(1)} ${(c[1] - (e[1] - b[1]) / 6).toFixed(1)} ${c[0]} ${c[1]}`; } return d; };
 export function chart(n = 1) {
-  if (n === 7) return maribChart();
-  if (n > 7) return levantChart();
+  if (n === 7) return maribChart(); if (n > 7) return levantChart();
   return `<svg viewBox="0 0 ${((E - W) * 10).toFixed(0)} ${((N - S) * K * 10).toFixed(0)}" aria-hidden="true" preserveAspectRatio="xMidYMid slice">
     <defs><pattern id="sea" width="4" height="3.2" patternUnits="userSpaceOnUse"><path d="M0 1.6h4" stroke="currentColor" stroke-width=".45" opacity=".55"/></pattern></defs>
     ${COASTS.map(c => `<path class="sea" d="${curve([...c, c[0]])}z"/>`).join('')}${LAKES.map(([lo, la, a, b]) => { const [x, y] = at([lo, la]); return `<ellipse class="sea" cx="${x}" cy="${y}" rx="${a}" ry="${b}"/>`; }).join('')}
     ${['vassalia', 'agora', 'yew', 'one'].map(k => `<path class="river" data-r="${k}" d="${curve(RIVERS[k])}"/>`).join('')}
-    ${PLACES.slice(0, 7).map(p => { const [x, y] = at(p.at); return `<circle class="town" data-town="${p.n}" cx="${x}" cy="${y}" r="2.1"/>`; }).join('')}<circle class="here" r="5.2"/></svg>`;
+    ${PLACES.map(p => { const [x, y] = at(p.at); return `<circle class="town" data-town="${p.n}" cx="${x}" cy="${y}" r="2.1"/>`; }).join('')}<circle class="here" r="5.2"/></svg>`;
 }
 // Keep the six older charts at their original scale. Marib uses a separate southern-Arabian inset.
 const south = ([lo, la]) => [(lo - 39) * 12, (19.2 - la) * 12 / Math.cos(16 * Math.PI / 180)].map(v => v.toFixed(1));
@@ -27,13 +26,15 @@ function maribChart() {
   const gulf = [[43.4,12.6],[45,12.7],[46.1,13.2],[48.5,14],[49.4,14.6],[52,15.3],[53.2,16.5],[55,17.5],[55,12.2],[43.4,12.2]];
   return `<svg viewBox="0 0 192 88" aria-hidden="true" preserveAspectRatio="xMidYMid slice"><defs><pattern id="sea" width="4" height="3.2" patternUnits="userSpaceOnUse"><path d="M0 1.6h4" stroke="currentColor" stroke-width=".45" opacity=".55"/></pattern></defs><path class="sea" d="${path(red)}"/><path class="sea" d="${path(gulf)}"/><circle class="town" data-town="7" cx="${x}" cy="${y}" r="2.1"/><circle class="here" r="5.2"/></svg>`;
 }
-// And the three in the Levant share one: the Mediterranean, the Jordan and its two lakes, the gulf at Aqaba and the Euphrates.
-const levant = ([lo, la]) => [(lo - 30.5) * 13, (36.3 - la) * 13 / Math.cos(33 * Math.PI / 180)].map(v => v.toFixed(1));
+// The Levant, for Dhiban, Palmyra and Megiddo: the coast, the Jordan and its two lakes, the Orontes, and the Euphrates at the edge.
+const levant = ([lo, la]) => [(lo - 31.2) * 16.8, (35.3 - la) * 16.8 / Math.cos(33 * Math.PI / 180)].map(v => v.toFixed(1)), inLevant = () => PLACES.filter(p => p.n > 7);
 function levantChart() {
-  const line = points => 'M' + points.map(levant).join('L'), dots = PLACES.slice(7).map(p => { const [x, y] = levant(p.at); return `<circle class="town" data-town="${p.n}" cx="${x}" cy="${y}" r="2.1"/>`; }).join('');
-  const sea = [[35.95, 36.7], [35.8, 35.9], [35.75, 35.5], [35.9, 34.9], [35.95, 34.5], [35.6, 34.2], [35.45, 33.8], [35.2, 33.2], [35.08, 32.9], [34.97, 32.83], [34.85, 32.3], [34.6, 31.8], [34.25, 31.3], [33.7, 31.1], [32.6, 31.05], [31.9, 31.5], [31, 31.6], [30.2, 31.3], [30.2, 36.7]];
-  const gulfs = [[[35, 29.55], [34.85, 29.3], [34.6, 28.6], [34.9, 28.6]], [[32.55, 29.95], [32.3, 29.6], [32.6, 28.9], [33.1, 28.6], [33.5, 28.6], [32.8, 29.3]]], lakes = [[35.5, 31.45, 1.7, 6], [35.59, 32.82, 1.3, 1.9]];
-  return `<svg viewBox="0 0 192 104" aria-hidden="true" preserveAspectRatio="xMidYMid slice"><defs><pattern id="sea" width="4" height="3.2" patternUnits="userSpaceOnUse"><path d="M0 1.6h4" stroke="currentColor" stroke-width=".45" opacity=".55"/></pattern></defs>${[sea, ...gulfs].map(c => `<path class="sea" d="${line(c)}Z"/>`).join('')}${lakes.map(([lo, la, a, b]) => { const [x, y] = levant([lo, la]); return `<ellipse class="sea" cx="${x}" cy="${y}" rx="${a}" ry="${b}"/>`; }).join('')}<path class="river" data-r="none" d="${line([[35.6, 32.7], [35.55, 32.3], [35.55, 31.8]])}"/><path class="river" data-r="vassalia" d="${line(RIVERS.vassalia.slice(8, 24))}"/>${dots}<circle class="here" r="5.2"/></svg>`;
+  const line = pts => { const q = pts.map(levant).map(p => p.map(Number)); let d = 'M' + q[0]; for (let i = 0; i < q.length - 1; i++) { const a = q[i - 1] || q[i], b = q[i], c = q[i + 1], e = q[i + 2] || c; d += `C${(b[0] + (c[0] - a[0]) / 6).toFixed(1)} ${(b[1] + (c[1] - a[1]) / 6).toFixed(1)} ${(c[0] - (e[0] - b[0]) / 6).toFixed(1)} ${(c[1] - (e[1] - b[1]) / 6).toFixed(1)} ${c[0]} ${c[1]}`; } return d; };
+  const coast = [[35.9, 35.9], [35.74, 35.55], [35.95, 35.2], [35.87, 34.85], [35.98, 34.55], [35.8, 34.43], [35.64, 34.12], [35.48, 33.9], [35.36, 33.55], [35.2, 33.27], [35.08, 32.95], [34.96, 32.83], [34.88, 32.4], [34.74, 32.03], [34.53, 31.65], [34.3, 31.35], [33.8, 31.13], [33.1, 31.1], [32.3, 31.25], [31.5, 31.4]];
+  const jordan = [[35.63, 33.2], [35.6, 32.9], [35.57, 32.7], [35.57, 32.3], [35.54, 31.98], [35.53, 31.77]], dead = [[35.53, 31.77], [35.6, 31.55], [35.56, 31.3], [35.5, 31.05], [35.4, 31.1], [35.42, 31.35], [35.45, 31.6]], galilee = [[35.6, 32.9], [35.65, 32.82], [35.6, 32.72], [35.53, 32.8]];
+  const orontes = [[36.2, 34.15], [36.55, 34.6], [36.7, 34.85], [36.75, 35.15], [36.38, 35.3], [36.35, 35.8]], arnon = [[36.1, 31.3], [35.85, 31.46], [35.58, 31.47]];
+  return `<svg viewBox="0 0 192 88" aria-hidden="true" preserveAspectRatio="xMidYMid slice"><defs><pattern id="sea" width="4" height="3.2" patternUnits="userSpaceOnUse"><path d="M0 1.6h4" stroke="currentColor" stroke-width=".45" opacity=".55"/></pattern></defs><path class="sea" d="${line(coast)}L-20 120L-20 -20z"/><path class="sea" d="${line([...dead, dead[0]])}z"/><path class="sea" d="${line([...galilee, galilee[0]])}z"/>
+    ${[jordan, orontes, arnon].map(r => `<path class="river" d="${line(r)}"/>`).join('')}<path class="river" data-r="vassalia" d="${line(RIVERS.vassalia)}"/>${inLevant().map(p => { const [x, y] = levant(p.at); return `<circle class="town" data-town="${p.n}" cx="${x}" cy="${y}" r="2.1"/>`; }).join('')}<circle class="here" r="5.2"/></svg>`;
 }
 export const where = n => n > 7 ? levant(PLACES[n - 1].at) : n === 7 ? south(PLACES[6].at) : at(PLACES[n - 1].at);
 // Small signs, cut with one line, for the places and for the lamp of each game.
@@ -45,9 +46,10 @@ export const SIGNS = [null,
   'M3 37h34M6 37V10h2.500V7H11v3h2.500v27M34 37V10h-2.500V7H29v3h-2.500v27M13.500 15H17v-2.500h2V15h2v-2.500h2V15h3.500M15.500 37V26c0-3 2-5 4.500-5s4.500 2 4.500 5v11M6 14.500h7.500M26.500 14.500H34M8.300 20h3M8.300 26h3M28.700 20h3M28.700 26h3',
   'M3 37h34M7 37V22C7 12 13 7 20 7s13 5 13 15v15M10.500 37V23c0-8 4.500-12 9.500-12s9.500 4 9.500 12v14M7 37V9M33 37V9M16 37V28h8v9M14 14.500V28M20 11v17M26 14.500V28M11 22h18M12 17h16',
 ];
-SIGNS.push('M3 36h34M4 36V18l11-6h10l11 6v18M15 12v14M25 12v14M4 23h11M25 23h11M15 26h10M14 28l-5 8m17-8l5 8M3 13l10-6m14 0l10 6',
-  // Dhiban: the round-topped stone beside the road. Palmyra: columns and a palm. Megiddo: the hill, its gate and the shaft beneath
-  'M3 37h34M7 37V17C7 9 11 5 16 5s9 4 9 12v20M10.500 16h11M10.500 20.500h11M10.500 25h11M10.500 29.500h11M28 37c0-5 5-6 5-10s-3-5-3-9M35 37c0-4 3-6 3-10',
-  'M3 37h34M5 11h19M6 14h17M7.500 14v23M11 14v23M13.500 14v23M17 14v23M19.500 14v23M23 14v23M31 37c-.5-7-.5-12 .5-18M31.500 19c-4-3-6-1-7 2M31.500 19c4-3 6-1 7 2M31.500 19c-2-5-5-5-7-4M31.500 19c2-5 5-5 7-4M31.500 19v-6',
-  'M2 37L9 20h22l7 17zM9 20v-8h3v2.500h3V12h10v2.500h3V12h3v8M17 20v-3.500c0-2 1.300-3 3-3s3 1 3 3V20M20 24v9h9M17.500 24h5');
+SIGNS.push('M3 36h34M4 36V18l11-6h10l11 6v18M15 12v14M25 12v14M4 23h11M25 23h11M15 26h10M14 28l-5 8m17-8l5 8M3 13l10-6m14 0l10 6');
+SIGNS.push(
+  'M3 37h34M6 37V18C6 9 11 4 16 4s10 5 10 14v19M9.500 37V18.500C9.500 11 12.500 7.500 16 7.500s6.500 3.500 6.500 11V37M12.500 15h7M12 19h8M12 23h8M12 27h8M12 31h8M26 30l11-7M26 24l11-7M29.500 28v-3.500M33.500 25.500V22',
+  'M3 37h34M4.500 37V17M9 37V17M4 17h6M15 37V11M25 37V11M31 37V17M35.500 37V17M30 17h6M3 14h9v3H3zM28 14h9v3h-9zM13 8h14v3H13zM13 8l7-5 7 5M17 37V21c0-2.500 1.200-4 3-4s3 1.500 3 4v16M10 14h3M27 14h3',
+  'M3 37h34M5 37l6-14h18l6 14M11 23V12h2v-2h2v2h2v11M23 23V12h2v-2h2v2h2v11M17 16h6M17 23v-3.500c0-1.700 1.200-3 3-3s3 1.300 3 3V23M18 23l-3 14M22 23l3 14M8 37c0-3 1-4.500 2.700-4.500S13.500 34 13.500 37',
+);
 export const LAMP = '<svg class="lamp" viewBox="0 0 40 40" aria-hidden="true"><path class="fl" d="M20.500 6c1.800 4.200 5 6.500 5 10.700 0 3.300-2.200 5.300-5.300 5.300s-5.200-2-5.200-4.900c0-3.600 3.600-6 5.500-11.100z"/><path class="fl in" d="M20.600 13c.8 2 2.400 3.200 2.400 5.200a2.700 2.700 0 0 1-5.500 0c0-1.900 2-3 3.100-5.200z"/><path class="bw" d="M6 24.500h28c-.6 6-5.200 9.500-9.500 10v1.500h-9v-1.500C11.200 34 6.600 30.500 6 24.500zM17.500 24.500l1-2.500h3l1 2.500"/></svg>';

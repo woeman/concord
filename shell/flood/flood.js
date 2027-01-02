@@ -2,9 +2,10 @@
 // which is the player's. It keeps the same handles as the map it replaced (shell/relief.js), so the page asks for the same
 // things: fit it to the free part of the page, light a game, look at a place, stop when a match begins.
 // WebGL 2 with no library. Shapes come from build/sculpt.py, the painting is in paint.js, the weather of each place in WEATHER.
-import * as G from './paint.js?v=motion2';
+import * as G from './paint.js?v=east1';
+import { EAST, leaves } from './east.js';
 
-const RING = 78, R1 = Math.PI / 3, HERE = new URL('./', import.meta.url);
+const HERE = new URL('./', import.meta.url);
 // One entry for each place, in the order of the matches. far: how far back we stand. tall: the height of the eye. turn: how
 // much the place is turned to us. mid: what the picture is centred on. home: where the lamp waits.
 // top, low, glow: the storm, the sky under it, the break in it. sea, fog, key: the water, the haze, the last light and (from)
@@ -22,7 +23,11 @@ const WEATHER = [
     top: [0.01, 0.016, 0.068], low: [0.022, 0.034, 0.124], glow: [0.161, 0.098, 0.134], sea: [.006, .022, .072], fog: [0.01, 0.014, 0.044], key: [0.44, 0.4, 0.8], from: .58, haze: 0.0045, wind: 1.49, fall: [8, 20, 0, 1.1], drops: [.50, .62, 1.1] },
   { file: 'confluence', kind: 5, far: 54, tall: 3.6, turn: -.1, mid: [0, 5], home: [0, 5, 16], palms: [[-13, 6, 7], [-20, 4, 8.5], [18, 3, 7.5], [25, -2, 9], [12, -12, 9.5], [-6, -16, 9]], reeds: 2.2,
     top: [0.024, 0.037, 0.034], low: [0.062, 0.087, 0.073], glow: [0.179, 0.205, 0.134], sea: [.022, .048, .036], fog: [0.045, 0.062, 0.051], key: [0.496, 0.592, 0.4], from: -.3, haze: 0.0098, wind: 0.97, fall: [3, 12, 0, .5], drops: [.70, .95, .85] },
+  ...EAST, // Dhiban, Palmyra, Megiddo: east.js
 ];
+WEATHER.forEach((w, i) => { w.n ??= i + 1; w.fires ??= []; });
+// The places stand in a ring, always 78 apart however many there are. slot: where in it a match's place is (Marib has none).
+const ALL = WEATHER.length, R1 = 2 * Math.PI / ALL, RING = 39 / Math.sin(R1 / 2), slot = n => WEATHER.findIndex(w => w.n === n);
 const lerp = (a, b, t) => a + (b - a) * t, mix = (a, b, t) => typeof a === 'number' ? lerp(a, b, t) : a.map((v, i) => lerp(v, b[i], t)), ease = t => t < .5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2, clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const mul = (a, b) => { const o = new Float32Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) o[c * 4 + r] = a[r] * b[c * 4] + a[r + 4] * b[c * 4 + 1] + a[r + 8] * b[c * 4 + 2] + a[r + 12] * b[c * 4 + 3]; return o; };
 function invert(m) { // any 4 by 4
@@ -48,17 +53,17 @@ export function makeFlood(canvas, { lit = {}, calm = false, order = ['vassalia',
     if (!gl.getProgramParameter(q.p, gl.LINK_STATUS)) throw Error(name + ': ' + (q.s.map(o => gl.getShaderInfoLog(o)).join('') || gl.getProgramInfoLog(q.p)));
     q.u = {}; for (let i = 0, n = gl.getProgramParameter(q.p, gl.ACTIVE_UNIFORMS); i < n; i++) { const k = gl.getActiveUniform(q.p, i).name.replace('[0]', ''); q.u[k] = gl.getUniformLocation(q.p, k); } return q;
   }
-  for (const [n, v, f] of [['sky', G.skyVS, G.skyFS], ['sea', G.seaVS, G.seaFS], ['fire', G.fireVS, G.fireFS], ['bowl', G.bowlVS, G.bowlFS], ['rain', G.rainVS, G.rainFS], ['reed', G.reedVS, G.reedFS], ['palm', G.palmVS, G.palmFS], ['bolt', G.boltVS, G.boltFS], ['blur', G.quadVS, G.blurFS], ['lens', G.quadVS, G.lensFS]]) program(n, v, f);
+  for (const [n, v, f] of [['sky', G.skyVS, G.skyFS], ['sea', G.seaVS, G.seaFS], ['fire', G.fireVS, G.fireFS], ['bowl', G.bowlVS, G.bowlFS], ['rain', G.rainVS, G.rainFS], ['reed', G.reedVS, G.reedFS], ['palm', G.palmVS, G.palmFS], ['leaf', G.leafVS, G.leafFS], ['bolt', G.boltVS, G.boltFS], ['blur', G.quadVS, G.blurFS], ['lens', G.quadVS, G.lensFS]]) program(n, v, f);
 
   // ================================================================ textures and shapes
   const texture = (target, set, min = gl.LINEAR, wrap = gl.CLAMP_TO_EDGE) => { const t = gl.createTexture(); gl.bindTexture(target, t); set?.(); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, min], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, wrap], [gl.TEXTURE_WRAP_T, wrap], ...target === gl.TEXTURE_3D ? [[gl.TEXTURE_WRAP_R, wrap]] : []]) gl.texParameteri(target, k, v); return t; };
   const bind = (unit, target, t) => { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(target, t); };
   gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
   const grey = new Uint8Array([128, 128, 128, 128]), blank3 = texture(gl.TEXTURE_3D, () => gl.texImage3D(gl.TEXTURE_3D, 0, gl.R8, 1, 1, 1, 0, gl.RED, gl.UNSIGNED_BYTE, new Uint8Array([255])));
-  let grain = texture(gl.TEXTURE_2D, () => gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, grey)), beasts = texture(gl.TEXTURE_2D, () => gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)));
+  let grain = texture(gl.TEXTURE_2D, () => gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, grey)), beasts = texture(gl.TEXTURE_2D, () => gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4))), mesha = beasts;
   const image = async f => createImageBitmap(await (await fetch(new URL(f, HERE))).blob(), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }) /* not decode(): a page out of sight waits for ever on that */;
   const flat = (i) => { const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(i, 0, 0); return x.getImageData(0, 0, c.width, c.height).data; };
-  const mips = (n, data, fmt, inner, w) => texture(gl.TEXTURE_2D, () => { gl.texImage2D(gl.TEXTURE_2D, 0, inner, w, w, 0, fmt, gl.UNSIGNED_BYTE, data); gl.generateMipmap(gl.TEXTURE_2D); const a = gl.getExtension('EXT_texture_filter_anisotropic'); if (a) gl.texParameteri(gl.TEXTURE_2D, a.TEXTURE_MAX_ANISOTROPY_EXT, 4); }, gl.LINEAR_MIPMAP_LINEAR, gl.REPEAT);
+  const mips = (n, data, fmt, inner, w, h_ = w) => texture(gl.TEXTURE_2D, () => { gl.texImage2D(gl.TEXTURE_2D, 0, inner, w, h_, 0, fmt, gl.UNSIGNED_BYTE, data); gl.generateMipmap(gl.TEXTURE_2D); const a = gl.getExtension('EXT_texture_filter_anisotropic'); if (a) gl.texParameteri(gl.TEXTURE_2D, a.TEXTURE_MAX_ANISOTROPY_EXT, 4); }, gl.LINEAR_MIPMAP_LINEAR, gl.REPEAT);
   const painted = Promise.all([
     // Retain the original three channels for the sea, weather and vegetation. The unused
     // alpha channel carries the generated damp clay material; no extra GPU sampler or pass.
@@ -71,6 +76,7 @@ export function makeFlood(canvas, { lit = {}, calm = false, order = ['vassalia',
       }
       grain = mips(0, o, gl.RGBA, gl.RGBA8, n); stone?.close(); i.close();
     }),
+    image('mesha.webp').then(i => { const d = flat(i), n = i.width * i.height, o = new Uint8Array(n); for (let k = 0; k < n; k++) o[k] = d[k * 4]; mesha = mips(0, o, gl.RED, gl.R8, i.width, i.height); }).catch(() => {}), // the writing at Dhiban
     image('beasts.webp').then(i => { const d = flat(i), o = new Uint8Array(512 * 512); for (let k = 0; k < o.length; k++) o[k] = d[k * 4]; beasts = mips(0, o, gl.RED, gl.R8, 512); }),
   ]);
   const buffer = (data, type = gl.ARRAY_BUFFER) => { const b = gl.createBuffer(); gl.bindBuffer(type, b); gl.bufferData(type, data, gl.STATIC_DRAW); return b; };
@@ -112,8 +118,8 @@ export function makeFlood(canvas, { lit = {}, calm = false, order = ['vassalia',
     for (const [s, d, n, sp, h] of [[10.4, 17, 120, 1.7, 3.7], [14.5, 23, 110, 2.4, 3.9], [-17, 30, 60, 2.4, 3.1]]) clump(eye[0] + side[0] * s + into[0] * d, eye[1] + side[1] * s + into[1] * d, Math.round(n * Math.min(1, w.reeds + .1)), sp, h);
     for (let k = 0; k < 26 * w.reeds; k++) { const s = (r() < .5 ? -1 : 1) * (9 + r() * 24), z = 4 + r() * 24, [x, , y] = world(i, [s, 0, z]); clump(x, y, 26, 1.1 + r() * 1.6, 2.4 + r() * 1.7); }
     const pb = [], pc = []; for (const [x, z, h] of w.palms) { const [px, , pz] = world(i, [x, 0, z]), lean = .4 + r(); pb.push(px, h, pz, h + 3); pc.push(lean, 0, 0, 1); const n = 24; for (let k = 0; k < n; k++) { pb.push(px, h, pz, 0); pc.push(k * 2.4 + r() * .3, .95 - 1.15 * k / n + r() * .12, 2.3 + r() * .8, 0); } }
-    const R = strip(1, 7), Q = strip(9, 4);
-    return { reed: { v: shape([[0, R[0], 2], [1, new Float32Array(b), 4, gl.FLOAT, false, 1], [2, new Float32Array(c), 4, gl.FLOAT, false, 1]], R[1]), n: R[2], k: b.length / 4 }, palm: pb.length && { v: shape([[0, Q[0], 2], [1, new Float32Array(pb), 4, gl.FLOAT, false, 1], [2, new Float32Array(pc), 4, gl.FLOAT, false, 1]], Q[1]), n: Q[2], k: pb.length / 4 } };
+    const R = strip(1, 7), Q = strip(9, 4), K = strip(1, 1), lf = w.trees && leaves(w.trees, p => world(i, p), r);
+    return { leaf: lf && { v: shape([[0, K[0], 2], [1, lf[0], 4, gl.FLOAT, false, 1], [2, lf[1], 4, gl.FLOAT, false, 1]], K[1]), n: K[2], k: lf[0].length / 4 },  reed: { v: shape([[0, R[0], 2], [1, new Float32Array(b), 4, gl.FLOAT, false, 1], [2, new Float32Array(c), 4, gl.FLOAT, false, 1]], R[1]), n: R[2], k: b.length / 4 }, palm: pb.length && { v: shape([[0, Q[0], 2], [1, new Float32Array(pb), 4, gl.FLOAT, false, 1], [2, new Float32Array(pc), 4, gl.FLOAT, false, 1]], Q[1]), n: Q[2], k: pb.length / 4 } };
   });
   const bowl = (() => { // a small clay bowl, turned on a wheel: its outside, its lip, its inside, and the pinched spout for the wick
     const prof = [[0, -.12], [.30, -.10], [.52, .02], [.63, .18], [.66, .30], [.62, .335], [.57, .30], [.50, .16], [.32, .06], [0, .03]], n = 36, P = [], N = [], I = [];
@@ -140,13 +146,13 @@ export function makeFlood(canvas, { lit = {}, calm = false, order = ['vassalia',
   }
 
   // ================================================================ where we are, and what the weather is doing
-  const idx = at => { let n = 0, d = 1e9; places.forEach((p, i) => { const q = Math.hypot(p.at[0] - at[0], p.at[1] - at[1]); if (q < d) { d = q; n = i; } }); return n; };
-  const st = { turn: first - 1, from: first - 1, to: first - 1, t0: -1e9, near: 0, nearTo: 0, cx: .5, cy: .5, sx: 0, sy: 0, wide: 1, open: calm ? 1 : 0 };
+  const idx = at => { let n = 0, d = 1e9; for (const p of places) { const i = slot(p.n), q = Math.hypot(p.at[0] - at[0], p.at[1] - at[1]); if (i >= 0 && q < d) { d = q; n = i; } } return n; };
+  const at0 = Math.max(0, slot(first)), st = { turn: at0, from: at0, to: at0, t0: -1e9, near: 0, nearTo: 0, cx: .5, cy: .5, sx: 0, sy: 0, wide: 1, open: calm ? 1 : 0 };
   let odd = false, now = 0, still = false, raf = 0, last = 0, aimed = null, lamp = null, lampTo = null, lastAim = -1e9, busy = 0, count = 0, sum = 0, born = null;
   const want = { ...lit }, glow = Object.fromEntries(order.map(g => [g, lit[g] ? 1 : 0])), flash = { at: 6, x: [0, 0, 0], k: 0, big: false };
   const onTitle = () => canvas.parentElement?.id === 'title' && !canvas.parentElement.hidden;
-  const nearest = () => ((Math.round(st.turn) % 6) + 6) % 6;
-  function weather() { const a = ((Math.floor(st.turn) % 6) + 6) % 6, b = (a + 1) % 6, t = st.turn - Math.floor(st.turn), k = t * t * (3 - 2 * t), p = WEATHER[a], q = WEATHER[b], o = {}; for (const x of ['far', 'tall', 'top', 'low', 'glow', 'sea', 'fog', 'key', 'haze', 'wind', 'fall', 'drops', 'mid', 'from']) o[x] = mix(p[x], q[x], k); return o; }
+  const wrap = k => ((k % ALL) + ALL) % ALL, nearest = () => wrap(Math.round(st.turn));
+  function weather() { const a = wrap(Math.floor(st.turn)), b = (a + 1) % ALL, t = st.turn - Math.floor(st.turn), k = t * t * (3 - 2 * t), p = WEATHER[a], q = WEATHER[b], o = {}; for (const x of ['far', 'tall', 'top', 'low', 'glow', 'sea', 'fog', 'key', 'haze', 'wind', 'fall', 'drops', 'mid', 'from']) o[x] = mix(p[x], q[x], k); return o; }
   let cam = null;
   function rig() {
     const o = weather(), a = st.turn * R1, tall = H > W * 1.05, moving = clamp(1 - Math.abs((now - st.t0) / 3.2 * 2 - 1), 0, 1);
@@ -220,7 +226,7 @@ export function makeFlood(canvas, { lit = {}, calm = false, order = ['vassalia',
 
   // ================================================================ one picture
   function move(dt) {
-    const p = clamp((now - st.t0) / 3.2, 0, 1); st.turn = lerp(st.from, st.to, still ? 1 : ease(p)); if (p >= 1 && !still || still) { const k = Math.floor(st.to / 6) * 6; if (k) { st.to -= k; st.from -= k; st.turn -= k; } }
+    const p = clamp((now - st.t0) / 3.2, 0, 1); st.turn = lerp(st.from, st.to, still ? 1 : ease(p)); if (p >= 1 && !still || still) { const k = Math.floor(st.to / ALL) * ALL; if (k) { st.to -= k; st.from -= k; st.turn -= k; } }
     const s = k => still ? 1 : 1 - Math.exp(-dt * k); st.near += (st.nearTo - st.near) * s(1.7); st.sx += (st.cx * 2 - 1 - st.sx) * s(3); st.sy += (1 - st.cy * 2 - st.sy) * s(3); st.wide += (st.w - st.wide) * s(3); if (born !== null) st.open += (1 - st.open) * s(.8);
     for (const g of order) glow[g] += ((want[g] ? 1 : 0) - glow[g]) * s(want[g] ? 2.2 : 3.5);
     for (const t of Object.values(things)) if (t.vao) t.seen += (1 - t.seen) * s(1.1);
@@ -237,23 +243,28 @@ export function makeFlood(canvas, { lit = {}, calm = false, order = ['vassalia',
     set3('lamp', lamp); if (u.lampOn) gl.uniform1f(u.lampOn, st.open * lerp(1, .74, st.near) * (still || onTitle() ? 1 : .94 + .035 * Math.sin(now * 7.3) + .03 * Math.sin(now * 11.7 + 1))); if (u.haze) gl.uniform1f(u.haze, o.haze); if (u.wind) gl.uniform1f(u.wind, o.wind);
     if (u.bowls) gl.uniform4fv(u.bowls, cam.bw.flatMap((p, i) => [p[0], swell(p) + (onTitle() ? .38 : .75), p[2], glow[order[i]] * (onTitle() ? .62+.045*Math.sin(now*6.7+i*2)+.035*Math.sin(now*13.1+i) : .93 + .07 * Math.sin(now * 8 + i * 2))]));
     if (u.titleLook) gl.uniform1f(u.titleLook, onTitle() ? 1 : 0);
-    if (u.urNight) gl.uniform1f(u.urNight, onTitle() ? 1 - clamp(Math.abs(st.turn - Math.round(st.turn / 6) * 6), 0, 1) : 0);
+    if (u.urNight) gl.uniform1f(u.urNight, onTitle() ? 1 - clamp(Math.abs(st.turn - Math.round(st.turn / ALL) * ALL), 0, 1) : 0);
     if (u.grain) gl.uniform1i(u.grain, 0); return u;
   }
+  // Is any of this place in the picture? Nine places are carved, and only the three or four in view are drawn.
+  const seen = i => { const c = world(i, [0, 8, 0]), m = cam.VP, q = [0, 3].map(r => m[r] * c[0] + m[r + 4] * c[1] + m[r + 8] * c[2] + m[r + 12]), k = Math.hypot(m[0], m[4], m[8]); return q[1] > -42 && Math.abs(q[0]) < Math.max(0, q[1]) + 42 * Math.hypot(1, k); };
+  const flare = k => .84 + .09 * Math.sin(now * 7.1 + k * 2.3) + .07 * Math.sin(now * 12.3 + k * 5.1);
+  const camps = i => { const o = new Float32Array(12); (WEATHER[i]?.fires || []).forEach(([x, y, z, s], k) => o.set([...world(i, [x, y + .5 * s, z]), s * flare(k)], k * 4)); return o; };
   function stones(flip) {
-    const here = nearest(), all = WEATHER.map((o, i) => [i, o.file, MODEL[i]]); if (things.deep?.vao && flip > 0 || things.deep?.vao && flash.big) all.push([6, 'deep', MID]);
+    const here = nearest(), off = i => Math.min(wrap(i - here), wrap(here - i)), all = WEATHER.map((o, i) => [i, o.file, MODEL[i]]).sort((a, b) => off(a[0]) - off(b[0])); /* the nearest first: what it hides is then never painted */ if (things.deep?.vao && flip > 0 || things.deep?.vao && flash.big) all.push([ALL, 'deep', MID]);
     for (const [i, file, M] of all) {
-      const t = things[file]; if (!t?.vao) continue; if (flip < 0 && i !== here && i < 6) continue; const q = ready('stone' + t.kind); if (!q) continue; if (i === 6) { const c = Math.cos(cam.a), s = Math.sin(cam.a), k = 1.12, x = -25, z = -26; M.set([c * k, 0, -s * k, 0, 0, k, 0, 0, s * k, 0, c * k, 0, c * x + s * z, -5, -s * x + c * z, 1]); } const u = common(q, flip);
-      let sink = (1 - t.seen) * 7; if (i === 6) { const f = now - (flash.start ?? -99); if (!flash.big || f > 4) continue; }
+      const t = things[file]; if (!t?.vao) continue; if (flip < 0 && i !== here && i < ALL) continue; if (i < ALL && !seen(i)) continue; const q = ready('stone' + t.kind); if (!q) continue; if (i === ALL) { const c = Math.cos(cam.a), s = Math.sin(cam.a), k = 1.12, x = -25, z = -26; M.set([c * k, 0, -s * k, 0, 0, k, 0, 0, s * k, 0, c * k, 0, c * x + s * z, -5, -s * x + c * z, 1]); } const u = common(q, flip);
+      let sink = (1 - t.seen) * 7; if (i === ALL) { const f = now - (flash.start ?? -99); if (!flash.big || f > 4) continue; }
       gl.uniformMatrix4fv(u.M, false, M); gl.uniform1f(u.S, t.S); gl.uniform1f(u.sink, sink); const on = i === here && u.field;
-      if (u.near) gl.uniform1f(u.near, on ? 1 : 0); bind(1, gl.TEXTURE_3D, on ? t.field : blank3); if (u.field) gl.uniform1i(u.field, 1); if (u.beasts) { bind(2, gl.TEXTURE_2D, beasts); gl.uniform1i(u.beasts, 2); }
-      if (u.f0) { gl.uniform3f(u.f0, t.box[0], t.box[2], t.box[4]); gl.uniform3f(u.f1, t.box[1], t.box[3], t.box[5]); } if (u.lampL && i < 6) { const m = BACK[i]; gl.uniform3fv(u.lampL, [0, 1, 2].map(r => m[r] * lamp[0] + m[r + 4] * lamp[1] + m[r + 8] * lamp[2] + m[r + 12])); }
+      if (u.near) gl.uniform1f(u.near, on ? 1 : 0); bind(1, gl.TEXTURE_3D, on ? t.field : blank3); if (u.field) gl.uniform1i(u.field, 1); if (u.beasts) { bind(2, gl.TEXTURE_2D, t.kind === 7 ? mesha : beasts); gl.uniform1i(u.beasts, 2); }
+      if (u.f0) { gl.uniform3f(u.f0, t.box[0], t.box[2], t.box[4]); gl.uniform3f(u.f1, t.box[1], t.box[3], t.box[5]); } if (u.lampL && i < ALL) { const m = BACK[i]; gl.uniform3fv(u.lampL, [0, 1, 2].map(r => m[r] * lamp[0] + m[r + 4] * lamp[1] + m[r + 8] * lamp[2] + m[r + 12])); }
+      if (u.camp) gl.uniform4fv(u.camp, camps(i));
       gl.bindVertexArray(t.vao); gl.drawElements(gl.TRIANGLES, t.n, t.type, 0);
     }
   }
   function growing(flip) { // reeds and palms of the places in sight
     const here = nearest(), turning = Math.abs(st.turn - Math.round(st.turn)) > .02; gl.disable(gl.CULL_FACE);
-    for (const k of ['palm', 'reed']) { const q = ready(k); if (!q || flip < 0 && k === 'reed' && quality < .7) continue; common(q, flip); for (let i = 0; i < 6; i++) { if (i !== here && !(turning && Math.min(Math.abs(i - st.turn), 6 - Math.abs(i - st.turn)) < 1)) continue; const g = green[i][k]; if (!g || !g.k) continue; gl.bindVertexArray(g.v); gl.drawElementsInstanced(gl.TRIANGLES, g.n, gl.UNSIGNED_SHORT, 0, g.k); } } gl.enable(gl.CULL_FACE);
+    for (const k of ['palm', 'leaf', 'reed']) { const q = ready(k); if (!q || flip < 0 && (k === 'leaf' || k === 'reed' && quality < .7)) continue; common(q, flip); for (let i = 0; i < ALL; i++) { if (i !== here && !(turning && Math.min(Math.abs(i - st.turn), ALL - Math.abs(i - st.turn)) < 1)) continue; const g = green[i][k]; if (!g || !g.k) continue; gl.bindVertexArray(g.v); gl.drawElementsInstanced(gl.TRIANGLES, g.n, gl.UNSIGNED_SHORT, 0, g.k); } } gl.enable(gl.CULL_FACE);
   }
   function backdrop(flip, fine) { const q = ready('sky'); if (!q) return; const u = common(q, flip); if (u.fine) gl.uniform1f(u.fine, fine); gl.depthFunc(gl.LEQUAL); gl.depthMask(false); gl.disable(gl.CULL_FACE); gl.bindVertexArray(none); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.enable(gl.CULL_FACE); gl.depthMask(true); }
   function bowls(flip) { const q = ready('bowl'); if (!q) return; const u = common(q, flip); gl.disable(gl.CULL_FACE); gl.bindVertexArray(bowl.v); cam.bw.forEach((p, i) => { gl.uniform4f(u.at, p[0], swell(p) + .04, p[2], [.6, 2.4, 4.4][i] + cam.a + Math.sin(now * .13 + i) * .5); gl.uniform1f(u.lit, glow[order[i]]); gl.drawElements(gl.TRIANGLES, bowl.n, gl.UNSIGNED_SHORT, 0); }); gl.enable(gl.CULL_FACE); }
@@ -271,6 +282,7 @@ export function makeFlood(canvas, { lit = {}, calm = false, order = ['vassalia',
         one([p[0], y + .60, p[2]], .62, .62 * (.5 + .5 * k), 1, i + 1.3, k);
       }
     });
+    if (flip > 0 || quality > .6) for (const i of [Math.floor(st.turn), Math.ceil(st.turn)].map(wrap).filter((v, k, a) => a.indexOf(v) === k)) WEATHER[i].fires.forEach(([x, y, z, s], k) => { const p = world(i, [x, y, z]), f = flare(k) * (things[WEATHER[i].file]?.seen || 0); one([p[0], p[1] + .5 * s, p[2]], 3.2 * s, 3.2 * s, 0, 0, f * .55); if (flip > 0) for (const [dx, m] of [[0, 1], [.34, .7]]) one([p[0] + dx * s * cam.r[0], p[1] + .62 * s * m, p[2] + dx * s * cam.r[2]], .62 * s * m, .98 * s * m, 1, k * 3.1 + dx * 9 + 2, f * .8); });
     one(lamp, 3.4, 3.4, 0, 0, st.open * .9); if (!onTitle()) one([lamp[0], lamp[1] + .1, lamp[2]], .52, .60, 1, 7.7, st.open);
   }
   function draw() {
@@ -299,21 +311,21 @@ export function makeFlood(canvas, { lit = {}, calm = false, order = ['vassalia',
   const once = () => { if (!W) return; for (const k of Object.keys(progs)) ready(k, true); move(0); draw(); };
   canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); lost = true; cancelAnimationFrame(raf); });
   // The place you are looking at comes first, then the ones beside it, then the rest.
-  const f0 = first - 1; const begin = painted.then(() => { born = now; }).then(() => fetchThing(WEATHER[f0].file, WEATHER[f0].kind)).then(async () => { if (still) { st.open = 1; once(); } for (const d of [1, 5, 2, 4, 3]) { while (!B && !still) await new Promise(ok => setTimeout(ok, 1500)); const o = WEATHER[(f0 + d) % 6]; await fetchThing(o.file, o.kind); } await fetchThing('deep', 6); }).catch(() => {});
+  const f0 = at0; const begin = painted.then(() => { born = now; }).then(() => fetchThing(WEATHER[f0].file, WEATHER[f0].kind)).then(async () => { if (still) { st.open = 1; once(); } for (let k = 2; k <= ALL; k++) { const d = k % 2 ? ALL - (k >> 1) : k >> 1; while (!B && !still) await new Promise(ok => setTimeout(ok, 1500)); const o = WEATHER[(f0 + d) % ALL]; await fetchThing(o.file, o.kind); } await fetchThing('deep', 6); }).catch(() => {});
   still = calm; if (still) begin.then(() => { if (cam) onlamp?.(...(onTitle() && aimed ? aimed : project(lamp))); });
 
   const api = {
     // `free` is the part of the page with nothing on it, in CSS pixels. The place is kept in the middle of it.
     fit(free) { const cw = innerWidth, ch = innerHeight; st.cx = (free.x + free.w / 2) / cw; st.cy = (free.y + free.h * .54) / ch; st.w = clamp(free.w / free.h / 1.12, .72, 1.12); if (!W) { st.sx = st.cx * 2 - 1; st.sy = 1 - st.cy * 2; st.wide = st.w; } },
     size() { const r = canvas.getBoundingClientRect(); if (!r.width) return; W = r.width; H = r.height; st.w ??= 1; build(); if (still) once(); else { move(0); draw(); } },
-    go(n) { const i = n - 1; if (!fetchThing || i === ((st.to % 6) + 6) % 6) return; let d = (i - st.turn) % 6; if (d > 3) d -= 6; if (d < -3) d += 6; st.from = st.turn; st.to = Math.round(st.turn + d); if (st.to < 0) { st.to += 6; st.from += 6; st.turn += 6; } st.t0 = now; lastAim = -1e9; fetchThing(WEATHER[i].file, WEATHER[i].kind); if (still) once(); },
+    go(n) { const i = slot(n); if (i < 0 || i === wrap(Math.round(st.to))) return; let d = (i - st.turn) % ALL; if (d > ALL / 2) d -= ALL; if (d < -ALL / 2) d += ALL; st.from = st.turn; st.to = Math.round(st.turn + d); if (st.to < 0) { st.to += ALL; st.from += ALL; st.turn += ALL; } st.t0 = now; lastAim = -1e9; fetchThing(WEATHER[i].file, WEATHER[i].kind); if (still) once(); },
     light(o) { Object.assign(want, o); if (still) once(); },
     aim(x, y) { if (!Number.isFinite(x) || !Number.isFinite(y)) return; aimed = [x, y]; lastAim = now;
       if (onTitle()) onlamp?.(x, y); // DOM glint follows the actual event, not a smoothed projection.
       if (still && cam && !later) later = requestAnimationFrame(() => { later = 0; once(); onlamp?.(...(onTitle() && aimed ? aimed : project(lamp))); });
     },
     restLamp() { aimed = null; lastAim = -1e9; if (cam && still && !later) later = requestAnimationFrame(() => { later = 0; once(); onlamp?.(...project(lamp)); }); },
-    close(o) { st.nearTo = o ? 1 : 0; if (o?.at) api.go(idx(o.at) + 1); if (still) once(); },
+    close(o) { st.nearTo = o ? 1 : 0; if (o?.at) api.go(WEATHER[idx(o.at)].n); if (still) once(); },
     // where a place, or a game's own bowl, is on the page just now
     spot(at) { if (!cam) return [innerWidth / 2, innerHeight / 2]; if (typeof at === 'string') { const p = cam.bw[order.indexOf(at)]; return project([p[0], .9, p[2]]); } const i = idx(at); return project(world(i, [0, WEATHER[i].mid[1], 0])); },
     start() { cancelAnimationFrame(raf); last = 0; if (!B) api.size(); if (still) once(); else raf = requestAnimationFrame(loop); }, stop() { cancelAnimationFrame(raf); cancelAnimationFrame(later); later = 0; raf = 0; if (B) { for (const t of Object.values(B)) t.free(); B = null; canvas.width = canvas.height = 1; } }, // the match gets the whole graphics card

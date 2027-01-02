@@ -1,8 +1,8 @@
 // Concord's own page: the flood where you choose, and the table where the games sit side by side.
 import { GAMES, PLACES, MADE } from './places.js';
 import { installTitleWater } from './title-water.mjs';
-import { makeFlood } from './flood/flood.js?v=motion2';
-import { makeTitleRegionArt } from './title-region-art.mjs?v=ten1';
+import { makeFlood } from './flood/flood.js?v=east2';
+import { makeTitleRegionArt } from './title-region-art.mjs?v=east2';
 import { makeTitleArt } from './title-art.js?v=motion2';
 import { chart, where, SIGNS, LAMP } from './chart.js';
 import { ENDINGS } from './endings.js';
@@ -11,10 +11,11 @@ import { makeGoals } from '../guide/goals/goals.js';
 import { makeRibbon } from './ribbon.js';
 import { makeFirstSteps } from './first-steps.js?v=parity1&councilfocus=2';
 import { tideline } from './tideline.js';
-import { makeHandoff } from './handoff.js?v=councilfocus2';
+import { forPair,scorePanel } from './score-view.mjs';
+import { makeHandoff } from './handoff.js?v=councilfocus2&concordScore=1';
 import { telling, rivals } from './telling.js';
 import { makeCover, warm } from './cover/cover.js';
-import { ahead } from './ahead.js';
+import { ahead } from './ahead.js?v=pace10';
 import { LOOKS } from '../guide/words.js';
 import '../link/cast.js';
 import { makeUrCabinet } from './ur-cabinet.mjs';
@@ -42,7 +43,7 @@ let storm = null, lastFit = null;
 // The still title needs no flood context or native asset downloads.
 const getStorm = () => {
   if (!storm) {
-    storm = makeFlood($('relief'), { calm, places: PLACES.slice(0, 6), first: Math.min(sceneN, 6), onlamp: lampAt, lit: pendingLit }) || flatPicture();
+    storm = makeFlood($('relief'), { calm, places: PLACES, first: sceneN, onlamp: lampAt, lit: pendingLit }) || flatPicture();
     if(lastFit)storm.fit(lastFit);
   }
   return storm;
@@ -50,7 +51,7 @@ const getStorm = () => {
 // Regional artwork keeps its original loading/fallback behaviour.
 const regionArt = makeTitleRegionArt($('title'), n => { if (sceneN === n) relief.stop(); });
 const photoArt = makeTitleArt($('title'), () => { relief.go(sceneN); fit(); relief.start(); });
-const pictured = () => photoArt.active(sceneN) || sceneN >= 7 || regionArt.ready(sceneN);
+const pictured = () => photoArt.active(sceneN) || sceneN === 7 || regionArt.ready(sceneN);
 const relief = {
   start() { if (!pictured() && !stormOn) { getStorm().start(); stormOn = true; storm.light(pendingLit); } },
   light(o) { pendingLit = o; if (stormOn) storm.light(o); },
@@ -61,7 +62,7 @@ const relief = {
     regionArt.select(n); photoArt.select(n);
     if (pictured()) { this.stop(); return; }
     const native = getStorm();
-    if (was >= 6) native.size(); native.go(n); if (!stormOn && (!$('title').hidden || !$('ending').hidden)) this.start();
+    if (was === 6 || was === 7) native.size(); native.go(n); if (!stormOn && (!$('title').hidden || !$('ending').hidden)) this.start();
   },
   close(p) { if (!pictured()) getStorm().close(p); },
   size() { if (!pictured()) getStorm().size(); },
@@ -133,7 +134,7 @@ const touchTable = matchMedia('(hover:none) and (pointer:coarse)');
 const compactTable = () => innerWidth < 700 || (touchTable.matches && innerWidth < 1100);
 const gameSwitch = Object.assign(document.createElement('nav'), {id: 'gameSwitch', hidden: true});
 gameSwitch.setAttribute('aria-label', 'Switch game');
-const home = $('home'); home.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 11 12 3l9 8v10h-6v-7H9v7H3z"/></svg>';
+const home = $('home'); home.textContent = 'Return to Concord home';
 home.setAttribute('aria-label','Home · Return to title'); home.title = 'Home · Return to title';
 $('frames').before(gameSwitch);
 gameSwitch.addEventListener('click', e => {
@@ -141,7 +142,7 @@ gameSwitch.addEventListener('click', e => {
   if (g) face(g);
 });
 function showGameSwitch(compact = compactTable() && view !== 'apart') {
-  gameSwitch.hidden = !S || !compact;
+  gameSwitch.hidden = !S || !(compact || (S.games.length===2&&S.games.includes('vassalia')&&S.games.includes('agora')&&view!=='apart')); 
   const buttons = gameSwitch.querySelectorAll('button[data-game]');
   for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset.game === front));
 }
@@ -224,7 +225,7 @@ function seat() {
   for (const s of document.querySelectorAll('.seat')) {
     const b = box[s.dataset.g], f = s.firstChild; s.hidden = !b; s.classList.toggle('on', s.dataset.g === front && n > 1 && !tall); if (!b) continue;
     Object.assign(s.style, { left: b[0] + 'px', top: b[1] + 'px', width: b[2] + 'px', height: b[3] + 'px' });
-    const need = GAMES[s.dataset.g], k = tall ? 1 : Math.max(.3, Math.min(1, b[2] / need.least, (b[3] - TOP) / need.tall)); f.style.top = TOP + 'px'; f.style.width = b[2] / k + 'px'; f.style.height = (b[3] - TOP) / k + 'px'; f.style.transform = `scale(${k})`;
+    const paired=S.games.length===2&&S.games.includes('vassalia')&&S.games.includes('agora'),top=paired?0:TOP; const need = GAMES[s.dataset.g], k = tall ? 1 : Math.max(.3, Math.min(1, b[2] / need.least, (b[3] - top) / need.tall)); f.style.top = top + 'px'; f.style.width = b[2] / k + 'px'; f.style.height = (b[3] - top) / k + 'px'; f.style.setProperty('--command-frame-height',(b[3] - top) / k + 'px'); f.style.transform = `scale(${k})`;
   }
 }
 function face(g) { if (!S?.games.includes(g)) return; front = g; if (view === 'apart') { handoff.update(); return windows[g]?.focus?.(); } seat(); document.querySelector(`.seat[data-g="${g}"] iframe`)?.contentWindow?.focus(); handoff.update(); }
@@ -313,6 +314,7 @@ function ending(archiveOnly = false) {
     <ul>${S.games.map(g => `<li><b>${GAMES[g].name}</b><span><strong class="ending-result" data-won="${!!st[g].over.won}">${st[g].over.won ? "Victory" : "Defeat"}</strong><br>${esc(row[g](st[g]))}</span></li>`).join('')}</ul>${met.length ? `<ul class="met">${met.map(r => `<li><b style="--c:${r.col}"><img src="${C.crestOf(r.id)}" alt="">${esc(r.name)}</b><span>${esc(r.text)}</span></li>`).join('')}</ul>` : ''}<details><summary>What is true here</summary><p>${words.truth}</p></details>
     ${next?.games && !way ? `<p class="told">${esc(next.place)} continues with Vassalia and Agora. Its Yew battlefield is not built yet.</p>` : ''}
     <div class="row">${next && !way ? `<button class="big" data-end="next">On to ${esc(next.place)}</button><button class="quiet" data-end="map">Back to the map</button>` : '<button class="big" data-end="map">Set out again</button>'}${archiveOnly ? '' : '<button class="quiet" data-end="look">Look at the table</button>'}</div></div>`;
+  const score=scorePanel(forPair(S.games,st.vassalia,st.agora),{tiers:true});if(score)$('ending').querySelector('#endH')?.after(score);
   $('ending').prepend($('relief')); $('ending').hidden = false; relief.light(Object.fromEntries(ORDER.map(g => [g, wins.includes(g)]))); relief.go(S.n); fit(); relief.start(); $('ending').querySelector('button').focus();
 }
 $('ending').onclick = e => { const k = e.target.closest('button')?.dataset.end; if (!k) return; $('ending').hidden = true; relief.stop(); $('title').prepend($('relief')); if (k === 'next') { pick.n = S.n + 1; pick.games = [...(PLACES[S.n]?.games || S.games)]; } if (k !== 'look') $('home').click(); if (k === 'next') $('set').click(); };
