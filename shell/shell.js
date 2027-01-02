@@ -1,8 +1,8 @@
 // Concord's own page: the flood where you choose, and the table where the games sit side by side.
 import { GAMES, PLACES, MADE } from './places.js';
 import { installTitleWater } from './title-water.mjs';
-import { makeFlood } from './flood/flood.js?v=motion2';
-import { makeTitleRegionArt } from './title-region-art.mjs?v=motion2';
+import { makeFlood } from './flood/flood.js?v=east1';
+import { makeTitleRegionArt } from './title-region-art.mjs?v=east1';
 import { makeTitleArt } from './title-art.js?v=motion2';
 import { chart, where, SIGNS, LAMP } from './chart.js';
 import { ENDINGS } from './endings.js';
@@ -36,12 +36,12 @@ function shut(p, games = pick.games) {
   return '';
 }
 const root = $('title').style, lampAt = (x, y) => { root.setProperty('--lx', Math.round(x) + 'px'); root.setProperty('--ly', Math.round(y) + 'px'); }; // the carved letters and frames catch the same lamp as the stone
-let sceneN = Math.min(pick.n, 7), stormOn = false, pendingLit = Object.fromEntries(ORDER.map(g => [g, pick.games.includes(g)]));
+let sceneN = Math.min(pick.n, PLACES.length), stormOn = false, pendingLit = Object.fromEntries(ORDER.map(g => [g, pick.games.includes(g)]));
 let storm = null, lastFit = null;
 // The still title needs no flood context or native asset downloads.
 const getStorm = () => {
   if (!storm) {
-    storm = makeFlood($('relief'), { calm, places: PLACES.slice(0, 6), first: Math.min(sceneN, 6), onlamp: lampAt, lit: pendingLit }) || flatPicture();
+    storm = makeFlood($('relief'), { calm, places: PLACES, first: sceneN, onlamp: lampAt, lit: pendingLit }) || flatPicture();
     if(lastFit)storm.fit(lastFit);
   }
   return storm;
@@ -60,7 +60,7 @@ const relief = {
     regionArt.select(n); photoArt.select(n);
     if (pictured()) { this.stop(); return; }
     const native = getStorm();
-    if (was >= 6) native.size(); native.go(n); if (!stormOn && (!$('title').hidden || !$('ending').hidden)) this.start();
+    if (was === 6 || was === 7) native.size(); native.go(n); if (!stormOn && (!$('title').hidden || !$('ending').hidden)) this.start();
   },
   close(p) { if (!pictured()) getStorm().close(p); },
   size() { if (!pictured()) getStorm().size(); },

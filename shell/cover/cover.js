@@ -4,7 +4,7 @@
 // Nobody is ever kept here: a game that is slow or cannot be reached can be left behind, and is covered in its own seat until it
 // comes. What moves is moved by the browser alone, so it stays smooth while the games are being built.
 // The pictures come from pictures.mjs. LAMPS is where it says the lamps float, as parts of the picture's width and height.
-const ORDER = ['vassalia', 'agora', 'yew'], LAMPS = [null, [[.274, .674], [.483, .694], [.73, .664]], [[.272, .756], [.483, .778], [.732, .746]], [[.276, .751], [.487, .769], [.736, .741]], [[.275, .75], [.486, .768], [.735, .741]], [[.276, .762], [.487, .78], [.736, .753]], [[.278, .605], [.487, .62], [.733, .596]], [[.52,.75],[.65,.75],[.90,.78]]];
+const ORDER = ['vassalia', 'agora', 'yew'], LAMPS = [null, [[.274, .674], [.483, .694], [.73, .664]], [[.272, .756], [.483, .778], [.732, .746]], [[.276, .751], [.487, .769], [.736, .741]], [[.275, .75], [.486, .768], [.735, .741]], [[.276, .762], [.487, .78], [.736, .753]], [[.278, .605], [.487, .62], [.733, .596]], [[.52,.75],[.65,.75],[.90,.78]], [[.275, .759], [.485, .779], [.734, .748]], [[.276, .729], [.486, .747], [.735, .719]], [[.275, .743], [.486, .761], [.735, .733]]];
 const NTH = { queued: 'Waiting its turn', loading: 'Opening', slow: 'Taking longer than usual', ready: 'Ready', failed: 'Could not be opened' };
 const LEAST = 1400, OFFER = 9000, SLOW = 25000, MOST = 70000, wait = ms => new Promise(r => setTimeout(r, ms)), pic = (n, k) => new URL(n === 7 ? '7.svg' : `${n}-${k}.webp`, import.meta.url).href;
 const LAMP = '<svg viewBox="0 0 40 40" aria-hidden="true"><path class="fl" d="M20 3c5 6 6 9 5.500 12.500C25 19 23 21 20 21s-5-2-5.500-5.500C14 12 16.500 9 20 3Z"/><path class="bw" d="M5 23h30c-1 7-6 11-15 11S6 30 5 23Z"/></svg>';
