@@ -5,7 +5,7 @@
 import {createRequire} from 'node:module'; const {chromium} = createRequire(import.meta.url)('playwright');
 import fs from 'node:fs';
 const B = process.env.BASE || 'http://127.0.0.1:8100', mode = process.argv[2], out = process.argv[3] || '/tmp/peoples'; fs.mkdirSync(out, {recursive: true});
-const solid = process.argv[4] === '3d', n = mode === 'marib' ? 7 : +(mode.slice(4) || 1), map = [, 'irq', 'tig', 'sau', 'irn', 'bab', 'ahw', 'yem'][n];
+const solid = process.argv[4] === '3d', own = ['marib', 'dhiban', 'palmyra', 'megiddo'].indexOf(mode), n = own >= 0 ? 7 + own : +(mode.slice(4) || 1), map = [, 'irq', 'tig', 'sau', 'irn', 'bab', 'ahw', 'yem', 'jor', 'syr', 'isr'][n];
 const b = await chromium.launch({args: ['--mute-audio', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']}), errs = []; let bad = 0;
 const is = (what, ok, got = '') => { if (!ok) bad++; console.log(ok ? 'ok  ' : 'BAD ', what, ok ? '' : JSON.stringify(got)); };
 const ctx = await b.newContext({viewport: {width: 1440, height: 900}, storageState: process.env.CONCORD_STATE || undefined}), s = await ctx.newPage(), id = 'peoples' + mode; await s.goto(B + '/concord/README.md');

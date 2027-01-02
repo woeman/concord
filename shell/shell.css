@@ -46,7 +46,7 @@ h1,#scene h2,#ending h2{font:400 clamp(58px,6.6vw,112px)/1 var(--show);letter-sp
 .big:focus-visible{outline-width:1px;outline-offset:5px}
 #why{min-height:1.4em;margin:8px 0 0;color:#e2bd8c;font-size:17px}
 /* six places, cut in one strip of stone along the water */
-#marks{position:fixed;right:clamp(16px,2.6vw,48px);bottom:clamp(16px,3vh,34px);display:grid;grid-template-columns:repeat(7,minmax(68px,116px))}
+#marks{position:fixed;right:clamp(16px,2.6vw,48px);bottom:clamp(16px,3vh,34px);display:grid;grid-template-columns:repeat(10,minmax(0,clamp(66px,5.7vw,104px)))}
 #marks button{position:relative;display:grid;justify-items:center;align-content:center;gap:7px;height:94px;color:#aaa396;transition:color .3s}
 #marks button+button{box-shadow:inset 1px 0 0 #c9c0ae2b}
 #marks svg{width:42px;height:42px;fill:none;stroke:currentColor;stroke-width:1.25;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 0 #000)}
@@ -86,7 +86,7 @@ h1,#scene h2,#ending h2{font:400 clamp(58px,6.6vw,112px)/1 var(--show);letter-sp
 #table #ending{--pale:#f0eadc;--gilt:#c8a066}#table #ending .big{min-width:252px;min-height:82px;padding:2px 50px 0;color:#fbf3e1;background:url(stone/primary.webp) 50%/100% 100% no-repeat}
 #ending .row{width:max-content;max-width:calc(100vw - 48px);display:flex;flex-wrap:wrap;gap:14px;align-items:center}
 @media (max-width:980px){#strip{gap:12px}}
-@media (max-width:1180px) and (min-width:761px){#marks{grid-template-columns:repeat(7,minmax(48px,80px))}#marks span{font-size:14px;letter-spacing:.02em}#plate{width:380px}}
+@media (max-width:1180px) and (min-width:761px){#marks{grid-template-columns:repeat(5,minmax(48px,92px))}#marks button{height:70px}#marks button:nth-child(n+6){border-top:1px solid #c9c0ae2b}#marks svg{width:32px;height:32px}#marks span{font-size:14px;letter-spacing:.02em}#plate{width:380px}}
 @media (max-height:800px) and (min-width:761px){h1{font-size:clamp(50px,6vw,86px)}.lede{margin-bottom:18px;font-size:21px}#rivers{gap:7px;margin-bottom:18px}#rivers button{min-height:58px}#rivers i{width:48px;height:48px}#rivers button{grid-template-columns:48px 1fr auto}#here{min-height:96px;margin-bottom:14px;grid-template-columns:96px 1fr}#chart{height:96px}.big{min-height:74px;min-width:230px}#marks button{height:82px}#marks svg{width:36px;height:36px}}
 @media (max-height:660px) and (min-width:761px){.lede,#chart{display:none}#here{grid-template-columns:1fr;min-height:70px}h1{font-size:50px}#rivers button{min-height:50px}}
 @media (max-width:760px){
@@ -207,5 +207,7 @@ body.marib #relief{opacity:0}body.marib :is(#title,#ending){background:#0b161a u
 /* On the unfolded Fold, keep the place tray clear of Set out and Choose ministers.
    The narrow cover-screen tray still flows normally below the title plate. */
 @media (min-width:761px) and (max-width:980px){
-  #title #marks{width:min(560px,calc(100vw - 304px));grid-template-columns:repeat(7,minmax(44px,1fr))}
+  #title #marks{width:min(560px,calc(100vw - 304px));grid-template-columns:repeat(5,minmax(44px,1fr))}
 }
+/* ten places in one row: smaller letters until the page is wide enough */
+@media (min-width:1181px) and (max-width:1699px){#title #marks span{font-size:clamp(11.5px,.92vw,14px);letter-spacing:.02em}}

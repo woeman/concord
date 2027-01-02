@@ -1,0 +1,37 @@
+{
+  "n": 8,
+  "name": "The King’s Highway",
+  "place": "Dhiban, Jordan",
+  "vassalia": {
+    "map": "jor",
+    "house": "Moabites",
+    "capital": "Dhiban"
+  },
+  "idea": "A road everybody needs.",
+  "open": [
+    "One road, three kingdoms and a gorge.",
+    "Each kingdom says the road is theirs.",
+    "The road has not commented."
+  ],
+  "question": {
+    "after": "The Under-Scribe asks",
+    "text": "The road runs through your land. What do travellers owe you?",
+    "answers": [
+      {
+        "key": "toll",
+        "say": "A toll",
+        "then": "1 Gold every turn."
+      },
+      {
+        "key": "nothing",
+        "say": "Nothing. Let them pass",
+        "then": "Your scarcest good each turn, while you are not in the lead."
+      },
+      {
+        "key": "cistern",
+        "say": "An hour’s digging",
+        "then": "The new cisterns fill. Every flood leaves you 2 more Food."
+      }
+    ]
+  }
+}

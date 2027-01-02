@@ -5,19 +5,20 @@
   const q = new URLSearchParams(location.search), here = new URL('../', location.href), root = new URL('../', here);
   const game = q.get('game'), session = (q.get('s') || '').replace(/[^\w-]/g, ''), pass = new URLSearchParams();
   const own = f => new URL(f, here).href;
-  // Concord owns access to its seven normal campaign encounters. The standalone
+  // Concord owns access to its ten normal campaign encounters. The standalone
   // Agora policy stays on standalone pages and on non-campaign links.
-  const campaignModes = ['saga','saga2','saga3','saga4','saga5','saga6','marib'];
-  const campaignMaps = ['irq','tig','sau','irn','bab','ahw','yem'];
+  const campaignModes = ['saga','saga2','saga3','saga4','saga5','saga6','marib','dhiban','palmyra','megiddo'];
+  const campaignMaps = ['irq','tig','sau','irn','bab','ahw','yem','jor','syr','isr'];
+  const ownCourts = ['marib','dhiban','palmyra','megiddo']; // Concord's own encounters, not Agora's Saga. All four use Agora's short game in the Sapphire court, with 60 health (origins/ten/match.js)
   let campaignAccess = null;
   if(game==='agora' && session && !q.has('letters') && !q.has('watch')){
     try{
       const current=JSON.parse(localStorage.getItem(`concord.${session}`)), n=current?.n;
-      if(current?.id===session && !current.watch && Number.isInteger(n) && current.map===campaignMaps[n-1] && current.mode===campaignModes[n-1] && current.mode===q.get('mode') && Array.isArray(current.games) && current.games.length>=2 && new Set(current.games).size===current.games.length && current.games.includes('agora') && current.games.every(g=>['vassalia','agora','yew'].includes(g)) && (n!==7 || current.games.length===2 && current.games.includes('vassalia'))) campaignAccess={n,mode:current.mode};
+      if(current?.id===session && !current.watch && Number.isInteger(n) && current.map===campaignMaps[n-1] && current.mode===campaignModes[n-1] && current.mode===q.get('mode') && Array.isArray(current.games) && current.games.length>=2 && new Set(current.games).size===current.games.length && current.games.includes('agora') && current.games.every(g=>['vassalia','agora','yew'].includes(g)) && (n<7 || current.games.length===2 && current.games.includes('vassalia'))) campaignAccess={n,mode:current.mode};
     }catch{}
   }
   // scripts Concord adds to a Vassalia map of its own, and where they go
-  const MAPS = { irn: ['iran'], sau: ['saudi'], tig: ['tigris', 'sights', 'houses'], ahw: ['marshes', 'other-you'], bab: ['babylon'], yem: ['yemen'] }; // the folder, then any scripts it has besides map.js and look.js
+  const MAPS = { irn: ['iran'], sau: ['saudi'], tig: ['tigris', 'sights', 'houses'], ahw: ['marshes', 'other-you'], bab: ['babylon'], yem: ['yemen'], jor: ['jordan', 'dress'], syr: ['palmyra'], isr: ['israel', 'dress', 'tales'] }; // the folder, then any scripts it has besides map.js and look.js
   const GAMES = {
     vassalia: () => {
       const council = true; // each campaign's Hint button opens the Hint Council (council/NOTES.md). false puts Vassalia's own hint back
@@ -35,7 +36,7 @@
       ] };
     },
     agora: () => {
-      const had = kept(), marib = q.get('mode') === 'marib';
+      const had = kept(), marib = ownCourts.includes(q.get('mode'));
       const marker = `concord.${session}.iraq-origins.v1`;
       // Fresh first encounter only. Existing broad-origin sessions keep their original rules.
       if (q.get('mode') === 'saga' && session) try {
@@ -83,7 +84,7 @@
   const tell = how => { window.CONCORD_DOOR = how; }; // heard by the cover over this window (shell/cover.js)
   const say = t => { tell('failed'); document.getElementById('note').textContent = t; };
   if (!GAMES[game]) return say('There is no such game.');
-  if (game === 'agora' && q.get('mode') === 'marib' && !campaignAccess) return say('Open the Marib encounter from Concord.');
+  if (game === 'agora' && ownCourts.includes(q.get('mode')) && !campaignAccess) return say('Open this encounter from Concord.');
   if (game !== 'vassalia' && rest()) return tell('rest'); // Vassalia keeps its last page itself
   const g = GAMES[game](), tag = f => `<script${f.split('?')[0].endsWith('.mjs') ? ' type="module"' : ''} src="${own(f)}"><\/script>`;
   // The native page and static court map are independent requests. Begin

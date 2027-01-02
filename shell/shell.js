@@ -1,8 +1,8 @@
 // Concord's own page: the flood where you choose, and the table where the games sit side by side.
 import { GAMES, PLACES, MADE } from './places.js';
 import { installTitleWater } from './title-water.mjs';
-import { makeFlood } from './flood/flood.js?v=east1';
-import { makeTitleRegionArt } from './title-region-art.mjs?v=east1';
+import { makeFlood } from './flood/flood.js?v=east2';
+import { makeTitleRegionArt } from './title-region-art.mjs?v=east2';
 import { makeTitleArt } from './title-art.js?v=motion2';
 import { chart, where, SIGNS, LAMP } from './chart.js';
 import { ENDINGS } from './endings.js';
@@ -29,10 +29,10 @@ const ORDER = Object.keys(GAMES), calm = matchMedia('(prefers-reduced-motion: re
 const pick = get('concord.pick', { games: ['vassalia', 'agora'], n: 1 });
 const cabinet = makeUrCabinet({pick,start:()=> $('set').click()});
 const campaigns = campaignSaves({places: PLACES, storage: () => localStorage, back: $('back'), resume: id => sit(id)});
-// All seven built Concord encounters are open. These checks keep only the supported seat/map combinations.
+// All ten built Concord encounters are open. These checks keep only the supported seat/map combinations.
 function shut(p, games = pick.games) {
-  // The optional third seat needs a real Marib battlefield; it must never silently fall back to the Ishtar Gate.
-  if (p.games && (games.length !== p.games.length || p.games.some(g => !games.includes(g)))) return 'Marib is ready for Vassalia and Agora only. A Marib field for Yew is not built yet.';
+  // The optional third seat needs a real battlefield at Marib and the places after it; it must never silently fall back to the Ishtar Gate.
+  if (p.games && (games.length !== p.games.length || p.games.some(g => !games.includes(g)))) return `${p.place} is ready for Vassalia and Agora only. A field there for Yew is not built yet.`;
   if (games.includes('vassalia') && !MADE.has(p.map)) return `The map of ${p.land} is still being drawn.`;
   return '';
 }
@@ -85,7 +85,7 @@ function drawTitle() {
     b.setAttribute('aria-pressed', q.n === pick.n); b.setAttribute('aria-label', `${q.place}, ${q.land}${no ? '. ' + no : ''}`); b.querySelector('span').textContent = q.place;
   }
   $('where').innerHTML = `<b>${esc(p.place)}</b><i>${esc(p.land)}</i><span>${esc(p.line)}</span>`; $('title').style.setProperty('--accent', LOOKS[p.n].accent);
-  $('set').disabled = few || !!why; $('why').textContent = few ? 'Choose at least two.' : why || (p.games ? 'Marib uses Vassalia and Agora.' : '');
+  $('set').disabled = few || !!why; $('why').textContent = few ? 'Choose at least two.' : why || (p.games ? `${p.place} uses Vassalia and Agora.` : '');
   campaigns.draw(pick.n);
   cabinet.show(); put('concord.pick', pick);
 }
@@ -299,7 +299,7 @@ function ending() {
   // the same water, with only the lamps of the games you won still burning
   $('ending').innerHTML = `<div class="plate"><p class="ending-outcome" role="status">${outcome}</p><h2 id="endH">${name}</h2><p>${text}${carried ? ' ' + carried : ''}</p>${guide.first() ? `<p>${guide.first()}</p>` : ''}${told.length ? `<p class="told">${told.map(esc).join(' ')}</p>` : ''}
     <ul>${S.games.map(g => `<li><b>${GAMES[g].name}</b><span><strong class="ending-result" data-won="${!!st[g].over.won}">${st[g].over.won ? "Victory" : "Defeat"}</strong><br>${esc(row[g](st[g]))}</span></li>`).join('')}</ul>${met.length ? `<ul class="met">${met.map(r => `<li><b style="--c:${r.col}"><img src="${C.crestOf(r.id)}" alt="">${esc(r.name)}</b><span>${esc(r.text)}</span></li>`).join('')}</ul>` : ''}<details><summary>What is true here</summary><p>${words.truth}</p></details>
-    ${next?.games && !way ? '<p class="told">Marib continues with Vassalia and Agora. Its Yew battlefield is not built yet.</p>' : ''}
+    ${next?.games && !way ? `<p class="told">${esc(next.place)} continues with Vassalia and Agora. Its Yew battlefield is not built yet.</p>` : ''}
     <div class="row">${next && !way ? `<button class="big" data-end="next">On to ${esc(next.place)}</button><button class="quiet" data-end="map">Back to the map</button>` : '<button class="big" data-end="map">Set out again</button>'}<button class="quiet" data-end="look">Look at the table</button></div></div>`;
   $('ending').prepend($('relief')); $('ending').hidden = false; relief.light(Object.fromEntries(ORDER.map(g => [g, wins.includes(g)]))); relief.go(S.n); fit(); relief.start(); $('ending').querySelector('button').focus();
 }
