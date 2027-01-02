@@ -259,7 +259,7 @@
   const hint = HINT.show;
   HINT.show = () => {
     if (!live() || !myTurn() || S.over) return hint();
-    if (council()) return C.council.preferred?.() === 'quick' ? hint() : C.council.open(hint); // the old hint is one press away inside it
+    if (C.council) return C.council.open(hint); // the old hint is one press away inside it
     const m = mark(), h = HINT.pick(me()), near = p => p >= 0 && (p === S.f[me()].cap || S.crown?.p === p), s = m.sight || (/raise an army/.test(h.t) && near(h.p) ? 1 : 0);
     if (s === 1 || h.end && s === 0) return hint();
     if (s === 2) { hint(); return toast(h.t, 8000); }
@@ -269,7 +269,7 @@
   };
   const lamp = () => {
     const b = document.getElementById('hintBtn'); if (!b || !S?.concord) return;
-    if (council()) { C.council.modeButton?.(b); const n = Math.max(1, S.concord.sight); b.dataset.lamp = n > 1 ? 2 : 1; b.title = C.council.preferred?.()==='quick'?'Free quick hint (H)':`Ask your council (H). It is ${LEVEL[n].toLowerCase()}`; b.setAttribute('aria-expanded', C.council.shown()); return void C.council.again(); }
+    if (C.council) { const n = Math.max(1, S.concord.sight); b.dataset.lamp = n > 1 ? 2 : 1; b.title = `Ask your council (H). It is ${LEVEL[n].toLowerCase()}`; b.setAttribute('aria-expanded', C.council.shown()); return void C.council.again(); }
     b.dataset.lamp = S.concord.sight; b.title = ['The advisers’ lamp is low: hints are vague (H)', 'Show me a good move (H)', 'The advisers’ lamp is bright: hints give their reasons (H)'][S.concord.sight];
   };
   document.head.appendChild(Object.assign(document.createElement('style'), { textContent: `
