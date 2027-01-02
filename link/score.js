@@ -13,6 +13,7 @@
   const SETS = {
     irq: ['irq-1', 'irq-2', 'irq-3', 'irq-4', 'irq-5'], sau: ['irq-3', 'irq-5', 'irq-1', 'irq-4', 'irq-2'], bab: ['irq-2', 'irq-4', 'irq-1', 'irq-5', 'irq-3'], ahw: ['irq-4', 'irq-2', 'irq-5', 'irq-3', 'irq-1'],
     irn: ['tur-peace-02', 'irq-2', 'turk-1', 'irq-4', 'tur-peace-03'], tig: ['tur-peace-03', 'turk-1', 'tur-peace-02', 'irq-2'], tur: ['tur-peace', 'tur-peace-02', 'tur-peace-03', 'turk-1', 'turk-2'],
+    jor: ['irq-5', 'irq-3', 'tur-peace-02', 'irq-1', 'irq-4'], syr: ['irq-4', 'tur-peace-03', 'irq-2', 'turk-1', 'irq-5'], isr: ['tur-peace', 'irq-1', 'tur-peace-02', 'irq-3', 'tur-peace-03'],
   };
   const KEY = 'concord.music', PLACE = `concord.${C.session}.score`, FADE = 3, get = (k, or) => { try { return JSON.parse(localStorage.getItem(k)) ?? or; } catch { return or; } };
   const put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* full, or a private window */ } };

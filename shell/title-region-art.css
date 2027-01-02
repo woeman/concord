@@ -26,7 +26,10 @@
 @keyframes region-current{0%{transform:scale(1.009) translate(-.09%,.04%)}48%{transform:scale(1.009) translate(.06%,-.04%)}100%{transform:scale(1.009) translate(.1%,.06%)}}
 body[data-title-region=qurna] #ending{background:#0b1113 url(title-regions/qurna.webp) 64% 50%/cover}
 body[data-title-region=marib] #ending{background:#0b161a url(title-regions/marib.webp) 64% 50%/cover}
-body[data-title-region=qurna] #ending #relief{opacity:0}
+body[data-title-region=dhiban] #ending{background:#0c1214 url(title-regions/dhiban.webp) 64% 50%/cover}
+body[data-title-region=palmyra] #ending{background:#0c1214 url(title-regions/palmyra.webp) 64% 50%/cover}
+body[data-title-region=megiddo] #ending{background:#0c1214 url(title-regions/megiddo.webp) 64% 50%/cover}
+body:is([data-title-region=qurna],[data-title-region=dhiban],[data-title-region=palmyra],[data-title-region=megiddo]) #ending #relief{opacity:0}
 @media(max-width:760px){
  #titleRegionArt{height:64vh;bottom:auto;mask-image:linear-gradient(#000 72%,#0000);-webkit-mask-image:linear-gradient(#000 72%,#0000)}
  #titleRegionArt .region-frame{top:0;transform:translateX(-64%);width:max(100vw,113.71vh)}

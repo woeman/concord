@@ -87,7 +87,7 @@ export function makeGuide({ relief, refit, GAMES, PLACES, get, put, esc, order, 
   }
   async function brief(p, games, begin) {
     story ||= fetch('story/matches.json').then(r => r.json()).then(j => j.matches).catch(() => []);
-    const s = (p.map === 'yem' ? await fetch('story/yemen.json').then(r => r.ok ? r.json() : null).catch(() => null) : (await story).find(m => m.n === p.n)) || { open: [p.line] }, look = LOOKS[p.n];
+    const s = (p.n >= 7 ? await fetch(`story/${p.story || 'yemen'}.json`).then(r => r.ok ? r.json() : null).catch(() => null) : (await story).find(m => m.n === p.n)) || { open: [p.line] }, look = LOOKS[p.n];
     stage('brief'); scene.style.setProperty('--accent', look.accent); scene.innerHTML = ''; lit(games);
     move({ at: p.at });
     const who = { vassalia: `You lead the ${p.house || HOUSES[p.map]}`, agora: p.map === 'yem' ? 'Harvest court · neutral arena' : p.name, yew: 'The wall' };
