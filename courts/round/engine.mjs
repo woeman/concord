@@ -11,7 +11,7 @@ async function grains() { // one tall picture of eight squares, turned into eigh
   const im = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(Error('no grain')); i.src = new URL('shared/grain.webp', HERE).href; }), n = im.width, k = im.height / n, c = Object.assign(document.createElement('canvas'), { width: n, height: im.height }), x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0);
   const t = new T.DataArrayTexture(new Uint8Array(x.getImageData(0, 0, n, n * k).data.buffer), n, n, k); Object.assign(t, { format: T.RGBAFormat, wrapS: T.RepeatWrapping, wrapT: T.RepeatWrapping, minFilter: T.LinearMipmapLinearFilter, magFilter: T.LinearFilter, generateMipmaps: true, anisotropy: 4, needsUpdate: true }); c.width = 0; return t;
 }
-const MADE = '?v=1'; // raise it with every new bake: the paint and the world it is laid on must come from the same one
+const MADE = '?v=2'; // raise it with every new bake: the paint and the world it is laid on must come from the same one
 export async function fetchRound(name, { lite = false } = {}) {
   const get = async () => { const r = await fetch(new URL(`${name}/world.bin${MADE}`, HERE)); if (!r.ok) throw Error(`${name} world ${r.status}`); return new Response((r.body || new Blob([await r.arrayBuffer()]).stream()).pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); };
   const [data, leaves, grain] = await Promise.all([get(), picture('shared/leaves.webp', { colorSpace: T.SRGBColorSpace, anisotropy: 4 }), grains()]), n = new DataView(data).getUint32(0, true), head = JSON.parse(new TextDecoder().decode(new Uint8Array(data, 4, n)));
@@ -39,20 +39,27 @@ const BAKED_F = `precision highp sampler2DArray; uniform sampler2D map; uniform 
       float e=(t.r-.502)*2.2+(wide.r-.502)*.9+(t.g-lower)*1.5; c*=1.+e*near*MUCH[k]*.62; c*=1.+(t.b-.502)*near*.25*vec3(1.,0.,-1.); }
     #endif
     gl_FragColor=vec4(air(c,w),1.); ${END} }`;
-const LIVE_V = `attribute vec4 tone; attribute vec4 mine; attribute float lit; uniform float hour,still,top; varying vec2 q; varying vec3 w,n,c; varying float sunny,leafy;
-  void main(){ q=uv; leafy=step(-.5,uv.x); mat4 m=modelMatrix*instanceMatrix; vec4 p=m*vec4(position,1.); vec3 o=m[3].xyz; float up=clamp(position.y/top,0.,1.5), f=o.x*.7+o.z*.9;
+const LIVE_V = `attribute vec4 tone; attribute vec4 mine; attribute float lit; uniform float hour,still,top; varying vec2 q; varying vec3 w,n,c,own; varying float sunny,leafy;
+  void main(){ q=uv; own=position; leafy=step(-.5,uv.x); mat4 m=modelMatrix*instanceMatrix; vec4 p=m*vec4(position,1.); vec3 o=m[3].xyz; float up=clamp(position.y/top,0.,1.5), f=o.x*.7+o.z*.9;
     #ifdef LEAF
     vec2 b=vec2(sin(hour*.9+f)+.5*sin(hour*2.1+f*1.7),cos(hour*.8+f*1.3)*.6)*up*up*.035*top; b+=leafy*vec2(sin(hour*3.1+position.x*5.+position.y*4.+f),cos(hour*2.7+position.z*5.+f))*.014*min(top,3.); p.xz+=b*still;
     #else
     p.xz+=mine.w*still*vec2(sin(hour*.8+f*3.),cos(hour*.63+f*2.))*up*up*.03;
     #endif
     w=p.xyz; n=normalize(mat3(m)*normal); vec3 k=tone.rgb*tone.rgb*2.; c=mix(k,k*mine.rgb,max(leafy,tone.a)); sunny=lit; gl_Position=projectionMatrix*viewMatrix*p; }`;
-const LIVE_F = `uniform sampler2D map; varying vec2 q; varying vec3 w,n,c; varying float sunny,leafy; ${AIR}
+const LIVE_F = `uniform sampler2D map; varying vec2 q; varying vec3 w,n,c,own; varying float sunny,leafy; ${AIR}
+  float ridge(float a){ return pow(.5+.5*cos(2.*a),1.5); }
   void main(){ vec3 a=c; float cover=1.;
     #ifdef LEAF
     if(leafy>.5){ vec4 t=texture2D(map,q); cover=clamp((t.a-.42)/max(fwidth(t.a),.0001)+.5,0.,1.); if(cover<.1)discard; a*=t.rgb; }
     #endif
-    vec3 m=normalize(n); float l=dot(m,sunDir); vec3 sky=mix(skyGround,mix(skyLow,skyTop,.45),m.y*.5+.5);
+    vec3 m=normalize(n);
+    #ifndef LEAF
+    float near=q.y*(1.-smoothstep(9.,26.,distance(w,cameraPosition))); // woven cloth: narrow folds that wander on the way down, and a little thread close up
+    if(near>.01){ float y=own.y,t=atan(own.z,own.x)+.16*sin(y*9.+own.x*5.),h=ridge(t*4.5+.6)*.6+ridge(t*7.+2.1+y*1.5)*.3+n1(own.xy*vec2(26.,9.)+own.z*17.)*.3; h*=near;
+      vec3 sx=dFdx(w),sy=dFdy(w),r1=cross(sy,m),r2=cross(m,sx); float d=dot(sx,r1); vec3 g=sign(d)*(dFdx(h)*r1+dFdy(h)*r2)*.015; m=normalize(abs(d)*m-g); a*=mix(1.,.72+.5*h,near); a*=1.+near*(h1(floor(own.xy*260.)+floor(own.z*260.))-.5)*.10; }
+    #endif
+    float l=dot(m,sunDir); vec3 sky=mix(skyGround,mix(skyLow,skyTop,.45),m.y*.5+.5);
     #ifdef LEAF
     vec3 see=normalize(w-cameraPosition); float through=pow(max(dot(see,sunDir),0.),3.)*.55+.14; vec3 light=sunCol*sunny*(mix(max(l,0.),max((l+.45)/1.45,0.),leafy)+leafy*through*vec3(1.,.95,.45))+sky;
     if(distance(w,cameraPosition)<1.1&&h1(gl_FragCoord.xy)>smoothstep(.5,1.1,distance(w,cameraPosition)))discard;
@@ -70,7 +77,7 @@ const WATER_V = `varying vec3 w; void main(){ vec4 p=modelMatrix*vec4(position,1
 const WATER_F = `uniform float hour,wave,size; uniform vec2 flow; uniform vec3 deep,shallow; varying vec3 w; ${NOISE} ${AIR}
   float sw(vec2 p){ vec2 f=flow*hour; return n1((p-f)*1.3/size+hour*vec2(.22,.13))*.5+n1((p-f)*3.1/size-hour*vec2(.31,-.27))*.3+n1((p-f)*8.3/size+hour*vec2(-.5,.45))*.2; }
   void main(){ float far=distance(w,cameraPosition), e=.02+far*.004; vec2 p=w.xz; float s=sw(p); vec3 n=normalize(vec3((s-sw(p+vec2(e,0.)))/e*.22*wave*size,1.,(s-sw(p+vec2(0.,e)))/e*.22*wave*size)); n=normalize(mix(n,vec3(0.,1.,0.),smoothstep(30.,260.,far)*.85));
-    vec3 v=normalize(cameraPosition-w), r=reflect(-v,n); r.y=abs(r.y); float f=.03+.97*pow(1.-max(dot(v,n),0.),4.2); vec3 c=mix(shallow,deep,clamp(.35+max(dot(v,n),0.)*.7-s*.3,0.,1.))*(.55+.6*max(sunDir.y,.2)); c=mix(c,skyAt(r),clamp(f,0.,.9)); c+=sunCol*pow(max(dot(r,sunDir),0.),260.)*3.*(1.-smoothstep(60.,300.,far)*.7); gl_FragColor=vec4(air(c,w),1.); ${END} }`;
+    vec3 v=normalize(cameraPosition-w), r=reflect(-v,n); r.y=abs(r.y); float f=.03+.97*pow(1.-max(dot(v,n),0.),4.2); vec3 c=mix(shallow,deep,clamp(.35+max(dot(v,n),0.)*.7-s*.3,0.,1.))*(.55+.6*max(sunDir.y,.2)); vec3 seen=skyAt(r); if(size<1.)seen=mix(skyGround*.6+skyLow*.06,seen*.66,smoothstep(.10,.60,r.y)); c=mix(c,seen,clamp(f,0.,.9)); c+=sunCol*pow(max(dot(r,sunDir),0.),260.)*3.*(1.-smoothstep(60.,300.,far)*.7); gl_FragColor=vec4(air(c,w),1.); ${END} }`;
 const CLOTH_V = `uniform float hour,still,amp,seed,drop; uniform vec3 face; varying vec2 q; varying vec3 w; void main(){ q=uv; vec4 p=modelMatrix*vec4(position,1.); float k=1.-uv.y; p.xyz+=face*still*amp*k*(sin(hour*1.7+uv.x*3.+k*3.6+seed)*.10+sin(hour*3.3+uv.x*6.-k*5.+seed*2.)*.035)*drop*.5; p.xyz+=face*.03*sin(uv.x*19.)*(.4+k); w=p.xyz; gl_Position=projectionMatrix*viewMatrix*p; }`;
 const CLOTH_F = `uniform sampler2D map; varying vec2 q; varying vec3 w; ${AIR} void main(){ vec4 t=texture2D(map,q); if(t.a<.5)discard; vec3 n=normalize(cross(dFdx(w),dFdy(w))); float l=dot(n,sunDir); vec3 c=t.rgb*(sunCol*(max(l,0.)+max(-l,0.)*.38)+mix(skyGround,skyLow,.6)*.9); gl_FragColor=vec4(air(c,w),1.); ${END} }`;
 const FLAME_V = `attribute vec4 place; varying vec2 q; varying float seed; void main(){ q=position.xy; seed=place.x*3.1+place.z*1.7; vec4 v=viewMatrix*modelMatrix*vec4(place.xyz,1.); v.xy+=vec2(position.x*.62,position.y+.42)*place.w; v.z+=.12; gl_Position=projectionMatrix*v; }`;

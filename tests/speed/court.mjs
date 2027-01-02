@@ -1,6 +1,6 @@
 // What Agora's court costs to draw, from the counts and not the seconds, so a machine with no graphics card gives a fair answer.
 //   node tools/serve.mjs, then node tests/speed/court.mjs [match] [our champions, by id and star: kusarikku-3,girtablilu-2]
-// Everything is loaded and counted, but the drawing itself is left out, so the court looks empty. HEADS=1 turns on Concord's own champions.
+// Everything is loaded and counted, but the drawing itself is left out, so the court looks empty. HEADS=1 turns on Concord's own champions. HIGH=1 counts the full picture, as a good machine draws it.
 // The same buyers, the same seed and both philosophers each time, so two versions can be set side by side (AT=http://127.0.0.1:port).
 import { createRequire } from 'node:module'; const { chromium } = createRequire(import.meta.url)('playwright');
 const B = process.env.AT || 'http://127.0.0.1:8100', mode = process.argv[2] || 'sundering', want = (process.argv[3] || '').split(',').filter(Boolean).map(x => x.split(/-(?=\d$)/)), sages = (process.env.SAGES || 'ibnsina,alfarabi').split(','), bad = [];
@@ -15,7 +15,7 @@ await p.addInitScript(heads => {
   hook('bufferData', (gl, [t, d]) => { const x = gl.getParameter({ 34962: 34964, 34963: 34965 }[t] || 35368); if (x) of(gl).buf.set(x, typeof d === 'number' ? d : d?.byteLength || 0); }); hook('deleteBuffer', (gl, [x]) => of(gl).buf.delete(x));
   for (const [f, n, m] of [['drawElements', 1], ['drawArrays', 2], ['drawElementsInstanced', 1, 4], ['drawArraysInstanced', 2, 3]]) P[f] = function (...a) { const s = of(this); s.calls++; if (a[0] === 4) s.faces += a[n] / 3 * (m ? a[m] : 1); };
 }, !!process.env.HEADS);
-await p.goto(B + '/concord/README.md'); await p.evaluate(m => localStorage.setItem('concord.courtcost', JSON.stringify({ id: 'courtcost', n: { marib: 7, dhiban: 8, palmyra: 9, megiddo: 10 }[m] || 1, games: ['vassalia', 'agora'], map: { marib: 'yem', dhiban: 'jor', palmyra: 'syr', megiddo: 'isr' }[m] || 'irq', battle: m, mode: m, made: Date.now() })), mode);
+await p.goto(B + '/concord/README.md'); await p.evaluate(h => h && localStorage.setItem('agora-quality', 'high'), !!process.env.HIGH); await p.evaluate(m => localStorage.setItem('concord.courtcost', JSON.stringify({ id: 'courtcost', n: { marib: 7, dhiban: 8, palmyra: 9, megiddo: 10 }[m] || 1, games: ['vassalia', 'agora'], map: { marib: 'yem', dhiban: 'jor', palmyra: 'syr', megiddo: 'isr' }[m] || 'irq', battle: m, mode: m, made: Date.now() })), mode);
 await p.goto(`${B}/concord/play/?game=agora&mode=${mode}&s=courtcost&seed=11&tut=0&story=0`); await p.waitForFunction(() => window.CONCORD?.match?.());
 await p.evaluate(async ([want, [mine, his]]) => {
   const R = await import(new URL('js/agora/rules.js', document.baseURI)), F = await import(new URL('js/agora/fight3d.js', document.baseURI)), G = CONCORD.match(); window.F = F;

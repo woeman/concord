@@ -14,21 +14,40 @@ SHARED = os.path.join(HERE, '../shared'); OUT = os.environ.get('ROUND_OUT') or o
 # the painted pictures: name -> (pixels across in the finished thing, furthest from the centre it is meant for)
 SHEETS = {'floor': 2048, 'near': 4096, 'mid': 2048, 'land': 2048}
 
+HARD = {'#9c6a45', '#33251b', '#6b4327', '#b98a3e', '#7a5636', '#b0623c', '#8a5a3a', '#8a4a35', '#1a100b', '#140d09', '#2a1d15', '#8d857b', '#b8935a', '#9a7a3a', '#7c8a3c', '#c9a566'}   # skin, hair, leather, bronze, wood: everything on a person that is not cloth
 class Live:
     """a small thing lit by the game itself and drawn many times: a person, a camel, a jar, a bird. Colours are plain '#rrggbb'; '#ffffff' takes the colour given to each copy"""
-    def __init__(s, model, smooth=35): s.m, s.smooth = model, smooth
+    def __init__(s, model, smooth=35, cloth=False): s.m, s.smooth, s.cloth = model, smooth, cloth
     def arrays(s):
-        v, n, c, f = [], [], [], []; M = s.m; V = np.array(M.v, float); fn = []
+        v, n, c, f, woven = [], [], [], [], []; M = s.m; V = np.array(M.v, float); fn = []
         for q in M.f: a = V[q]; x = np.cross(a[1] - a[0], a[2] - a[0]) + (np.cross(a[2] - a[0], a[3] - a[0]) if len(q) > 3 else 0); fn.append(x)
         fn = np.array(fn); key = np.round(V * 2e3).astype(int); at = {}
         for i, q in enumerate(M.f):
             for j in q: at.setdefault(tuple(key[j]), []).append(i)
         lo, hi = V[:, 2].min(), V[:, 2].max(); cut = cos(s.smooth * pi / 180); U = fn / (np.linalg.norm(fn, axis=1, keepdims=True) + 1e-12)
+        shade = s.hollows(V, M.f, U)
         for i, q in enumerate(M.f):
-            b = len(v); col = np.array(lin(M.mats[M.m[i]])) if M.mats[M.m[i]].startswith('#') else np.array((.5, .4, .3)); white = M.mats[M.m[i]].lower() == '#ffffff'
-            for j in q: near = [k for k in at[tuple(key[j])] if U[k] @ U[i] > cut]; m = fn[near].sum(0); v.append(V[j]); n.append(m / (np.linalg.norm(m) + 1e-12)); ao = .62 + .38 * min(1, (V[j, 2] - lo) / (hi - lo + 1e-9) * 2.2); c.append((*(col * ao), 1.0 if white else 0.0))
+            name = M.mats[M.m[i]]; b = len(v); white = name[:7].lower() == '#ffffff'; col = np.array(lin(name[:7])) * (float(name[8:]) if len(name) > 8 else 1) if name.startswith('#') else np.array((.5, .4, .3))   # '#ffffff*.7' is the copy's colour, darker
+            for j in q: near = [k for k in at[tuple(key[j])] if U[k] @ U[i] > cut]; m = fn[near].sum(0); v.append(V[j]); n.append(m / (np.linalg.norm(m) + 1e-12)); c.append((*(col * shade[j]), 1.0 if white else 0.0)); woven.append(1. if s.cloth and name not in HARD and not name.endswith('*1') else 0.)
             f += [(b, b + k, b + k + 1) for k in range(1, len(q) - 1)]
-        return np.array(v), np.array(n), np.full((len(v), 2), -1.0), np.array(c), np.array(f)
+        return np.array(v), np.array(n), np.stack([np.full(len(v), -1.), np.array(woven)], 1), np.array(c), np.array(f)
+
+    def hollows(s, V, F, U):
+        """how much sky each corner sees: folds, armpits and the underside of a beard go dark, as they do in life"""
+        from mathutils.bvhtree import BVHTree
+        tree = BVHTree.FromPolygons([tuple(x) for x in V], [tuple(q) for q in F]); size = V[:, 2].max() - V[:, 2].min(); reach = size * .32; N = np.zeros_like(V); g = [(cos(2.399963 * i) * (1 - ((i + .5) / 28) ** 2) ** .5, sin(2.399963 * i) * (1 - ((i + .5) / 28) ** 2) ** .5, (i + .5) / 28) for i in range(28)]
+        for i, q in enumerate(F):
+            for j in q: N[j] += U[i]
+        out = np.ones(len(V)); lo = V[:, 2].min()
+        for j in range(len(V)):
+            n = Vector(N[j]); n = n.normalized() if n.length > 1e-6 else Vector((0, 0, 1)); a = n.orthogonal().normalized(); b = n.cross(a); p = Vector(V[j]) + n * size * .006; got = tot = 0
+            for x, y, z in g:
+                d = a * x + b * y + n * z; w = z * (1.25 + d.z); tot += w; h = tree.ray_cast(p, d, reach)
+                if h[0] is None and not (d.z < 0 and p.z + d.z * reach < lo): got += w
+                elif h[0] is not None: got += w * (h[3] / reach) ** 1.5 * .7
+                else: got += w * .55
+            out[j] = .30 + .74 * (got / tot) ** 1.1
+        return np.minimum(out, 1)
 
 class Place(Model):
     def __init__(s, name, sun, sunlight=('#fff0d6', 3.1), sky=dict(top='#4f92d6', low='#dbe8ee', ground='#8a7a58', light=1.0), haze=dict(near=60, far=420, colour='#dbe8ee', high='#a9c4de', most=.8), exposure=1.0, size=1.0):
@@ -52,10 +71,11 @@ class Place(Model):
         i = len(s.copies); q = sum(len(v) for v in s.copies.values()); k = int(rnd(q, 3) * 3) if seed is None else seed % 3; n = f'{kind}{k}'
         if n not in s.kinds: p = plants.MAKE[kind](k); s.kinds[n] = (*(np.array(a, float) for a in (p.v, p.n, p.uv, [(*c, 0) for c in p.c])), np.array(p.f), p.top, 'leaf')
         top = s.kinds[n][5]; t = rnd(q, 9) * 6.28 if turn is None else turn; f = (h or top) / top * (1 if h else .85 + .3 * rnd(q, 4)); s._copy(n, x, y, z, t, f, tint, lean)
-    def live(s, name, build, smooth=35):
+    def live(s, name, build, smooth=35, cloth=False):
         """register a small model made with `build(m)`, lit by the game; then s.put(name, x, y, z, turn, k, tint)"""
-        m = Model(name); build(m); v, n, uv, c, f = Live(m, smooth).arrays(); s.kinds[name] = (v, n, uv, c, f, v[:, 2].max(), 'live')
-    def put(s, name, x, y, z=0, turn=0, k=1, tint=(1, 1, 1), lean=0, sway=0): s._copy(name, x, y, z, turn, k, wool(tint) if isinstance(tint, str) else tint, lean, sway)
+        m = Model(name); build(m); v, n, uv, c, f = Live(m, smooth, cloth).arrays(); s.kinds[name] = (v, n, uv, c, f, v[:, 2].max(), 'live')
+    def put(s, name, x, y, z=0, turn=0, k=1, tint=(1, 1, 1), lean=0, sway=0):
+        more = [name] + [name + str(i) for i in (2, 3) if name + str(i) in s.kinds]; name = more[int(abs(x * 7.31 + y * 3.77) * 10) % len(more)]; at = s.M[-1] @ Vector((x, y, 0)); name += '_far' if name + '_far' in s.kinds and at.x ** 2 + at.y ** 2 > 361 else ''; s._copy(name, x, y, z, turn, k, wool(tint) if isinstance(tint, str) else tint, lean, sway)
     def _copy(s, n, x, y, z, t, k, tint, lean=0, sway=0): M = s.M[-1] @ Matrix.Translation((x, y, z)) @ Matrix.Rotation(t, 4, 'Z') @ Matrix.Rotation(lean, 4, 'X') @ Matrix.Scale(k, 4); s.copies.setdefault(n, []).append((M, tint, sway))
     def _p(s, x, y, z): q = s.M[-1] @ Vector((x, y, z)); return [round(q.x, 3), round(q.z, 3), round(-q.y, 3)]
     def fire(s, x, y, z, size=.7): s.extra['fires'].append([*s._p(x, y, z), size])
