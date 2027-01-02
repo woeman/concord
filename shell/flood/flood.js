@@ -2,7 +2,7 @@
 // which is the player's. It keeps the same handles as the map it replaced (shell/relief.js), so the page asks for the same
 // things: fit it to the free part of the page, light a game, look at a place, stop when a match begins.
 // WebGL 2 with no library. Shapes come from build/sculpt.py, the painting is in paint.js, the weather of each place in WEATHER.
-import * as G from './paint.js';
+import * as G from './paint.js?v=motion2';
 
 const RING = 78, R1 = Math.PI / 3, HERE = new URL('./', import.meta.url);
 // One entry for each place, in the order of the matches. far: how far back we stand. tall: the height of the eye. turn: how
@@ -237,6 +237,7 @@ export function makeFlood(canvas, { lit = {}, calm = false, order = ['vassalia',
     set3('lamp', lamp); if (u.lampOn) gl.uniform1f(u.lampOn, st.open * lerp(1, .74, st.near) * (still || onTitle() ? 1 : .94 + .035 * Math.sin(now * 7.3) + .03 * Math.sin(now * 11.7 + 1))); if (u.haze) gl.uniform1f(u.haze, o.haze); if (u.wind) gl.uniform1f(u.wind, o.wind);
     if (u.bowls) gl.uniform4fv(u.bowls, cam.bw.flatMap((p, i) => [p[0], swell(p) + (onTitle() ? .38 : .75), p[2], glow[order[i]] * (onTitle() ? .62+.045*Math.sin(now*6.7+i*2)+.035*Math.sin(now*13.1+i) : .93 + .07 * Math.sin(now * 8 + i * 2))]));
     if (u.titleLook) gl.uniform1f(u.titleLook, onTitle() ? 1 : 0);
+    if (u.urNight) gl.uniform1f(u.urNight, onTitle() ? 1 - clamp(Math.abs(st.turn - Math.round(st.turn / 6) * 6), 0, 1) : 0);
     if (u.grain) gl.uniform1i(u.grain, 0); return u;
   }
   function stones(flip) {

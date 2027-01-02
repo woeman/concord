@@ -13,7 +13,7 @@ export function makeTitleArt(title, onMode=()=>{}){
   controls.innerHTML='<button type="button" data-art-next>Art <span>1/2</span> <i aria-hidden="true">›</i></button><button type="button" data-art-live aria-pressed="false">Live scene</button>';
   title.append(controls);
   const next=controls.querySelector('[data-art-next]'),toggle=controls.querySelector('[data-art-live]');
-  let selected=1,i=0,live=false,current=null,serial=0,pending=-1;
+  let selected=1,i=0,live=!matchMedia("(prefers-reduced-motion: reduce)").matches,current=null,serial=0,pending=-1;
   let direct=false;
   try{const id=location.hash.slice(1);direct=/^[a-z0-9]{9,}$/.test(id)&&!!localStorage.getItem('concord.'+id)}catch{}
   const active=n=>n===1&&!live&&!title.hidden;

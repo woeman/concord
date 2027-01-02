@@ -5,13 +5,23 @@
 #titleRegionArt.presented{opacity:1}
 #titleRegionArt .region-frame{position:absolute;left:64%;top:50%;transform:translate(-64%,-50%);width:max(100vw,177.68vh);aspect-ratio:1672/941;max-width:none}
 #titleRegionArt .region-frame img{width:100%;height:100%;position:absolute;inset:0;display:block;object-fit:fill}
-#titleRegionArt :is(.region-sky,.region-water){position:absolute;inset:0;mask-repeat:no-repeat;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;-webkit-mask-size:100% 100%;overflow:hidden}
+#titleRegionArt :is(.region-sky,.region-water,.region-sluice){position:absolute;inset:0;mask-repeat:no-repeat;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;-webkit-mask-size:100% 100%;overflow:hidden}
 #titleRegionArt[data-region=qurna] .region-sky{mask-image:url(title-regions/qurna-sky.svg);-webkit-mask-image:url(title-regions/qurna-sky.svg)}
 #titleRegionArt[data-region=qurna] .region-water{mask-image:url(title-regions/qurna-water.svg);-webkit-mask-image:url(title-regions/qurna-water.svg)}
-#titleRegionArt[data-region=marib] .region-sky{mask-image:url(title-regions/marib-sky.svg);-webkit-mask-image:url(title-regions/marib-sky.svg)}
-#titleRegionArt[data-region=marib] .region-water{mask-image:url(title-regions/marib-water.svg);-webkit-mask-image:url(title-regions/marib-water.svg)}
+#titleRegionArt[data-region=marib] .region-sky{mask-image:url(title-regions/marib-sky.svg?v=motion1);-webkit-mask-image:url(title-regions/marib-sky.svg?v=motion1)}
+#titleRegionArt[data-region=marib] .region-water{mask-image:url(title-regions/marib-water.svg?v=motion1);-webkit-mask-image:url(title-regions/marib-water.svg?v=motion1)}
 #titleRegionArt .region-sky .region-moving{animation:region-clouds 38s ease-in-out infinite alternate;will-change:transform}
 #titleRegionArt .region-water .region-moving{animation:region-current 7s ease-in-out infinite alternate;will-change:transform}
+/* Ma'rib: broad, deliberately legible motion confined to water and sky.
+   The dam, palms, cliffs and terraces remain precisely registered. The image
+   is reused in each mask, rather than adding a second render loop. */
+#titleRegionArt[data-region=marib] .region-sky .region-moving{animation:marib-clouds 22s ease-in-out infinite alternate}
+#titleRegionArt[data-region=marib] .region-water .region-moving{animation:marib-current 5.8s ease-in-out infinite alternate}
+#titleRegionArt[data-region=marib] .region-sluice{mask-image:url(title-regions/marib-sluice.svg);-webkit-mask-image:url(title-regions/marib-sluice.svg)}
+#titleRegionArt[data-region=marib] .region-sluice .region-moving{animation:marib-sluice 2.1s linear infinite;will-change:transform,opacity}
+@keyframes marib-clouds{from{transform:scale(1.038) translateX(-1.05%)}to{transform:scale(1.038) translateX(1.05%)}}
+@keyframes marib-current{0%{transform:scale(1.024) translate(-.64%,-.18%)}43%{transform:scale(1.024) translate(.24%,.36%)}100%{transform:scale(1.024) translate(.72%,-.18%)}}
+@keyframes marib-sluice{0%{transform:translateY(-.55%);opacity:0}22%{opacity:1}76%{opacity:1}100%{transform:translateY(.8%);opacity:0}}
 @keyframes region-clouds{from{transform:scale(1.012) translateX(-.27%)}to{transform:scale(1.012) translateX(.27%)}}
 @keyframes region-current{0%{transform:scale(1.009) translate(-.09%,.04%)}48%{transform:scale(1.009) translate(.06%,-.04%)}100%{transform:scale(1.009) translate(.1%,.06%)}}
 body[data-title-region=qurna] #ending{background:#0b1113 url(title-regions/qurna.webp) 64% 50%/cover}
@@ -21,7 +31,7 @@ body[data-title-region=qurna] #ending #relief{opacity:0}
  #titleRegionArt{height:64vh;bottom:auto;mask-image:linear-gradient(#000 72%,#0000);-webkit-mask-image:linear-gradient(#000 72%,#0000)}
  #titleRegionArt .region-frame{top:0;transform:translateX(-64%);width:max(100vw,113.71vh)}
 }
-@media(prefers-reduced-motion:reduce){#titleRegionArt{transition:none}#titleRegionArt .region-moving{animation:none;will-change:auto}}
+@media(prefers-reduced-motion:reduce){#titleRegionArt{transition:none}#titleRegionArt .region-moving,#titleRegionArt[data-region=marib] .region-moving{animation:none!important;will-change:auto!important}}
 
 /* After the fade, hide the paused native frame and the obsolete Marib
    engraved still, including behind the narrow-screen artwork fade. */
