@@ -1,6 +1,6 @@
 # Moab, the Jordan map (id `jor`)
 
-State, 2 Jan 2027: built and playable by itself at `maps/jordan/index.html`. **Not joined to the game and not live.** Will has to see the pictures first.
+State, 3 Jan 2027: **live as match 8** (map `jor`, Agora mode `dhiban`), and playable by itself at `maps/jordan/index.html`. Refined the same night: see *Close up and far off* below.
 
 33 lands in 7 regions, 8 houses (you play the Moabites from Dhiban), 9 rounds in the quick game. Sources and what is conjecture: [SOURCES.md](SOURCES.md). The plan: [build/BRIEF.md](build/BRIEF.md).
 
@@ -26,7 +26,17 @@ One model: `IRAN_TEX=<textures> python3 build/models/make.py <out> <names> --loo
 - `node build/look.mjs <out> --clean name=x,z,distance,tilt` takes pictures; `--hour 1` gives the last evening.
 - `tests/footing.mjs` does not fit this map: it needs flat lands, and it opens the map through the door, which doesn't know it yet.
 
-## To join it to the game
+## Close up and far off
+
+All of it is in `look.js`, and none of it touches the board, the words or the rules.
+- `land/fine.webp` (made by `build/fine.py ../land`) is one repeating picture: soil in red, rock face in green, leaves in blue. `FINE` reads it. The ground, the landmarks (`skin`) and the trees (`leaves`) all use it, so nothing is soft from near by and no picture had to grow.
+- `LOOK3D.lens` is wrapped to keep a quarter of the game's near and far blur, on this map only.
+- The rivers are paint; `grain` finds them by their colour and makes them run (`jorW`).
+- Borders: `drape` takes the corners off the game's squares and builds the owner's ribbon from the same smooth line.
+- Mountains round the board are added to the heights as they load (top of `readLand`); `beyond()` plants groves, villages and tents there; a flat plain runs on into the haze past the last hill.
+- Counted at the opening in a cloud browser: 2.50 million triangles and 271 draws, against Iran's 3.31 million and 369. Not timed on a real Mac.
+
+## How it was joined
 
 - `play/door.js`: `jor: ['jordan', 'dress']` in `MAPS`, and `'jor'` in `campaignMaps`.
 - `shell/places.js`: an entry for Dhiban, and `jor` in `MADE`.
