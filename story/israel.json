@@ -1,0 +1,37 @@
+{
+  "n": 10,
+  "name": "The Voice in the Rock",
+  "place": "Megiddo, Israel",
+  "vassalia": {
+    "map": "isr",
+    "house": "Israelites",
+    "capital": "Megiddo"
+  },
+  "idea": "Digging towards a voice.",
+  "open": [
+    "More than twenty cities stand on this hill, one on top of another.",
+    "The spring is outside the wall.",
+    "Somebody is digging towards you. Try not to miss."
+  ],
+  "question": {
+    "after": "The Under-Scribe asks",
+    "text": "Somebody is digging towards you in the dark. What do you do?",
+    "answers": [
+      {
+        "key": "knock",
+        "say": "Knock, and listen",
+        "then": "Your lamp stays bright."
+      },
+      {
+        "key": "dig",
+        "say": "Keep digging",
+        "then": "1 Materials every turn."
+      },
+      {
+        "key": "guard",
+        "say": "Post a guard",
+        "then": "1 army now. Key lands count for 1 more at the end, or 1 less if you lose them."
+      }
+    ]
+  }
+}

@@ -4,15 +4,17 @@ import {moveOf} from '../../Agora/bestiary/js/formation.js';
 import {prepare,state,cue,contactSample,contactLock,family,restoreUpperContact} from './dispatch.mjs';
 import {beginCrowd,beforeCrowdEvents,afterCrowdEvents,withNativeWait,finishCrowd} from './crowd-contact.mjs';
 import {wingReach} from './free/wing-reach.mjs';
+import {secondaryWinged,restoreSecondary,animateSecondary} from './secondary-wing-motion.mjs';
 import {restoreZiz} from './ziz-flight.mjs';
 export * from '../../Agora/bestiary/js/board.js?concord-duel-native';
 const grounded=f=>!!byId[f.cid]&&moveOf(byId[f.cid])!=='flier'&&!f.air;
 export class Board extends NativeBoard {
   frame(){
     if(this.figs)for(const f of this.figs.values())if(f.cid==='ziz')restoreZiz(f);
+    if(this.figs)for(const f of this.figs.values())if(secondaryWinged(f))restoreSecondary(f);
     restoreUpperContact(this);prepare(this,grounded);beginCrowd(this,!family(this));
     const paint=this.paintFrame;
-    this.paintFrame=(...args)=>{contactLock(this);finishCrowd(this,wingReach);return paint.apply(this,args);};
+    this.paintFrame=(...args)=>{contactLock(this);finishCrowd(this,wingReach);if(this.figs)for(const f of this.figs.values())if(secondaryWinged(f))animateSecondary(this,f,!f.concordDuel);return paint.apply(this,args);};
     try{const out=super.frame();if(this.duelTrace){const frame=contactSample(this);if(frame)this.duelTrace(frame);}return out;}
     finally{this.paintFrame=paint;}
   }

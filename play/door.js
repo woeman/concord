@@ -5,22 +5,23 @@
   const q = new URLSearchParams(location.search), here = new URL('../', location.href), root = new URL('../', here);
   const game = q.get('game'), session = (q.get('s') || '').replace(/[^\w-]/g, ''), pass = new URLSearchParams();
   const own = f => new URL(f, here).href;
-  // Concord owns access to its seven normal campaign encounters. The standalone
+  // Concord owns access to its ten normal campaign encounters. The standalone
   // Agora policy stays on standalone pages and on non-campaign links.
-  const campaignModes = ['saga','saga2','saga3','saga4','saga5','saga6','marib'];
-  const campaignMaps = ['irq','tig','sau','irn','bab','ahw','yem'];
+  const campaignModes = ['saga','saga2','saga3','saga4','saga5','saga6','marib','dhiban','palmyra','megiddo'];
+  const campaignMaps = ['irq','tig','sau','irn','bab','ahw','yem','jor','syr','isr'];
+  const ownCourts = ['marib','dhiban','palmyra','megiddo']; // Concord's own encounters, not Agora's Saga. All four use Agora's short game in the Sapphire court, with 60 health (origins/ten/match.js)
   let campaignAccess = null;
   if(game==='agora' && session && !q.has('letters') && !q.has('watch')){
     try{
       const current=JSON.parse(localStorage.getItem(`concord.${session}`)), n=current?.n;
-      if(current?.id===session && !current.watch && Number.isInteger(n) && current.map===campaignMaps[n-1] && current.mode===campaignModes[n-1] && current.mode===q.get('mode') && Array.isArray(current.games) && current.games.length>=2 && new Set(current.games).size===current.games.length && current.games.includes('agora') && current.games.every(g=>['vassalia','agora','yew'].includes(g)) && (n!==7 || current.games.length===2 && current.games.includes('vassalia'))) campaignAccess={n,mode:current.mode};
+      if(current?.id===session && !current.watch && Number.isInteger(n) && current.map===campaignMaps[n-1] && current.mode===campaignModes[n-1] && current.mode===q.get('mode') && Array.isArray(current.games) && current.games.length>=2 && new Set(current.games).size===current.games.length && current.games.includes('agora') && current.games.every(g=>['vassalia','agora','yew'].includes(g)) && (n<7 || current.games.length===2 && current.games.includes('vassalia'))) campaignAccess={n,mode:current.mode};
     }catch{}
   }
   // scripts Concord adds to a Vassalia map of its own, and where they go
-  const MAPS = { irn: ['iran'], sau: ['saudi'], tig: ['tigris', 'sights', 'houses'], ahw: ['marshes', 'other-you'], bab: ['babylon'], yem: ['yemen'] }; // the folder, then any scripts it has besides map.js and look.js
+  const MAPS = { irn: ['iran'], sau: ['saudi'], tig: ['tigris', 'sights', 'houses'], ahw: ['marshes', 'other-you'], bab: ['babylon'], yem: ['yemen'], jor: ['jordan', 'dress'], syr: ['palmyra'], isr: ['israel', 'dress', 'tales'] }; // the folder, then any scripts it has besides map.js and look.js
   const GAMES = {
     vassalia: () => {
-      const council = true; // match 1's Hint button opens the Hint Council (council/NOTES.md). false puts Vassalia's own hint back
+      const council = true; // each campaign's Hint button opens the Hint Council (council/NOTES.md). false puts Vassalia's own hint back
       const map = q.get('map') || 'irq', [dir, ...more] = MAPS[map] || [];
       if (!q.get('watch') && left(map)) resume = true; // link/vassalia.js opens the match itself, whichever it is
       play = { map, watch: !!q.get('watch') };
@@ -31,11 +32,11 @@
         ['js/boardfx.js', ['look/carved/board.js']], // number stones, army counts and arms in the look of the place
         ['js/title3d.js', ['link/straight.js']], // no menu, and no country behind it, before the match
         ['js/look3d.js', ['maps/light.js', 'maps/glb.js', 'maps/footing.js', 'maps/alive.js', 'maps/far.js']], // the light on the board, the check that nothing hangs over an edge, what moves, and plainer shapes for things far away; each leaves a map alone unless it has something for it
-        ['js/flourish.js', ['link/tiles.js', 'link/asks.js', 'link/tides-look.js', ...map === 'irq' && council ? ['council/mind.js', 'council/forecast.js', 'council/panel.js'] : [], 'link/vassalia.js', 'link/land-standings.js', 'link/watch.js']],
+        ['js/flourish.js', ['link/tiles.js', 'link/asks.js', 'link/tides-look.js?v=tidereveal1', ...council ? ['council/mind.js?v=counciladvice1', 'council/forecast.js', 'council/panel.js?v=councilfocus2&rotate=1'] : [], 'link/vassalia.js?v=counciladvice1&concordScore=1&tide=1', 'link/land-standings.js?v=councilfocus2', 'link/watch.js']],
       ] };
     },
     agora: () => {
-      const had = kept(), marib = q.get('mode') === 'marib';
+      const had = kept(), marib = ownCourts.includes(q.get('mode'));
       const marker = `concord.${session}.iraq-origins.v1`;
       // Fresh first encounter only. Existing broad-origin sessions keep their original rules.
       if (q.get('mode') === 'saga' && session) try {
@@ -55,7 +56,7 @@
       // origins/newcomers: Concord's own finished champions, ready before Agora counts who is playable (origins/finished.js lists them)
       // origins/again: Concord's new bodies for five of Agora's own champions
       // traits/list: the team's traits always in sight, and fewer buttons
-      return { url: 'Agora/bestiary/modes/agora.html', put: [['../js/ui-style.js', ['origins/newcomers.mjs', ...ships ? [] : ['epic/install.mjs'], 'origins/fair.mjs', 'origins/again.mjs', ...deep ? ['origins/ten/page.mjs'] : [], 'traits/list.mjs?v=maribdock4', ...ships ? [] : ['look/arrival-cue.mjs'], ...ships ? ['ten/letters/harbour.mjs'] : ['look/living-battlefields.mjs']]]], early: [...(campaignAccess ? [] : ['link/first.js']), 'link/agora.js', 'sounds/ambience.js?v=1', 'link/sages.js', 'link/watch.js', 'origins/again.js'], courts: true, swap: { ...(campaignAccess ? { './js/saga-progress.js':'link/campaign-saga.mjs' } : {}), ...(!ships ? { '../js/board.js': 'look/battle-board.mjs?v=zizhover1', '../js/fight-stats.js': 'look/battle-hud.mjs?v=councilcraft1', '../js/winged-flight.js': 'duels/winged-flight.mjs?v=zizhover1', '../js/footwork.js': 'duels/footwork.mjs' } : {}), '../js/music.js': 'link/score-agora.mjs', '../js/creature-voices.js': 'sounds/voices.js?v=ambience1', '../js/rank-forms.js': 'origins/forms.js', ...deep && { '../js/data.js': 'origins/ten/data.js', '../js/sim.js': 'origins/ten/battle.js', './js/agora/traits.js': 'origins/ten/traits.js', '../js/synergies.js': 'origins/ten/synergies.js', './js/agora/layers.js': 'origins/ten/layers.js' }, './js/agora/rules.js': ships ? 'ten/letters/rules.js' : 'link/autofill-rules.mjs' } };
+      return { url: 'Agora/bestiary/modes/agora.html', put: [['../js/ui-style.js', ['origins/newcomers.mjs', ...ships ? [] : ['epic/install.mjs'], 'origins/fair.mjs', 'origins/again.mjs', ...deep ? ['origins/ten/page.mjs'] : [], 'traits/list.mjs?v=mirrorformation4', ...ships ? [] : ['look/arrival-cue.mjs'], ...ships ? ['ten/letters/harbour.mjs'] : ['look/living-battlefields.mjs']]]], early: [...(campaignAccess ? [] : ['link/first.js']), 'link/agora.js?concordScore=1', 'sounds/ambience.js?v=1', 'link/sages.js?v=thinking2', 'link/watch.js', 'origins/again.js'], courts: true, swap: { './js/agora/armoury.js':'look/recipe/armoury.mjs?v=recipe1', './js/agora/champion.js':'look/recipe/champion.mjs?v=recipe1', './js/agora/part-card.js':'look/recipe/part-card.mjs?v=recipe1', ...(campaignAccess ? { './js/saga-progress.js':'link/campaign-saga.mjs' } : {}), ...(!ships ? { '../js/board.js': 'look/battle-board.mjs?v=secondarywing2', '../js/fight-stats.js': 'look/battle-hud.mjs?v=mirrorformation4', '../js/winged-flight.js': 'duels/winged-flight.mjs?v=secondarywing2', '../js/footwork.js': 'duels/footwork.mjs' } : {}), '../js/music.js': 'link/score-agora.mjs', '../js/creature-voices.js': 'sounds/voices.js?v=ambience1', '../js/rank-forms.js': 'origins/forms.js', ...deep && { '../js/data.js': 'origins/ten/data.js', '../js/sim.js': 'origins/ten/battle.js', './js/agora/traits.js': 'origins/ten/traits.js', '../js/synergies.js': 'origins/ten/synergies.js', './js/agora/layers.js': 'origins/ten/layers.js' }, './js/agora/rules.js': ships ? 'ten/letters/rules.js' : 'link/autofill-rules.mjs' } };
     },
     yew: () => {
       const swap = { [new URL('yew/sound/music.js', root).pathname]: 'link/score-yew.mjs' }; // Vassalia's music in every window
@@ -83,7 +84,7 @@
   const tell = how => { window.CONCORD_DOOR = how; }; // heard by the cover over this window (shell/cover.js)
   const say = t => { tell('failed'); document.getElementById('note').textContent = t; };
   if (!GAMES[game]) return say('There is no such game.');
-  if (game === 'agora' && q.get('mode') === 'marib' && !campaignAccess) return say('Open the Marib encounter from Concord.');
+  if (game === 'agora' && ownCourts.includes(q.get('mode')) && !campaignAccess) return say('Open this encounter from Concord.');
   if (game !== 'vassalia' && rest()) return tell('rest'); // Vassalia keeps its last page itself
   const g = GAMES[game](), tag = f => `<script${f.split('?')[0].endsWith('.mjs') ? ' type="module"' : ''} src="${own(f)}"><\/script>`;
   // The native page and static court map are independent requests. Begin
@@ -137,7 +138,7 @@
     });
   } catch (e) { console.warn('Concord: Agora opens in its own rooms.', e); }
 
-  const early = `<script>window.CONCORD=${JSON.stringify({ game, session, resume, play, iraqOrigins, lands, marib: yemen, campaignAccess, performanceOptions: {light:q.get('perf')==='light',diagnostic:q.get('perfdiag')==='1'}, base: here.href })};<\/script>` + ['link/early.js', 'look/places.js', 'look/look.js', 'link/bus.js', 'link/ready.js', 'link/score.js', ...(q.get('perfdiag')==='1'||q.get('perf')==='light'?['link/perf.js']:[]), 'link/calm.js', 'link/links.js', 'link/cast.js', 'link/slip.js', 'link/receipts.js', 'link/words.js', 'link/clear.js', 'link/guests.js', 'link/meet.js', 'link/flood.js', 'link/views.js', 'link/camera.js?v=maribdock4', ...g.early || []].map(tag).join('');
+  const early = `<script>window.CONCORD=${JSON.stringify({ game, session, resume, play, iraqOrigins, lands, marib: yemen, campaignAccess, performanceOptions: {light:q.get('perf')==='light',diagnostic:q.get('perfdiag')==='1'}, base: here.href })};<\/script>` + ['link/early.js', 'look/places.js', 'look/look.js', 'link/bus.js', 'link/ready.js', 'link/score.js', ...(q.get('perfdiag')==='1'||q.get('perf')==='light'?['link/perf.js']:[]), 'link/calm.js', 'link/links.js', 'link/cast.js', 'link/slip.js', 'link/receipts.js', 'link/words.js', 'link/clear.js?v=counciladvice1', 'link/guests.js', 'link/meet.js', 'link/flood.js', 'link/views.js', 'link/camera.js?v=maribdock4', ...g.early || []].map(tag).join('');
   html = html.replace(/<head[^>]*>/i, m => m + early);
 
   // Games are built one at a time, in every window of the browser: two at once fight over the machine. link/ready.js passes the

@@ -2,6 +2,7 @@ import * as native from '../../Agora/bestiary/js/winged-flight.js?concord-duel-n
 import {Vector3} from 'three';
 import {matched,roamerPose,pose,family} from './dispatch.mjs';
 import {crowdFlight} from './crowd-contact.mjs';
+import {followSecondary} from './secondary-wing-motion.mjs';
 import {soarZiz,followZiz} from './ziz-flight.mjs';
 export * from '../../Agora/bestiary/js/winged-flight.js?concord-duel-native';
 export function meetGround(f,delay){
@@ -27,5 +28,5 @@ export function airPoint(f,out=new Vector3(),height=.48){
   if(matched(f)&&f.concordDuel.family==='semi'&&f.concordDuel.profile){
     f.body.getWorldPosition(out);out.y+=height*(f.size||1);return out;
   }
-  return followZiz(f,native.airPoint(f,out,height));
+  return followSecondary(f,followZiz(f,native.airPoint(f,out,height)));
 }

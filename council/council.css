@@ -82,3 +82,70 @@ html:not([data-look]) #concordCouncil{border:1px solid #b99a5c;border-radius:6px
 #concordCouncil[data-compact]:not([data-details]){border-width:5px;padding:0 5px 2px}
 #concordCouncil[data-compact]:not([data-details]) .cc-budget{padding:1px 4px;margin:0 0 2px}
 #concordCouncil#concordCouncil[data-compact]:not([data-details]) .cc-row{padding-block:2px}
+
+/* Real advice stays visible at every level; compact mode scrolls instead of hiding the decision. */
+#concordCouncil{max-height:min(calc(100vh - 16px),var(--councilh,100vh))}
+#concordCouncil[data-compact]{max-height:min(62vh,var(--councilh,62vh))}
+#concordCouncil[data-compact][data-size=small],#concordCouncil[data-compact][data-details]{max-height:min(62vh,var(--councilh,62vh))}
+#concordCouncil .cc-reason{display:block;font-size:13px;color:var(--l-muted,#e1ca99);line-height:1.25}
+#concordCouncil .cc-instruct{font-size:12px;margin:2px 0 5px;color:var(--l-muted,#d9c29c)}
+#concordCouncil[data-compact]:not([data-details]) .cc-row:not(.cc-none) .cc-say,#concordCouncil[data-compact]:not([data-details]) .cc-budget small{display:block}
+#concordCouncil[data-compact]:not([data-details]) .cc-rows{display:block}
+#concordCouncil#concordCouncil[data-compact]:not([data-details]) .cc-row{margin:3px 0;padding:5px;grid-template-columns:25px minmax(0,1fr)}
+#concordCouncil[data-compact] .cc-say{font-size:13px;line-height:1.25}
+#concordCouncil .cc-pairs p[data-pair=tradeoff],#concordCouncil .cc-pairs p[data-pair=shared]{color:#ffd6a5}
+#concordCouncil#concordCouncil[data-compact] [data-c=details]{display:none}
+#concordCouncil#concordCouncil header{position:sticky;top:0;background:var(--l-slab,#16222c);z-index:1}
+
+#concordCouncil .cc-conflict{color:#ffd6a5;font-size:12px;font-weight:700;line-height:1.2}
+#concordCouncil .cc-pairs{border-top:1px solid #b09056;padding:3px 5px}
+#concordCouncil[data-compact] .cc-pairs p{font-size:12px;margin:4px 0}
+
+/* Fold: recommendations before bookkeeping, with explicit reversible return
+   to the shelved selected province when simultaneous panels leave no space. */
+#concordCouncil .cc-context{display:flex;align-items:center;gap:7px;min-height:44px;border-bottom:1px solid #b0905655}
+#concordCouncil#concordCouncil .cc-back{min-height:44px;padding:4px 8px;background:#b0905626!important;border:1px solid #b09056!important;border-radius:3px;color:#f0d399;font-weight:700}
+#concordCouncil .cc-context span{font-size:12px;color:var(--l-muted,#d4c2a1)}
+#concordCouncil .cc-bill{margin:3px 0 5px;padding:4px 5px;background:#443a2533;border:1px solid #b0905655;display:flex;flex-wrap:wrap;gap:3px 12px}
+#concordCouncil .cc-bill small{font-size:12px}
+#concordCouncil[data-compact]{container-type:inline-size}
+@container (min-width:520px){
+ #concordCouncil#concordCouncil[data-compact]:not([data-details]) .cc-rows:has(.cc-row:nth-child(2)){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+ #concordCouncil#concordCouncil[data-compact]:not([data-details]) .cc-rows:has(.cc-row:nth-child(2)):not(:has(.cc-row:nth-child(3))){grid-template-columns:repeat(2,minmax(0,1fr))}
+ #concordCouncil#concordCouncil[data-compact]:not([data-details]) .cc-row{margin:0;align-content:start;grid-template-columns:22px minmax(0,1fr);padding:5px 4px}
+ #concordCouncil#concordCouncil[data-compact]:not([data-details]) .cc-row:only-child{grid-column:1/-1}
+}
+
+/* Quick council: no reading scroll. Full costs/trades, forecasts and comparison
+   paragraphs remain in the deliberately opened Details view. */
+#concordCouncil .cc-shortcost{display:none}
+#concordCouncil#concordCouncil[data-compact] [data-c=details]{display:block;min-height:44px;padding:0 5px;text-decoration:underline}
+#concordCouncil#concordCouncil[data-compact]:not([data-details]) .cc-row .cc-say,
+#concordCouncil[data-compact]:not([data-details]) .cc-bill,
+#concordCouncil[data-compact]:not([data-details]) .cc-instruct,
+#concordCouncil[data-compact]:not([data-details]) .cc-pairs{display:none}
+#concordCouncil[data-compact]:not([data-details]) .cc-shortcost{display:block;font-size:12px;line-height:1.15;color:#e8c98e}
+#concordCouncil[data-compact]:not([data-details]) .cc-budget small{display:block;font-size:12px;line-height:1.1}
+#concordCouncil[data-compact]:not([data-details]) .cc-budget{gap:1px}
+#concordCouncil[data-compact]:not([data-details]) .cc-reason{font-size:12px;line-height:1.15}
+#concordCouncil[data-compact]:not([data-details]) .cc-context{min-height:44px}
+#concordCouncil[data-compact]:not([data-details]) .cc-warn{font-size:12px;line-height:1.15;padding:3px 4px}
+#concordCouncil[data-compact]:not([data-details]) .cc-row strong{font-size:14px;line-height:1.1}
+#concordCouncil[data-compact]:not([data-details]) .cc-who{font-size:11px}
+#concordCouncil[data-compact]:not([data-details]) .cc-conflict{font-size:12px;color:#ffd2a0}
+#concordCouncil[data-compact]:not([data-details]) .cc-rows{display:grid;grid-template-columns:1fr;gap:3px}
+@media(max-width:520px){
+ #concordCouncil#concordCouncil[data-compact]:not([data-details]) .cc-row{padding:3px;margin:0;grid-template-columns:22px minmax(0,1fr);gap:0 4px}
+ #concordCouncil[data-compact]:not([data-details]) .cc-context span{font-size:10px}
+}
+
+/* In a short Fold portrait, return to the selected territory takes the
+   existing header slot instead of consuming an extra 44px row. */
+#concordCouncil#concordCouncil header .cc-back{min-height:44px;padding:3px 5px;white-space:nowrap;background:none!important;border:0!important;text-decoration:underline}
+@media(max-width:520px){
+ #concordCouncil#concordCouncil[data-compact]:not([data-details]) .cc-row{padding:2px;min-height:44px}
+ #concordCouncil[data-compact]:not([data-details]) .cc-shortcost,#concordCouncil[data-compact]:not([data-details]) .cc-reason{font-size:11.5px}
+}
+
+#concordCouncil[data-compact]:not([data-details]) .cc-conflict{display:none}
+#concordCouncil .cc-or{font-weight:700;color:#ffd2a0}

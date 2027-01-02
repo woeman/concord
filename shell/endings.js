@@ -63,4 +63,28 @@ export const ENDINGS = {
     said: { share: 'You chose both gardens.', reserve: 'You kept some for the dry season.', repair: 'You chose to repair the gates.' },
     truth: 'Marib and the Great Dam are real. The system irrigated fields on either side of the wadi. The arguments and events in this match are invented.',
   },
+  8: {
+    both: ['The road is open', 'You came through everybody’s land and nobody minded. There is no form for that.'],
+    vassalia: ['The land held', 'The road is yours from the hills to the gorge. It still has not commented.'],
+    agora: ['The court held', 'The road belongs to somebody else. The cistern at home is full.'],
+    neither: ['Somebody else’s road', 'It goes on without you, down into the gorge and up again. You can still walk on it.'],
+    said: { toll: 'You asked for a toll.', nothing: 'You let them pass.', cistern: 'You asked them to dig.' },
+    truth: 'Mesha of Moab had a stone cut in the 800s BC. It says he made the road at the Arnon, and told everyone in his city to dig a cistern at home. The peoples on this map lived here at different times, and the events in this match are invented.',
+  },
+  9: {
+    both: ['The spring is still yours', 'You lasted. There is a cup of water for everyone, and nobody has to sign for it.'],
+    vassalia: ['The walls held', 'They have gone home thirsty. The court went first.'],
+    agora: ['The court held', 'The city is lost. The caravan that left last night is not.'],
+    neither: ['An empty waterskin', 'The columns are still standing. So is the spring.'],
+    said: { wall: 'You gave the first cup to the wall.', all: 'You passed round one cup.', camels: 'You watered the camels.' },
+    truth: 'Palmyra lived by leading caravans between the Euphrates and the west. Rome besieged it in 272. Its queen, Zenobia, rode for the river on a camel and was caught there. The peoples on this map lived here at different times, and the events in this match are invented.',
+  },
+  10: {
+    both: ['A hole with a face in it', 'He said good morning. Then the water came through.'],
+    vassalia: ['The hill held', 'There is a city on it. That makes one more.'],
+    agora: ['The court held', 'The hill is somebody else’s this time. It has been before.'],
+    neither: ['Under the hill', 'It is quiet down there. Somebody has left a pick.'],
+    said: { knock: 'You knocked, and listened.', dig: 'You kept digging.', guard: 'You posted a guard.' },
+    truth: 'More than twenty cities were built at Megiddo, one on top of another, and a shaft and tunnel there lead to the spring. The two crews who heard each other’s voices are from an inscription in Jerusalem’s tunnel, not this one. The peoples on this map lived here at different times, and the events in this match are invented.',
+  },
 };

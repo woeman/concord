@@ -3,7 +3,7 @@
 (() => {
   const C = window.CONCORD;
   if (!C?.session || C.game !== 'agora' || !C.campaignAccess || !navigator.locks) return;
-  const place = ['ur','birkleyn','hegra','susa','babylon','qurna','marib'][C.campaignAccess.n-1];
+  const place = ['ur','birkleyn','hegra','susa','babylon','qurna','marib','hegra','marib','birkleyn'][C.campaignAccess.n-1];
   if (!place) return;
   let opened = false, armed = false, page = true, refused = false, pending = null, release = null, bed = null, playing = false, fade = 0, timer = 0;
   const visible = () => {
