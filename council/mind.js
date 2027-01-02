@@ -46,11 +46,14 @@ window.COUNCIL = (() => {
     marshal: l => top(l, m => m.k === 'attack' || m.k === 'army' && m.threat >= (soon() ? -1 : 0) ? m.safe : null),
     chancellor: l => top(l, m => m.points > 1 || m.points > 0 && (left() < 3 || m.share >= .5) ? m.points - m.price * .05 + m.share * .5 + pips(S.pv[m.p].num) * .01 : null),
   };
-  const same = (a, b) => !!a && !!b && a.k === b.k && a.p === b.p && (!window.CONCORD?.session_?.()?.councilTrial || a.k !== 'attack' || a.from === b.from);
+  const same = (a, b) => !!a && !!b && a.k === b.k && a.p === b.p && (a.k !== 'attack' || a.from === b.from);
 
   // the whole sitting: each officer's move or null, the danger everybody names first, and how much of it is a real argument
   function sit(me) {
     const l = moves(me), says = Object.keys(SEATS).map(seat => ({ seat, m: PICK[seat](l) })), rows = [];
+    // In a peaceful opening, the marshal can endorse the same actual settlement as both civilian officers.
+    const [treas, marsh, chanc] = says;
+    if (!marsh.m && !soon() && treas.m?.k === 'claim' && same(treas.m, chanc.m) && !hostileAdj(me, treas.m.p).length) marsh.m=treas.m;
     for (const s of says) { const r = s.m && rows.find(r => same(r.m, s.m)); if (r) r.seats.push(s.seat); else rows.push({ seats: [s.seat], m: s.m }); }
     const real = rows.filter(r => r.m), cap = S.f[me].cap, bar = soon() ? 0 : 1;
     const danger = [cap, S.crown ? S.crown.p : -1].filter((p, i, a) => p >= 0 && a.indexOf(p) === i && S.pv[p].o === me && hostileAdj(me, p).length && threatAt(me, p) >= bar).sort((a, b) => threatAt(me, b) - threatAt(me, a))[0];
@@ -87,17 +90,23 @@ window.COUNCIL = (() => {
   // Combat is conditional, never an unconditional promise that the next attack remains legal.
   function compatibility(me, l) {
     const pair=(a,b)=>{
-      if(a.k==='attack'&&b.k==='attack'&&(a.from===b.from||a.p===b.p||a.from===b.p||b.from===a.p)) return {state:'shared',text:'Shared army or target — choose one.'};
+      if(a.k==='attack'&&b.k==='attack'&&a.from===b.from) return {state:'shared',text:'Same ready armies in '+P[a.from].n+' — choose one attack first.'};
+      if(a.k==='attack'&&b.k==='attack'&&a.p===b.p) return {state:'conditional',text:'Same target: a successful first attack makes the other unnecessary.'};
       if(a.k===b.k&&a.p===b.p&&(a.k!=='attack'||a.from===b.from))return {state:'same',text:'Same move — do it once.'};
-      if(!both(me,[a,b]))return {state:'tradeoff',text:'Not enough goods for both — choose one.'};
+      if(!both(me,[a,b])) {
+        const demand=total(me,[a,b]), stock=S.f[me].res;
+        const missing=RES.filter(r=>(demand[r]||0)>stock[r]).map(r=>((demand[r]||0)-stock[r])+' '+RN[r]).join(', ');
+        return {state:'tradeoff',text:'Choose one this turn: short '+missing+' before swaps; available bank trades cannot cover the whole bill.'};
+      }
       if(a.k==='attack'||b.k==='attack') return {state:'conditional',text:'Budget fits; the battle may change the next move.'};
       return {state:'compatible',text:'Both fit the current budget.'};
     };
-    const pairs=l.flatMap((a,i)=>l.slice(i+1).map(b=>({...pair(a,b),a:does(a),b:does(b)})));
+    const words=c=>RES.filter(r=>c[r]).map(r=>c[r]+' '+RN[r]).join(' · ');
+    const pairs=l.flatMap((a,i)=>l.slice(i+1).map(b=>({...pair(a,b),a:does(a),b:does(b),bill:words(total(me,[a,b]))||'Free'})));
     let title=l.length<2?'One move on the table':pairs.every(x=>x.state==='compatible')&&both(me,l)?'Compatible':pairs.every(x=>['shared','tradeoff'].includes(x.state))?'Choose one':'Trade-offs to weigh';
     const sum=total(me,l), bill=RES.filter(r=>sum[r]).map(r=>sum[r]+' '+RN[r]).join(' · '), plan=HINT.plan(me,sum);
     const note=l.length===3&&pairs.every(x=>x.state==='compatible')&&!plan?'Any two fit, but not all three.':plan?.length?'Bank swaps: '+HINT.tradeWords(me,plan)+'.':'';
-    return {title,bill,note,pairs};
+    return {title,bill,note,pairs,stock:words(S.f[me].res)||'None'};
   }
   const short = m => m.k === 'claim' ? `settle ${P[m.p].n}` : m.k === 'market' ? `build in ${P[m.p].n}` : m.k === 'army' ? `arm ${P[m.p].n}` : `attack ${P[m.p].n}`;
   function afford(me, l) {
@@ -131,9 +140,14 @@ window.COUNCIL = (() => {
   function weigh(me, sitting, sage) {
     const l = sitting.real.map(r => r.m); if (!l.length) return '';
     if (l.length === 1) return tidy(`There is only one move on the table. ${calm()} Is there something better to save for?`);
-    if (window.CONCORD?.session_?.()?.councilTrial && l.length>1) return tidy(`${compatibility(me,l).title}. ${SAGE[sage] ? SAGE[sage](me,l) : 'Which constraint matters most this turn?'}`);
+    if (l.length>1) return tidy(`${compatibility(me,l).title}. ${SAGE[sage] ? SAGE[sage](me,l) : 'Which constraint matters most this turn?'}`);
     if (sitting.even) return tidy(`Either is fine: they cost and earn about the same. ${afford(me, l)}`);
     return tidy(`${afford(me, l)} ${SAGE[sage] ? SAGE[sage](me, l) : `${calm()} There ${left() === 1 ? 'is 1 round' : `are ${left()} rounds`} after this one. Do you need goods, safety or points most?`}`);
   }
-  return { SEATS, sit, moves, PICK, does, plain, clear, weigh, same, ten, compatibility };
+  function reason(me,m,seat) {
+    if(seat==='treasurer') return 'Income: about '+Math.round(m.goods*10)/10+' goods before the end.';
+    if(seat==='marshal') return m.k==='claim'?'Safety: a peaceful opening on land with no rival border.':m.k==='army'?'Security: '+(m.storm?'build strength beside the crown.':'reduce border exposure.'): 'Battle: '+Math.round(m.pr*100)+'% chance of winning.';
+    return m.k==='army'?'Standing: strengthen a possible bid for the '+pt(S.crown.v)+' crown.':m.k==='attack'?'Standing: capture land carrying '+pt(worth(m.p))+' if successful.':'Standing: '+pt(m.k==='market'?1:worth(m.p)+(region(me,m.p).whole?3:0))+(m.k==='claim'&&region(me,m.p).whole?' including a complete region':'')+'.';
+  }
+  return { reason, SEATS, sit, moves, PICK, does, plain, clear, weigh, same, ten, compatibility };
 })();
