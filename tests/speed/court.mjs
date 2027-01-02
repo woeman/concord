@@ -15,7 +15,7 @@ await p.addInitScript(heads => {
   hook('bufferData', (gl, [t, d]) => { const x = gl.getParameter({ 34962: 34964, 34963: 34965 }[t] || 35368); if (x) of(gl).buf.set(x, typeof d === 'number' ? d : d?.byteLength || 0); }); hook('deleteBuffer', (gl, [x]) => of(gl).buf.delete(x));
   for (const [f, n, m] of [['drawElements', 1], ['drawArrays', 2], ['drawElementsInstanced', 1, 4], ['drawArraysInstanced', 2, 3]]) P[f] = function (...a) { const s = of(this); s.calls++; if (a[0] === 4) s.faces += a[n] / 3 * (m ? a[m] : 1); };
 }, !!process.env.HEADS);
-await p.goto(B + '/concord/README.md'); await p.evaluate(m => localStorage.setItem('concord.courtcost', JSON.stringify({ id: 'courtcost', n: 1, games: ['vassalia', 'agora'], map: 'irq', battle: m, mode: m, made: Date.now() })), mode);
+await p.goto(B + '/concord/README.md'); await p.evaluate(m => localStorage.setItem('concord.courtcost', JSON.stringify({ id: 'courtcost', n: { marib: 7, dhiban: 8, palmyra: 9, megiddo: 10 }[m] || 1, games: ['vassalia', 'agora'], map: { marib: 'yem', dhiban: 'jor', palmyra: 'syr', megiddo: 'isr' }[m] || 'irq', battle: m, mode: m, made: Date.now() })), mode);
 await p.goto(`${B}/concord/play/?game=agora&mode=${mode}&s=courtcost&seed=11&tut=0&story=0`); await p.waitForFunction(() => window.CONCORD?.match?.());
 await p.evaluate(async ([want, [mine, his]]) => {
   const R = await import(new URL('js/agora/rules.js', document.baseURI)), F = await import(new URL('js/agora/fight3d.js', document.baseURI)), G = CONCORD.match(); window.F = F;

@@ -1,0 +1,149 @@
+// The free camera of the round arenas (courts/round/camera.mjs).   node tools/serve.mjs &  then  node tests/round/camera.mjs [sums|game]
+//   sums  the camera alone, on a bare board with a ring of walls: no browser, a second
+//   game  in a real Agora match, with real keys, wheel turns, drags and fingers, and the camera read back. About three minutes
+// The match is the first Saga's with its solid court (ur3d=1), and nothing is drawn, so this measures the camera and not this machine's graphics.
+import { createRequire } from 'node:module';
+const only = process.argv[2], BASE = process.env.AT || 'http://127.0.0.1:8100', { abs, hypot, PI, sin, cos } = Math;
+let bad = 0; const say = (ok, what, got) => { if (!ok) bad++; console.log(ok ? '  ok  ' : ' FAIL ', what, got === undefined || ok && !process.env.LOUD ? '' : JSON.stringify(got)); };
+
+// ------------------------------------------------------------------ sums
+async function sums() {
+  const T = await import(process.env.THREE || '../../../Agora/bestiary/js/vendor/three.module.min.js'); let t = 0, calm = false;
+  const now = performance.now.bind(performance); performance.now = () => t; const ears = {}, had = Object.fromEntries(['innerHeight', 'addEventListener', 'matchMedia', 'document'].map(k => [k, globalThis[k]]));
+  const PointerEventWas = globalThis.PointerEvent; Object.assign(globalThis, { matchMedia: () => ({ get matches() { return calm; } }), addEventListener: (k, f) => { ears[k] = f; }, removeEventListener() {}, innerHeight: 600, requestAnimationFrame() {}, cancelAnimationFrame() {}, PointerEvent: class {}, document: { getElementById: () => null, querySelector: () => null, hidden: false } });
+  const { roundCamera } = await import('../../courts/round/camera.mjs');
+  const ring = (x, z) => { const r = hypot(x, z); return r > 9 && r < 10 ? 5 : hypot(x - 6, z - 6) < .6 ? 7 : 0; }; // a round wall, and a column
+  const make = (height = () => 0, opening = false, views = [{ name: 'Gate', look: [0, 2, -6], yaw: 2.6, pitch: .2, dist: 12 }, { name: 'High', look: [0, 1, 0], yaw: -1, pitch: 1.2, dist: 30 }]) => {
+    const C = new T.PerspectiveCamera(38, 1.5, .1, 200); C.position.set(0, 14.6, 9); C.lookAt(0, .55, .1); C.updateProjectionMatrix(); C.updateMatrixWorld();
+    const board = { C, figs: new Map(), cameraChoices: { phase: 'planning' }, cv: { clientHeight: 600, getBoundingClientRect: () => ({ left: 0, top: 0, width: 900, height: 600 }) }, paintFrame() { this.seen = { p: C.position.clone(), q: C.quaternion.clone(), m: C.projectionMatrix.clone(), v: C.matrixWorldInverse.clone() }; }, pick() { return C.position.toArray(); } };
+    const cam = roundCamera({ board, height, views, opening }); return { board, cam, C, run(s, fps = 60) { const n = Math.round(s * fps); for (let i = 0; i < n; i++) { t += 1000 / fps; board.paintFrame(); } return board.seen; } };
+  };
+  const none = { x: 0, y: 0, yaw: 0, tilt: 0, zoom: 0, any: false }, push = o => () => ({ ...none, ...o, any: true }), idle = () => none;
+  const where = (m, at, w = [0, 0, 0]) => new T.Vector3(...w).applyMatrix4(at.v).applyMatrix4(at.m);
+
+  { const m = make(), a = m.C.position.toArray().join(), q = m.C.projectionMatrix.toArray().join(); const s = m.run(.5); say(s.p.toArray().join() === a && s.m.toArray().join() === q && m.cam.mode === 'game', 'untouched: Agora’s pose to the last digit'); }
+  for (const [what, set] of [['plain', () => {}], ['zoomed and slid, as it is when it follows a fight', C => { C.zoom = 1.2; C.setViewOffset(1500, 1000, 420, 260, 700, 1000 * 7 / 15); }]]) {
+    const m = make(); set(m.C); m.C.updateProjectionMatrix(); m.run(.1); const a = m.board.seen; m.cam.steer(idle); m.cam.button('in'); t += .01; m.board.paintFrame(); const b = m.board.seen; let far = 0;
+    for (const w of [[0, 0, 0], [3, 0, 3], [-3, 1, -4]]) far = Math.max(far, where(m, a, w).distanceTo(where(m, b, w))); say(far < .002, 'taken over with no jump: ' + what, far);
+    let last = b, most = 0; for (let i = 0; i < 60; i++) { m.run(1 / 60); most = Math.max(most, where(m, last).distanceTo(where(m, m.board.seen))); last = m.board.seen; } say(most < .06, '  and no lurch in the second after', most);
+  }
+  { const ends = [10, 20, 60, 144].map(f => { const m = make(); m.run(.1); m.cam.steer(push({ x: 1, yaw: 1, zoom: 1 })); m.run(1, f); m.cam.steer(idle); m.run(2, f); return m.board.seen.p; }); const d = Math.max(...ends.map(e => e.distanceTo(ends[2]))); say(d < .12, 'the same path at 10, 20, 60 and 144 pictures a second', d); }
+  { const m = make(); m.run(.1); m.cam.view(1); let last = Infinity, over = 0; for (let i = 0; i < 240; i++) { m.run(1 / 60); const d = abs(m.cam.now.th - m.cam.goal.th); if (d > last + 1e-9) over++; last = d; } say(!over && last < .01, 'a view is reached without overshooting', [over, last]); }
+  { const m = make(); m.run(.1); for (const [o, k, s] of [[{ y: 1 }, 'z', -1], [{ y: -1 }, 'z', 1], [{ x: -1 }, 'x', -1], [{ x: 1 }, 'x', 1], [{ yaw: -1 }, 'th', 1], [{ yaw: 1 }, 'th', -1], [{ tilt: 1 }, 'ph', -1], [{ tilt: -1 }, 'ph', 1], [{ zoom: 1 }, 'd', -1], [{ zoom: -1 }, 'd', 1]]) { const a = m.cam.goal, b0 = m.cam.now[k]; m.cam.steer(push(o)); m.run(.25); m.cam.steer(idle); m.run(1); const d = m.cam.now[k] - b0; say(d * s > .05, 'keys: ' + JSON.stringify(o), [k, d, a && 0]); m.cam.button('home'); m.run(3); } }
+  { const m = make(); m.run(.1); const lim = o => { m.cam.steer(push(o)); m.run(12); m.cam.steer(idle); m.run(1.5); return m.cam.now; }; let n = lim({ tilt: 1 }); say(abs(n.ph - .06) < .01, 'tilts down to nearly level', n.ph); n = lim({ tilt: -1 }); say(abs(n.ph - 1.5) < .01, 'and up to nearly overhead', n.ph); n = lim({ zoom: 1 }); say(abs(n.D - 3) < .1, 'comes in to 3', n.D); n = lim({ zoom: -1 }); say(abs(n.D - 48) < .5, 'goes out to 48', n.D); n = lim({ x: 1 }); say(abs(hypot(n.x, n.z) - 16) < .1, 'stays within 16 of the middle', [n.x, n.z]); n = lim({ yaw: 1 }); say(abs(n.th) > 2 * PI, 'turns all the way round', n.th); }
+  { // Home, while Agora's own camera moves
+    const m = make(); m.run(.1); m.cam.view(1); m.run(2); m.cam.home(); let most = 0, last = m.board.seen.p; for (let i = 0; i < 240; i++) { m.C.position.x = sin(i / 40); m.C.lookAt(0, .5, 0); m.C.updateMatrixWorld(); m.run(1 / 60); most = Math.max(most, last.distanceTo(m.board.seen.p)); last = m.board.seen.p; } say(m.cam.mode === 'game' && last.distanceTo(m.C.position) < 1e-9 && most < 1.1, 'Home lands exactly on Agora’s camera, even a moving one', [m.cam.mode, most]); }
+  { // The rounds
+    const m = make(); m.run(.1); m.cam.steer(push({ yaw: 1 })); m.run(.5); m.cam.steer(idle); m.run(1); const a = m.board.seen.p; m.board.cameraChoices.phase = 'combat'; m.run(1); say(m.board.seen.p.distanceTo(a) < .05 && m.cam.looking, 'an angle chosen while planning stays for the fight'); m.cam.steer(push({ yaw: 1 })); m.run(.3); m.board.cameraChoices.phase = 'planning'; m.run(3); say(m.cam.mode === 'game', 'planning goes home, with a key still down', m.cam.mode); m.board.cameraChoices.phase = 'combat'; m.run(1); say(m.cam.mode === 'game', 'an angle made by hand is not brought back');
+    m.cam.view(1); m.run(1); m.board.cameraChoices.phase = 'planning'; m.run(3); const home = m.cam.mode; m.board.cameraChoices.phase = 'combat'; m.run(3); say(home === 'game' && m.cam.looking && abs(m.cam.now.ph - .2) < .01, 'a named view comes back in the next fight', [home, m.cam.now]); }
+  { // Walls: ten thousand pictures of somebody leaning on every key
+    const m = make(ring); m.run(.1); let inA = 0, low = 0, behind = 0, most = 0, last = null, seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647, jumps = [];
+    for (let i = 0; i < 400; i++) { m.cam.steer(push({ x: Math.round(rnd() * 2 - 1), y: Math.round(rnd() * 2 - 1), yaw: Math.round(rnd() * 2 - 1), tilt: rnd() * 2 - 1, zoom: Math.round(rnd() * 2 - 1.2) }));
+      for (let j = 0; j < 25; j++) { m.run(1 / 60); const p = m.board.seen.p, n = m.cam.now; if (p.y < ring(p.x, p.z) + .15) inA++; if (p.y < .15) low++; if (last) { const d = p.distanceTo(last); most = Math.max(most, d); if (d / Math.max(4, n.D) > .4) jumps.push([d, n.D, n.slide, n.rise, n.lift].map(v => +v.toFixed(2))); } last = p.clone(); let hit = false; for (let k = .1; k < .97; k += .02) { const x = n.x + (p.x - n.x) * k, z = n.z + (p.z - n.z) * k, y = n.y + n.lift + (p.y - n.y - n.lift) * k; if (y < ring(x, z) - .1) hit = true; } if (hit) behind++; } }
+    say(!inA && !low, 'walls: never inside one, nor under the ground', [inA, low]); say(behind < 500, 'walls: the spot looked at is in sight at least 19 times in 20', behind); say(jumps.length < 30, 'walls: hardly ever a cut', [jumps.length, most, jumps.slice(0, 12)]); }
+  { const m = make(ring); m.run(.1); m.cam.view(1); m.run(.1); m.cam.jump(); Object.assign(m.cam.goal, {}); const D = m.cam.audit(); say(D.length === 2 && D.every(v => v.given > 0), 'it can say which views have a wall in the way', D); }
+  { // round a column slowly: in, past and out again, with no cut
+    const m = make(ring, false, [{ name: 'v', look: [0, 1, 0], yaw: 0, pitch: .5, dist: 12 }]); m.run(.1); m.cam.view(1); m.run(3); m.cam.steer(push({ yaw: -.5 })); let most = 0, least = 99, last = null; for (let i = 0; i < 420; i++) { m.run(1 / 60); const p = m.board.seen.p; if (last) most = Math.max(most, p.distanceTo(last)); last = p.clone(); least = Math.min(least, m.cam.now.D); } m.cam.steer(idle); m.run(4); say(least < 9.5 && most < .5, 'a column: slides in front of it and out again', [least, most]); say(m.cam.now.D > 10, '  all the way out', m.cam.now.D); }
+  { const m = make(() => 0, true); m.run(.02); const a = m.board.seen.p.clone(); say(m.cam.mode === 'sweep' && a.distanceTo(m.C.position) > 4, 'the opening sweep starts wide'); m.run(3.2); say(m.cam.mode === 'game', '  and is over in three seconds', m.cam.mode);
+    const k = make(() => 0, true); k.run(.5); ears.keydown({ isTrusted: true, key: 'q', code: 'KeyQ', target: {} }); k.run(1.2); say(k.cam.mode === 'game', '  any key ends it', k.cam.mode); calm = true; const c = make(() => 0, true); c.run(.1); say(c.cam.mode === 'game', '  and with reduced motion there is none'); c.cam.view(1); c.run(1 / 60); say(abs(c.cam.now.th - c.cam.goal.th) < 1e-9, 'reduced motion: a view is simply there'); calm = false; }
+  { const m = make(); m.run(.1); m.cam.view(1); m.run(3); const a = m.board.pick(), b = m.board.seen.p.toArray(); say(hypot(...a.map((v, i) => v - b[i])) < 1e-9 && m.C.position.y === 14.6, 'what is under the pointer is asked from the pose on the screen, and Agora’s is put back'); const was = m.board.paintFrame; m.cam.dispose(); say(m.board.paintFrame !== was, 'put away cleanly'); }
+  { const m = make(ring), s = now(); m.cam.view(1); m.run(3); const d = (now() - s) / 180; say(d < 1.5, 'costs little: ms a picture', +d.toFixed(3)); if (process.env.LOUD) console.log('  ms', d); }
+  performance.now = now; globalThis.PointerEvent = PointerEventWas; for (const k in had) globalThis[k] = had[k];
+}
+
+// ------------------------------------------------------------------ game
+async function inGame() {
+  const { chromium } = createRequire(import.meta.url)('playwright'), OUT = process.env.OUT;
+  const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--mute-audio'] });
+  try {
+    const p = await (await b.newContext({ viewport: { width: 900, height: 700 } })).newPage(), wait = ms => p.waitForTimeout(ms);
+    p.on('pageerror', e => /reading 'state'/.test(e.message) && /three\.module/.test(e.stack) || say(false, 'page error', (e.stack || e.message).split('\n').slice(0, 4).join(' | '))); // three.js complains once when drawing is switched off while it is still preparing: that is this test's doing
+    await p.goto(`${BASE}/concord/play/?s=roundcam&game=agora&mode=saga&ur3d=1&seed=5`); await p.waitForFunction(() => !!CONCORD.match?.(), null, { timeout: 180000, polling: 400 });
+    const step = () => p.evaluate(() => { const G = CONCORD.match(), see = e => e?.checkVisibility({ visibilityProperty: true, opacityProperty: true }), tale = document.querySelector('#tale.on .begin'); if (tale) { tale.click(); return 1; } const b = [...document.querySelectorAll('button')].filter(see), t = b.find(e => /^(begin|skip|later|continue|got it|close|next round|on|return.*)$/i.test(e.textContent.trim())) || b.find(e => 'later' in e.dataset); if (G.pending.length) { document.querySelector('#council [data-invite]')?.click(); [...document.querySelectorAll('.sage .btn')].at(-1)?.click(); return 1; } if (t) { t.click(); return 1; } return 0; });
+    const through = async () => { for (let i = 0, quiet = 0; i < 40 && quiet < 3; i++) { quiet = await step() ? 0 : quiet + 1; await wait(400); } };
+    await through();
+    await p.evaluate(async () => { // the board, drawing nothing, but noting the camera it would have drawn with
+      window.M3 = await import(new URL('js/agora/fight3d.js', document.baseURI)); window.B3 = await M3.board3d(); const R = await import(new URL('js/agora/rules.js', document.baseURI)), { roundCamera } = await import(CONCORD.base + 'courts/round/camera.mjs');
+      window.SEEN = null; B3.R.render = () => { CONCORD.round?.camera.before(.016); SEEN = B3.C.clone(); SEEN.updateMatrixWorld(); CONCORD.round?.camera.after(); };
+      R.autoTurn(CONCORD.match()); CONCORD.match().players[0].gold = 42; dispatchEvent(new Event('resize'));
+      window.start = opening => { CONCORD.round?.camera.dispose(); const ring = (x, z) => { const r = Math.hypot(x, z); return r > 13 && r < 14 ? 4 : 0; }; CONCORD.round = { camera: roundCamera({ board: B3, height: ring, opening, views: [{ name: 'By the gate', look: [0, 1.4, -1], yaw: 2.5, pitch: .5, dist: 13 }, { name: 'West walk', look: [0, 1, 0], yaw: -1.4, pitch: .7, dist: 12 }] }) }; }; start(false);
+      const V = B3.C.position.constructor; window.at = (x, y, z, C = SEEN) => { const r = B3.cv.getBoundingClientRect(), v = new V(x, y, z).project(C); return [r.left + (v.x + 1) / 2 * r.width, r.top + (1 - v.y) / 2 * r.height]; };
+      window.tile = (c, r) => { const t = B3.tiles.find(t => t.userData.c === c && t.userData.r === r), v = t.getWorldPosition(new V()); return at(v.x, v.y, v.z); };
+      window.own = () => B3.C.position.toArray().concat(B3.C.quaternion.toArray(), B3.C.zoom);
+    });
+    await p.keyboard.press('d'); await wait(600);
+    const cam = () => p.evaluate(() => { const c = CONCORD.round.camera, s = SEEN.position; return { ...c.now, P: undefined, mode: c.mode, px: s.x, py: s.y, pz: s.z, gold: CONCORD.match().players[0].gold }; });
+    const settled = () => p.waitForFunction(() => { const c = CONCORD.round.camera; if (c.mode === 'game') return true; if (c.mode !== 'free') return false; const a = c.now, g = c.goal; return ['x', 'y', 'z', 'th', 'ph', 'd', 'q'].every(k => Math.abs(a[k] - g[k]) < .004); }, null, { timeout: 20000, polling: 60 });
+    const press = async (k, ms = 350) => { await p.keyboard.down(k); await wait(ms); await p.keyboard.up(k); await settled(); };
+    const same = async () => p.evaluate(() => { const a = own(), b = SEEN.position.toArray().concat(SEEN.quaternion.toArray(), SEEN.zoom); return Math.max(...a.map((v, i) => Math.abs(v - b[i]))); });
+    const shot = n => OUT && p.screenshot({ path: `${OUT}/round-${n}.jpg`, type: 'jpeg', quality: 70 });
+    const bars = () => p.evaluate(async () => { await new Promise(requestAnimationFrame); let far = 0, n = 0; const r = B3.cv.getBoundingClientRect(); for (const f of B3.figs.values()) { if (!f.at || f.g.visible === false || f.air) continue; let best = 1e9; for (let h = 0; h < 5; h += .02) { const q = at(f.g.position.x, f.g.position.y + h, f.g.position.z), m = /translate\(([-\d.e]+)px, ?([-\d.e]+)px/.exec(f.el.style.transform); best = Math.min(best, Math.hypot(q[0] - r.left - m[1], q[1] - r.top - m[2])); } far = Math.max(far, best); n++; } return { n, far }; });
+    const picks = () => p.evaluate(() => { let ok = 0, n = 0; for (const t of B3.tiles) { const { c, r } = t.userData, [x, y] = tile(c, r); if (x < 0 || y < 0 || x > innerWidth || y > innerHeight) continue; n++; const s = B3.pick(x, y); if (s?.zone === 'board' && s.c === c && s.r === r) ok++; } return { ok, n }; });
+
+    say(await same() < 1e-9 && (await cam()).mode === 'game', 'planning, untouched: Agora’s own framing', await cam()); await shot('board');
+    let a = await cam(), c; const own0 = await p.evaluate(() => own());
+    await p.keyboard.press('d'); await wait(300); c = await cam(); say(c.gold < a.gold && c.mode === 'game', 'in the shop D still deals a new shop', [a.gold, c.gold]);
+    a = c; await p.keyboard.down('Shift'); await press('D', 300); await p.keyboard.up('Shift'); c = await cam(); say(c.mode === 'free' && c.x > a.x + .3 && c.gold === a.gold, 'Shift and D move, and cost nothing', c);
+    for (const [k, part, sign] of [['w', 'z', -1], ['s', 'z', 1], ['a', 'x', -1], ['d', 'x', 1], ['j', 'th', 1], ['l', 'th', -1], ['i', 'ph', -1], ['k', 'ph', 1], ['z', 'd', -1], ['x', 'd', 1]]) {
+      if (part === 'x' || part === 'z') { await p.keyboard.press('Escape'); await settled(); await press('k', 60); } // along the board's own lines
+      a = await cam(); await press(k); c = await cam(); say((c[part] - a[part]) * sign > .04 && a.gold === c.gold && c.mode === 'free', 'looking round: ' + k.toUpperCase(), [a, c]);
+    }
+    say(Math.max(...(await p.evaluate(() => own())).map((v, i) => abs(v - own0[i]))) < 1e-9, 'Agora’s own camera has not been moved by any of it');
+    await p.keyboard.press('Escape'); await settled(); say(await same() < 1e-9, 'Escape goes back to it', await same());
+    a = await cam(); await p.keyboard.press('d'); await wait(300); say((await cam()).gold < a.gold, '  and D is the shop’s again');
+    const names = []; for (const k of ['ArrowRight', 'ArrowRight', 'ArrowRight', 'ArrowLeft', 'ArrowLeft']) { await p.keyboard.press(k); await wait(150); names.push(await p.locator('#concordView span').textContent()); } say(names.join() === 'By the gate,West walk,The board,West walk,By the gate', 'the arrows step through the views, with their names', names); await settled(); await shot('gate');
+    let q = await picks(); say(q.n > 20 && q.ok === q.n, 'from behind: every square in sight is picked where it is drawn', q); q = await bars(); say(q.n > 0 && q.far < 2, '  and the health bars are over their champions', q);
+
+    // champions, by hand, from two angles
+    const board = () => p.evaluate(() => CONCORD.match().players[0].board.map(u => [u.uid, u.c, u.r])), free = (l, skip) => { for (const r of [5, 4, 6]) for (let c = 1; c < 6; c++) if (!l.some(u => u[1] === c && u[2] === r) && !(skip && skip[0] === c && skip[1] === r)) return [c, r]; };
+    const on = ([x, y]) => p.evaluate(([x, y]) => !!document.elementFromPoint(x, y)?.closest('#gl3,#floor'), [x, y]), spotOf = (c, r) => p.evaluate(([c, r]) => tile(c, r), [c, r]);
+    const carry = async what => {
+      const l = await board(); let u = null, from; for (const k of l) { from = await spotOf(k[1], k[2]); if (await on(from)) { u = k; break; } } if (!u) return say(false, what + ': no champion in reach', l);
+      const to = free(l), end = await spotOf(...to), before = await cam(); await p.mouse.move(...from); await p.mouse.down(); await p.mouse.move((from[0] + end[0]) / 2, (from[1] + end[1]) / 2, { steps: 4 }); await p.mouse.move(...end, { steps: 4 }); await p.mouse.up(); await wait(400);
+      const n = (await board()).find(k => k[0] === u[0]), after = await cam(); say(n && n[1] === to[0] && n[2] === to[1] && hypot(before.px - after.px, before.pz - after.pz) < .15, what + ': a champion is carried to the square under the pointer, and the camera stays', [u, to, n]);
+      const t2 = free(await board()), tap = await spotOf(n[1], n[2]), dst = await spotOf(...t2); await p.mouse.click(...tap); await wait(250); await p.mouse.click(...dst); await wait(350); const m = (await board()).find(k => k[0] === u[0]); say(m[1] === t2[0] && m[2] === t2[1], what + ': tapped, and then a square tapped', [n, t2, m]); await p.evaluate(() => document.querySelector('#sel:not([hidden])') && document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })));
+    };
+    await carry('from behind'); await p.keyboard.press('ArrowRight'); await settled(); await carry('from the west'); await p.keyboard.press('Escape'); await wait(200); await p.keyboard.press('Escape'); await settled(); await carry('from Agora’s own view');
+
+    // the wheel, and drags that start on bare ground
+    const bare = await p.evaluate(() => { for (const [x, z] of [[4.6, 1], [-4.6, 1], [4.6, 3], [-4.6, 3], [0, -5], [3, -5]]) { const q = at(x, 0, z); if (document.elementFromPoint(...q)?.closest('#gl3,#floor') && B3.pick(...q)?.zone !== 'board') return q; } return null; }); say(!!bare, 'there is bare ground to hold', bare);
+    const ground = xy => p.evaluate(([x, y]) => { const r = B3.cv.getBoundingClientRect(), V = B3.C.position.constructor, v = new V((x - r.left) / r.width * 2 - 1, 1 - (y - r.top) / r.height * 2, .5).unproject(SEEN).sub(SEEN.position); const k = (.6 - SEEN.position.y) / v.y; return [SEEN.position.x + v.x * k, SEEN.position.z + v.z * k]; }, xy);
+    const gap = (u, v) => hypot(u[0] - v[0], u[1] - v[1]);
+    a = await cam(); await p.mouse.move(...bare); let g0 = await ground(bare); for (let i = 0; i < 5; i++) { await p.mouse.wheel(0, -60); await wait(16); } await settled(); c = await cam(); let g1 = await ground(bare); say(c.D < a.D * .8 && gap(g0, g1) < .25, 'the wheel comes in on what is under the pointer', [a.D, c.D, gap(g0, g1)]);
+    g0 = await ground(bare); let end = [bare[0] - 70, bare[1] + 40]; await p.mouse.down(); await p.mouse.move(...end, { steps: 8 }); await settled(); g1 = await ground(end); await p.mouse.up(); say(gap(g0, g1) < .5, 'a drag holds the ground under the hand', gap(g0, g1)); say(await p.evaluate(() => !document.querySelector('#sel:not([hidden])')), '  and is not also a tap');
+    a = await cam(); await p.mouse.move(...bare); await p.mouse.down({ button: 'right' }); await p.mouse.move(bare[0] + 80, bare[1] + 30, { steps: 6 }); await p.mouse.up({ button: 'right' }); await settled(); c = await cam(); say(c.th < a.th - .2 && c.ph > a.ph + .03, 'the right button turns and tilts', [a, c]);
+    a = c; await p.keyboard.down('Shift'); await p.mouse.move(...bare); await p.mouse.down(); await p.mouse.move(bare[0] - 80, bare[1], { steps: 6 }); await p.mouse.up(); await p.keyboard.up('Shift'); await settled(); c = await cam(); say(c.th > a.th + .2, 'and so does Shift', [a.th, c.th]);
+
+    // the strip of buttons
+    const strip = async n => { await p.click(`[data-plan-camera=${n}]`, { timeout: 4000 }); await settled(); return cam(); };
+    if (await p.evaluate(() => !!document.querySelector('#concordPlanCamera:not([hidden])'))) {
+      a = await strip('home'); say(a.mode === 'game', 'strip: home'); for (const [n, part, sign] of [['turnLeft', 'th', -1], ['turnRight', 'th', 1], ['in', 'd', -1], ['out', 'd', 1], ['right', 'x', 1], ['left', 'x', -1]]) { a = await cam(); c = await strip(n); say((c[part] - a[part]) * sign > .05, 'strip: ' + n, [a[part], c[part]]); } await strip('home'); await strip('view'); say(await p.locator('#concordView span').textContent() === 'By the gate', 'strip: next view'); await strip('home');
+    } else say(false, 'the strip is there');
+
+    // fingers
+    const cdp = await p.context().newCDPSession(p), touch = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map(([x, y], id) => ({ x, y, id })) });
+    a = await cam(); await touch('touchStart', [bare]); await touch('touchMove', [[bare[0] - 50, bare[1]]]); await touch('touchEnd', []); await wait(300); say((await cam()).mode === 'game', 'one finger on the board leaves the camera alone');
+    { const l = await board(), to = free(l), u = l[0], f = await spotOf(u[1], u[2]), e = await spotOf(...to); await touch('touchStart', [f]); for (let i = 1; i < 7; i++) { await touch('touchMove', [[f[0] + (e[0] - f[0]) * i / 6, f[1] + (e[1] - f[1]) * i / 6]]); await wait(20); } await touch('touchEnd', []); await wait(400); const n = (await board()).find(k => k[0] === u[0]); say(n && n[1] === to[0] && n[2] === to[1], 'one finger carries a champion', [u, to, n]); }
+    { const l = await board(), u = l[0], f = await spotOf(u[1], u[2]), o = [f[0] + 90, f[1]]; await touch('touchStart', [f]); await touch('touchStart', [f, o]); for (let i = 1; i < 9; i++) { await touch('touchMove', [[f[0] - i * 5, f[1] - i * 4], [o[0] + i * 5, o[1] + i * 4]]); await wait(20); } await touch('touchEnd', []); await settled(); c = await cam(); const n = (await board()).find(k => k[0] === u[0]); say(c.mode === 'free' && c.D < a.D * .75 && abs(c.th - a.th) > .1 && n[1] === u[1] && n[2] === u[2], 'two fingers pinch and turn, and carry nobody', [a.D, c.D, a.th, c.th, u, n]); say(await p.evaluate(() => !document.body.classList.contains('carrying')), '  and the game has let go'); }
+
+    // a fight
+    await p.keyboard.press('Escape'); await settled(); await press('j', 300); a = await cam(); await p.evaluate(() => document.querySelector('[data-a="fight"]').click()); await p.waitForFunction(() => B3.cameraChoices.phase === 'combat' && M3.b3on && document.querySelector('#arena3d.on'), null, { timeout: 60000, polling: 200 }); await wait(1200); c = await cam();
+    say(c.mode === 'free' && abs(c.th - a.th) < .02 && hypot(c.px - a.px, c.pz - a.pz) < .4, 'the angle chosen while planning stays for the fight', [a, c]); q = await bars(); say(q.n > 0 && q.far < 2.5, 'fight: the health bars are over their champions', q); await shot('fight');
+    await p.keyboard.press('Escape'); await settled(); await wait(200); say(await same() < .08, 'fight: Escape gives it back to Agora', await same());
+    for (const [k, part, sign] of [['d', 'x', 1], ['j', 'th', 1], ['z', 'd', -1]]) { a = await cam(); await press(k, 250); c = await cam(); say((c[part] - a[part]) * sign > .04 && a.gold === c.gold, 'fight: ' + k.toUpperCase(), [a[part], c[part]]); }
+    a = await cam(); await p.evaluate(() => { window.WAS = B3.watch; Object.defineProperty(B3, 'watch', { configurable: true, writable: true, value: { paused: true } }); }); await wait(200); await p.keyboard.down('l'); await wait(300); await p.keyboard.up('l'); await settled(); c = await cam(); say(c.th < a.th - .05, 'a paused fight can be looked round', [a.th, c.th]); await p.evaluate(() => { B3.watch = WAS; });
+    { await p.evaluate(() => { const v = { name: 'Low', look: [0, .8, -3.5], yaw: 0, pitch: .12, dist: 4 }; CONCORD.round.camera.dispose(); return import(CONCORD.base + 'courts/round/camera.mjs').then(({ roundCamera }) => { window.LOW = roundCamera({ board: B3, views: [v], opening: false }); LOW.view(-1); LOW.jump(); }); }); await wait(300); const h = await p.evaluate(() => [...B3.figs.values()].filter(f => f.g.visible).map(f => [f.g.position.z > SEEN.position.z + .5, f.el.style.visibility === 'hidden'])); say(h.length > 0 && h.every(([back, hid]) => !back || hid) && h.some(([, hid]) => hid) , 'nobody behind the camera leaves a health bar in the air', h); await p.evaluate(() => { LOW.dispose(); start(false); }); say(await p.evaluate(() => [...B3.figs.values()].every(f => f.el.style.visibility !== 'hidden')), '  and it is back afterwards'); }
+    { const v = []; await p.keyboard.press('Escape'); for (let i = 0; i < 4; i++) { await p.keyboard.press('ArrowRight'); await wait(200); v.push(await p.locator('#concordView span').textContent()); } say(new Set(v).size === 4 && v.includes('Follow the fight') && v.includes('West walk'), 'fight: the arrows have Agora’s two framings and the views', v); while (await p.locator('#concordView span').textContent() !== 'West walk') { await p.keyboard.press('ArrowRight'); await wait(150); } }
+    const fights = await p.evaluate(() => B3.cameraChoices.phase); if (fights !== 'combat') console.log('  (the fight ended before this)');
+    await p.keyboard.down('d'); await p.evaluate(() => document.querySelector('#b3skip')?.click()); for (let i = 0; i < 60 && await p.evaluate(() => B3.cameraChoices.phase) === 'combat'; i++) { await step(); await wait(300); } const gold = (await cam()).gold; await wait(900); c = await cam(); await p.keyboard.up('d'); await through(); await settled(); say(c.gold === gold, 'a finger still on D after the fight buys nothing', [gold, c.gold]); say((await cam()).mode === 'game' && await same() < 1e-9, 'the next planning phase is back on the board', await cam());
+
+    // the opening
+    await p.evaluate(() => start(true)); await wait(200); a = await cam(); say(a.mode === 'sweep' && await same() > 1, 'opening: starts from a wide angle', a.mode); q = await picks(); say(q.ok === q.n && q.n > 10, '  a tap lands right even then', q); await p.waitForFunction(() => CONCORD.round.camera.mode === 'game', null, { timeout: 15000 }); say(await same() < 1e-9, '  and ends on the board');
+    await p.evaluate(() => start(true)); await wait(300); await p.mouse.move(...bare); await p.mouse.wheel(0, -40); await wait(100); say((await cam()).mode === 'free', '  the wheel takes over at once'); await p.emulateMedia({ reducedMotion: 'reduce' }); await p.evaluate(() => start(true)); await wait(200); say((await cam()).mode === 'game', '  none with reduced motion');
+    await p.keyboard.press('ArrowRight'); await wait(150); a = await cam(); say(abs(a.ph - .5) < 1e-6, 'reduced motion: a view is simply there', a.ph); await p.evaluate(() => { CONCORD.round.camera.dispose(); delete CONCORD.round; }); await wait(200); say(await same() < 1e-9, 'put away: Agora’s camera as it was');
+  } finally { await b.close(); }
+}
+
+if (only !== 'game') { console.log('sums'); await sums(); }
+if (only !== 'sums') { console.log('game'); await inGame(); }
+console.log(bad ? bad + ' failed' : 'all good'); process.exit(bad ? 1 : 0);

@@ -1,0 +1,18 @@
+<!doctype html><meta charset="utf-8"><title>Round arena, by itself</title>
+<!-- For the makers: one arena without the game.  look.html?place=jordan&view=0..n | &cam=yaw,pitch,distance,x,y,z  &lite=1 &board=1 (stand-ins for champions) -->
+<style>html,body{margin:0;height:100%;background:#111;overflow:hidden}canvas{display:block}#n{position:fixed;left:8px;bottom:6px;color:#fff;font:12px sans-serif;text-shadow:0 1px 2px #000}</style><div id="n"></div>
+<script type="importmap">{"imports":{"three":"../../../Agora/bestiary/js/vendor/three.module.min.js"}}</script>
+<script type="module">
+import * as T from 'three'; import { fetchRound, makeRound } from './engine.mjs';
+const Q = new URLSearchParams(location.search), R = new T.WebGLRenderer({ antialias: true }), S = new T.Scene(), C = new T.PerspectiveCamera(38, innerWidth / innerHeight, .25, 900); document.body.append(R.domElement); R.setSize(innerWidth, innerHeight); R.setPixelRatio(+Q.get('dpr') || 1); R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap; R.toneMapping = T.ACESFilmicToneMapping;
+try {
+  const board = { S, C, R, still: Q.has('still') }, a = makeRound(await fetchRound(Q.get('place'), { lite: Q.has('lite') }), board), A = a.A; S.add(a.root); R.toneMappingExposure = A.exposure; S.fog = new T.Fog(...A.fog);
+  const h = new T.HemisphereLight(A.hemi[0], A.hemi[1], A.hemi[2]), s = new T.DirectionalLight(A.sun[0], A.sun[1]); s.position.set(...A.sun.slice(2)); s.castShadow = true; s.shadow.mapSize.set(1024, 1024); Object.assign(s.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8 }); s.shadow.normalBias = .02; S.add(h, s);
+  if (Q.has('board')) for (let i = 0; i < 9; i++) { const m = new T.Mesh(new T.CapsuleGeometry(.32, .8, 6, 16), new T.MeshStandardMaterial({ color: [0xb8a080, 0x7a4038, 0x40607a][i % 3], roughness: .7 })); m.position.set((i * 2 % 7) - 3, .72, (i < 5 ? 1.75 : -1.75) + (i % 2)); m.castShadow = m.receiveShadow = true; S.add(m); }
+  const V = [{ name: 'Board', look: [0, .5, .2], yaw: 0, pitch: .95, dist: 15.5 }, ...a.views]; let v = V[+Q.get('view') || 0]; if (Q.get('cam')) { const [yaw, pitch, dist, x = 0, y = 1, z = 0] = Q.get('cam').split(',').map(Number); v = { name: 'cam', look: [x, y, z], yaw, pitch, dist }; }
+  let n = 0; window.views = V.map(x => x.name); const go = w => { v = w; const c = Math.cos(v.pitch); C.position.set(v.look[0] + Math.sin(v.yaw) * c * v.dist, v.look[1] + Math.sin(v.pitch) * v.dist, v.look[2] + Math.cos(v.yaw) * c * v.dist); C.lookAt(...v.look); window.inside = C.position.y < a.height(C.position.x, C.position.z) + .2; }; go(v);
+  window.show = (w, t = 3) => { go(typeof w === 'number' ? V[w] : w); a.update(t); R.render(S, C); return { name: v.name, inside: window.inside, calls: R.info.render.calls, triangles: R.info.render.triangles }; };
+  window.stats = window.show(v); document.getElementById('n').textContent = `${a.name} ${v.name} calls ${window.stats.calls} triangles ${window.stats.triangles}`; if (!Q.has('once')) { const t0 = performance.now(), loop = t => { requestAnimationFrame(loop); a.update((t - t0) / 1000 + 3); R.render(S, C); }; loop(t0); addEventListener('pointermove', e => { if (e.buttons) { v.yaw -= e.movementX * .005; v.pitch = Math.max(.03, Math.min(1.5, v.pitch + e.movementY * .004)); go(v); } }); addEventListener('wheel', e => { v.dist *= Math.exp(e.deltaY * .001); go(v); }); }
+  window.ready = true;
+} catch (e) { window.failed = String(e.stack || e); document.getElementById('n').textContent = window.failed; }
+</script>

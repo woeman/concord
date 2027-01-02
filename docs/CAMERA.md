@@ -25,6 +25,7 @@ They work only in the window in use, never while you type, and never with Comman
 `link/camera.js` runs in each linked window and changes no game file.
 
 - **Vassalia:** the game's own mouse control is switched off, and its last step is kept because the labels and the small map listen to it. Keys, wheel and drags set where the camera should be, and it glides there on a spring that never overshoots. The path is the same at 20 pictures a second and at 60.
+- **The round arenas** (Dhiban, Palmyra, Megiddo): a free camera of their own, `courts/round/camera.mjs`. The same keys, the same buttons, all the way round.
 - **Yew:** its camera already glides to `field.view`, so only the keys and the wheel changed. It used to go back to following the fight after four seconds. Now a view you choose stays until the next wave, or until the arrows reach "Follow the fight". Q and E still turn it. In an archer's eyes the game's own keys apply.
 - **Agora:** its camera is inside a module, so the keys are turned into a steady mouse drag on the picture. The arrows step through Agora's own views. With a creature picked up, they walk it over the board as before.
 

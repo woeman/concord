@@ -208,7 +208,8 @@
       // can show the existing side-view limitation. The shrine stays fixed.
       return !a?.fullOrbit && a?.level!=='gate' && (!!a?.film || !!M?.fixedCamera?.());
     };
-    const looking = () => !!M?.cameraLooking() || fighting(), modal = () => $('modal')?.classList.contains('show') || document.querySelector('#rankStage[open],#tale.on');
+    const round = () => { const c = C.round?.camera; return c?.ready() ? c : null; }; // the round arenas have a camera of their own (courts/round/camera.mjs)
+    const looking = () => !!M?.cameraLooking() || fighting() || !!round()?.looking, modal = () => $('modal')?.classList.contains('show') || document.querySelector('#rankStage[open],#tale.on');
     setInterval(() => { const f = fighting(); if (was && !f) { ended = performance.now(); held.clear(); } was = f; }, 100);
     for (const [t, n] of [['pointerdown', 1], ['pointerup', 0], ['pointercancel', 0]]) addEventListener(t, e => { if (e.isTrusted) real = n; }, true);
     // The Saga scenery is a depth-projected picture with no texture behind its
@@ -427,6 +428,7 @@
         owed=0;held.clear();for(const k in v)v[k]=0;release();
         const inFight=fighting(),fixed=singleView();
         if(a==='undo'){if(!inFight){const u=$('tools')?.querySelector('[data-undo]');if(u&&!u.disabled)u.click();}schedule();return;}
+        const own=round()?.button(a); if(own){if(own.name)show(own);schedule();return;}
         const home=()=>{
           if(inFight){const f=$('fightView'),whole=[...(f?.options||[])].find(o=>/whole board/i.test(o.textContent));if(whole){f.value=whole.value;f.dispatchEvent(new Event('change',{bubbles:true}));}else M.cameraKey({key:'Escape',target:btn});}
           else M.returnToBoard();
@@ -489,7 +491,7 @@
       if (v.x || v.y) { const m = Math.min(innerWidth, innerHeight) * .75 * dt; drag(false, -v.x * m, v.y * m); }
       if (!more && !owed) { release(); return p.any; } return true;
     });
-    addEventListener('wheel', e => { if (!e.isTrusted || !M?.b3on || modal() || !e.target.closest?.('#gl3,#floor,#restoreHud') || e.target.closest('button:not(#restoreHud),.camera-look,.battle-camera')) return; e.preventDefault(); e.stopImmediatePropagation(); owed += wheel(e); aim = [e.clientX, e.clientY]; go(); }, { capture: true, passive: false });
+    addEventListener('wheel', e => { if (!e.isTrusted || round() || !M?.b3on || modal() || !e.target.closest?.('#gl3,#floor,#restoreHud') || e.target.closest('button:not(#restoreHud),.camera-look,.battle-camera')) return; e.preventDefault(); e.stopImmediatePropagation(); owed += wheel(e); aim = [e.clientX, e.clientY]; go(); }, { capture: true, passive: false });
     return {
       ready: () => !!M?.b3on && !!gl() && !modal(),
       takes(e) {
@@ -497,8 +499,9 @@
         if (/Key[ASDZ]/.test(e.code) && !looking() && !e.shiftKey) { if (performance.now() - ended > 1200) return false; eaten.add(e.code); } // just after a fight, a finger still on D must not buy a new shop
         return true;
       },
-      wake: go,
+      wake: () => round() ? round().steer(push) : go(),
       view(d) {
+        if(round())return round().view(d);
         if(singleView())return null;
         const s = fighting() ? $('fightView') : document.querySelector('#cameraLook:not([hidden]) .view-picker'), name = () => s?.isConnected ? s.selectedOptions[0]?.textContent : M.cameraViewLabel();
         if (s) { const o = [...s.options].filter(x => /^\d+$/.test(x.value)), i = o.findIndex(x => x.value === s.value), n = i < 0 ? (d > 0 ? 0 : o.length - 1) : (i + d + o.length) % o.length; s.value = o[n].value; s.dispatchEvent(new Event('change', { bubbles: true })); return { name: o[n].textContent, at: n, of: o.length }; }
