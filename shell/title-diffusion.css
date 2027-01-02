@@ -1,0 +1,17 @@
+/* Light through slightly misted glass: the regional photograph keeps its
+   fine contours, while broad, graduated colour veils give distant light
+   a soft halo. No backdrop-filter, animated blur, extra canvas or layout. */
+#title:not([data-title-art-still]) #titleRegionArt .region-frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 34% 23% at 67% 29%, rgba(243,211,157,.075), transparent 100%),
+    radial-gradient(ellipse 52% 14% at 57% 53%, rgba(180,206,217,.065), transparent 100%);
+}
+#title:not([data-title-art-still]) #titleRegionArt[data-region=qurna] .region-frame::after {
+  background:
+    radial-gradient(ellipse 30% 24% at 64% 31%, rgba(226,196,159,.055), transparent 100%),
+    radial-gradient(ellipse 52% 17% at 57% 55%, rgba(153,192,204,.075), transparent 100%);
+}

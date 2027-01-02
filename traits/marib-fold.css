@@ -1,0 +1,39 @@
+/* Ma'rib only: its sapphire court has much less space ABOVE the board than Ur.
+   On short linked outer screens, split the real nine reserves between a top
+   and bottom dock. No projection, logic, drag handler, or save changes.
+   Only one viewing drawer at a time; explicit expanded Traits may cover the court. */
+@media(min-width:380px) and (max-width:549px) and (orientation:portrait) and (min-height:530px) and (max-height:600px){
+ html[data-concord-marib-fold][data-concord-foldux][data-marib-specific] body.court:has(#arena3d.planning):has(#game:not(.lesson):not(.choosing)){
+   --mb-slot:46px;--mb-gutter:3px;
+   --mb-top:calc(var(--fx-trait-top) - 1px);
+   --mb-lower:var(--mb-shop-top,calc(100dvh - 113px));
+ }
+ html[data-concord-marib-fold][data-concord-foldux][data-marib-specific][data-traits] body.court:has(#arena3d.planning) #game:not(.lesson):not(.choosing) #bench#bench#bench{
+  position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;display:block!important;
+  background:none!important;border:none!important;box-shadow:none!important;pointer-events:none!important;overflow:visible!important;
+ }
+ html[data-concord-marib-fold][data-concord-foldux][data-marib-specific][data-traits] body.court:has(#arena3d.planning) #game:not(.lesson):not(.choosing) #bench#bench#bench::before,
+ html[data-concord-marib-fold][data-concord-foldux][data-marib-specific][data-traits] body.court:has(#arena3d.planning) #game:not(.lesson):not(.choosing) #bench#bench#bench::after{display:none!important}
+ html[data-concord-marib-fold][data-concord-foldux][data-marib-specific][data-traits] body.court:has(#arena3d.planning) #game:not(.lesson):not(.choosing) #bench#bench#bench .slot{
+  position:absolute!important;pointer-events:auto!important;top:var(--mb-top)!important;left:calc(86px + var(--mb-i)*(var(--mb-slot) + var(--mb-gutter)))!important;
+  width:var(--mb-slot)!important;height:var(--mb-slot)!important;min-width:46px!important;min-height:46px!important;
+ }
+ html[data-concord-marib-fold][data-concord-foldux][data-marib-specific][data-traits] body.court:has(#arena3d.planning) #game:not(.lesson):not(.choosing) #bench#bench#bench .slot:nth-child(n+6){
+  top:calc(var(--mb-lower) - 47px)!important;left:calc(5px + var(--mb-i)*(var(--mb-slot) + var(--mb-gutter)))!important;
+ }
+ html[data-concord-marib-fold][data-concord-foldux][data-marib-specific] #bench .slot:nth-child(1),html[data-concord-marib-fold][data-concord-foldux][data-marib-specific] #bench .slot:nth-child(6){--mb-i:0}
+ html[data-concord-marib-fold][data-concord-foldux][data-marib-specific] #bench .slot:nth-child(2),html[data-concord-marib-fold][data-concord-foldux][data-marib-specific] #bench .slot:nth-child(7){--mb-i:1}
+ html[data-concord-marib-fold][data-concord-foldux][data-marib-specific] #bench .slot:nth-child(3),html[data-concord-marib-fold][data-concord-foldux][data-marib-specific] #bench .slot:nth-child(8){--mb-i:2}
+ html[data-concord-marib-fold][data-concord-foldux][data-marib-specific] #bench .slot:nth-child(4),html[data-concord-marib-fold][data-concord-foldux][data-marib-specific] #bench .slot:nth-child(9){--mb-i:3}
+ html[data-concord-marib-fold][data-concord-foldux][data-marib-specific] #bench .slot:nth-child(5){--mb-i:4}
+ /* Do not shave the trait rail into unreadability. It is an intentional
+    drawer on this one map; the live Welcome keeps its highlighted real list. */
+ html[data-concord-marib-fold][data-concord-foldux][data-marib-specific][data-traits] body.court:has(#arena3d.planning) #concordTraitDrawer{width:78px!important;padding:0 5px!important;justify-content:center!important;font-size:13px!important}
+ html[data-concord-marib-fold][data-concord-foldux][data-marib-specific][data-traits] body.court:has(#arena3d.planning) #concordTraitDrawer svg{display:none!important}
+ html[data-concord-marib-fold][data-concord-foldux][data-marib-specific][data-traits]:not([data-concord-traits-expanded]) body.court:has(#arena3d.planning) #traits#traits#traits:not(.concord-first-target):not(:has(.concord-arrival-target,.concord-first-target)){visibility:hidden!important}
+ html[data-concord-marib-fold][data-concord-foldux][data-marib-specific][data-traits][data-concord-traits-expanded] body.court:has(#arena3d.planning) #traits#traits#traits{visibility:visible!important;width:calc(100vw - 10px)!important;max-height:calc(var(--mb-lower) - var(--mb-top) - 100px)!important}
+ /* Open camera uses the same two clear native tool docks instead of
+    obscuring reserve nodes. The original command nodes are positioned by
+    the shared hook; no duplicate buttons or independent event handlers. */
+ html[data-concord-marib-fold][data-concord-foldux][data-marib-specific] body.court:has(#arena3d.planning):has(#concordPlanCamera:not([hidden]):not([data-folded])) #bench#bench#bench{visibility:hidden!important}
+}

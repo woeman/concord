@@ -287,6 +287,30 @@ function tintSlot(slot,identity){
 
 
 
+// Aged vellum with hand-ruled lines, dry brush marks and a restrained illuminated
+// marginal frame. Decorative abstract marks only: not invented historical text.
+// One tiny shared texture, no extra network asset or font, no per-book canvas.
+let vellum;
+function manuscriptLeaf(){
+  if(vellum)return vellum;
+  const n=128,data=new Uint8Array(n*n*4);
+  let seed=73; const rnd=()=> (seed=seed*16807%2147483647)/2147483647;
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+    const rim=Math.min(x,y,n-1-x,n-1-y);
+    const wear=3*rnd()+8*Math.sin(x*.071+y*.043)+4*Math.sin(x*.23-y*.31)-Math.max(0,8-rim)*2;
+    const frame=(x>=9&&x<=118&&y>=10&&y<=117)&&(x===9||x===118||y===10||y===117||x===12||x===115||y===13||y===114);
+    const line=(y-23)%8;
+    const script=x>20&&x<107&&y>=23&&y<=105&&line<2&&((x+Math.floor((y-23)/8)*7)%11)<8&&rnd()>.22;
+    const rubric=x>20&&x<43&&y>17&&y<21;
+    const gold=(x>=15&&x<=18&&y>=17&&y<=20)||(x>=109&&x<=112&&y>=107&&y<=110);
+    const c=frame?[119,85,43]:rubric?[113,49,32]:script?[86,66,45]:gold?[166,119,50]:[199+wear,174+wear,128+wear];
+    let i=(y*n+x)*4; for(let k=0;k<3;k++)data[i+k]=Math.max(0,Math.min(255,c[k]));data[i+3]=255;
+  }
+  vellum=new T.DataTexture(data,n,n);vellum.colorSpace=T.SRGBColorSpace;
+  vellum.magFilter=T.LinearFilter;vellum.minFilter=T.LinearMipmapLinearFilter;vellum.generateMipmaps=true;vellum.anisotropy=2;vellum.needsUpdate=true;
+  return vellum;
+}
+
 // Presentation-only joined counsel: the three known Concord rigs sit on the same limestone dais.
 // Never insert the group into board.figs. The engine still computes every boon from me.counsel.
 function councilFurniture(world,rival=0){
@@ -294,40 +318,78 @@ function councilFurniture(world,rival=0){
   root.position.set(rival?4.65:-4.65,.02,0);root.rotation.y=rival?-Math.PI/2:Math.PI/2;world.S.add(root);
   // Both desks are exactly the same three-seat size and face into the court.
   // Empty seats are furniture, not advisers.
-  const stone=new T.MeshStandardMaterial({color:rival?0x61584b:0x74634d,map:stoneGrain(),roughness:.94});
-  const trim=new T.MeshStandardMaterial({color:rival?0x8c7047:0x9c7942,metalness:.55,roughness:.44});
+  const stone=new T.MeshStandardMaterial({color:rival?0x61584b:0x5f5141,map:stoneGrain(),roughness:.94});
+  const trim=new T.MeshStandardMaterial({color:rival?0x8c7047:0x866238,metalness:.55,roughness:.48});
   const wood=new T.MeshStandardMaterial({color:rival?0x372820:0x422a1d,roughness:.75,map:stoneGrain()});
   const leather=new T.MeshStandardMaterial({color:0x423832,roughness:.89});
-  const inlay=rival?new T.MeshStandardMaterial({color:0x665a4b,metalness:.12,roughness:.8}):null;
-  const page=new T.MeshStandardMaterial({color:0xc3ad79,roughness:.96});
+  const inlay=new T.MeshStandardMaterial({color:rival?0x665a4b:0x273e47,metalness:.12,roughness:.8,map:stoneGrain()});
+  const page=new T.MeshStandardMaterial({color:0xfff0d5,map:manuscriptLeaf(),roughness:.96});
   const solids=new Map(),unitBox=new T.BoxGeometry(1,1,1);
   const box=(parent,mat,x,y,z,w,h,d)=>{
     const q=new T.Mesh(unitBox,mat);q.position.set(x,y,z);q.scale.set(w,h,d);
     parent.add(q);if(!solids.has(mat))solids.set(mat,[]);solids.get(mat).push(q);return q;
   };
-  box(root,stone,0,.04,0,3.5,.08,1.24);box(root,trim,0,.088,0,3.48,.027,1.23);
-  box(root,wood,0,.77,.40,3.43,.09,.42);box(root,trim,0,.813,.60,3.45,.035,.023);
-  box(root,stone,0,.37,.57,3.37,.78,.105);
-  box(root,wood,0,.59,.63,3.27,.16,.02);
-  box(root,stone,0,.25,.06,3.31,.06,.26);box(root,trim,0,.285,.15,3.30,.018,.04);
-  // Individually worked copper panels and tablet rests, sharing the desk.
+  // Low stepped plinth, defined dark stone table slab and bronze edging.
+  // Same footprint and top level as the previous table, preserving all hand rests.
+  box(root,stone,0,.036,0,3.50,.072,1.24);
+  box(root,wood,0,.083,0,3.44,.029,1.19);
+  box(root,trim,0,.104,0,3.40,.018,1.15);
+  box(root,stone,0,.765,.40,3.43,.085,.42);
+  box(root,trim,0,.808,.605,3.45,.025,.025);
+  box(root,wood,0,.742,.608,3.43,.023,.015);
+  box(root,wood,0,.62,.56,3.29,.13,.13);
+  box(root,stone,0,.37,.515,3.37,.53,.15);
+  box(root,trim,0,.288,.594,3.30,.025,.020);
+  box(root,stone,0,.145,.43,3.39,.04,.32);
+  box(root,trim,0,.161,.60,3.39,.015,.02);
+  // Carved panel bays and thrones; use the same instanced unit box for ornament.
   const slots=[-1.10,0,1.10].map((x,i)=>{
     const group=new T.Group();group.position.set(x,0,0);root.add(group);
-    box(group,wood,0,.22,-.34,.50,.43,.45);
+    box(group,wood,0,.24,-.34,.50,.40,.45);
     box(group,leather,0,.45,-.32,.51,.06,.49);
-    box(group,wood,0,.76,-.59,.52,.57,.075);
-    box(group,trim,0,1.035,-.59,.55,.055,.09);
-    box(group,trim,0,.30,.629,.83,.024,.02);
-    for(const dx of [-.42,.42])box(group,trim,dx,.44,.63,.024,.30,.015);
-    if(rival){
-      box(group,inlay,0,.45,.654,.73,.205,.016);
-      for(const dx of [-.37,.37])box(group,trim,dx,.45,.666,.018,.215,.016);
-      for(const dy of [.342,.558])box(group,trim,0,dy,.666,.754,.018,.016);
+    // High-backed stepped throne silhouette; max height 1.425, still below
+    // Ur camera-fit envelope 1.47. All sides and back remain inside dais.
+    box(group,wood,0,.91,-.58,.53,.91,.075);
+    box(group,leather,0,.91,-.531,.405,.66,.023);
+    box(group,inlay,0,1.21,-.533,.36,.21,.024);
+    // Small incised bronze lozenge at the crown, with a darker inner stone.
+    box(group,trim,0,1.218,-.514,.106,.106,.012).rotation.z=Math.PI/4;
+    box(group,wood,0,1.218,-.502,.060,.060,.012).rotation.z=Math.PI/4;
+    for(const dx of [-.12,.12]){
+      box(group,trim,dx,1.214,-.518,.072,.017,.013).rotation.z=dx>0?-.62:.62;
+      box(group,trim,dx,.94,-.51,.014,.29,.02);
     }
-    for(let k=0;k<5;k++)box(group,trim,(k-2)*.085,.45,rival?.68:.639,.049,.025,.012).rotation.z=(k%2?.55:-.55);
-    box(group,page,-.08,.833,.40,.18,.027,.24).rotation.y=.05;
-    box(group,page,.10,.833,.40,.17,.027,.24).rotation.y=-.05;
-    for(let k=0;k<4;k++)box(group,wood,-.08,.85,.33+k*.04,.125,.003,.008);
+    for(const dx of [-.245,.245]){
+      box(group,trim,dx,.95,-.573,.045,.87,.089);
+      box(group,wood,dx,.57,-.305,.060,.36,.47);
+      box(group,trim,dx,.744,-.312,.074,.030,.46);
+      box(group,stone,dx,1.373,-.576,.067,.104,.087);
+      box(group,trim,dx,1.414,-.575,.071,.019,.091);
+      box(group,trim,dx,.475,.595,.027,.30,.027);
+    }
+    box(group,trim,0,1.323,-.58,.55,.051,.087);
+    box(group,stone,0,1.361,-.58,.27,.045,.085);
+    for(const dx of [-.088,.088])box(group,trim,dx,1.379,-.58,.19,.025,.087).rotation.z=dx>0?-.24:.24;
+    box(group,trim,0,1.408,-.58,.042,.027,.087);
+    // Recessed lapis panel and dark engraved bronze frame on the front face.
+    box(group,wood,0,.46,.599,.83,.274,.025);
+    box(group,inlay,0,.46,.616,.73,.198,.015);
+    for(const dx of [-.375,.375]){
+      box(group,trim,dx,.46,.625,.015,.22,.019);
+      box(group,stone,dx,.46,.636,.057,.244,.016);
+    }
+    for(const dy of [.343,.577])box(group,trim,0,dy,.625,.75,.017,.019);
+    for(let k=0;k<5;k++)box(group,trim,(k-2)*.116,.46,.630,.052,.023,.012).rotation.z=k%2?.65:-.65;
+    // A proper two-leaf codex with leather boards, central spine and softly
+    // raised outer edges. Keep the old page centres (+/- .10, .85, .40)
+    // so native orator hand IK still touches actual paper.
+    box(group,wood,0,.815,.40,.43,.025,.272);
+    for(const side of [-1,1]){
+      box(group,page,side*.104,.836,.40,.196,.028,.239).rotation.z=side*.11;
+      box(group,trim,side*.198,.827,.40,.014,.009,.266);
+    }
+    box(group,wood,0,.832,.40,.027,.021,.253);
+    box(group,trim,0,.843,.277,.027,.008,.013);
     const glow=new T.MeshStandardMaterial({color:0x8a6636,emissive:0xb97528,emissiveIntensity:.03,metalness:.35,roughness:.53});
     const lamp=new T.Mesh(new T.SphereGeometry(.052,12,8),glow);lamp.position.set(.38,.88,.37);group.add(lamp);
     box(group,trim,.38,.832,.37,.12,.03,.12);

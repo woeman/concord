@@ -172,7 +172,33 @@ void main(){
   o=vec4(air(col,W,t),1.);}`;
 // ---------------------------------------------------------------- the sky, behind everything
 export const skyVS = HEAD + `out vec2 q;void main(){q=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);gl_Position=vec4(q,.99999,1.);}`;
-export const skyFS = HEAD + SKY + AIR + `in vec2 q;out vec4 o;uniform mat4 IV;uniform float fine;void main(){vec4 a=IV*vec4(q,1.,1.);vec3 d=normalize(a.xyz/a.w-eye);if(flip<0.)d.y=-d.y;d.y=max(d.y,-.02);vec3 c=sky(d,fine);
+export const skyFS = HEAD + SKY + AIR + `in vec2 q;out vec4 o;uniform mat4 IV;uniform float fine,urNight;
+// Ur alone sees the celestial river between moving storm clouds. Stable angular stars,
+ // a textured tilted band of dust and a low horizon extinction keep the effect photographic.
+float starHash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float stars(vec2 uv,float density,float cutoff){
+  vec2 cell=floor(uv*density), f=fract(uv*density)-.5;
+  float z=starHash(cell),z2=starHash(cell+17.);
+  f-=(vec2(z,z2)-.5)*.62;
+  float rad=mix(.075,.21,pow(z2,6.));
+  float aa=max(.06,length(fwidth(uv*density))*.38);
+  return (1.-smoothstep(max(.001,rad-aa),rad+aa,length(f)))*smoothstep(cutoff,1.,z)*mix(.48,1.8,pow(z2,4.));
+}
+vec3 celestial(vec3 d){
+  vec2 uv=vec2(atan(d.x,-d.z),asin(clamp(d.y,-1.,1.)));
+  uv.x+=T*.00009;
+  float dust=uv.y-.23-.32*uv.x-.10*sin(uv.x*2.4);
+  vec2 p=vec2(uv.x,dust);
+  float n=g4(p*vec2(.31,1.2)+.19).r, m=g4(p*vec2(1.2,3.4)+.52).r;
+  float k=g4(p*vec2(3.9,7.4)).r;
+  float ribbon=exp(-pow(dust/.14,2.))*smoothstep(.18,.69,n*.63+m*.37);
+  float lane=exp(-pow((dust+.027+(.5-n)*.065)/.033,2.))*smoothstep(.28,.72,m);
+  float glow=(ribbon*.40)*(1.-lane*.74)*(.33+.67*k);
+  float rich=stars(uv,220.,.934)+stars(uv+vec2(.015,.047),420.,.958)*.66*(.5+2.6*ribbon);
+  vec3 c=vec3(.009,.017,.043)+glow*mix(vec3(.48,.65,1.08),vec3(.92,.76,.59),n);
+  c+=rich*mix(vec3(.57,.72,1.04),vec3(1.,.81,.62),m)*.69;
+  return c;}
+void main(){vec4 a=IV*vec4(q,1.,1.);vec3 d=normalize(a.xyz/a.w-eye);if(flip<0.)d.y=-d.y;d.y=max(d.y,-.02);vec3 c=sky(d,fine);if(urNight>.001){vec2 cloud=d.xz*(.22/(max(d.y,0.)+.20));float n=g4(cloud+vec2(T*.0015,-T*.00065)).r,m=g4(cloud*2.3+vec2(.3+T*.0062,-T*.0023)).r;float opening=1.-smoothstep(.48,.80,n*.62+m*.38);float veil=smoothstep(.018,.22,d.y)*opening*urNight;c=mix(c,celestial(d),veil*.88);}
   float t=mix(700.,90.,smoothstep(0.,.5,d.y));float f=exp(-max(0.,d.y)*13.)*clamp(haze*95.,0.,.96);c=mix(c,cFog+cGlow*.32*pow(max(0.,dot(normalize(d.xz),keyDir.xz)),3.)+vec3(.5,.62,.9)*bolt.w*.16,f);c+=FIRE*lampOn*along(eye,d,t,lamp)*.034*min(1.,distance(lamp,eye)/36.);for(int i=0;i<3;i++)c+=FIRE*bowls[i].w*along(eye,d,t,bowls[i].xyz)*.0045;o=vec4(c,1.);}`;
 // ---------------------------------------------------------------- what the wind moves
 const GUST = `float gust(vec2 p){float t=T*mix(1.,.83,titleLook);return .35+1.15*g4(p*.006-vec2(t*.021,t*.013)).r+mix(.22,.15,titleLook)*sin(t*2.3+p.x*.7+p.y*.4);}`;
@@ -272,5 +298,9 @@ precision highp float;in vec2 uv;out vec4 o;uniform sampler2D a;uniform vec3 d;v
 export const lensFS = `#version 300 es
 precision highp float;in vec2 uv;out vec4 o;uniform sampler2D a,b1,b2;uniform vec3 tint;uniform float T,open,titleLook;uniform vec2 px;
 vec3 film(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
-void main(){vec3 c=texture(a,uv).rgb+texture(b1,uv).rgb*mix(.55,.44,titleLook)+texture(b2,uv).rgb*mix(.75,.53,titleLook);vec2 q=uv-.5;c*=1.-.85*dot(q,q)*1.3;c*=1.18*open;float l=dot(c,vec3(.25,.6,.15));c=mix(vec3(l),c,mix(1.08,1.025,titleLook));c=film(c);c=pow(c,vec3(.4545));
+void main(){vec3 direct=texture(a,uv).rgb;
+  // Title-only optical softness: two subpixel taps in the existing composite,
+  // not another blur pass, framebuffer or temporal trail.
+  if(titleLook>.5){vec2 d=px*.65;direct=mix(direct,(texture(a,uv+d).rgb+texture(a,uv-d).rgb)*.5,.24);}
+  vec3 c=direct+texture(b1,uv).rgb*mix(.55,.54,titleLook)+texture(b2,uv).rgb*mix(.75,.65,titleLook);vec2 q=uv-.5;c*=1.-.85*dot(q,q)*1.3;c*=1.18*open;float l=dot(c,vec3(.25,.6,.15));c=mix(vec3(l),c,mix(1.08,1.025,titleLook));c=film(c);c=pow(c,vec3(.4545));
   float n=fract(sin(dot(floor(uv/px),vec2(12.9898,78.233))+T)*43758.5453)-.5;c+=n*mix(.022,.014,titleLook);o=vec4(c,1.);}`;

@@ -7,7 +7,7 @@ export function makeTitleRegionArt(title,onPresented=()=>{}){
   stage.id='titleRegionArt';stage.hidden=true;stage.setAttribute('aria-hidden','true');
   const point=title.querySelector('#titleArtwork');
   if(point)point.before(stage);else title.querySelector('#relief').after(stage);
-  const style=document.createElement('link');style.rel='stylesheet';style.href=new URL('./title-region-art.css',import.meta.url);
+  const style=document.createElement('link');style.rel='stylesheet';style.href=new URL('./title-region-art.css?v=marib-motion1',import.meta.url);
   const styled=new Promise(ok=>{style.addEventListener('load',()=>ok(true),{once:true});style.addEventListener('error',()=>ok(false),{once:true})});
   document.head.append(style);
   let selected=0,visible=0,settled=0,serial=0;
@@ -37,7 +37,7 @@ export function makeTitleRegionArt(title,onPresented=()=>{}){
       if(own!==serial||selected!==n)return;
       const frame=document.createElement('div');frame.className='region-frame';
       base.className='region-landscape';frame.append(base);
-      for(const kind of ['sky','water']){
+      for(const kind of n===7?['sky','water','sluice']:['sky','water']){
         const mask=document.createElement('div');mask.className='region-'+kind;
         const img=base.cloneNode();img.className='region-moving';mask.append(img);frame.append(mask);
       }

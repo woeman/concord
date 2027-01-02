@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="none">
+<defs><filter id="f" x="-40%" y="-30%" width="180%" height="160%"><feGaussianBlur stdDeviation=".32"/></filter></defs>
+<!-- Three separate spillways and the receiving whitewater, never masonry. -->
+<path fill="white" filter="url(#f)" d="M53.7 51.1 55 52 56.1 56.6 56.4 58.2 55.1 57.5 54.3 55.3Z M58.8 50.3 60.2 51.1 61.3 55.1 62.1 56.6 60.3 56.3 59.6 53.5Z M63.4 49.7 64.4 50.4 65.5 54.2 67 55.8 66.1 56.2 64.8 53.7Z M56 57.8Q60 57 62.2 56.5L63 57.1Q59 59 56 58.8Z"/>
+</svg>

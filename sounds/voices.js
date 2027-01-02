@@ -89,8 +89,8 @@ export const FEEL = words(`
 const LIKE = { claw: 'lion', bite: 'dragon', maul: 'beast', blade: 'giant', pierce: 'snake', lash: 'demon', stone: 'giant', force: 'spirit' }; // when nobody has said
 export const feel = cid => { const f = SOUNDS[cid]?.feel || FEEL[cid] || ['maul', 'flesh', 'dark_']; return f[3] ? f : [...f, LIKE[f[0]] || 'beast']; };
 
-const MOST = 16, CROWD = 6, TALL = [1, 1, .93, .86]; // sounds of ours at once; past CROWD the light ones stay out; higher ranks are deeper
-const LEVEL = { strike: .62, body: .34, big: .62, crit: .68, cast: .72, cry: .4, fall: .62, die: .44, crash: .74, meet: .6, guard: .6 };
+const MOST = 14, CROWD = 5, TALL = [1, 1, .93, .86]; // sounds of ours at once; past CROWD the light ones stay out; higher ranks are deeper
+const LEVEL = { strike: .59, body: .27, big: .62, crit: .68, cast: .69, cry: .28, fall: .56, die: .34, crash: .72, meet: .52, guard: .47 };
 let clip = null, coming = null, clipOf = null;
 function fetchBank(ctx) { // once, and decoded away from the drawing. The same few hundred KB serve every champion
   coming ||= fetch(new URL('./blows.mp3', import.meta.url)).then(r => r.ok ? r.arrayBuffer() : Promise.reject(Error(r.status))).catch(() => { coming = null; });
@@ -121,7 +121,7 @@ export function createVoices(o) {
     src.start(t, at + skip); src.stop(t + len + .01);
   }
   // A champion opens its mouth: not again for a while, however fast it fights.
-  function roar(ctx, cid, voice, v, how) { const now = ctx.currentTime; if (now - (roared.get(cid) ?? -9) < 1.6) return; roared.set(cid, now); sound(ctx, voice + '_cry', v, how); }
+  function roar(ctx, cid, voice, v, how) { const now = ctx.currentTime; if (now - (roared.get(cid) ?? -9) < 2.15) return; roared.set(cid, now); sound(ctx, voice + '_cry', v, how); }
   // Agora's fight draws its heavy blow, critical blow, finishing blow and parry as pure notes (moveSound and accent in its fight3d.js), straight
   // into the same sound card. They are known by their pitch, and a recording is played for them. Its other notes, the court's among them, are let be.
   function instead(ctx) {
@@ -158,7 +158,7 @@ export function createVoices(o) {
       sound(ctx, how, LEVEL.strike * vol * (big ? 1.15 : .75) * (1 + n * .03), { pan, speed, rate: tall * fast * (1 + n * .018), matters: big });
       if (crit) sound(ctx, 'crit', LEVEL.crit * vol, { pan, speed, rate: tall, matters: true }); else if (big) sound(ctx, 'big', LEVEL.big * vol, { pan, speed, rate: tall, matters: true });
       if (big) { dip(ctx, 0, crit ? .4 : .55); heavy = now; }
-      if (crit || big && Math.random() < .3) roar(ctx, cid, voice, LEVEL.cry * vol * .8, { pan, rate: tall, wait: .02 });
+      if (crit || big && Math.random() < .2) roar(ctx, cid, voice, LEVEL.cry * vol * .8, { pan, rate: tall, wait: .02 });
     } else if (part === 'hit') { if (live.size < CROWD || gain > 1) sound(ctx, body, LEVEL.body * vol * gain, { pan, speed, rate: tall * fast }); }
     else if (part === 'cast') {
       const land = LAND / tall, meets = contact / speed, early = land - meets, late = Math.max(0, Math.min(.1, early)); // the burst falls as the spell lands, or a tenth of a second behind it so that more of the rush is heard

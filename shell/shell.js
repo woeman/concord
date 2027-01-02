@@ -1,9 +1,9 @@
 // Concord's own page: the flood where you choose, and the table where the games sit side by side.
 import { GAMES, PLACES, MADE } from './places.js';
 import { installTitleWater } from './title-water.mjs';
-import { makeFlood } from './flood/flood.js';
-import { makeTitleRegionArt } from './title-region-art.mjs';
-import { makeTitleArt } from './title-art.js?v=still1';
+import { makeFlood } from './flood/flood.js?v=motion2';
+import { makeTitleRegionArt } from './title-region-art.mjs?v=motion2';
+import { makeTitleArt } from './title-art.js?v=motion2';
 import { chart, where, SIGNS, LAMP } from './chart.js';
 import { ENDINGS } from './endings.js';
 import { makeGuide, FALCON } from '../guide/guide.js';
