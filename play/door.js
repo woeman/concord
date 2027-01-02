@@ -21,7 +21,7 @@
   const MAPS = { irn: ['iran'], sau: ['saudi'], tig: ['tigris', 'sights', 'houses'], ahw: ['marshes', 'other-you'], bab: ['babylon'], yem: ['yemen'], jor: ['jordan', 'dress'], syr: ['palmyra'], isr: ['israel', 'dress', 'tales'] }; // the folder, then any scripts it has besides map.js and look.js
   const GAMES = {
     vassalia: () => {
-      const council = true; // match 1's Hint button opens the Hint Council (council/NOTES.md). false puts Vassalia's own hint back
+      const council = true; // each campaign's Hint button opens the Hint Council (council/NOTES.md). false puts Vassalia's own hint back
       const map = q.get('map') || 'irq', [dir, ...more] = MAPS[map] || [];
       if (!q.get('watch') && left(map)) resume = true; // link/vassalia.js opens the match itself, whichever it is
       play = { map, watch: !!q.get('watch') };
@@ -32,7 +32,7 @@
         ['js/boardfx.js', ['look/carved/board.js']], // number stones, army counts and arms in the look of the place
         ['js/title3d.js', ['link/straight.js']], // no menu, and no country behind it, before the match
         ['js/look3d.js', ['maps/light.js', 'maps/glb.js', 'maps/footing.js', 'maps/alive.js', 'maps/far.js']], // the light on the board, the check that nothing hangs over an edge, what moves, and plainer shapes for things far away; each leaves a map alone unless it has something for it
-        ['js/flourish.js', ['link/tiles.js', 'link/asks.js', 'link/tides-look.js', ...map === 'irq' && council ? ['council/mind.js', 'council/forecast.js', 'council/panel.js'] : [], 'link/vassalia.js', 'link/land-standings.js', 'link/watch.js']],
+        ['js/flourish.js', ['link/tiles.js', 'link/asks.js', 'link/tides-look.js', ...council ? ['council/mind.js?v=counciladvice1', 'council/forecast.js', 'council/panel.js?v=counciladvice1'] : [], 'link/vassalia.js?v=counciladvice1', 'link/land-standings.js', 'link/watch.js']],
       ] };
     },
     agora: () => {
@@ -138,7 +138,7 @@
     });
   } catch (e) { console.warn('Concord: Agora opens in its own rooms.', e); }
 
-  const early = `<script>window.CONCORD=${JSON.stringify({ game, session, resume, play, iraqOrigins, lands, marib: yemen, campaignAccess, performanceOptions: {light:q.get('perf')==='light',diagnostic:q.get('perfdiag')==='1'}, base: here.href })};<\/script>` + ['link/early.js', 'look/places.js', 'look/look.js', 'link/bus.js', 'link/ready.js', 'link/score.js', ...(q.get('perfdiag')==='1'||q.get('perf')==='light'?['link/perf.js']:[]), 'link/calm.js', 'link/links.js', 'link/cast.js', 'link/slip.js', 'link/receipts.js', 'link/words.js', 'link/clear.js', 'link/guests.js', 'link/meet.js', 'link/flood.js', 'link/views.js', 'link/camera.js?v=maribdock4', ...g.early || []].map(tag).join('');
+  const early = `<script>window.CONCORD=${JSON.stringify({ game, session, resume, play, iraqOrigins, lands, marib: yemen, campaignAccess, performanceOptions: {light:q.get('perf')==='light',diagnostic:q.get('perfdiag')==='1'}, base: here.href })};<\/script>` + ['link/early.js', 'look/places.js', 'look/look.js', 'link/bus.js', 'link/ready.js', 'link/score.js', ...(q.get('perfdiag')==='1'||q.get('perf')==='light'?['link/perf.js']:[]), 'link/calm.js', 'link/links.js', 'link/cast.js', 'link/slip.js', 'link/receipts.js', 'link/words.js', 'link/clear.js?v=counciladvice1', 'link/guests.js', 'link/meet.js', 'link/flood.js', 'link/views.js', 'link/camera.js?v=maribdock4', ...g.early || []].map(tag).join('');
   html = html.replace(/<head[^>]*>/i, m => m + early);
 
   // Games are built one at a time, in every window of the browser: two at once fight over the machine. link/ready.js passes the
